@@ -89,7 +89,6 @@
  "Installed in:\n{path}": "ติดตั้งไว้ที่:\n{path}",
  "You can delete the downloaded file:\n{path}": "ลบไฟล์ที่ดาวน์โหลดมาได้เลย:\n{path}",
  "Oh!Key is installed and running.": "ติดตั้ง Oh!Key เรียบร้อยและทำงานอยู่",
- "Windows notification (like RightLang)": "แจ้งเตือนของ Windows (แบบ RightLang)",
  "Windows notification at the bottom-right. Windows hides it while Do not disturb is on (then Oh!Key shows its own box).": "แจ้งเตือนของ Windows มุมขวาล่าง Windows จะซ่อนไว้ตอนเปิดห้ามรบกวน (ตอนนั้น Oh!Key จะแสดงกล่องของตัวเองแทน)",
  "Oh!Key box, bottom-right": "กล่องของ Oh!Key มุมขวาล่าง",
  "Oh!Key's own box at the bottom-right of the main display. Do not disturb can't hide it. Click it to undo the fix.": "กล่องของ Oh!Key ที่มุมขวาล่างของจอหลัก ห้ามรบกวนบังไม่ได้ คลิกที่กล่องเพื่อย้อนการแก้",
@@ -186,7 +185,6 @@
  "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here.": "คำที่ Oh!Key ห้ามแตะ - ชื่อ รหัส คำสแลง คำที่คุณกดย้อนจะถูกเพิ่มมาที่นี่",
  "Target words fixed right away when typed in the wrong layout, even short ones (www, ok).": "คำที่แก้ทันทีเมื่อพิมพ์ผิดแป้น แม้จะเป็นคำสั้น ๆ (www, ok)",
  "English words that are never turned into Thai (adds to the built-in 40,000-word list).": "คำอังกฤษที่จะไม่ถูกเปลี่ยนเป็นไทย (เพิ่มจากรายการในตัว 40,000 คำ)",
- "pause / resume   (old RightLang key)": "หยุด / ทำงานต่อ   (ปุ่มเดิมของ RightLang)",
  "real Caps Lock, when the Caps Lock key is turned off (Settings > General)": "Caps Lock จริง ตอนที่ปิดปุ่ม Caps Lock ไว้ (Settings > General)",
  "Auto mode": "โหมดอัตโนมัติ",
  "Manual mode": "โหมดแก้เอง",
@@ -208,5 +206,6 @@
  "Thai": "ไทย",
  "Contact": "ติดต่อ",
  "Report a problem, ask a question or suggest an idea:": "แจ้งปัญหา ถามคำถาม หรือเสนอไอเดีย:",
- "Links to the Oh!Key GitHub page and Discord will be here.": "ลิงก์หน้า GitHub และ Discord ของ Oh!Key จะอยู่ตรงนี้"
+ "Links to the Oh!Key GitHub page and Discord will be here.": "ลิงก์หน้า GitHub และ Discord ของ Oh!Key จะอยู่ตรงนี้",
+ "Windows notification": "แจ้งเตือนของ Windows"
 }

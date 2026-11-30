@@ -1,6 +1,6 @@
 """
 Oh!Key v3.51 - fix text typed in the wrong keyboard layout (Thai Kedmanee <-> US English).
-Replacement for RightLang. Silent tray app, same launch style as Power Logger:
+Silent tray app, same launch style as Power Logger:
 double-click OhKey.pyw (first run installs pystray + pillow by itself).
 
 Hotkeys
@@ -229,7 +229,7 @@ def load_hotkeys():
     S.popup_style = {"cursor": "cursor", "tray": "tray"}.get(ini_get("PopupStyle", "windows").lower(), "windows")
     S.show_fixes = ini_get("ShowFixes", "1") != "0"                          # popup for each fix
     S.block_caps = IS_WIN and ini_get("BlockCapsLock", "0") == "1"           # stop Caps Lock from switching on
-    S.legacy_caps = IS_WIN and ini_get("CapsLockKeys", "1") != "0"     # RightLang-style Ctrl/Shift+CapsLock
+    S.legacy_caps = IS_WIN and ini_get("CapsLockKeys", "1") != "0"     # Ctrl/Shift+CapsLock shortcuts
     OPT["read_injected"] = ini_get("ReadRemoteKeys", "1") != "0"      # keys sent by AnyDesk, TeamViewer...
     OPT["keymap"] = parse_keymap(ini_get("KeyMap", ""), ini_get("BlockKeys", ""))   # Settings > Keys
 
@@ -277,7 +277,7 @@ def on_keydown(vk, alt, packet=None):
     if active() and combo == S.hot.get("FixKey"):
         manual_convert()
         return True
-    if vk == 0x14:                                   # Windows extra: RightLang-style CapsLock combos
+    if vk == 0x14:                                   # Windows extra: CapsLock combos
         if S.legacy_caps and ctrl and not shift:
             Q.put(("toggle",))
             return True
@@ -526,7 +526,7 @@ def start_bubble():
 
 
 def bubble_loop():
-    """RightLang-style correction box next to the text cursor: title, old >> new, how to undo.
+    """Correction box next to the text cursor: title, old >> new, how to undo.
     Own window (Windows toasts get hidden by Do Not Disturb). Never takes the keyboard focus,
     fades out by itself, stays while the mouse is on it, click = undo the fix."""
     import tkinter as tk
@@ -553,7 +553,7 @@ def bubble_loop():
         no_activate(int(win.wm_frame(), 16))
     except Exception:
         traceback.print_exc()
-    REST = 0.85                                      # see-through a little, like RightLang
+    REST = 0.85                                      # see-through a little
     st = {"job": None, "alpha": REST, "hover": False, "undo": False}
 
     def hide():
@@ -665,7 +665,7 @@ def fixed_later(old, new, manual=False):
 
 
 def show_fixed(old, new, manual=False):
-    """RightLang-style box for each fix, so you can see it working; quick fixes in a row = one box"""
+    """Box for each fix, so you can see it working; quick fixes in a row = one box"""
     now = time.time()
     if now - FIXMSG["t"] < 2.0:
         FIXMSG["n"] += 1
@@ -677,8 +677,6 @@ def show_fixed(old, new, manual=False):
     if FIXMSG["n"] > 1:
         head += "  " + tr("({n} words in a row)", n=FIXMSG["n"])
     if S.popup_style == "windows" or not BUBBLE_ON["ok"]:
-        # exactly what RightLang does: NotifyIcon.ShowBalloonTip(5000, "RightLang - Automatic Correction",
-        # "old » new" + newline + "[Shift-Back] to undo.") - a Windows notification by the tray icon
         tray_msg(f"{old} \u00bb {new}\n" + tr("[{key}] to undo.", key=key), 0, title=f"{APP} - {head}")
         return
     pos = popup_pos()
@@ -764,7 +762,7 @@ def tray_msg(text, secs=None, title=None):
             NOTE["timer"].cancel()
         S.icon.remove_notification()          # a new message replaces the old one at once
         S.icon.notify(text, title or APP)
-        if secs > 0:                              # 0 = leave it to Windows (like RightLang: never removed early)
+        if secs > 0:                              # 0 = leave it to Windows (never removed early)
             t = threading.Timer(secs, lambda: S.icon and S.icon.remove_notification())
             t.daemon = True
             NOTE["timer"] = t

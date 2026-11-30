@@ -31,7 +31,7 @@ for _n in ("Label", "Button", "Checkbutton", "Radiobutton", "LabelFrame"):
 PAD = 10
 
 STYLES = (
-    ("windows", "Windows notification (like RightLang)",
+    ("windows", "Windows notification",
      "Windows notification at the bottom-right. Windows hides it while Do not disturb is on (then Oh!Key shows its own box)."),
     ("tray", "Oh!Key box, bottom-right",
      "Oh!Key's own box at the bottom-right of the main display. Do not disturb can't hide it. Click it to undo the fix."),
@@ -646,7 +646,7 @@ def run(app):
         ttk.Label(h, text="Caps Lock keys (Windows, fixed - cannot be changed)").pack(anchor="w")
         cg = ttk.Frame(h)
         cg.pack(fill="x", pady=(4, 4))
-        rows = [("Ctrl+CapsLock", "pause / resume   (old RightLang key)"),
+        rows = [("Ctrl+CapsLock", "pause / resume"),
                 ("Alt+CapsLock", "real Caps Lock, when the Caps Lock key is turned off (Settings > General)")]
         for r, (k, what) in enumerate(rows):
             _ttk.Label(cg, text=k, width=16).grid(row=r, column=0, sticky="w", pady=2)

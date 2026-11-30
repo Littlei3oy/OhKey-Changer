@@ -89,7 +89,6 @@
  "Installed in:\n{path}": "インストール先：\n{path}",
  "You can delete the downloaded file:\n{path}": "ダウンロードしたファイルは削除できます：\n{path}",
  "Oh!Key is installed and running.": "Oh!Key をインストールし、起動しました。",
- "Windows notification (like RightLang)": "Windows の通知（RightLang と同じ）",
  "Windows notification at the bottom-right. Windows hides it while Do not disturb is on (then Oh!Key shows its own box).": "右下に出る Windows の通知。応答不可がオンの間は Windows が隠します（そのときは Oh!Key が自分のボックスを表示します）。",
  "Oh!Key box, bottom-right": "Oh!Key ボックス（右下）",
  "Oh!Key's own box at the bottom-right of the main display. Do not disturb can't hide it. Click it to undo the fix.": "メインディスプレイの右下に出る Oh!Key 自身のボックス。応答不可でも隠れません。クリックすると修正を元に戻します。",
@@ -186,7 +185,6 @@
  "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here.": "Oh!Key が絶対に触らない単語 - 名前、コード、スラング。元に戻した単語はここに追加されます。",
  "Target words fixed right away when typed in the wrong layout, even short ones (www, ok).": "間違った配列で入力したらすぐ修正する単語。短くても対象（www、ok）。",
  "English words that are never turned into Thai (adds to the built-in 40,000-word list).": "タイ語に変換しない英単語（内蔵の 40,000 語リストに追加）。",
- "pause / resume   (old RightLang key)": "一時停止 / 再開   （RightLang の旧キー）",
  "real Caps Lock, when the Caps Lock key is turned off (Settings > General)": "本来の Caps Lock。Caps Lock キーを無効にしているとき用（Settings > General）",
  "Auto mode": "自動モード",
  "Manual mode": "手動モード",
@@ -208,5 +206,6 @@
  "Thai": "タイ語",
  "Contact": "お問い合わせ",
  "Report a problem, ask a question or suggest an idea:": "問題の報告・質問・アイデアの提案：",
- "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key の GitHub ページと Discord へのリンクがここに表示されます。"
+ "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key の GitHub ページと Discord へのリンクがここに表示されます。",
+ "Windows notification": "Windows の通知"
 }

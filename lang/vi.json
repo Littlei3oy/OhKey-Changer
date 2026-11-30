@@ -89,7 +89,6 @@
  "Installed in:\n{path}": "Đã cài tại:\n{path}",
  "You can delete the downloaded file:\n{path}": "Bạn có thể xóa tệp đã tải:\n{path}",
  "Oh!Key is installed and running.": "Oh!Key đã được cài và đang chạy.",
- "Windows notification (like RightLang)": "Thông báo Windows (giống RightLang)",
  "Windows notification at the bottom-right. Windows hides it while Do not disturb is on (then Oh!Key shows its own box).": "Thông báo Windows ở góc dưới bên phải. Windows ẩn nó khi bật Không làm phiền (lúc đó Oh!Key hiện hộp riêng).",
  "Oh!Key box, bottom-right": "Hộp Oh!Key, góc dưới phải",
  "Oh!Key's own box at the bottom-right of the main display. Do not disturb can't hide it. Click it to undo the fix.": "Hộp riêng của Oh!Key ở góc dưới phải màn hình chính. Không làm phiền không ẩn được. Nhấp vào để hoàn tác.",
@@ -186,7 +185,6 @@
  "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here.": "Từ Oh!Key không bao giờ đụng tới - tên, mã, tiếng lóng. Từ bạn hoàn tác sẽ được thêm vào đây.",
  "Target words fixed right away when typed in the wrong layout, even short ones (www, ok).": "Từ được sửa ngay khi gõ sai bố cục, kể cả từ ngắn (www, ok).",
  "English words that are never turned into Thai (adds to the built-in 40,000-word list).": "Từ tiếng Anh không bao giờ bị đổi sang tiếng Thái (thêm vào danh sách 40.000 từ có sẵn).",
- "pause / resume   (old RightLang key)": "tạm dừng / tiếp tục   (phím cũ của RightLang)",
  "real Caps Lock, when the Caps Lock key is turned off (Settings > General)": "Caps Lock thật, khi phím Caps Lock đang bị tắt (Settings > General)",
  "Auto mode": "Chế độ tự động",
  "Manual mode": "Chế độ thủ công",
@@ -208,5 +206,6 @@
  "Thai": "Tiếng Thái",
  "Contact": "Liên hệ",
  "Report a problem, ask a question or suggest an idea:": "Báo lỗi, đặt câu hỏi hoặc góp ý:",
- "Links to the Oh!Key GitHub page and Discord will be here.": "Liên kết tới trang GitHub và Discord của Oh!Key sẽ hiển thị ở đây."
+ "Links to the Oh!Key GitHub page and Discord will be here.": "Liên kết tới trang GitHub và Discord của Oh!Key sẽ hiển thị ở đây.",
+ "Windows notification": "Thông báo Windows"
 }

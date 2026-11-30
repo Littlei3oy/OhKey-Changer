@@ -89,7 +89,6 @@
  "Installed in:\n{path}": "安装位置：\n{path}",
  "You can delete the downloaded file:\n{path}": "可以删除下载的文件：\n{path}",
  "Oh!Key is installed and running.": "Oh!Key 已安装并正在运行。",
- "Windows notification (like RightLang)": "Windows 通知（类似 RightLang）",
  "Windows notification at the bottom-right. Windows hides it while Do not disturb is on (then Oh!Key shows its own box).": "右下角的 Windows 通知。勿扰模式开启时 Windows 会隐藏它（此时 Oh!Key 会显示自己的提示框）。",
  "Oh!Key box, bottom-right": "Oh!Key 提示框，右下角",
  "Oh!Key's own box at the bottom-right of the main display. Do not disturb can't hide it. Click it to undo the fix.": "Oh!Key 自己的提示框，显示在主显示器右下角。勿扰模式无法隐藏它。点击即可撤销修正。",
@@ -186,7 +185,6 @@
  "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here.": "Oh!Key 绝不改动的词 - 名字、代码、俚语。你撤销过的词会加到这里。",
  "Target words fixed right away when typed in the wrong layout, even short ones (www, ok).": "用错误布局输入时立即修正的目标词，即使很短（www、ok）。",
  "English words that are never turned into Thai (adds to the built-in 40,000-word list).": "永远不会被改成泰文的英文词（添加到内置的 40,000 词表中）。",
- "pause / resume   (old RightLang key)": "暂停 / 继续   （RightLang 的旧按键）",
  "real Caps Lock, when the Caps Lock key is turned off (Settings > General)": "真正的 Caps Lock，在 Caps Lock 键被禁用时使用（Settings > General）",
  "Auto mode": "自动模式",
  "Manual mode": "手动模式",
@@ -208,5 +206,6 @@
  "Thai": "泰文",
  "Contact": "联系",
  "Report a problem, ask a question or suggest an idea:": "报告问题、提问或提出建议：",
- "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key 的 GitHub 页面和 Discord 链接将显示在这里。"
+ "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key 的 GitHub 页面和 Discord 链接将显示在这里。",
+ "Windows notification": "Windows 通知"
 }

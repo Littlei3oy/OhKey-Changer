@@ -1,4 +1,4 @@
-Oh!Key v3.52 - fixes text typed in the wrong keyboard layout (Thai <-> English). Replaces RightLang.
+Oh!Key v3.52 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -17,7 +17,7 @@ If it does not open, see logs\error.txt
 
 Before extracting: right-click the zip > Properties > tick Unblock > OK
 (stops Smart App Control blocking the files)
-Uninstall / exit RightLang first - both would fight over the same hotkeys.
+Close any other layout-switching tool first - two of them would fight over the same keys.
 
 macOS (experimental): download OhKey-Changer_vX.Y-mac.zip, unzip, drag Oh!Key to Applications,
         right-click > Open the first time (Gatekeeper), then allow Accessibility + Input Monitoring.
@@ -28,7 +28,7 @@ Hotkeys (same on Windows and macOS; change them: Settings > Hotkeys > Change)
   Ctrl+Shift+Backspace   convert the selected text               Mac: Control+Shift+Delete
   Ctrl+Alt+Z             pause / resume (before a password)      Mac: Control+Option+Z
   Right-click the icon   menu (Pause, modes, Settings);  left-click opens Settings
-  Windows also accepts the old RightLang key Ctrl+CapsLock = pause / resume (CapsLockKeys=0 turns it off).
+  Windows also accepts Ctrl+CapsLock = pause / resume (CapsLockKeys=0 turns it off).
   Alt+CapsLock = real Caps Lock, when "Turn off the Caps Lock key" is ticked (Settings > General).
 
 Tray icon: teal/violet keyboard = Auto, green/blue = Manual, grey = Off.
@@ -252,23 +252,23 @@ v3.26 (29 Nov 2026)
   - New menu item: Options > Popups not showing? (help) - Thai/English steps, opens Windows settings.
 
 v3.25 (29 Nov 2026)
-  - Fix popup now does exactly what RightLang does (checked inside RightLang 1.1): a Windows
+  - Fix popup is a Windows
     notification by the tray icon, title "Oh!Key - Automatic fix", text "old » new" and
     "[Shift+Backspace] to undo.". Windows decides how long it stays (Oh!Key no longer removes it
     after 2 s). If Do Not Disturb hides it, pick "Oh!Key box" in right-click > Options.
 
 v3.24 (29 Nov 2026)
-  - Fix box like RightLang: pops up in the bottom-right corner, a little see-through (solid while the
+  - Fix box pops up in the bottom-right corner, a little see-through (solid while the
     mouse is on it). Next to the text cursor instead: right-click > Options.
 
 v3.23 (29 Nov 2026)
-  - Fix box works like RightLang's: a small white box next to the text cursor with "Automatic fix" or
+  - Fix box: a small white box next to the text cursor with "Automatic fix" or
     "Manual fix", old >> new, and how to undo. Fades out in about 3 s, stays while the mouse is on it,
     click it = undo. Its own window, so Do Not Disturb cannot hide it. By the tray icon instead:
     right-click > Options. Fix while typing shows the whole word (l;ylfu >> สวัสดี).
 
 v3.21 (29 Nov 2026)
-  - Fix popup is a balloon by the tray icon again, like RightLang (5 s). The label next to the cursor
+  - Fix popup is a balloon by the tray icon again (5 s). The label next to the cursor
     is still there: right-click > Options > Small label next to the cursor.
 
 v3.20 (29 Nov 2026)
@@ -287,7 +287,7 @@ v3.17 (29 Nov 2026)
   - Tray menu: "Show a popup for each fix" tick, to turn the fix popups on / off quickly.
 
 v3.16 (29 Nov 2026)
-  - A small popup for each fix (like RightLang): "l;ylfu -> สวัสดี", and how to undo it.
+  - A small popup for each fix: "l;ylfu -> สวัสดี", and how to undo it.
     Several fixes in a row = one popup. Turn off: Settings > General > "Show a popup for each fix".
 
 v3.15 (29 Nov 2026)

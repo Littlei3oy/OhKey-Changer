@@ -4,7 +4,7 @@ Attach this file and `OhKey-repo-v3.52.zip` in the new chat, then say what you w
 
 ## What Oh!Key is
 A free tray app (Python, Windows first, macOS beta) that fixes text typed in the wrong keyboard layout,
-Thai Kedmanee <-> US English. It replaces RightLang. It also turns keys off or remaps them (multi-key combos),
+Thai Kedmanee <-> US English. It also turns keys off or remaps them (multi-key combos),
 has a Settings window with a sidebar, 5 interface languages (en base, th, zh, ja, vi), and updates itself.
 It stays free: donations only on GitHub (prepared, switched off), nothing shown in the app.
 

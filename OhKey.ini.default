@@ -29,7 +29,7 @@ HintsShown=
 PauseKey=ctrl+alt+z
 FixKey=shift+backspace
 SelectKey=ctrl+shift+backspace
-; Windows only: also accept the old RightLang keys Ctrl+CapsLock (pause) and Shift+CapsLock (selected text)
+; Windows only: also accept Ctrl+CapsLock (pause) and Shift+CapsLock (selected text)
 CapsLockKeys=1
 BlockCapsLock=0
 

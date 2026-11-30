@@ -10,7 +10,7 @@
 ---
 
 You type `l;ylfu` and meant `สวัสดี`? Oh!Key notices and fixes it as you type, then switches the
-keyboard to the right language. It is a modern, open replacement for RightLang.
+keyboard to the right language.
 
 ## Download
 
@@ -79,7 +79,7 @@ A missing line falls back to English.
 
 ## ภาษาไทย
 
-Oh!Key แก้คำที่พิมพ์ผิดแป้น ไทย ↔ อังกฤษ ให้เองตอนพิมพ์ แล้วสลับแป้นให้ถูกภาษา ใช้แทน RightLang ได้
+Oh!Key แก้คำที่พิมพ์ผิดแป้น ไทย ↔ อังกฤษ ให้เองตอนพิมพ์ แล้วสลับแป้นให้ถูกภาษา
 ดาวน์โหลด `OhKey-Setup` จากหน้า [Releases](../../releases/latest) แล้วติดตั้ง (ถ้า Windows เตือน ให้กด
 More info → Run anyway) ไม่ต้องมี Python อัปเดตได้จากเมนูคลิกขวาไอคอน > Update
 ใช้ฟรี ไม่มีโฆษณา ไม่ส่งข้อมูลการพิมพ์ออกจากเครื่อง
