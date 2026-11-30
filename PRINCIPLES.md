@@ -126,14 +126,16 @@ both the old and the new way, released before the change.
 | Builds come only from GitHub Actions | code signing (when added) signs only what CI builds |
 
 
-## Code map (v3.49)
+## Code map (v3.55)
 | File | Does | May use |
 |---|---|---|
 | `ohkey_core.py` | version, folders, OhKey.ini, word lists, shared state `S` | `ohkey_lang` only |
 | `ohkey_engine.py` | key map, Thai spelling, frequency, `decide(word)` - pure, no screen/keyboard | `ohkey_core` |
 | `ohkey_keys.py` | hotkey and key-remap text <-> keys | nothing |
 | `ohkey_win.py` / `ohkey_mac.py` | keyboard hook, layout switch, typing keys | nothing of ours |
-| `OhKey.pyw` | glue: hook logic, popups, tray, update, install | all of the above |
+| `ohkey_tray.py` | tray icon, tray messages, simple menu actions | core, lang, platform |
+| `ohkey_update.py` | update check / download / Setup or zip, go back, restart | core, lang, platform, tray |
+| `OhKey.pyw` | glue: hook logic, popups, menu layout, install, main() | all of the above |
 | `ohkey_settings.py`, `ohkey_icon.py`, `ohkey_lang.py` | Settings window, icon, interface text | |
 | `dict/*.txt` | every word list (incl. `en_wins.txt`, `key_runs.txt`) - data never lives in code | |
 

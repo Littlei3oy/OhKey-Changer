@@ -26,8 +26,8 @@ if FROZEN:
                     continue
                 _os.makedirs(_os.path.dirname(_dst), exist_ok=True)
                 __import__("shutil").copyfile(_from, _dst)
-            except OSError:
-                pass
+            except OSError as _e:                    # word lists stay old: worth knowing
+                _sys.stderr.write(f"could not copy {_f}: {_e}\n")
 LOG_DIR = _os.path.join(BASE, "logs")
 _os.makedirs(LOG_DIR, exist_ok=True)
 # pythonw has no console -> errors would vanish; write them to logs/error.txt instead
@@ -36,6 +36,7 @@ if "pythonw" in _sys.executable.lower() or _sys.stderr is None or FROZEN:
     _sys.stderr.write(f"\n--- start {__import__('datetime').datetime.now():%Y-%m-%d %H:%M:%S} ({_sys.executable}) ---\n")
 
 import os
+import queue
 import re
 import shutil
 import traceback
@@ -44,59 +45,21 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "3.54"
+VERSION = "3.55"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
 REINSTALL_HOOK_MIN = 10      # re-install the keyboard hook every N minutes (Windows can silently drop it)
 
-# ---------------- moving over from ThaiFix (the old name, up to v2.15) ----------------
-OLD_STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup\ThaiFix.lnk")
+# ---------------- shared queues and how to start this copy again ----------------
+Q = queue.Queue()            # work for the worker thread (logs, clipboard, popups...)
+BUBBLE = queue.Queue()       # Oh!Key's own popup box (Windows)
+BUBBLE_ON = {"ok": False}
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+PYW = _sys.executable.replace("python.exe", "pythonw.exe")
+SCRIPT = _sys.executable if FROZEN else os.path.join(_HERE, "OhKey.pyw")
+LAUNCH = [_sys.executable] if FROZEN else [PYW, SCRIPT]        # how to start this same copy again
 
-
-
-def _find_old_thaifix():
-    """folder of an old ThaiFix install: this folder, a ThaiFix folder next to it, the default install
-    folder, or the one its Start-with-Windows shortcut points to"""
-    cands = [BASE, os.path.join(os.path.dirname(BASE), "ThaiFix"),
-             os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "ThaiFix")]
-    try:
-        raw = open(OLD_STARTUP_LNK, "rb").read()
-        for txt in (raw.decode("utf-16-le", "ignore"), raw.decode("latin-1", "ignore")):
-            for m in re.finditer(r"([A-Za-z]:\\[^\x00\"<>|?*]*?)\\ThaiFix\.(?:pyw|exe)", txt):
-                cands.insert(0, m.group(1))
-    except OSError:
-        pass
-    for d in cands:
-        if d and os.path.exists(os.path.join(d, "ThaiFix.ini")):
-            return d
-    return None
-
-
-def migrate_from_thaifix():
-    """first run of Oh!Key: copy settings and word lists from ThaiFix (nothing is deleted there)"""
-    if os.path.exists(os.path.join(BASE, "OhKey.ini")):
-        return None
-    old = _find_old_thaifix()
-    if not old:
-        return None
-    try:
-        with open(os.path.join(old, "ThaiFix.ini"), encoding="utf-8-sig") as f:
-            ini = f.read().replace("Littlei3oy/ThaiFix", "Littlei3oy/OhKey-Changer")
-        with open(os.path.join(BASE, "OhKey.ini"), "w", encoding="utf-8") as f:
-            f.write(ini)
-        for name in ("english_words.txt", "instant_words.txt", "ignore_words.txt"):
-            src, dst = os.path.join(old, name), os.path.join(BASE, name)
-            if os.path.exists(src) and (os.path.normcase(src) != os.path.normcase(dst)) and not os.path.exists(dst):
-                shutil.copyfile(src, dst)
-        _sys.stderr.write(f"settings moved from ThaiFix: {old}\n")
-        return old
-    except Exception:
-        traceback.print_exc()
-        return None
-
-
-MIGRATED_FROM = migrate_from_thaifix()
 
 
 # ---------------- config files (.default -> real file, so updates never overwrite your edits) ----------------
@@ -124,8 +87,11 @@ def ini_set(key, value):
     try:
         with open(INI, encoding="utf-8-sig") as f:
             s = f.read()
-    except OSError:
+    except FileNotFoundError:
         s = "[General]\n"
+    except OSError as e:                     # exists but unreadable: do not overwrite the user's settings
+        _sys.stderr.write(f"ini_set {key}: cannot read OhKey.ini: {e}\n")
+        return
     if re.search(rf"(?mi)^[ \t]*{key}[ \t]*=", s):
         s = re.sub(rf"(?mi)^([ \t]*{key}[ \t]*=).*$", lambda m: m.group(1) + str(value), s, count=1)
     else:
@@ -163,8 +129,10 @@ def load_words(name):
                 line = line.strip()
                 if line and not line.startswith("#"):
                     out.add(line.lower())
-    except OSError:
-        pass
+    except FileNotFoundError:
+        pass                                 # no own list yet: normal
+    except OSError as e:
+        _sys.stderr.write(f"cannot read {name}: {e}\n")
     return out
 
 
@@ -234,7 +202,10 @@ def load_config():
     try:
         with open(INI, encoding="utf-8-sig") as f:
             own = f.read()
-    except OSError:
+    except FileNotFoundError:
+        own = ""
+    except OSError as e:
+        _sys.stderr.write(f"cannot read OhKey.ini: {e}\n")
         own = ""
     if not re.search(r"(?mi)^[ \t]*UpdateSource[ \t]*=", own) and S.update_dir:
         S.update_src = "folder"                          # you already chose a folder (v2.5-2.6): keep it

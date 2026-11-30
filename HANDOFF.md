@@ -63,8 +63,7 @@ It stays free: donations only on GitHub (prepared, switched off), nothing shown 
 5. Each PC: GitHub Desktop > Clone `Littlei3oy/OhKey-Changer` to a local folder (not Google Drive).
 6. Still open:
    - Make "fix while typing" off by default, or stricter? (asked, not answered yet)
-   - Tech debt: move update/tray out of OhKey.pyw, go through about 40 `except` blocks.
-   - Actions use Node 20 versions (warning only): move to newer checkout/setup-python/artifact actions some day.
+   - `softprops/action-gh-release@v2` still runs on Node 20 (warning only).
    - Native-speaker check of the zh/ja/vi translations.
    - The owner checks Settings > Words > Never change for wrongly learned words.
 

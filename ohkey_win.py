@@ -191,6 +191,7 @@ def password_field():
         user32.GetClassNameW(h, buf, 64)
         return "edit" in buf.value.lower() and bool(user32.GetWindowLongW(h, -16) & 0x0020)
     except Exception:
+        traceback.print_exc()                       # could not tell: treated as a normal box
         return False
 
 
@@ -457,10 +458,6 @@ def other_running(name):
     return busy
 
 
-def kill_old_thaifix():
-    subprocess.run(["powershell", "-NoProfile", "-Command",
-                    "Get-CimInstance Win32_Process | ? { $_.CommandLine -like '*ThaiFix.pyw*' -or $_.Name -eq 'ThaiFix.exe' }"
-                    " | % { Stop-Process -Id $_.ProcessId -Force }"], creationflags=0x08000000, timeout=60)
 
 
 # ---------------- dialogs, files, shortcuts ----------------
@@ -499,7 +496,6 @@ def open_path(p):
 
 STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup\Oh!Key.lnk")
 MENU_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Oh!Key.lnk")
-OLD_STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup\ThaiFix.lnk")
 
 
 def make_shortcut(lnk, target, args, workdir):
@@ -610,6 +606,6 @@ def focus_window(title):
 EXPORTS = ["clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
-           "single_instance", "release_instance", "other_running", "kill_old_thaifix", "msgbox", "choose_folder",
+           "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",
            "open_path", "autostart_on", "autostart_enable", "autostart_disable", "make_shortcut", "MENU_LNK",
-           "OLD_STARTUP_LNK", "spawn", "delete_folder_after_exit"]
+           "spawn", "delete_folder_after_exit"]

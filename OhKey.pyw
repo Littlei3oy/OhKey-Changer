@@ -1,5 +1,5 @@
 """
-Oh!Key v3.51 - fix text typed in the wrong keyboard layout (Thai Kedmanee <-> US English).
+Oh!Key - fix text typed in the wrong keyboard layout (Thai Kedmanee <-> US English).
 Silent tray app, same launch style as Power Logger:
 double-click OhKey.pyw (first run installs pystray + pillow by itself).
 
@@ -47,7 +47,7 @@ except ImportError:   # first run: install libraries automatically
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
 from ohkey_core import *      # noqa: F401,F403  version, folders, OhKey.ini, word lists, state S
-from ohkey_core import _sys, _os, _find_old_thaifix  # noqa: F401
+from ohkey_core import _sys, _os  # noqa: F401
 from ohkey_engine import _freq, _has_prefix  # noqa: F401  (used by tests)
 from ohkey_engine import *    # noqa: F401,F403  key map + the wrong-layout decision (pure)
 from ohkey_keys import *      # noqa: F401,F403  hotkey / key-remap text
@@ -63,10 +63,11 @@ else:
     import ohkey_win as plat
 plat.APP = APP
 globals().update({k: getattr(plat, k) for k in plat.EXPORTS})
+from ohkey_tray import *      # noqa: F401,F403  tray icon, tray messages, simple menu actions
+from ohkey_update import *    # noqa: F401,F403  update check / download / install, restart
 
 
-# ---------------- work queue (log writing, clipboard, tray updates) ----------------
-Q = queue.Queue()
+# ---------------- work queue: Q lives in ohkey_core.py ----------------
 
 
 def log(kind, before, after="", why=""):
@@ -511,10 +512,6 @@ def finish_capture(name, combo):
 
 
 FIXMSG = {"t": 0.0, "n": 0}
-BUBBLE = queue.Queue()
-
-
-BUBBLE_ON = {"ok": False}
 
 
 def start_bubble():
@@ -721,71 +718,7 @@ def worker():
             traceback.print_exc()
 
 
-# ---------------- tray ----------------
-COLORS = {"Auto": (30, 158, 74), "Manual": (224, 138, 0), "Off": (136, 136, 136)}
-
-
-def make_icon(mode):
-    """tray icon: teal/violet = Auto, green/blue = Manual, grey = paused (drawn in ohkey_icon.py)"""
-    import ohkey_icon
-    return ohkey_icon.draw_icon(64, mode)
-
-
-def tooltip():
-    return f"{APP} - " + (tr("Paused") if S.mode == "Off" else tr(S.mode)) + (f" [LOG {S.log_level}]" if S.log_level else "")
-
-
-def refresh_tray():
-    if S.icon:
-        S.icon.icon = make_icon(S.mode)
-        S.icon.title = tooltip()
-        S.icon.update_menu()
-
-
-NOTE = {"timer": None}
-
-
-def tray_msg(text, secs=None, title=None):
-    """Windows notification that hides itself after a few seconds (so nothing looks stuck).
-    Default time grows with length: about 3 s for one line, up to 6 s."""
-    if secs is None:
-        secs = min(6.0, 2.5 + 0.03 * len(text))
-    if IS_MAC:                                # macOS: Notification Center (hides by itself)
-        threading.Thread(target=plat.notify, args=(text,), daemon=True).start()
-        return
-    why = notify_blocked() if BUBBLE_ON["ok"] else ""
-    if why:                                   # Windows would hide it (Do not disturb, full screen...): own box instead
-        BUBBLE.put({"title": title or APP, "body": text, "pos": "tray", "ms": int((secs or 4) * 1000)})
-        if why == "Do not disturb is on":
-            Q.put(("hint", "dnd", tr("Windows Do not disturb is on, so Oh!Key shows its own box.\n"
-                                     "Popups: right-click the Oh!Key icon > Options > Popups not showing?")))
-        return
-    try:
-        if not S.icon:
-            return
-        if NOTE["timer"]:
-            NOTE["timer"].cancel()
-        S.icon.remove_notification()          # a new message replaces the old one at once
-        S.icon.notify(text, title or APP)
-        if secs > 0:                              # 0 = leave it to Windows (never removed early)
-            t = threading.Timer(secs, lambda: S.icon and S.icon.remove_notification())
-            t.daemon = True
-            NOTE["timer"] = t
-            t.start()
-    except Exception:
-        traceback.print_exc()                 # tray message failed: keep the reason in logs/error.txt
-
-
-def hint(key, text, secs=5):
-    """a tip shown once ever per key (remembered in OhKey.ini as HintsShown)"""
-    shown = {x for x in ini_get("HintsShown", "").split(",") if x}
-    if key in shown:
-        return
-    shown.add(key)
-    ini_set("HintsShown", ",".join(sorted(shown)))
-    tray_msg(text, secs)
-
-
+# ---------------- tray actions that need the hook logic (the rest: ohkey_tray.py) ----------------
 def set_mode(m):
     S.mode, S.buf = m, ""
     if m != "Off":
@@ -795,79 +728,6 @@ def set_mode(m):
     refresh_tray()
     tray_msg(tr("Paused\nPress {key} again to resume (or right-click the icon > Pause)", key=pause_text()) if m == "Off"
              else tr("Mode: {mode}", mode=tr(m)), 2.5)
-
-
-def set_log(n):
-    S.log_level = n
-    ini_set("LogLevel", n)
-    refresh_tray()
-
-
-PYW = _sys.executable.replace("python.exe", "pythonw.exe")
-SCRIPT = _sys.executable if FROZEN else os.path.abspath(__file__)
-LAUNCH = [_sys.executable] if FROZEN else [PYW, SCRIPT]        # how to start this same copy again
-
-
-def make_startup_link():
-    autostart_enable(LAUNCH, BASE)
-
-
-POPUP_HELP = """Fix popups not showing?
-
-Usual cause: Windows "Do not disturb" is on
-(the bell next to the clock shows a "z").
-
-To fix it in Windows settings:
-1. turn Do not disturb off
-2. Turn on do not disturb automatically > untick everything
-
-Other choices (right-click the icon > Settings > Popups):
-•  Oh!Key box - Do not disturb can't hide it
-•  No sound: Windows settings > Notifications > Oh!Key > sound off
-•  No popups at all: untick "Show a popup for each fix"
-
-Open Windows notification settings now?"""
-
-
-def popup_help(icon, _):
-    """own thread: a message box on the tray icon's thread blocks the tray (and can freeze the box)"""
-    def run():
-        try:
-            if msgbox(tr(POPUP_HELP), 0x24 | 0x40000) == 6:   # Yes/No, always on top; changes no Oh!Key setting
-                open_notification_settings()
-        except Exception:
-            traceback.print_exc()
-    threading.Thread(target=run, daemon=True).start()
-
-
-def open_notification_settings():
-    try:
-        os.startfile("ms-settings:notifications")
-    except Exception:
-        traceback.print_exc()
-
-
-def toggle_show_fixes(icon, _):
-    S.show_fixes = not S.show_fixes
-    ini_set("ShowFixes", "1" if S.show_fixes else "0")
-    tray_msg(tr("Fix popups on") if S.show_fixes else tr("Fix popups off\nTurn on again: right-click > Options"), 2.5)
-    icon.update_menu()
-
-
-def toggle_block_caps(icon, _):
-    S.block_caps = not S.block_caps
-    ini_set("BlockCapsLock", "1" if S.block_caps else "0")
-    tray_msg(tr("Caps Lock disabled\nNeed capitals? Alt+CapsLock") if S.block_caps else tr("Caps Lock works normally"), 2.5)
-    icon.update_menu()
-
-
-def toggle_autostart(icon, _):
-    if autostart_on():
-        autostart_disable()
-    else:
-        make_startup_link()
-    ini_set("AutoStartSet", "1")                # you chose yourself: never turn it back on by itself
-    icon.update_menu()
 
 
 def autostart_default():
@@ -898,330 +758,8 @@ def autostart_default():
         traceback.print_exc()
 
 
-def delete_log(icon, _):
-    for p in (LOG_FILE, LOG_FILE + ".old"):
-        try:
-            os.remove(p)
-        except OSError:
-            pass
-    tray_msg(tr("Log deleted."))
 
-
-SETTINGS_OPENED = {"t": 0.0}
-
-
-def app_ico():
-    """OhKey.ico next to the program (made from ohkey_icon.py); "" if it can't be written"""
-    ico = os.path.join(BASE, "OhKey.ico")
-    try:
-        src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ohkey_icon.py")
-        if not os.path.exists(ico) or (os.path.exists(src) and os.path.getmtime(ico) < os.path.getmtime(src)):
-            import ohkey_icon                        # (re)make it when missing or the drawing changed
-            ohkey_icon.save_ico(ico)
-    except Exception:
-        traceback.print_exc()
-        return ico if os.path.exists(ico) else ""
-    return ico
-
-
-def window_icon(tk_root):
-    """every Tk window gets the Oh!Key icon instead of Tk's feather"""
-    try:
-        ico = app_ico()
-        if ico and IS_WIN:
-            tk_root.iconbitmap(default=ico)
-    except Exception:
-        traceback.print_exc()
-
-
-def open_settings(icon=None, _=None):
-    """the Settings window runs as its own process, so it can never freeze the tray or the keyboard hook.
-    Only one at a time: a double-click (or a second click) brings the open window to the front."""
-    if time.time() - SETTINGS_OPENED["t"] < 2.0:
-        return                                       # the second click of a double-click
-    SETTINGS_OPENED["t"] = time.time()
-    if not focus_window(f"{APP} - " + tr("Settings")):
-        spawn(LAUNCH + ["--settings"], BASE)
-
-
-def about(icon, _):
-    tray_msg(tr("Folder: {path}", path=BASE) + f"\n{tr('Mode')}: {tr(S.mode)}   Log: {S.log_level}   ({'exe' if FROZEN else 'Python ' + _sys.version.split()[0]})", 6)
-
-
-# ---------------- update (GitHub Releases or a folder) - no manual close needed ----------------
-UPDATE = {"busy": False}
-PREV_DIR = os.path.join(BASE, "previous")      # copy of the version before the last update (for "Go back")
-
-
-def vtuple(v):
-    return tuple(int(x) for x in re.findall(r"\d+", v))
-
-
-def vstr(t):
-    return ".".join(map(str, t))
-
-
-def pick_update_folder():
-    """ask with the folder dialog; saved to OhKey.ini as UpdateFolder"""
-    d = choose_folder("Folder where new OhKey-Changer_vX.Y.zip files are kept", S.update_dir or os.path.dirname(BASE))
-    if not d:
-        return False
-    S.update_dir = os.path.normpath(d)
-    ini_set("UpdateFolder", S.update_dir)
-    S.update_src = "folder"
-    ini_set("UpdateSource", "folder")
-    return True
-
-
-def change_update_folder(icon, _):
-    def job():                                   # off the tray thread, so the menu never freezes
-        if pick_update_folder():
-            up = find_update()
-            icon.update_menu()
-            tray_msg(tr("Updates now come from folder:\n{path}", path=S.update_dir) + "\n"
-                     + (tr("Found v{v} - Update > Update to v{v}", v=vstr(up[0])) if up else tr("No newer zip than v{v} there", v=VERSION)))
-    threading.Thread(target=job, daemon=True).start()
-
-
-def use_github(icon, _):
-    if not S.update_repo:
-        tray_msg(tr("Set UpdateRepo=owner/repo in OhKey.ini first"))
-        return
-    S.update_src = "github"
-    ini_set("UpdateSource", "github")
-    threading.Thread(target=lambda: (find_update(), icon.update_menu()), daemon=True).start()
-
-
-def http_get(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": f"OhKey/{VERSION}", "Accept": "application/vnd.github+json"})
-    return urllib.request.urlopen(req, timeout=timeout)
-
-
-def zip_kind_ok(name):
-    """an update file of the right kind (regex match, group 1 = version), else None:
-    OhKey.exe takes OhKey-Setup-vX.Y.exe (the installer - the standard way) or OhKey-Changer_vX.Y-exe.zip;
-    the Python version takes OhKey-Changer_vX.Y.zip (has OhKey.pyw)."""
-    name = name or ""
-    if FROZEN and IS_WIN:      # one OhKey-Setup for all PCs; a portable zip only for this PC's bitness
-        arch = "x64" if __import__("struct").calcsize("P") == 8 else "x86"
-        return re.fullmatch(r"OhKey-Setup-v(\d+(?:\.\d+)*)\.exe", name, re.I) or \
-            re.fullmatch(r"OhKey(?:-Changer)?_v(\d+(?:\.\d+)*)-exe(?:-%s)?\.zip" % arch, name, re.I)
-    if FROZEN:                 # Oh!Key.app: update by downloading the new .dmg (no self-update yet)
-        return None
-    return re.fullmatch(r"OhKey(?:-Changer)?_v(\d+(?:\.\d+)*)\.zip", name, re.I)
-
-
-def find_update():
-    """newest version newer than this one -> (version tuple, zip path or URL); None if up to date"""
-    best = None
-    try:
-        if S.update_src == "github" and S.update_repo:
-            with http_get(f"https://api.github.com/repos/{S.update_repo}/releases/latest") as r:
-                rel = json.load(r)
-            ver = vtuple(rel.get("tag_name", "0"))
-            assets = [a for a in rel.get("assets", []) if zip_kind_ok(a.get("name", ""))]
-            asset = next((a for a in assets if a["name"].lower().endswith(".exe")), None) or (assets[0] if assets else None)
-            if asset and ver > vtuple(VERSION):
-                best = (ver, asset["browser_download_url"])
-        elif S.update_dir:
-            for f in os.listdir(S.update_dir):
-                m = zip_kind_ok(f)
-                if m and vtuple(m.group(1)) > vtuple(VERSION) and (not best or vtuple(m.group(1)) > best[0]
-                                                                    or (vtuple(m.group(1)) == best[0] and f.lower().endswith(".exe"))):
-                    best = (vtuple(m.group(1)), os.path.join(S.update_dir, f))
-    except Exception as e:
-        _sys.stderr.write(f"{datetime.now():%H:%M:%S} update check failed: {type(e).__name__}: {e}\n")
-        return S.update            # keep last known result when offline
-    S.update = best
-    return best
-
-
-def update_label(_):
-    if UPDATE["busy"]:
-        return "Updating..."
-    return tr("Update to v{v} (restarts by itself)", v=vstr(S.update[0])) if S.update else tr("Check for updates")
-
-
-def source_label(_):
-    if S.update_src == "github" and S.update_repo:
-        return tr("Source: GitHub {repo}", repo=S.update_repo)
-    return tr("Source: folder {path}", path=S.update_dir or tr("(not set)"))
-
-
-def _write(dest, data_src):
-    """write a file; if it is in use (the running OhKey.exe) rename it to .old first - Windows allows that"""
-    try:
-        with open(dest, "wb") as out:
-            shutil.copyfileobj(data_src, out)
-    except PermissionError:
-        old = dest + ".old"
-        if os.path.exists(old):
-            os.remove(old)
-        os.replace(dest, old)
-        with open(dest, "wb") as out:
-            shutil.copyfileobj(data_src, out)
-
-
-def apply_zip(path):
-    """copy the program files from the zip into our folder; keep a copy of what was there in previous/"""
-    with zipfile.ZipFile(path) as z:
-        names = [n for n in z.namelist() if not n.endswith("/")]
-        if not any(n.lower().endswith("ohkey.exe" if FROZEN and IS_WIN else ("ohkey.pyw", "ohkey.exe")) for n in names):
-            raise ValueError("zip has no OhKey.exe" if FROZEN else "zip has no OhKey.pyw / OhKey.exe")
-        shutil.rmtree(PREV_DIR, ignore_errors=True)
-        for name in names:
-            rel = name.split("/", 1)[1] if "/" in name else name      # strip the "OhKey/" folder
-            dest = os.path.normpath(os.path.join(BASE, rel))
-            if not os.path.normcase(dest).startswith(os.path.normcase(BASE) + os.sep):
-                continue                                              # never write outside our folder
-            if os.path.exists(dest):                                  # backup for "Go back"
-                bk = os.path.join(PREV_DIR, rel)
-                os.makedirs(os.path.dirname(bk), exist_ok=True)
-                shutil.copy2(dest, bk)
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            with z.open(name) as src:
-                _write(dest, src)
-
-
-def _update_job(icon):
-    UPDATE["busy"] = True
-    icon.update_menu()
-    try:
-        if S.update_src != "github" and not S.update_dir:
-            tray_msg(tr("Choose the folder that has the OhKey-Changer_vX.Y.zip files"))
-            if not pick_update_folder():
-                return
-        up = find_update()
-        if not up:
-            tray_msg(tr("Up to date (v{v}).", v=VERSION) + f"\n{source_label(None)}")
-            return
-        src = up[1]
-        if IS_MAC and FROZEN:                     # an .app cannot replace itself here: open the download page
-            webbrowser.open(f"https://github.com/{S.update_repo}/releases/latest")
-            tray_msg(tr("v{v} is out - download OhKey-mac.zip and replace Oh!Key in Applications", v=vstr(up[0])))
-            return
-        setup = src.lower().split("?")[0].endswith(".exe")
-        if src.startswith("http"):
-            tray_msg(tr("Downloading v{v}...", v=vstr(up[0])))
-            tmp = os.path.join(tempfile.gettempdir(), (f"OhKey-Setup-v{vstr(up[0])}.exe" if setup else f"OhKey-Changer_v{vstr(up[0])}.zip"))
-            with http_get(src, timeout=120) as r, open(tmp, "wb") as f:
-                shutil.copyfileobj(r, f)
-            src = tmp
-        if setup:                                # the standard way: the installer updates us and starts us again
-            _sys.stderr.write(f"updating to v{vstr(up[0])} with {src}\n")
-            subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & "{src}" /SILENT /SUPPRESSMSGBOXES /NORESTART', env=clean_env(),
-                             shell=True, cwd=os.path.dirname(src), creationflags=0x08000000 | 0x00000008)
-            release_instance()
-            stop_listener()
-            icon.stop()
-            return
-        apply_zip(src)
-        _sys.stderr.write(f"updated to v{vstr(up[0])} from {up[1]} -> restarting\n")
-        restart(icon)
-    except Exception as e:
-        traceback.print_exc()
-        tray_msg(tr("Update failed: {err}\nSee logs\\error.txt", err=type(e).__name__))
-    finally:
-        UPDATE["busy"] = False
-        try:
-            icon.update_menu()
-        except Exception:
-            pass
-
-
-def do_update(icon, _):
-    if not UPDATE["busy"]:
-        threading.Thread(target=_update_job, args=(icon,), daemon=True).start()
-
-
-def go_back(icon, _):
-    """restore the files saved before the last update, then restart"""
-    if not os.path.isdir(PREV_DIR):
-        tray_msg(tr("No previous version saved"))
-        return
-    try:
-        for root, _d, files in os.walk(PREV_DIR):
-            for f in files:
-                srcp = os.path.join(root, f)
-                dest = os.path.join(BASE, os.path.relpath(srcp, PREV_DIR))
-                with open(srcp, "rb") as src:
-                    _write(dest, src)
-        shutil.rmtree(PREV_DIR, ignore_errors=True)
-    except Exception as e:
-        traceback.print_exc()
-        tray_msg(tr("Go back failed: {err}", err=type(e).__name__))
-        return
-    restart(icon)
-
-
-def whats_new(v):
-    """first change lines of version v from README.txt (short, for the notification)"""
-    try:
-        with open(os.path.join(BASE, "README.txt"), encoding="utf-8") as f:
-            lines = f.read().splitlines()
-        i = next(n for n, l in enumerate(lines) if l.startswith(f"v{v} ("))
-        out = []
-        for l in lines[i + 1:]:
-            if not l.strip() or re.match(r"v\d", l):
-                break
-            if l.lstrip().startswith("- "):
-                t = l.strip()[2:]
-                out.append("- " + (t if len(t) <= 80 else t[:77].rstrip() + "..."))
-        return "\n".join(out[:2])
-    except Exception:
-        return ""
-
-
-def version_changed_msg():
-    """after any update (in-app, or a new zip extracted over the old one) say so once; True if shown"""
-    last = ini_get("LastVersion", "")
-    if last == VERSION:
-        return False
-    ini_set("LastVersion", VERSION)
-    if not last:                                      # first run, or updated from a version before v3.11
-        if "--restarted" in _sys.argv:
-            tray_msg(tr("Updated to v{v}", v=VERSION) + "\n" + whats_new(VERSION), 8)
-            return True
-        return False
-    if vtuple(VERSION) > vtuple(last):
-        msg = f"Updated: v{last} -> v{VERSION}"
-        new = whats_new(VERSION)
-        tray_msg(msg + ("\n" + new if new else "") + "\nFull list: README.txt", 8)
-    else:
-        tray_msg(tr("Went back: v{old} -> v{new}", old=last, new=VERSION), 4)
-    return True
-
-
-def restart(icon):
-    release_instance()                             # let the new copy start
-    spawn(LAUNCH + ["--restarted"], BASE)
-    stop_listener()
-    icon.stop()
-
-
-def update_watch():
-    """check at start and every 6 hours; once per new version ask "Update now?" (Yes = update right away)"""
-    told = None
-    for _ in range(60):                                  # the tray icon is needed to run the update
-        if S.icon:
-            break
-        time.sleep(1)
-    while True:
-        up = find_update()
-        if up and up[0] != told:
-            told = up[0]
-            if S.icon:
-                S.icon.update_menu()
-            if ini_get("UpdateAsked", "") != vstr(up[0]) and not UPDATE["busy"]:
-                ini_set("UpdateAsked", vstr(up[0]))        # ask once per version; the tray menu keeps offering it
-                if msgbox(tr("Oh!Key v{v} is out (you have v{cur}).", v=vstr(up[0]), cur=VERSION) + "\n\n"
-                          + tr("Update now? It takes about half a minute and Oh!Key starts again by itself."),
-                          0x24 | 0x40000) == 6:            # Yes/No, always on top
-                    do_update(S.icon, None)
-                    continue
-            tray_msg(tr("New version v{v} available\nTray menu > Update", v=vstr(up[0])))
-        time.sleep(6 * 3600)
-
+# update: ohkey_update.py
 
 # ---------------- report a wrong fix ----------------
 def report_wrong_fix(icon, _):
@@ -1358,16 +896,6 @@ def main():
     _sys.stderr.write(f"started OK v{VERSION} ({'exe' if FROZEN else 'pyw'})\n")
     if IS_WIN:                                       # notifications and windows say "Oh!Key", not "Python"
         set_app_id(app_ico())
-    if IS_WIN and other_running("ThaiFix_single_instance"):    # old ThaiFix still running: both would fix the same keys
-        if "--autostart" in _sys.argv or msgbox(tr("ThaiFix (the old name of Oh!Key) is still running.\nClose it now? (Recommended - two copies would fight.)"), 0x24) == 6:
-            kill_old_thaifix()
-    if IS_WIN and os.path.exists(OLD_STARTUP_LNK):             # ThaiFix started with Windows -> Oh!Key does now instead
-        try:
-            os.remove(OLD_STARTUP_LNK)
-            make_startup_link()
-            ini_set("AutoStartSet", "1")
-        except Exception:
-            traceback.print_exc()
     for f in os.listdir(BASE):                       # leftovers from an update of the running exe
         if f.lower().endswith(".old"):
             try:
@@ -1435,9 +963,7 @@ def main():
 
     def setup(icon):
         icon.visible = True
-        if MIGRATED_FROM:
-            tray_msg(tr("ThaiFix is now Oh!Key\nYour settings and word lists were moved over."), 5)
-        elif version_changed_msg():
+        if version_changed_msg():
             pass
         elif "--restarted" in _sys.argv:
             tray_msg(tr("Restarted - v{v}", v=VERSION), 3)

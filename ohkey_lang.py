@@ -22,7 +22,10 @@ def set_language(code, base=None):
                 with open(os.path.join(b, "lang", code + ".json"), encoding="utf-8") as f:
                     table = json.load(f)
                 break
-            except (OSError, ValueError):
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError) as e:       # broken translation file: English is used instead
+                sys.stderr.write(f"lang/{code}.json: {e}\n")
                 continue
     _STATE["code"], _STATE["table"] = code, table
 

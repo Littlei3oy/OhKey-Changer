@@ -16,7 +16,7 @@ for e in ex: setattr(w, e, lambda *a, **k: None)
 w.EXPORTS = ex
 w.IS_WIN, w.IS_MAC, w.OPT = True, False, {}
 w.MODIFIERS = {0x10,0x11,0x12,0x14,0xA0,0xA1,0xA2,0xA3,0xA4,0xA5}
-w.AUTOSTART_LABEL = w.TRAY_WHERE = w.MENU_LNK = w.OLD_STARTUP_LNK = ""
+w.AUTOSTART_LABEL = w.TRAY_WHERE = w.MENU_LNK = ""
 OUT = []
 w.down = lambda vk: False
 w.fg_is_thai = lambda: state["thai"]

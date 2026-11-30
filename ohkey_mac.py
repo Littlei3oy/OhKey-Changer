@@ -167,6 +167,7 @@ def password_field():
     try:
         return bool(_carbon.IsSecureEventInputEnabled())
     except Exception:
+        traceback.print_exc()
         return False
 
 
@@ -317,8 +318,6 @@ def other_running(name):
     return not fd
 
 
-def kill_old_thaifix():
-    pass                                     # ThaiFix never ran on macOS
 
 
 # ---------------- dialogs, files, login item ----------------
@@ -360,7 +359,6 @@ def open_path(p):
 
 AGENT = os.path.expanduser("~/Library/LaunchAgents/com.ohkey.changer.plist")
 MENU_LNK = ""                                # no Start Menu on macOS
-OLD_STARTUP_LNK = ""
 
 
 def make_shortcut(lnk, target, args, workdir):
@@ -441,6 +439,6 @@ def focus_window(title):
 EXPORTS = ["monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "hook_check", "clean_env", "stop_listener",
-           "single_instance", "release_instance", "other_running", "kill_old_thaifix", "msgbox", "choose_folder",
+           "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",
            "open_path", "autostart_on", "autostart_enable", "autostart_disable", "make_shortcut", "MENU_LNK",
-           "OLD_STARTUP_LNK", "spawn", "delete_folder_after_exit"]
+           "spawn", "delete_folder_after_exit"]

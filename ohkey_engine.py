@@ -1,6 +1,7 @@
 """Oh!Key engine: Kedmanee <-> US key map, Thai spelling rules, word-frequency and the decision
 whether a word was typed in the wrong layout. Rules are in PRINCIPLES.md; tests/eval.py checks them."""
 import re
+import sys
 from bisect import bisect_left
 from ohkey_core import S, BASE, os
 
@@ -10,7 +11,8 @@ def _list(name):
     try:
         with open(os.path.join(BASE, "dict", name), encoding="utf-8") as f:
             return {l.strip() for l in f if l.strip() and not l.startswith("#")}
-    except OSError:
+    except OSError as e:                      # a missing dictionary makes fixes worse: say so in error.txt
+        sys.stderr.write(f"word list dict/{name} not loaded: {e}\n")
         return set()
 
 # ---------------- key map: US QWERTY <-> Thai Kedmanee ----------------
@@ -183,7 +185,7 @@ THAI_KEYS = set(";,./'[]-=\\0123456789:<>{}|")   # keys that type Thai letters b
 
 
 def split_point(w, at_space=False):
-    """Two languages with no space between them (thaifix,yof^ = thaifix + มันดู): return k so that
+    """Two languages with no space between them (hello,yof^ = hello + มันดู): return k so that
     w[:k] stays as typed and only w[k:] is fixed; 0 = no split. Strict, because a wrong split breaks a word."""
     check = decide if at_space else live_check
     if has_thai(w):                                   # Thai first, then English typed on the Thai layout
@@ -313,8 +315,8 @@ def _freq(code):
                     if "\t" in line and not line.startswith("#"):
                         a, b = line.rstrip("\n").split("\t", 1)
                         t[a] = float(b)
-        except OSError:
-            pass
+        except OSError as e:
+            sys.stderr.write(f"word frequency dict/{code}_freq.txt not loaded: {e}\n")
         FREQ_TABLE[code] = t
     return FREQ_TABLE[code]
 
