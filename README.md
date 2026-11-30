@@ -77,6 +77,10 @@ Interface texts are in `lang/<code>.json` (`"English": "your language"`). Copy o
 right-hand side, add the code to `LANGUAGES` in `ohkey_lang.py`, and open a pull request.
 A missing line falls back to English.
 
+## Code signing
+
+See [CODE_SIGNING.md](CODE_SIGNING.md) - which files are signed, by whom, and what Oh!Key sends over the network.
+
 ## ภาษาไทย
 
 Oh!Key แก้คำที่พิมพ์ผิดแป้น ไทย ↔ อังกฤษ ให้เองตอนพิมพ์ แล้วสลับแป้นให้ถูกภาษา

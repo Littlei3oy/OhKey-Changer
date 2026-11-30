@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "exe": both OhKey.exe builds, before they go into the zips and the Setup.
+     Copy this into SignPath (project OhKey-Changer > Artifact configurations > slug "exe"). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="x64/OhKey.exe">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="x86/OhKey.exe">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

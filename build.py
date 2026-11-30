@@ -2,7 +2,8 @@
   python build.py              Windows: dist/<arch>/OhKey.exe, the portable zip for that arch, the source zip,
                                and OhKey-Setup-vX.Y.exe (Inno Setup 6) with every arch built so far in dist/
                                macOS:   dist/OhKey-vX.Y-mac.dmg (Oh!Key.app inside)
-  python build.py --setup-only Windows: only OhKey-Setup + source zip, from dist/x64 and/or dist/x86 (CI)
+  python build.py --setup-only Windows: only OhKey-Setup + source zip + portable zips, from dist/x64 and/or dist/x86
+                               (CI: runs after OhKey.exe is signed, so the zips and the Setup hold the signed exe)
 One OhKey-Setup for all Windows PCs: it installs the 64-bit OhKey.exe on 64-bit Windows, the 32-bit one on 32-bit.
 Needs: pip install pyinstaller pystray pillow   (+ Inno Setup 6 for the installer)"""
 import os
@@ -53,13 +54,17 @@ def pyinstaller():
     subprocess.check_call([sys.executable, "-m", "PyInstaller"] + args + ["OhKey.pyw"])
 
 
+def portable_zip(arch):
+    step(f"portable zip ({arch})")
+    with zipfile.ZipFile(f"dist/OhKey-Changer_v{V}-exe-{arch}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(f"dist/{arch}/OhKey.exe", "OhKey/OhKey.exe")
+        z.write("README.txt", "OhKey/README.txt")
+
+
 def windows_files():
     os.makedirs(f"dist/{ARCH}", exist_ok=True)
     shutil.move("dist/OhKey.exe", f"dist/{ARCH}/OhKey.exe")
-    step("portable zip")
-    with zipfile.ZipFile(f"dist/OhKey-Changer_v{V}-exe-{ARCH}.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(f"dist/{ARCH}/OhKey.exe", "OhKey/OhKey.exe")
-        z.write("README.txt", "OhKey/README.txt")
+    portable_zip(ARCH)
 
 
 def source_zip():
@@ -111,6 +116,10 @@ def main():
         if "--setup-only" not in sys.argv:
             pyinstaller()
             windows_files()
+        else:
+            for arch in ("x64", "x86"):
+                if os.path.exists(f"dist/{arch}/OhKey.exe"):
+                    portable_zip(arch)
         source_zip()
         setup()
     if "--copy-to-parent" in sys.argv:            # local build inside the update folder: put the updates there

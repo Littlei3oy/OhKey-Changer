@@ -5,6 +5,8 @@
 #   OhKey-vX.Y-mac.dmg            macOS (beta)
 #   OhKey-Changer_vX.Y-exe-x64.zip / -x86.zip   portable OhKey.exe, no install
 #   OhKey-Changer_vX.Y.zip        Python files (runs anywhere Python runs; for developers)
+# Code signing (CODE_SIGNING.md): switched on by the repo variable SIGNPATH_ORGANIZATION_ID and the
+# secret SIGNPATH_API_TOKEN. Without them the release is built unsigned, exactly as before.
 name: Release
 
 on:
@@ -43,9 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: win-${{ matrix.arch }}
-          path: |
-            dist/${{ matrix.arch }}/OhKey.exe
-            dist/OhKey-Changer_v*-exe-${{ matrix.arch }}.zip
+          path: dist/${{ matrix.arch }}/OhKey.exe
 
   mac:
     runs-on: macos-latest
@@ -73,11 +73,54 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: One installer for all Windows PCs + source zip
+      # 1. sign OhKey.exe (both archs), before it goes into the zips and the Setup
+      - name: Hand OhKey.exe to code signing
+        id: unsigned-exe
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: |
+            dist/x64/OhKey.exe
+            dist/x86/OhKey.exe
+      - name: Sign OhKey.exe
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: OhKey-Changer
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: exe
+          github-artifact-id: ${{ steps.unsigned-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist
+      # 2. portable zips, source zip and one Setup for all Windows PCs
+      - name: One installer for all Windows PCs + zips
         run: |
           python -m pip install pillow
           choco install innosetup --no-progress -y
           python build.py --setup-only
+      # 3. sign the Setup itself
+      - name: Hand the Setup to code signing
+        id: unsigned-setup
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-setup
+          path: dist/OhKey-Setup-v*.exe
+      - name: Sign the Setup
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: OhKey-Changer
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
