@@ -16,6 +16,13 @@ own and fix it afterwards - that is how the same bugs keep coming back.
 - It also manages small keyboard chores: Caps Lock, turning keys off / remapping them.
 - Free for everyone. No ads, no account, no telemetry, nothing typed ever leaves the computer.
   The app never mentions money or donations (that lives on the GitHub page only).
+- **Made for ordinary people, not programmers.** Users have no Python, no command line, no
+  developer tools and should never need them. Install = run the Setup. Update = one "Yes" when
+  Oh!Key asks. Every message says what to do in plain words, every error has a way out that needs
+  no technical step, and nothing ever asks the user to edit a file, run a command or read a log.
+  If a feature needs that, it is not finished.
+- Updating must never leave a user without a working Oh!Key. Every release is tested by CI the
+  way Update runs it (Setup started from the running app) before it is published.
 
 ## 2. Which mistake is worse (the order of priorities)
 
