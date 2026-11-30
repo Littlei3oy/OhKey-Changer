@@ -17,7 +17,6 @@ If it does not open, see logs\error.txt
 
 Before extracting: right-click the zip > Properties > tick Unblock > OK
 (stops Smart App Control blocking the files)
-Close any other layout-switching tool first - two of them would fight over the same keys.
 
 macOS (experimental): download OhKey-Changer_vX.Y-mac.zip, unzip, drag Oh!Key to Applications,
         right-click > Open the first time (Gatekeeper), then allow Accessibility + Input Monitoring.
