@@ -41,7 +41,7 @@ jobs:
       - name: Quality gate (PRINCIPLES.md)
         run: python tests/eval.py
       - name: Keyboard hook starts and the watchdog runs (real Windows)
-        run: python -c "import time, ohkey_win as w; w.start_listener(lambda *a, **k: False, lambda: None); time.sleep(2); assert w.H['kb'], 'no keyboard hook'; print('hook_check:', repr(w.hook_check())); w.stop_listener()"
+        run: python tests/hook_smoke.py
       - run: python -m pip install pyinstaller pystray pillow
       - run: python build.py
       - uses: actions/upload-artifact@v4
