@@ -1,0 +1,33 @@
+name: Wrong fix / not fixed
+description: Oh!Key changed a word it should not, or did not fix a word it should
+labels: ["wrong-fix"]
+body:
+  - type: input
+    id: typed
+    attributes:
+      label: What you typed (the keys)
+      placeholder: "pdmo"
+    validations: {required: true}
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Keyboard layout while typing
+      options: ["English (US)", "Thai (Kedmanee)", "Not sure"]
+    validations: {required: true}
+  - type: input
+    id: got
+    attributes:
+      label: What Oh!Key made of it
+      placeholder: "ยกทน"
+    validations: {required: true}
+  - type: input
+    id: want
+    attributes:
+      label: What you wanted
+      placeholder: "pdmo"
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Oh!Key version and app you typed in
+      placeholder: "v3.52, Outlook"
