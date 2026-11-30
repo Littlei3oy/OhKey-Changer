@@ -104,6 +104,20 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
 - Updates download the new Setup and run it silently; settings and word lists stay.
 - Every release is built by GitHub Actions from a version tag - never by hand.
 
+### Never break the update path (people already have Oh!Key installed)
+Refactor anything else freely. These must stay the same, because every copy already out there
+depends on them. Changing one needs the owner first (rule 0) **and** a bridge version that knows
+both the old and the new way, released before the change.
+
+| Keep | Why |
+|---|---|
+| Release file names `OhKey-Setup-vX.Y.exe`, `OhKey-Changer_vX.Y.zip`, `OhKey-Changer_vX.Y-exe-x64.zip` / `-x86.zip` | old copies look for these names (`zip_kind_ok` in `OhKey.pyw`) |
+| Repo `Littlei3oy/OhKey-Changer`, releases marked Latest, tag `vX.Y` | old copies ask `releases/latest` of this repo |
+| Version numbers only go up | a lower number never updates |
+| Install folder `%LOCALAPPDATA%\Programs\OhKey`, and `OhKey.ini`, `ignore_words.txt`, `instant_words.txt`, `logs\` next to OhKey.exe | settings and learned words must survive |
+| Setup still runs with `/SILENT /SUPPRESSMSGBOXES /NORESTART` and starts Oh!Key again at the end | that is how the update finishes |
+| Builds come only from GitHub Actions | code signing (when added) signs only what CI builds |
+
 
 ## Code map (v3.49)
 | File | Does | May use |
