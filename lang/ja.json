@@ -207,5 +207,7 @@
  "Contact": "お問い合わせ",
  "Report a problem, ask a question or suggest an idea:": "問題の報告・質問・アイデアの提案：",
  "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key の GitHub ページと Discord へのリンクがここに表示されます。",
- "Windows notification": "Windows の通知"
+ "Windows notification": "Windows の通知",
+ "Oh!Key v{v} is out (you have v{cur}).": "Oh!Key v{v} が出ました（今は v{cur}）。",
+ "Update now? It takes about half a minute and Oh!Key starts again by itself.": "今すぐ更新しますか？30秒ほどで終わり、Oh!Key は自動で再起動します。"
 }

@@ -105,6 +105,7 @@ v3.54 (1 Dec 2026)
     did not start again. The new OhKey.exe inherited settings of the old one that point to its temp
     folder, already deleted. Oh!Key and the Setup now start programs without them.
     If you saw that error: start Oh!Key from the Start menu once; v3.53 is installed and works.
+  - A new version now asks "Update now?" (Yes / No) once. No = later from the tray menu > Update.
 
 v3.53 (1 Dec 2026)
   - Watchdog: Windows can silently remove the keyboard hook (then Oh!Key stops fixing with no sign).

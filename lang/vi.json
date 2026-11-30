@@ -207,5 +207,7 @@
  "Contact": "Liên hệ",
  "Report a problem, ask a question or suggest an idea:": "Báo lỗi, đặt câu hỏi hoặc góp ý:",
  "Links to the Oh!Key GitHub page and Discord will be here.": "Liên kết tới trang GitHub và Discord của Oh!Key sẽ hiển thị ở đây.",
- "Windows notification": "Thông báo Windows"
+ "Windows notification": "Thông báo Windows",
+ "Oh!Key v{v} is out (you have v{cur}).": "Đã có Oh!Key v{v} (bạn đang dùng v{cur}).",
+ "Update now? It takes about half a minute and Oh!Key starts again by itself.": "Cập nhật ngay? Mất khoảng nửa phút, Oh!Key sẽ tự khởi động lại."
 }

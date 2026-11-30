@@ -207,5 +207,7 @@
  "Contact": "联系",
  "Report a problem, ask a question or suggest an idea:": "报告问题、提问或提出建议：",
  "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key 的 GitHub 页面和 Discord 链接将显示在这里。",
- "Windows notification": "Windows 通知"
+ "Windows notification": "Windows 通知",
+ "Oh!Key v{v} is out (you have v{cur}).": "Oh!Key v{v} 已发布（你用的是 v{cur}）。",
+ "Update now? It takes about half a minute and Oh!Key starts again by itself.": "现在更新吗？大约需要半分钟，Oh!Key 会自动重新启动。"
 }

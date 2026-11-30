@@ -207,5 +207,7 @@
  "Contact": "ติดต่อ",
  "Report a problem, ask a question or suggest an idea:": "แจ้งปัญหา ถามคำถาม หรือเสนอไอเดีย:",
  "Links to the Oh!Key GitHub page and Discord will be here.": "ลิงก์หน้า GitHub และ Discord ของ Oh!Key จะอยู่ตรงนี้",
- "Windows notification": "แจ้งเตือนของ Windows"
+ "Windows notification": "แจ้งเตือนของ Windows",
+ "Oh!Key v{v} is out (you have v{cur}).": "Oh!Key v{v} ออกแล้ว (เครื่องนี้ใช้ v{cur})",
+ "Update now? It takes about half a minute and Oh!Key starts again by itself.": "อัปเดตเลยไหม ใช้เวลาประมาณครึ่งนาที แล้ว Oh!Key จะเปิดขึ้นมาเอง"
 }
