@@ -1,0 +1,9 @@
+Word lists used by Oh!Key
+
+th_words.txt - Thai word list "words_th.txt" from PyThaiNLP (https://github.com/PyThaiNLP/pythainlp)
+               License: CC0 1.0 (public domain)
+en_words.txt - 40,000 most frequent English words from wordfreq by Robyn Speer
+               (https://github.com/rspeer/wordfreq), data licensed CC BY-SA 4.0
+               (https://creativecommons.org/licenses/by-sa/4.0/). Filtered to plain a-z words.
+
+These files are replaced on every update. Put your own words in the *.txt lists in Settings > Words.

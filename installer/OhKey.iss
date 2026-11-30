@@ -1,0 +1,81 @@
+; Oh!Key installer (Inno Setup 6). Built by GitHub Actions, or locally:
+;   iscc installer\OhKey.iss /DAppVersion=3.50 /DHaveX64 /DHaveX86
+; One setup for every Windows PC: the 64-bit OhKey.exe on 64-bit Windows, the 32-bit one on 32-bit Windows
+; (people never have to choose). Built with only one of them, it holds just that one.
+; Installs for the current user only (no admin), into %LocalAppData%\Programs\OhKey - the same folder
+; OhKey.exe uses on its own, so settings and word lists stay when you update.
+; Updates: Oh!Key downloads the new OhKey-Setup and runs it with /SILENT; this setup closes the running
+; Oh!Key, installs over it, and starts it again.
+
+#if !Defined(HaveX64) && !Defined(HaveX86)
+  #error Build OhKey.exe first (dist\x64 or dist\x86) - see build.py
+#endif
+#ifndef AppVersion
+  #define AppVersion "0.0"
+#endif
+
+[Setup]
+AppId={{6A1F0E3C-4B8D-4E5A-9F2B-0D7C3E8A1B42}
+AppName=Oh!Key
+AppVersion={#AppVersion}
+AppVerName=Oh!Key {#AppVersion}
+AppPublisher=Oh!Key
+AppPublisherURL=https://github.com/
+DefaultDirName={localappdata}\Programs\OhKey
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+OutputDir=..\dist
+OutputBaseFilename=OhKey-Setup-v{#AppVersion}
+SetupIconFile=..\OhKey.ico
+UninstallDisplayIcon={app}\OhKey.exe
+UninstallDisplayName=Oh!Key
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+#ifdef HaveX64
+ArchitecturesInstallIn64BitMode=x64compatible
+#ifndef HaveX86
+ArchitecturesAllowed=x64compatible
+#endif
+#endif
+; closes a running Oh!Key before files are replaced (same mutex name the app uses)
+AppMutex=Local\OhKey_single_instance
+CloseApplications=yes
+RestartApplications=no
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "startup"; Description: "Start Oh!Key with Windows"; GroupDescription: "Options:"
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Options:"; Flags: unchecked
+
+[Files]
+#ifdef HaveX64
+Source: "..\dist\x64\OhKey.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode
+#endif
+#ifdef HaveX86
+  #ifdef HaveX64
+Source: "..\dist\x86\OhKey.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: not Is64BitInstallMode
+  #else
+Source: "..\dist\x86\OhKey.exe"; DestDir: "{app}"; Flags: ignoreversion
+  #endif
+#endif
+
+[Icons]
+Name: "{userprograms}\Oh!Key"; Filename: "{app}\OhKey.exe"; WorkingDir: "{app}"
+Name: "{userstartup}\Oh!Key"; Filename: "{app}\OhKey.exe"; WorkingDir: "{app}"; Tasks: startup
+Name: "{userdesktop}\Oh!Key"; Filename: "{app}\OhKey.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[Run]
+; also after a silent update (no skipifsilent), so Oh!Key comes back by itself
+Filename: "{app}\OhKey.exe"; Description: "Start Oh!Key"; Flags: nowait postinstall
+
+[UninstallRun]
+Filename: "{cmd}"; Parameters: "/c taskkill /f /im OhKey.exe"; Flags: runhidden; RunOnceId: "StopOhKey"
+
+[UninstallDelete]
+; the app's own files next to OhKey.exe (settings, word lists, logs) - removed with the program
+Type: filesandordirs; Name: "{app}"
+Type: files; Name: "{userstartup}\Oh!Key.lnk"

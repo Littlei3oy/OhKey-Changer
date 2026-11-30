@@ -1,0 +1,18 @@
+# English words that beat a Thai reading even when typed on the Thai layout (one per line).
+# Only for words the frequency tables miss. Loaded by ohkey_engine.py.
+cat
+did
+die
+do
+dvd
+gdp
+if
+it
+lot
+opt
+or
+she
+sit
+so
+vs
+pdmo

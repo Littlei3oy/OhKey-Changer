@@ -1,0 +1,8 @@
+# Shows the "Sponsor" button on the GitHub page of Oh!Key.
+# OFF for now: every line is a comment. To turn it on later, remove the "# " in front of the
+# lines you use and put your own name / link there, then commit this file.
+#
+# github: your-github-name            # GitHub Sponsors
+# ko_fi: your-kofi-name               # https://ko-fi.com/your-kofi-name
+# buy_me_a_coffee: your-name          # https://buymeacoffee.com/your-name
+# custom: ["https://github.com/OWNER/OhKey/blob/main/DONATE.md"]   # PromptPay QR page below

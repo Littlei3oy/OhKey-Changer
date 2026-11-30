@@ -1,0 +1,14 @@
+build/
+dist/
+__pycache__/
+*.spec
+OhKey.ico
+version_build.txt
+OhKey.ini
+english_words.txt
+instant_words.txt
+ignore_words.txt
+words/
+logs/
+previous/
+*.old

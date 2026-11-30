@@ -1,0 +1,159 @@
+"""Oh!Key quality gate - run before every change to the fixing rules (see PRINCIPLES.md, section 5).
+    python tests/eval.py            (from the Oh!Key folder; works on any OS, no keyboard needed)
+Prints every metric and PASS/FAIL against the limits below. A change that fails is not shipped.
+Limits are the results of v3.47; tighten them when a change makes a metric better."""
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.dirname(HERE)
+sys.argv = [sys.argv[0], APP]
+sys.path.insert(0, HERE)
+exec(open(os.path.join(HERE, "sim.py"), encoding="utf-8").read())
+
+# metric -> highest allowed value (percent, weighted by word frequency unless noted)
+LIMITS = {
+    "common EN typed on EN (changed!)": 0.0,     # priority 1: never change correct text
+    "common TH typed on TH (changed!)": 0.08,
+    "common TH typed on EN (not fixed)": 3.06,    # raised on purpose in v3.48 (PRINCIPLES 5)
+    "common EN typed on TH (not fixed)": 0.44,
+    "Thai sentences, no spaces (count)": 0,
+    "fixed cases (count wrong)": 0,
+}
+SH = set('~!@#$%^&*()_+{}|:"<>?QWERTYUIOPASDFGHJKLZXCVBNM')
+
+
+def typeable(w):
+    return all(ok.T2E.get(c, c) in VK and ok.T2E.get(c, c) not in SH for c in w)
+
+
+def keys_of(th):
+    return "".join(ok.T2E.get(c, c) for c in th)
+
+
+def weighted():
+    thf, enf = ok._freq("th"), ok._freq("en")
+    thw = [w for w, _ in sorted(thf.items(), key=lambda x: -x[1])
+           if w in ok.S.th_dict and len(w) > 1 and typeable(w) and not any(x in w for x in ". ")][:4000]
+    enw = [w for w, _ in sorted(enf.items(), key=lambda x: -x[1]) if w.isalpha() and len(w) > 1][:4000]
+    out = {}
+    for name, words, freq, thai, on_th in (
+            ("common EN typed on EN (changed!)", enw, enf, False, False),
+            ("common TH typed on TH (changed!)", thw, thf, True, True),
+            ("common TH typed on EN (not fixed)", thw, thf, True, False),
+            ("common EN typed on TH (not fixed)", enw, enf, False, True)):
+        tot = bad = 0.0
+        worst = []
+        for w in words:
+            r = run((keys_of(w) if thai else w) + " ", on_th).strip()
+            wt = 10 ** (freq[w] - 4)
+            tot += wt
+            if r != w:
+                bad += wt
+                worst.append((wt, w, r))
+        worst.sort(reverse=True)
+        out[name] = (round(100 * bad / tot, 2), worst[:5])
+    return out
+
+
+def sentences():
+    random.seed(7)
+    ws = [w for w in ok.S.th_dict if 1 < len(w) < 7 and typeable(w) and not any(x in w for x in ". ๆ/")]
+    ws.sort()
+    bad = []
+    for _ in range(1500):
+        s = "".join(random.sample(ws, 3))
+        r = run(keys_of(s) + " ", True).strip()
+        if r != s:
+            bad.append((s, r))
+    return len(bad), bad[:5]
+
+
+# (what you type, typed on Thai layout?, expected) - every bug fixed so far stays fixed
+CASES = [
+    ("l;ylfu ", False, "สวัสดี"), ("testsojvpmew, ", False, "testหน่อยทำไม"), ("ok ", True, "ok"),
+    ("avcamera ", False, "avcamera"), ("avcamera ", True, "avcamera"), ("w'test ", False, "ไงtest"),
+    ("cooldown ", True, "cooldown"), ("if ", True, "if"), ("fixed\n", False, "fixed"),
+    ("luc9j]tlu0t[vd=j;'g;]k cooldown ", False, "สีแต่ละสีจะบอกช่วงเวลา cooldown"),
+    ("discord", True, "discord"), ("spacebar", True, "spacebar"), ("gdkt ", False, "เกาะ"),
+    # 2 letters typed on the English layout stay as typed (equations, short names): PRINCIPLES 3.3
+    ("df ", False, "df"), (".md ", True, ".md"), (".txt ", True, ".txt"), (".sh ", True, "ให้"), (".md ", False, ".md"), (".py ", False, ".py"), ("readme.md ", False, "readme.md"), ("notes.txt ", False, "notes.txt"), ("dy ", False, "dy"), ("dx ", False, "dx"), ("cd ", False, "cd"), ("sk ", False, "sk"),
+    ("pdmo ", True, "pdmo"), ("pdmo ", False, "pdmo"), ("pdmo", False, "pdmo"),   # ยกทน = PDMO typed on the Thai layout (owner bug 30 Nov 2026)
+]
+MIXED = ["ไปเปิดexcel", "ส่งemail", "ใช้google", "เปิดyoutube", "ลองcooldown", "เข้าfacebook", "กดlogin",
+         "ลองdownload", "กดupload", "ตั้งpassword", "เล่นgameplay"]
+# keys, Thai layout at start, then Shift+Backspace (undo), then these keys -> want. Bug: undo then Space fixed it again.
+UNDO = [("sdmo", False, " ", "sdmo"), ("sdmo ", False, " ", "sdmo"), (keys_of("ไปประชุม") + " |sdmo", True, " ", "ไปประชุม sdmo")]   # | = switch to the English layout   # any made-up word, like pdmo was before v3.52
+CONTINUED = [("แค", "jl'lyp", "แค่สงสัย"), ("สวั", "lfu", "สวัสดี")]
+
+
+def continued(th, en):
+    OUT.clear(); state["thai"] = True; ok.S.buf = ok.S.lay = ok.S.last_auto = ""
+    for ch in keys_of(th):
+        if not ok.on_keydown(VK[ch], False):
+            OUT.append(ok.E2T.get(ch, ch))
+    state["thai"] = False
+    for ch in en + " ":
+        t = state["thai"]
+        if not ok.on_keydown(VK[ch], False):
+            OUT.append(ok.E2T.get(ch, ch) if t else ch)
+    return "".join(OUT).strip()
+
+
+def cases():
+    bad = []
+    for keys, th, want in CASES:
+        got = run(keys, th).strip()
+        if got != want:
+            bad.append((keys, want, got))
+    for m in MIXED:
+        got = run(keys_of(m) + " ", True).strip()
+        if got != m:
+            bad.append((m, m, got))
+    for th, en, want in CONTINUED:
+        got = continued(th, en)
+        if got != want:
+            bad.append((th + en, want, got))
+    for keys, th, after, want in UNDO:
+        keep = ok.S.ignore
+        run(keys.split("|")[0], th)
+        if "|" in keys:
+            state["thai"] = False
+            for ch in keys.split("|")[1]:
+                t = state["thai"]
+                if not ok.on_keydown(VK[ch], False):
+                    OUT.append(ok.E2T.get(ch, ch) if t else ch)
+        real = ok.down
+        ok.down = lambda vk: vk == 0x10
+        ok.on_keydown(0x08, False)
+        ok.down = real
+        for ch in after:
+            t = state["thai"]
+            if not ok.on_keydown(VK[ch], False):
+                OUT.append(ok.E2T.get(ch, ch) if t else ch)
+        got = "".join(OUT).strip()
+        ok.S.ignore, ok.S.pending_learn = keep, ""
+        if got != want:
+            bad.append((keys + "+undo" + after, want, got))
+    return len(bad), bad
+
+
+def main():
+    res = weighted()
+    res["Thai sentences, no spaces (count)"] = sentences()
+    res["fixed cases (count wrong)"] = cases()
+    failed = False
+    for name, limit in LIMITS.items():
+        val, examples = res[name]
+        ok_ = val <= limit
+        failed |= not ok_
+        print(f"{'PASS' if ok_ else 'FAIL'}  {name:38} {val:>6}  (limit {limit})")
+        for e in examples[:3]:
+            print("        e.g.", e)
+    print("\nRESULT:", "FAIL - do not ship" if failed else "PASS")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

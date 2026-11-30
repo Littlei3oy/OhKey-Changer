@@ -1,0 +1,125 @@
+"""Build Oh!Key for release. Used by build_exe.bat (Windows), build_mac.sh (macOS) and GitHub Actions.
+  python build.py              Windows: dist/<arch>/OhKey.exe, the portable zip for that arch, the source zip,
+                               and OhKey-Setup-vX.Y.exe (Inno Setup 6) with every arch built so far in dist/
+                               macOS:   dist/OhKey-vX.Y-mac.dmg (Oh!Key.app inside)
+  python build.py --setup-only Windows: only OhKey-Setup + source zip, from dist/x64 and/or dist/x86 (CI)
+One OhKey-Setup for all Windows PCs: it installs the 64-bit OhKey.exe on 64-bit Windows, the 32-bit one on 32-bit.
+Needs: pip install pyinstaller pystray pillow   (+ Inno Setup 6 for the installer)"""
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)
+V = re.search(r'VERSION = "([\d.]+)"', open("ohkey_core.py", encoding="utf-8").read()).group(1)
+MAC = sys.platform == "darwin"
+ARCH = "mac" if MAC else ("x64" if struct.calcsize("P") == 8 else "x86")   # bitness of the Python that builds
+SOURCE = ["OhKey.pyw", "ohkey_core.py", "ohkey_engine.py", "ohkey_keys.py", "ohkey_win.py", "ohkey_mac.py", "ohkey_settings.py", "ohkey_icon.py", "ohkey_lang.py",
+          "README.txt", "OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
+          "ignore_words.txt.default", "build_exe.bat", "build_mac.sh", "build.py", "make_build_files.py", "version_info.txt",
+          "installer/OhKey.iss", "PRINCIPLES.md", "tests/sim.py", "tests/eval.py"]
+DATA_DIRS = ["dict", "lang"]
+
+
+def step(t):
+    print("\n== " + t, flush=True)
+
+
+def pyinstaller():
+    step(f"Oh!Key v{V} for {ARCH}")
+    subprocess.check_call([sys.executable, "make_build_files.py"])
+    sep = ":" if MAC else ";"
+    mods = ["ohkey_core", "ohkey_engine", "ohkey_keys", "ohkey_settings", "ohkey_icon", "ohkey_lang"]
+    if MAC:
+        args = ["--noconfirm", "--windowed", "--name", "Oh!Key", "--icon", "OhKey.icns",
+                "--osx-bundle-identifier", "com.ohkey.changer", "--exclude-module", "ohkey_win"]
+        mods.append("ohkey_mac")
+    else:
+        args = ["--noconfirm", "--onefile", "--noconsole", "--name", "OhKey", "--icon", "OhKey.ico",
+                "--version-file", "version_build.txt",
+                "--exclude-module", "ohkey_mac", "--exclude-module", "Quartz", "--exclude-module", "AppKit"]
+        mods.append("ohkey_win")
+    for m in mods:
+        args += ["--hidden-import", m]
+    for d in DATA_DIRS:
+        args += ["--add-data", f"{d}{sep}{d}"]
+    for f in ("OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
+              "ignore_words.txt.default", "README.txt"):
+        args += ["--add-data", f"{f}{sep}."]
+    subprocess.check_call([sys.executable, "-m", "PyInstaller"] + args + ["OhKey.pyw"])
+
+
+def windows_files():
+    os.makedirs(f"dist/{ARCH}", exist_ok=True)
+    shutil.move("dist/OhKey.exe", f"dist/{ARCH}/OhKey.exe")
+    step("portable zip")
+    with zipfile.ZipFile(f"dist/OhKey-Changer_v{V}-exe-{ARCH}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(f"dist/{ARCH}/OhKey.exe", "OhKey/OhKey.exe")
+        z.write("README.txt", "OhKey/README.txt")
+
+
+def source_zip():
+    step("source zip (Python version)")
+    os.makedirs("dist", exist_ok=True)
+    with zipfile.ZipFile(f"dist/OhKey-Changer_v{V}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in SOURCE:
+            if os.path.exists(f):
+                z.write(f, "OhKey/" + f)
+        for d in DATA_DIRS:
+            for root, _, files in os.walk(d):
+                for f in files:
+                    p = os.path.join(root, f)
+                    z.write(p, "OhKey/" + p.replace(os.sep, "/"))
+
+
+def setup():
+    step("installer")
+    have = [a for a in ("x64", "x86") if os.path.exists(f"dist/{a}/OhKey.exe")]
+    iscc = shutil.which("iscc") or next((p for p in (r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+                                                     r"C:\Program Files\Inno Setup 6\ISCC.exe") if os.path.exists(p)), None)
+    if not have:
+        print("no OhKey.exe in dist/x64 or dist/x86 - skipped OhKey-Setup")
+    elif not iscc:
+        print("Inno Setup not found - skipped OhKey-Setup (get it free: https://jrsoftware.org/isdl.php)")
+    else:
+        if not os.path.exists("OhKey.ico"):
+            subprocess.check_call([sys.executable, "make_build_files.py"])
+        subprocess.check_call([iscc, f"/DAppVersion={V}"] + [f"/DHave{a.upper()}" for a in have] + [r"installer\OhKey.iss"])
+        print("OhKey-Setup has: " + ", ".join(have))
+
+
+def mac_dmg():
+    step("dmg")
+    stage = "dist/dmg"
+    shutil.rmtree(stage, ignore_errors=True)
+    os.makedirs(stage)
+    shutil.copytree("dist/Oh!Key.app", f"{stage}/Oh!Key.app", symlinks=True)
+    os.symlink("/Applications", f"{stage}/Applications")          # drag Oh!Key onto Applications
+    out = f"dist/OhKey-v{V}-mac.dmg"
+    subprocess.check_call(["hdiutil", "create", "-volname", "Oh!Key", "-srcfolder", stage, "-ov", "-format", "UDZO", out])
+
+
+def main():
+    if MAC:
+        pyinstaller()
+        mac_dmg()
+    else:
+        if "--setup-only" not in sys.argv:
+            pyinstaller()
+            windows_files()
+        source_zip()
+        setup()
+    if "--copy-to-parent" in sys.argv:            # local build inside the update folder: put the updates there
+        for f in os.listdir("dist"):
+            if f.startswith(("OhKey-Setup-v", "OhKey-Changer_v")) and V in f:
+                shutil.copyfile(os.path.join("dist", f), os.path.join("..", f))
+                print("copied to the update folder: " + f)
+    step("done: " + os.path.abspath("dist"))
+
+
+if __name__ == "__main__":
+    main()

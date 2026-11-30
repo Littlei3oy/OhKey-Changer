@@ -1,0 +1,119 @@
+# Oh!Key - principles
+
+The rules every change must stay inside. If a change needs to break one of these, change this file
+first, on purpose, in its own commit - never as a side effect.
+
+
+## 0. Before any change (read first)
+If a change would break any rule in this file, or would raise any limit in the quality gate, **stop and ask
+the owner first**: say which rule, what it costs, and the options. Never change the rule or the limit on your
+own and fix it afterwards - that is how the same bugs keep coming back.
+
+## 1. What Oh!Key is
+
+- It fixes text typed with the **wrong keyboard layout**, between the two layouts of the chosen pair
+  (now Thai Kedmanee <-> English US). It is not a spell checker and not an autocorrect for typos.
+- It also manages small keyboard chores: Caps Lock, turning keys off / remapping them.
+- Free for everyone. No ads, no account, no telemetry, nothing typed ever leaves the computer.
+  The app never mentions money or donations (that lives on the GitHub page only).
+
+## 2. Which mistake is worse (the order of priorities)
+
+1. **Never change text that was typed correctly.** A wrong change is far worse than a missed fix:
+   it breaks what the person wrote and makes them distrust the tool.
+2. **Fix common words typed in the wrong layout** - the words people actually type every day.
+3. **Fix rare words.** Nice to have; never at the cost of 1 or 2.
+4. **Speed** (fixing while typing instead of on Space). Only when it cannot conflict with 1.
+
+When in doubt, do nothing. The person can always press the fix hotkey (Shift+Backspace).
+
+## 3. How a word is decided (in this order)
+
+1. **Hard no**: password boxes, ignored apps, "Never change" words, URLs / e-mail / paths, numbers.
+2. **The person said so**: "Always fix" words win; words they undid and kept are never changed.
+3. **Both readings are real words** -> **word frequency decides** (Zipf scale, `dict/*_freq.txt`):
+   the other reading wins only when it is clearly more common
+   (`FREQ` in ohkey_engine.py: other >= 4.0 and at least 1.0 higher for English, 1.2 for Thai; 2.0 when the
+   typed English is itself fairly common, Zipf >= 3.5). Close calls (me / ทำ) stay as typed.
+   **Never for 2 letters typed on the English layout** (df, dy, dx, cd, sk): they are equations, short
+   names and codes as often as Thai words, and a wrong change is worse than a missed one (section 2).
+   The person fixes those with the hotkey.
+4. **One reading is a real word, the other is not** -> fix to the real word.
+   **File extensions count as real words**: Thai-layout text that reads as "." + an extension from
+   `dict/file_ext.txt` is fixed (ใทก -> .md, ใะปะ -> .txt) - but only when it does not split into Thai
+   dictionary words, so ให้ (= .sh) stays ให้. Since v3.51.
+   The other way round too: `.md`, `readme.md` typed on the English layout are never turned into Thai
+   (they were, as ใทก, by the punct-inside shape rule) - again unless it is Thai words (.sh = ให้).
+5. **Neither is a word** -> look at the shape: impossible Thai (e.g. starts with a vowel or tone mark),
+   English with no vowel, Thai-only keys inside the word. Shape alone never overrides 1-4.
+6. **Thai typed with no space is Thai.** While someone types Thai without a space, no part of it is
+   turned into English while typing. Thai that went on with English-layout keys in the same word is
+   fixed into Thai on Space (แค + jl'lyp -> แค่สงสัย).
+7. **Mixed words** (ไปเปิดexcel, testหน่อย) are split only on Space, at a real word boundary, and the
+   English part must be a known word.
+8. **Fix while typing** only when it is certain: the text cannot become a word in the layout it was
+   typed in, and it already is (or clearly starts) a word in the other one. Otherwise wait for Space.
+
+## 4. Learning
+
+- Undo a fix and **keep typing** -> that word goes to "Never change". Undo and delete, or undo twice
+  (holding Shift+Backspace) -> nothing is learned.
+- What is learned is shown in Settings > Words and can be removed there.
+
+## 5. The quality gate
+
+Every change to the rules above must run:
+
+    python tests/eval.py
+
+It types thousands of words through the real engine (no Windows needed) and must print `PASS`:
+
+| Metric (weighted by how common each word is) | Limit |
+|---|---|
+| Common English typed on English, changed | 0.0 % |
+| Common Thai typed on Thai, changed | 0.08 % |
+| Common Thai typed on English, not fixed | 3.06 % (2-letter words left alone on purpose, 3.3) |
+| Common English typed on Thai, not fixed | 0.44 % |
+| 1,500 Thai sentences typed with no spaces, changed | 0 |
+| Every bug fixed so far (`CASES` etc.) | 0 wrong |
+
+A new bug report becomes a line in `CASES` first, then the fix. Limits only ever get tighter:
+when a change makes a metric better, lower its limit in `tests/eval.py` and in this table.
+The only reason to raise a limit is a priority from section 2 (e.g. v3.48: leaving 2-letter English-layout
+text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - written here with the reason.
+
+## 6. Word lists
+
+- `dict/th_words.txt` (PyThaiNLP, CC0) and `dict/en_words.txt` (wordfreq top 40,000, CC BY-SA 4.0):
+  is it a word at all.
+- `dict/th_freq.txt` (Thai National Corpus via PyThaiNLP, Apache-2.0) and `dict/en_freq.txt`
+  (wordfreq): how common it is. Note: the Thai corpus is formal written Thai, so chat words
+  (เนอะ, อ่ะ) are rare or missing in it, and short fragments (ระ, หน) look more common than they are.
+- The person's own lists (`words/*.txt`, ignore, instant) always win over the built-in ones.
+
+## 7. The interface
+
+- One language per screen (English, or the chosen interface language - `lang/*.json`).
+- Help explains; it never changes a setting by itself.
+- Settings are few and plain; anything technical has a sensible default and no switch.
+- Nothing pops up to ask for anything (donations, ratings, accounts).
+
+## 8. Installing and updating
+
+- People get `OhKey-Setup-vX.Y.exe` from GitHub Releases (Inno Setup, per-user, no admin).
+- Updates download the new Setup and run it silently; settings and word lists stay.
+- Every release is built by GitHub Actions from a version tag - never by hand.
+
+
+## Code map (v3.49)
+| File | Does | May use |
+|---|---|---|
+| `ohkey_core.py` | version, folders, OhKey.ini, word lists, shared state `S` | `ohkey_lang` only |
+| `ohkey_engine.py` | key map, Thai spelling, frequency, `decide(word)` - pure, no screen/keyboard | `ohkey_core` |
+| `ohkey_keys.py` | hotkey and key-remap text <-> keys | nothing |
+| `ohkey_win.py` / `ohkey_mac.py` | keyboard hook, layout switch, typing keys | nothing of ours |
+| `OhKey.pyw` | glue: hook logic, popups, tray, update, install | all of the above |
+| `ohkey_settings.py`, `ohkey_icon.py`, `ohkey_lang.py` | Settings window, icon, interface text | |
+| `dict/*.txt` | every word list (incl. `en_wins.txt`, `key_runs.txt`) - data never lives in code | |
+
+A rule about *which word to change* goes in `ohkey_engine.py` and gets a line in `tests/eval.py`.

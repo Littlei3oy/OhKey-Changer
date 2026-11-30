@@ -1,0 +1,64 @@
+"""Oh!Key icon (shared by the tray icon, notifications, OhKey.exe and the GitHub images).
+A rounded tile split diagonally in two colours (two keyboard layouts), a keyboard of 3 keys and a
+spacebar, and an orange key top-left (the ~ key that switches language).
+Drawn at 4x and scaled down so the edges stay smooth at 16 px."""
+from PIL import Image, ImageDraw
+
+STYLES = {   # mode -> (left top, left bottom, right top, right bottom, special key)
+    "Auto":   ("#2DD4BF", "#0D9488", "#A78BFA", "#7C3AED", "#F97316"),    # teal / violet: the Oh!Key colours
+    "Manual": ("#34D399", "#059669", "#60A5FA", "#2563EB", "#F97316"),    # green / blue
+    "Off":    ("#D1D5DB", "#9CA3AF", "#E5E7EB", "#9CA3AF", "#6B7280"),
+}
+
+
+def _rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _vgrad(size, top, bottom):
+    g = Image.new("RGBA", (1, size))
+    t, b = _rgb(top), _rgb(bottom)
+    for y in range(size):
+        f = y / max(1, size - 1)
+        g.putpixel((0, y), tuple(round(t[i] + (b[i] - t[i]) * f) for i in range(3)) + (255,))
+    return g.resize((size, size))
+
+
+def draw_icon(size=64, mode="Auto"):
+    """mode: Auto (teal / violet, curved split), Manual (green / blue), Off (grey)"""
+    lt, lb, rt, rb, special = STYLES.get(mode, STYLES["Auto"])
+    curved = mode != "Manual"
+    S = size * 4
+    u = S / 64.0                                            # design is on a 64-unit grid
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    tile = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(tile).rounded_rectangle((2 * u, 2 * u, 62 * u, 62 * u), radius=16 * u, fill=255)
+    left = Image.new("L", (S, S), 0)
+    if curved:                                              # S-curve: 0,0 H42 C30,22 34,42 20,64 H0
+        pts = [(0, 0), (42 * u, 0)]
+        for k in range(1, 41):
+            t = k / 40
+            x = (1 - t) ** 3 * 42 + 3 * (1 - t) ** 2 * t * 30 + 3 * (1 - t) * t ** 2 * 34 + t ** 3 * 20
+            y = 3 * (1 - t) ** 2 * t * 22 + 3 * (1 - t) * t ** 2 * 42 + t ** 3 * 64
+            pts.append((x * u, y * u))
+        ImageDraw.Draw(left).polygon(pts + [(0, S)], fill=255)
+    else:
+        ImageDraw.Draw(left).polygon([(0, 0), (40 * u, 0), (24 * u, S), (0, S)], fill=255)
+    img.paste(_vgrad(S, rt, rb), (0, 0), tile)
+    from PIL import ImageChops
+    img.paste(_vgrad(S, lt, lb), (0, 0), ImageChops.multiply(tile, left))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    def key(x, y, w, h, fill):
+        d.rounded_rectangle((x * u, (y + 1.8) * u, (x + w) * u, (y + 1.8 + h) * u), radius=3.4 * u, fill=(0, 0, 0, 56))
+        d.rounded_rectangle((x * u, y * u, (x + w) * u, (y + h) * u), radius=3.4 * u, fill=fill)
+    for i in range(3):
+        key(8.5 + i * 17, 15, 13, 13, special if i == 0 else "#FFFFFF")
+    key(14.5, 35, 41, 11, "#FFFFFF")                        # spacebar: longer on the right
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def save_ico(path):
+    imgs = [draw_icon(s, "Auto") for s in (16, 24, 32, 48, 64, 128, 256)]
+    imgs[-1].save(path, sizes=[(i.width, i.height) for i in imgs], append_images=imgs[:-1])

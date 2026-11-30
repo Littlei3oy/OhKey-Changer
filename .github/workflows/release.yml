@@ -1,0 +1,93 @@
+# Builds Oh!Key and publishes a GitHub Release when you push a version tag:
+#   git tag v3.50 && git push origin v3.50
+# The release gets (what people pick on the download page):
+#   OhKey-Setup-vX.Y.exe          Windows, any PC (installs the 64- or 32-bit version by itself) - also what "Update" uses
+#   OhKey-vX.Y-mac.dmg            macOS (beta)
+#   OhKey-Changer_vX.Y-exe-x64.zip / -x86.zip   portable OhKey.exe, no install
+#   OhKey-Changer_vX.Y.zip        Python files (runs anywhere Python runs; for developers)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    strategy:
+      matrix:
+        arch: [x64, x86]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.arch }}
+      - name: Check the tag matches VERSION in ohkey_core.py
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path ohkey_core.py -Pattern 'VERSION = "([\d.]+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} but ohkey_core.py says v$v" }
+      - name: Quality gate (PRINCIPLES.md)
+        run: python tests/eval.py
+      - run: python -m pip install pyinstaller pystray pillow
+      - run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-${{ matrix.arch }}
+          path: |
+            dist/${{ matrix.arch }}/OhKey.exe
+            dist/OhKey-Changer_v*-exe-${{ matrix.arch }}.zip
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyinstaller pystray pillow pyobjc-framework-Quartz pyobjc-framework-Cocoa
+      - run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: dist/OhKey-v*-mac.dmg
+
+  release:
+    needs: [windows, mac]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: One installer for all Windows PCs + source zip
+        run: |
+          python -m pip install pillow
+          choco install innosetup --no-progress -y
+          python build.py --setup-only
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/OhKey-Setup-v*.exe
+            dist/OhKey-v*-mac.dmg
+            dist/OhKey-Changer_v*-exe-*.zip
+            dist/OhKey-Changer_v*.zip
+          generate_release_notes: true
+      - name: Keep the files (manual runs)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: OhKey-release
+          path: dist/OhKey-*

@@ -1,0 +1,443 @@
+Oh!Key v3.52 - fixes text typed in the wrong keyboard layout (Thai <-> English). Replaces RightLang.
+
+Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
+        (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
+        shortcut, turns on Start with Windows and starts. All its files stay in that one folder.
+        Then you can delete the downloaded OhKey.exe. Find the folder later: tray menu > Open Oh!Key folder.
+        (Windows SmartScreen may warn the first time: More info > Run anyway.)
+        Remove: tray menu > Uninstall Oh!Key...
+Zip:    or extract the zip anywhere and double-click "OhKey.exe" there (runs from that folder)
+        or "OhKey.pyw" if you have Python (first run installs libraries by itself, wait ~1 minute)
+        First run of OhKey.exe: if Windows SmartScreen warns, click "More info" > "Run anyway".
+Use:    right-click the purple keyboard icon at bottom-right (if hidden, click ^ next to the clock)
+        - Auto / Manual / Off mode
+        - Start with Windows (ticked = on; turned on by itself the first time you open Oh!Key)
+        - Word lists, Log, Settings, Exit
+If it does not open, see logs\error.txt
+
+Before extracting: right-click the zip > Properties > tick Unblock > OK
+(stops Smart App Control blocking the files)
+Uninstall / exit RightLang first - both would fight over the same hotkeys.
+
+macOS (experimental): download OhKey-Changer_vX.Y-mac.zip, unzip, drag Oh!Key to Applications,
+        right-click > Open the first time (Gatekeeper), then allow Accessibility + Input Monitoring.
+        Hotkeys are the same; the icon sits in the menu bar at the top of the screen.
+
+Hotkeys (same on Windows and macOS; change them: Settings > Hotkeys > Change)
+  Shift+Backspace        convert / undo the word just typed      Mac: Shift+Delete
+  Ctrl+Shift+Backspace   convert the selected text               Mac: Control+Shift+Delete
+  Ctrl+Alt+Z             pause / resume (before a password)      Mac: Control+Option+Z
+  Right-click the icon   menu (Pause, modes, Settings);  left-click opens Settings
+  Windows also accepts the old RightLang key Ctrl+CapsLock = pause / resume (CapsLockKeys=0 turns it off).
+  Alt+CapsLock = real Caps Lock, when "Turn off the Caps Lock key" is ticked (Settings > General).
+
+Tray icon: teal/violet keyboard = Auto, green/blue = Manual, grey = Off.
+Version: hover over the tray icon, or the first line of the tray menu.
+
+Words it should not touch
+  - Undo a wrong auto fix with Shift+Backspace right after it: Oh!Key learns that word and never
+    changes it again (saved in ignore_words.txt; turn off with LearnFromUndo=0).
+  - Classic Windows password boxes are skipped automatically. In browsers it cannot tell a password
+    box, so press Ctrl+CapsLock before typing a password.
+  - Name-like words (Siriporn), repeated keys (kkkk), key runs (asdf) and codes (r2d2) are left alone.
+
+Report a wrong fix: tray menu > Report a wrong fix... (needs Log level 1). Opens a pre-filled GitHub
+  issue to review before sending, and copies the same text to the clipboard (to paste in LINE etc.).
+
+Auto mode fixes WHILE you type: as soon as the letters cannot be the layout you are typing in,
+it converts and switches the keyboard language, so the rest of the word comes out right.
+It checks once more when you press Space, using built-in dictionaries
+(dict\th_words.txt 62,000 Thai words, dict\en_words.txt 40,000 English words - see dict\SOURCES.txt).
+A real word in the language you typed it in is never converted.
+  Wrong conversion?  add the word to english_words.txt or ignore_words.txt
+  Short words to always convert (e.g. www): add the target word to instant_words.txt
+  Then tray menu > Reload settings and word lists.
+
+Updating
+  Tray menu > Update > "Update to vX.Y": downloads the newest release from GitHub, copies it in and
+  restarts by itself. Oh!Key checks for new versions at start and every 6 hours.
+  Something wrong with a new version?  Update > Go back to previous version.
+  Folder instead of GitHub: Update > Get updates from a folder...
+  Folder way: put the new OhKey-Changer_vX.Y.zip in your update folder, then tray menu > Update > "Update to vX.Y".
+  The first time, Oh!Key asks you to pick that folder (change later: Update > Change update folder...). Oh!Key copies the new files and restarts itself (~2 seconds).
+  It also checks that folder at start and every 6 hours and tells you when a new zip is there.
+  Manual way: exit Oh!Key, extract the new zip over the old Oh!Key folder.
+  The zip only contains *.default files, so your OhKey.ini and *.txt lists are kept.
+  Delete a file to reset it; it is recreated from .default on next start.
+
+Log (development, off by default): tray menu > Log, or LogLevel in OhKey.ini
+  logs\OhKey.log (tab-separated, opens in Excel): time | type | app | before | after | rule
+  AUTO   auto-converted
+  UNDO   you pressed Shift+Backspace right after AUTO (= auto was wrong)
+  MANUAL you converted by hotkey (= auto missed it)
+  SELECT converted selected text
+  SKIP   checked but not converted (level 2 only)
+  Warning: level 2 records almost every word you type, including passwords.
+
+Limits
+  - Apps running as Administrator are not affected unless Oh!Key also runs as admin.
+  - Exclude apps (games, terminals, password managers) with ExcludeApps in OhKey.ini.
+  - Keyboard layouts: US English + Thai Kedmanee.
+
+v3.0 (26 Nov 2026)
+  - New name: Oh!Key (was ThaiFix). Files: OhKey.exe / OhKey.pyw, repo OhKey-Changer.
+    First start copies your ThaiFix settings and word lists, moves Start with Windows over,
+    and offers to close the old ThaiFix if it is still running. Nothing in the old folder is deleted.
+  - Shifted Thai keys count as Thai (:hegpvt -> ซ้ำเยอะ)
+  - Numbers typed on the Thai layout are fixed (/ค -> 28)
+  - The last word is also fixed when you press Enter (chat messages): ทำอะไรdyo + Enter -> ทำอะไรกัน
+
+Make OhKey.exe yourself (for friends without Python): double-click build_exe.bat
+  (needs Python on your computer once). The file appears in the dist folder.
+
+Fix popups not showing? / แจ้งเตือนไม่เด้ง?
+  Turn popups on/off: right-click the icon > Options > Show fix popups
+  Help + quick fix: right-click the icon > Options > Popups not showing? (help)
+  Usual cause: Windows "Do not disturb" (bell with a "z" next to the clock). Windows also turns it on
+  by itself while you play a game or use a full-screen app:
+    Settings > System > Notifications > Do not disturb = Off, and
+    "Turn on do not disturb automatically" > untick "When playing a game" / "full-screen mode".
+  No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
+  Windows notifications appear on the MAIN display only (Settings > System > Display).
+  While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.52 (30 Nov 2026)
+  - Popups next to the text cursor (Caps Lock note, fix box) now show on the display you are typing on,
+    not stuck at the edge of the main display.
+  - pdmo is never turned into ยกทน any more (typed on either layout).
+  - Bug: Shift+Backspace right after a fix-while-typing did not count as undo, so the next Space
+    fixed the word again and it never learned. Undo now works, also after the Space, and is learned at once.
+  - Bug: that undo also converted the words typed before it (ไปประชุม -> wx,...). Undo now changes only
+    the word Oh!Key just fixed.
+  - dict\en_wins.txt now always wins (before, it was skipped while word frequency was on).
+
+v3.51 (30 Nov 2026)
+  - File extensions typed on the Thai layout are fixed: ใทก -> .md, ใะปะ -> .txt
+    (list in dict\file_ext.txt - add your own). Real Thai like ให้ is never touched.
+  - Bug: .md / .py / readme.md typed on the English layout were turned into Thai (ใทก). They stay now.
+
+v3.50 (30 Nov 2026)
+  - Downloads like a normal app: one OhKey-Setup for every Windows PC (installs the 64- or 32-bit
+    version by itself), a macOS .dmg (beta), portable zips for x64 / x86.
+
+v3.49 (30 Nov 2026)
+  - Inside only, nothing you use changes: the program is split into modules (core, engine, keys),
+    word lists moved out of the code into dict/, unused code removed. All quality tests pass unchanged.
+
+v3.48 (30 Nov 2026)
+  - 2 letters typed on the English layout are never changed into Thai any more (df stayed df before
+    v3.47; v3.47 turned it into กด). They are equations, short names and codes as often as Thai words.
+
+v3.47 (30 Nov 2026)
+  - Word frequency decides between two real words: typed "if" on the Thai layout (รด) becomes if,
+    typed "sk" on the English layout (หา) becomes หา - the clearly more common reading wins, close calls
+    stay as typed. Errors on the 4,000 most common words of each language: 4.45% -> 1.59% (weighted).
+    New files dict/th_freq.txt (Thai National Corpus) and dict/en_freq.txt (wordfreq).
+  - Common English words typed on the Thai layout are fixed while you type again (discord, google,
+    spacebar) - v3.44 had stopped that by mistake.
+  - OhKey.exe copies its word lists next to itself when they are missing or changed (needed for OhKey-Setup).
+  - Settings > Help: Contact (GitHub, Discord - shown when the links are set).
+  - PRINCIPLES.md: the rules every change must follow; tests/eval.py: the quality gate (must PASS).
+
+v3.46 (29 Nov 2026)
+  - Standard install and update: OhKey-Setup-vX.Y.exe (Inno Setup) - Next > Finish, listed in
+    Windows Settings > Apps, uninstalls like any program. OhKey.exe updates by downloading the new
+    OhKey-Setup and running it silently: it closes Oh!Key, installs over it and starts it again.
+    Settings and word lists stay (same folder: %LocalAppData%\Programs\OhKey).
+  - Uninstall Oh!Key... uses the Windows uninstaller when Oh!Key was installed with OhKey-Setup.
+  - build.py builds everything (OhKey.exe, OhKey-Setup, the update zips) - used by build_exe.bat and
+    by GitHub Actions (.github/workflows/release.yml), which publishes a release for each version tag.
+
+v3.45 (29 Nov 2026)
+  - Updates for OhKey.exe: it now takes only OhKey-Changer_vX.Y-exe.zip (with OhKey.exe inside); the Python
+    version takes only OhKey-Changer_vX.Y.zip. Before, OhKey.exe could "update" from a Python zip and stay on
+    the same version. build_exe.bat makes the -exe zip and copies it to the folder above (the update folder).
+
+v3.44 (29 Nov 2026)
+  - Thai typed with no space is treated as Thai: while you type Thai without a space, Oh!Key never turns
+    part of it into English.
+  - Thai that goes on with English-layout keys in the same word is fixed into Thai on Space:
+    แค + jl'lypgCpq -> แค่สงสัยเฉยๆ (before: left as it was, or only part of it changed).
+
+v3.43 (29 Nov 2026)
+  - Learning from undo is safer: a word is learned ("never change") only when you undo a fix and then
+    go on typing. Undo and then delete it, or press undo again (e.g. holding Shift+Backspace), learns nothing.
+    Before, deleting right after a fix with Shift held could learn the word, and it was never fixed again.
+  - Backspace keeps Oh!Key's record of which layout each letter was typed in, in step with the text.
+
+v3.42 (29 Nov 2026)
+  - Settings > Words > My words: your own real words for each language of your layout pair
+    (choose the language at the top). Thai words can be added too now (names, slang, new words).
+    Saved in words\en.txt, words\th.txt...; your old english_words.txt is copied into words\en.txt once.
+
+v3.41 (29 Nov 2026)
+  - Settings: a menu down the left side (one page per line, bigger text) instead of 9 tabs in a row;
+    each page has a big title. Long notes wrap instead of being cut off.
+
+v3.40 (29 Nov 2026)
+  - Interface languages: English (default), ไทย, 中文, 日本語, Tiếng Việt - Settings > General > Language.
+    Each screen is in one language only (no more Thai and English mixed). Translations are in lang\*.json:
+    copy one, translate the right-hand side, and add the language code in ohkey_lang.py.
+  - Settings > Layouts: choose which pair of keyboard layouts to fix between. Thai (Kedmanee) <-> English (US)
+    now; Lao, Russian, Arabic and Hebrew are listed as coming soon.
+  - Only one Settings window: a double-click on the tray icon no longer opens two.
+  - Windows show the Oh!Key icon (not Tk's feather / Python's icon) in the title bar and taskbar.
+  - Popups not showing? (help) only explains and offers to open Windows settings - it changes no setting.
+
+v3.39 (29 Nov 2026)
+  - Settings > Keys: a key can work as several keys pressed together, e.g. F1 -> Ctrl + C,
+    Menu key -> Ctrl + Shift + Esc. In step 2 hold the keys together, or add them one by one from the list.
+
+v3.38 (29 Nov 2026)
+  - Removed the Support menu item and the 1,000-words thank-you from v3.37: the app shows nothing
+    about donations. Oh!Key stays free; a donation page will be on GitHub only.
+
+v3.36 (29 Nov 2026)
+  - Settings > Keys: a key can be turned off OR made to work as another key (e.g. Caps Lock -> Left Ctrl).
+    Simpler page: a list "key -> works as", "+ Add key" opens 2 steps: 1) which key  2) off / works as.
+    Click a box and press the key, or pick it from the list. Keys turned off in v3.35 are kept.
+
+v3.35 (29 Nov 2026)
+  - Settings > Keys off (Windows): turn off keys that are broken or pressed by mistake, e.g. Right Ctrl.
+    "Press the key..." or pick it from the list; "Turn the selected key back on" to undo.
+    Works even while Oh!Key is paused. Replaces AutoHotkey scripts like disable_ctrl_right.ahk -
+    remove the old script from the Startup folder (button on the same page) so both don't run.
+
+v3.34 (29 Nov 2026)
+  - New icon: a tile split in two colours (two keyboard layouts) with a keyboard - 3 keys and a
+    spacebar - and an orange key top-left (the ~ key that switches language).
+    Tray: teal/violet = Auto, green/blue = Manual, grey = paused. Same icon in notifications and OhKey.exe.
+
+v3.33 (29 Nov 2026)
+  - build_exe.bat: OhKey.exe now gets the Oh!Key icon and "Oh!Key" + version in its file details
+    (right-click > Properties > Details). New helper files: make_build_files.py, version_info.txt.
+
+v3.32 (29 Nov 2026)
+  - Windows notifications now say "Oh!Key" with the Oh!Key icon, not "Python".
+    Note: Windows lists Oh!Key as its own app in Settings > System > Notifications, so set its
+    sound there again if you turned the sound off for Python.
+
+v3.31 (29 Nov 2026)
+  - Settings > Popups (new tab): the 3 popup styles with a picture of each, a Thai note, and a
+    "Show it for real" button that pops up the real thing.
+
+v3.30 (29 Nov 2026)
+  - Simpler menu: Options has only "Show fix popups" (on/off) and "Popups not showing? (help)".
+    The 3 popup-style choices are gone: Oh!Key uses the Windows notification, and its own box
+    when Windows would hide it. In the help box: Yes = always Oh!Key's box, No = Windows notification.
+
+v3.29 (29 Nov 2026)
+  - Popups not showing? (help): much shorter, Thai, says what Yes and No do.
+
+v3.28 (29 Nov 2026)
+  - Options > Popups not showing? (help) no longer freezes: the message box runs on its own thread.
+
+v3.27 (29 Nov 2026)
+  - Short English words that also spell a rare Thai word on the Thai layout now become English on
+    Space: if (รด), it (ระ), so (หน), do (กน), or (นพ), did, she, lot, sit, cat, die, vs, dvd, gdp, opt.
+    Common Thai words stay Thai: ทำ (me), หา (sk), สระ, แรก, เนอะ, and nicknames like แนน.
+  - เกาะ / เปาะ (vowel า + ะ) typed on the English layout are fixed now (gdkt -> เกาะ).
+  - A Thai word is no longer half-converted while typing (ปากแหว่ง became ปาdcsว่ง).
+  - Repeated letters inside a real Thai word are fine (เออออ, ไอออนบวก).
+
+v3.26 (29 Nov 2026)
+  - English words joined from two words are no longer cut in half: "cooldown" typed on the Thai
+    layout became แนนสกown; now it becomes cooldown (also middleware, ลองcooldown).
+  - Thai + English in one word is rare, so Oh!Key no longer splits a word WHILE you type - only on
+    Space, and it takes the longest English part (ลองcooldown = ลอง + cooldown).
+  - Thai word + English word typed together on the Thai layout keeps the Thai part:
+    กดlogin, กดupload, ไปเปิดexcel, เปิดyoutube (before: dflogin, dfupload).
+  - When Windows would hide a popup (Do not disturb, full screen game), Oh!Key shows its own box
+    on the main display instead, and tells you once why.
+  - New menu item: Options > Popups not showing? (help) - Thai/English steps, opens Windows settings.
+
+v3.25 (29 Nov 2026)
+  - Fix popup now does exactly what RightLang does (checked inside RightLang 1.1): a Windows
+    notification by the tray icon, title "Oh!Key - Automatic fix", text "old » new" and
+    "[Shift+Backspace] to undo.". Windows decides how long it stays (Oh!Key no longer removes it
+    after 2 s). If Do Not Disturb hides it, pick "Oh!Key box" in right-click > Options.
+
+v3.24 (29 Nov 2026)
+  - Fix box like RightLang: pops up in the bottom-right corner, a little see-through (solid while the
+    mouse is on it). Next to the text cursor instead: right-click > Options.
+
+v3.23 (29 Nov 2026)
+  - Fix box works like RightLang's: a small white box next to the text cursor with "Automatic fix" or
+    "Manual fix", old >> new, and how to undo. Fades out in about 3 s, stays while the mouse is on it,
+    click it = undo. Its own window, so Do Not Disturb cannot hide it. By the tray icon instead:
+    right-click > Options. Fix while typing shows the whole word (l;ylfu >> สวัสดี).
+
+v3.21 (29 Nov 2026)
+  - Fix popup is a balloon by the tray icon again, like RightLang (5 s). The label next to the cursor
+    is still there: right-click > Options > Small label next to the cursor.
+
+v3.20 (29 Nov 2026)
+  - Pressing Caps Lock while it is disabled shows, every time: "Caps Lock is disabled - Alt+CapsLock to
+    turn it on". Alt+CapsLock shows Caps Lock ON / OFF. Both next to the text cursor.
+
+v3.19 (29 Nov 2026)
+  - Fix popup is now Oh!Key's own small label right next to the text cursor (1.8 s), not a Windows
+    notification (those can be hidden by Do Not Disturb / Focus assist, or arrive late).
+    It never takes the keyboard focus. Manual fixes (Shift+Backspace) show it too.
+
+v3.18 (29 Nov 2026)
+  - Tidier tray menu: Start with Windows, Show fix popups and Disable Caps Lock moved into Options.
+
+v3.17 (29 Nov 2026)
+  - Tray menu: "Show a popup for each fix" tick, to turn the fix popups on / off quickly.
+
+v3.16 (29 Nov 2026)
+  - A small popup for each fix (like RightLang): "l;ylfu -> สวัสดี", and how to undo it.
+    Several fixes in a row = one popup. Turn off: Settings > General > "Show a popup for each fix".
+
+v3.15 (29 Nov 2026)
+  - Fixed: the Caps Lock key never reached Oh!Key, so "Turn off Caps Lock", Alt+CapsLock and
+    Ctrl+CapsLock did nothing. They work now.
+
+v3.14 (29 Nov 2026)
+  - Tray menu: "Turn off Caps Lock key" tick (Windows), same as the setting in Settings > General.
+
+v3.13 (29 Nov 2026)
+  - Shift+CapsLock no longer does anything (use Ctrl+Shift+Backspace for selected text).
+
+v3.12 (29 Nov 2026)
+  - Alt+CapsLock shows "Caps Lock ON" / "Caps Lock OFF" when the Caps Lock key is turned off.
+  - Settings > Hotkeys lists every key, including Ctrl+CapsLock, Shift+CapsLock and Alt+CapsLock.
+
+v3.11 (29 Nov 2026)
+  - After an update a notification says it is done: old -> new version, and what is new.
+    Also when you extract a new zip over the old folder yourself.
+
+v3.10 (29 Nov 2026)
+  - New option (Windows): Settings > General > "Turn off the Caps Lock key" (off by default).
+    While it is on, Caps Lock does nothing; press Alt+CapsLock when you really want capitals.
+
+v3.9 (29 Nov 2026)
+  - English word + Thai typed straight after it with no space is split and fixed (test + sojvpmew -> testหน่อยทำไม)
+  - Words in the Always-fix list now win over Thai words: "ok" typed on the Thai layout (นา) becomes ok.
+    To keep a Thai word, remove it from that list in Settings > Words.
+
+v3.8 (29 Nov 2026)
+  - Works when you type through remote desktop (Chrome Remote Desktop, AnyDesk, TeamViewer, RustDesk,
+    Windows Remote Desktop): keys sent by those apps are read, and characters they send directly too.
+    Settings > General > "Work when I use this computer through remote desktop" (on by default).
+  - On the computer you sit at, remote-desktop windows are skipped (also a Chrome Remote Desktop tab),
+    so the two computers do not both fix the same word. SkipRemoteWindows=0 turns this off.
+
+v3.7 (29 Nov 2026)
+  - Fix: an English word typed on the Thai layout whose first 1-2 letters happen to be a Thai word
+    was split (avcamera -> ฟอcamera). Now the whole word is fixed: avcamera.
+
+v3.6 (26 Nov 2026)
+  - Clicking the tray icon no longer pauses (too easy to hit by mistake). Left-click opens Settings;
+    pause with the hotkey or right-click > Pause.
+
+v3.5 (26 Nov 2026)
+  - "Off" and "Pause" were the same thing: the mode is now Auto or Manual, and Pause is separate
+    (tray menu, Settings > General, or the hotkey). Resume goes back to the mode you had.
+
+v3.4 (26 Nov 2026)
+  - Tray menu: "Pause / Resume" can be clicked (shows the hotkey), "Start with Windows" tick is back
+
+v3.3 (26 Nov 2026)
+  - Settings window (tray menu > Settings...): General, Words, Apps, Hotkeys, Updates, Help & logs.
+    No Save button - every change applies within a second. Opens as its own window, so it never
+    freezes the keyboard fixing. Apps can be picked from the programs that are running.
+  - Shorter tray menu: modes, Settings..., Update, Report, Exit
+
+v3.2 (26 Nov 2026)
+  - New hotkeys that work the same on Windows and macOS: Ctrl+Alt+Z pause/resume (one hand),
+    Ctrl+Shift+Backspace selected text. Click the tray icon to pause/resume.
+  - Change any hotkey: Settings > Hotkeys > Change then press the new keys (Esc = cancel)
+
+v3.1 (26 Nov 2026)
+  - One code base for Windows and macOS: OhKey.pyw (shared) + ohkey_win.py / ohkey_mac.py
+  - macOS version is EXPERIMENTAL (not yet tested on a real Mac). Download OhKey-Changer_vX.Y-mac.zip,
+    put Oh!Key in Applications, then allow it in System Settings > Privacy & Security >
+    Accessibility and Input Monitoring. Updates on Mac: the Update menu opens the download page.
+  - Windows works exactly as v3.0 (same tests, same results)
+
+History (as ThaiFix):
+v2.0 (26 Nov 2026)
+  - Rewritten in Python: opens like Power Logger, no AutoHotkey needed
+  - Re-installs its keyboard hook every 10 minutes (Windows can silently drop hooks)
+  - Errors go to logs\error.txt; tray shows "Fixed today" count
+
+v2.1 (26 Nov 2026)
+  - Built-in dictionaries: Thai (PyThaiNLP, CC0) and English (wordfreq, CC BY-SA 4.0)
+  - Thai phrases without spaces are checked by splitting into dictionary words
+  - Tested on all 62,107 Thai + 40,000 English dictionary words: none converted by mistake
+  - dict\ files are replaced on update; keep your own words in the *.txt lists
+
+v2.2 (26 Nov 2026)
+  - Fix: Thai/English layout was read from the main window; apps like Chrome/Edge/new Windows apps
+    type into a child window, so Thai typing was seen as English (e.g. "note" typed on Thai layout
+    was not fixed). Now reads the layout of the focused input box.
+  - Log level 2 shows the detected layout on SKIP rows ([layout TH] / [layout EN])
+
+v2.3 (26 Nov 2026)
+  - Fix while typing (no need to press Space first). Turn off with LiveFix=0 in ThaiFix.ini
+  - Thai words typed with number/symbol keys are fixed (e.g. 8;[86, -> ควบคุม, ok; -> นาว)
+  - Numbers typed on the Thai layout are fixed (ๅจจ -> 100)
+  - Simulated typing of every dictionary word in the correct layout: nothing changed by mistake
+    (62,000+ Thai, 40,000 English). Wrong-layout words fixed: ~99.4% English, ~99.2% Thai
+
+v2.4 (26 Nov 2026)
+  - Update from the tray menu without closing: reads the newest ThaiFix_vX.Y.zip in UpdateFolder,
+    copies the files in and restarts by itself. Checks for a new zip at start and every 6 hours.
+
+v2.5 (26 Nov 2026)
+  - No fixed update path: pick the folder on first update; saved as UpdateFolder in ThaiFix.ini
+  - Tray menu > Update shows the folder and lets you change it
+
+v2.6 (26 Nov 2026)
+  - Faster fix while typing: digits/symbols are now part of the check, so 5hk -> ถ้า after 3 keys
+    (before: waited for Space because "hk" can start an English word). ทำไม is fixed after 4 keys.
+  - Log shows the detected layout on AUTO rows too ([layout TH] / [layout EN])
+
+v2.7 (26 Nov 2026)
+  - ThaiFix.exe (no Python needed), built automatically on GitHub
+  - Update from GitHub Releases from the tray menu; "Go back to previous version"
+  - Learns from undo: a word you undo is never auto-changed again
+  - Safer: skips password boxes, name-like words, repeated keys, keyboard runs, codes
+  - Report a wrong fix (GitHub issue or clipboard)
+  - New settings missing from your ThaiFix.ini are read from ThaiFix.ini.default
+
+v2.8 (26 Nov 2026)
+  - Fix: choosing the update folder did nothing / froze the menu. Now uses Windows' own folder dialog
+    and runs off the tray thread. Tells you if a newer zip was found in that folder.
+
+v2.9 (26 Nov 2026)
+  - Start with Windows is turned on automatically the first time ThaiFix runs (only once; if you
+    turn it off it stays off). Not done when run straight from inside a zip.
+  - The startup shortcut is refreshed at each start, so it still works after moving the ThaiFix folder.
+
+v2.10 (26 Nov 2026)
+  - Hotkey tips at three moments only: first run, in the tray menu (Hotkeys submenu, Ctrl+CapsLock
+    next to Off), and once each when useful (first auto fix, first password box)
+  - Notifications hide themselves after 2.5-6 seconds and a new one replaces the old one
+  - Silent when Windows starts ThaiFix; short "Running" note only when you open it yourself
+
+v2.11 (26 Nov 2026)
+  - Fix: an empty setting (e.g. UpdateFolder=) was read as the next line ("[Debug]"), so Update
+    looked in the wrong place and always said "Up to date"
+
+v2.12 (26 Nov 2026)
+  - One-file start: ThaiFix.exe on its own installs itself (no admin), adds Start Menu + Start with
+    Windows, and opens. Uninstall from the tray menu.
+  - Opening it again while it runs shows where the tray icon is instead of doing nothing
+
+v2.13 (26 Nov 2026)
+  - First run asks where to install (suggested folder, or choose your own); Cancel changes nothing
+  - After install: a message shows the install folder and that the downloaded file can be deleted
+  - Tray menu > Open ThaiFix folder; About (first menu line) shows the folder
+
+v2.14 (26 Nov 2026)
+  - Two languages with no space between them are fixed: thaifix,yof^w,j9bfs^ -> thaifixมันดูไม่ติดหู,
+    hellol;ylfu -> helloสวัสดี. Only the wrong part changes; the first word stays as you typed it.
+  - Very long Thai words (royal names etc.) are recognised
+
+v2.15 (26 Nov 2026)
+  - A change of keyboard language starts a new word even without a space
+    (helloสวัสดีกดยังw'test -> helloสวัสดีกดยังไงtest)
+  - Thai typed on English keys followed by an English word is fixed: w'test -> ไงtest

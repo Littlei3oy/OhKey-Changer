@@ -1,0 +1,38 @@
+[General]
+; Auto = fix by itself | Manual = hotkeys only | Off = paused (Ctrl+Alt+Z / click the icon)
+Mode=Auto
+; mode to go back to after a pause
+LastMode=Auto
+; 1 = Auto mode fixes while typing, 0 = only when Space is pressed
+LiveFix=1
+ShowFixes=1
+PopupStyle=windows
+; 1 = when you undo an auto fix (Shift+Backspace right after it), remember the word and never change it again
+LearnFromUndo=1
+; 1 = also read keys that remote-desktop apps send (AnyDesk, TeamViewer, Remote Desktop...)
+ReadRemoteKeys=1
+; Apps where ThaiFix does nothing (exe names, comma separated)
+; remote-desktop windows are excluded so Oh!Key on THIS computer does not fix what the remote computer fixes
+ExcludeApps=WindowsTerminal.exe,cmd.exe,powershell.exe,KeePass.exe,mstsc.exe,AnyDesk.exe,TeamViewer.exe,rustdesk.exe,vmconnect.exe
+; Updates (tray menu > Update). UpdateSource = github or folder
+UpdateSource=github
+UpdateRepo=Littlei3oy/OhKey-Changer
+; Used when UpdateSource=folder: folder with ThaiFix_vX.Y.zip files. Empty = ask on first update
+UpdateFolder=
+; Set to 1 after Start with Windows was turned on the first time (or you changed it yourself)
+AutoStartSet=0
+; Tips already shown once (fix, password). Clear to see them again
+HintsShown=
+
+[Hotkeys]
+; Change in the tray menu > Hotkeys > Change... (or type them here: ctrl / alt / shift / win(=Cmd on Mac) + one key)
+PauseKey=ctrl+alt+z
+FixKey=shift+backspace
+SelectKey=ctrl+shift+backspace
+; Windows only: also accept the old RightLang keys Ctrl+CapsLock (pause) and Shift+CapsLock (selected text)
+CapsLockKeys=1
+BlockCapsLock=0
+
+[Debug]
+; 0 = off (default) | 1 = conversions only | 2 = every checked word (development only)
+LogLevel=0
