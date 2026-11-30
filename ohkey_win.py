@@ -17,7 +17,7 @@ TRAY_WHERE = "next to the clock (click ^ if hidden)"
 ENGINE = {"keydown": lambda vk, alt, ch=None: False, "mouse": lambda: None}
 OPT = {"read_injected": True,  # read keys that remote-desktop apps (AnyDesk, TeamViewer...) send
        "keymap": {}}           # Settings > Keys: {key: (keys it works as) or () = off}; works even when paused
-H = {"kb": None, "ms": None, "tid": 0}
+H = {"kb": None, "ms": None, "tid": 0, "seen": 0, "thread": None, "fixed": 0, "last_fix": 0.0}
 
 # ---------------- Win32 ----------------
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -327,6 +327,7 @@ threading.Thread(target=_remap_sender, daemon=True).start()
 
 @HOOKPROC
 def kb_proc(n, wparam, lparam):
+    H["seen"] = kernel32.GetTickCount()              # the hook is alive (see hook_check)
     try:
         if n == 0 and OPT["keymap"] and wparam in (0x0100, 0x0101, 0x0104, 0x0105):
             k = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
@@ -354,6 +355,7 @@ def kb_proc(n, wparam, lparam):
 
 @HOOKPROC
 def ms_proc(n, wparam, lparam):
+    H["seen"] = kernel32.GetTickCount()
     if n == 0 and wparam in (0x0201, 0x0204, 0x0207):   # mouse button down -> caret moved
         ENGINE["mouse"]()
     return user32.CallNextHookEx(None, n, wparam, lparam)
@@ -384,7 +386,37 @@ def hook_thread():
 
 def start_listener(keydown, mouse):
     ENGINE["keydown"], ENGINE["mouse"] = keydown, mouse
-    threading.Thread(target=hook_thread, daemon=True).start()
+    H["thread"] = threading.Thread(target=hook_thread, daemon=True)
+    H["thread"].start()
+
+
+class LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wt.UINT), ("dwTime", wt.DWORD)]
+
+
+kernel32.GetTickCount.restype = wt.DWORD
+
+
+def hook_check():
+    """Windows silently removes a low-level hook that answers too slowly, and then Oh!Key stops fixing
+    without any sign. Called every 2 s: if Windows saw keys or mouse after our hooks last saw anything,
+    the hooks are gone - put them back. Also restarts the hook thread if it died.
+    Returns what it did ("" = all fine), for the log."""
+    if H["thread"] is not None and not H["thread"].is_alive():
+        start_listener(ENGINE["keydown"], ENGINE["mouse"])
+        return "hook thread had stopped - started again"
+    li = LASTINPUTINFO(cbSize=ctypes.sizeof(LASTINPUTINFO))
+    if not H["seen"] or not user32.GetLastInputInfo(ctypes.byref(li)):
+        return ""
+    gap = (li.dwTime - H["seen"]) & 0xFFFFFFFF       # ms; tick counts wrap after 49 days
+    if 3000 < gap < 0x80000000 and time.time() - H["last_fix"] > 30:
+        # typing in a window run as administrator also hides input from us (Windows rule) -
+        # then this reinstall is harmless, and the 30 s gap keeps it rare
+        H["last_fix"] = time.time()
+        H["fixed"] += 1
+        request_reinstall()
+        return f"keyboard hook was gone ({gap // 1000} s of input we did not see) - put back (#{H['fixed']})"
+    return ""
 
 
 def request_reinstall():
@@ -393,6 +425,7 @@ def request_reinstall():
 
 
 def stop_listener():
+    H["thread"] = None                               # stopped on purpose: hook_check must not start it again
     if H["tid"]:
         user32.PostThreadMessageW(H["tid"], WM_QUIT, 0, 0)
 
@@ -565,7 +598,7 @@ def focus_window(title):
         traceback.print_exc()
     return False
 
-EXPORTS = ["monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
+EXPORTS = ["hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "kill_old_thaifix", "msgbox", "choose_folder",

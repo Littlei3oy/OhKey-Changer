@@ -1,4 +1,4 @@
-Oh!Key v3.52 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.53 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,12 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.53 (1 Dec 2026)
+  - Watchdog: Windows can silently remove the keyboard hook (then Oh!Key stops fixing with no sign).
+    Every 2 s Oh!Key checks that it still sees the keys Windows sees, and puts the hook back if not.
+    macOS: turns the key listener back on if macOS switched it off. Logged in logs\error.txt.
+  - Settings text no longer names other apps.
 
 v3.52 (30 Nov 2026)
   - Popups next to the text cursor (Caps Lock note, fix box) now show on the display you are typing on,

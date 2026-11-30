@@ -390,7 +390,7 @@ def on_mouse():
 
 def watch_thread():
     """foreground window change -> reset; excluded apps; periodic hook re-install (self-heal)"""
-    last_hwnd, last_reinstall = None, time.time()
+    last_hwnd, last_reinstall, last_check = None, time.time(), time.time()
     watched = [INI] + [os.path.join(BASE, n) for n in ("instant_words.txt", "ignore_words.txt")] + \
         [os.path.join(WORDS_DIR, c + ".txt") for c in ("en", "th")]
 
@@ -420,6 +420,11 @@ def watch_thread():
                 last_hwnd = h
                 S.fg_changed = True
                 S.excluded = fg_exe() in S.excludes or (S.skip_remote and is_remote_window(fg_title()))
+            if time.time() - last_check > 2:                      # is the keyboard hook still there?
+                last_check = time.time()
+                did = hook_check()
+                if did:
+                    _sys.stderr.write(f"{datetime.now():%H:%M:%S} {did}\n")
             if time.time() - last_reinstall > REINSTALL_HOOK_MIN * 60:
                 request_reinstall()
                 last_reinstall = time.time()

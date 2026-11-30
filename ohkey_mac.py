@@ -266,6 +266,14 @@ def request_reinstall():
         Quartz.CGEventTapEnable(T["tap"], True)
 
 
+def hook_check():
+    """macOS turns the event tap off when it answers too slowly: turn it back on ("" = all fine)"""
+    if T["tap"] and not Quartz.CGEventTapIsEnabled(T["tap"]):
+        Quartz.CGEventTapEnable(T["tap"], True)
+        return "event tap was off - turned back on"
+    return ""
+
+
 def stop_listener():
     if T["loop"]:
         Quartz.CFRunLoopStop(T["loop"])
@@ -423,7 +431,7 @@ def focus_window(title):
 
 EXPORTS = ["monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
-           "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
+           "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "hook_check", "stop_listener",
            "single_instance", "release_instance", "other_running", "kill_old_thaifix", "msgbox", "choose_folder",
            "open_path", "autostart_on", "autostart_enable", "autostart_disable", "make_shortcut", "MENU_LNK",
            "OLD_STARTUP_LNK", "spawn", "delete_folder_after_exit"]
