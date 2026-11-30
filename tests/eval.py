@@ -5,6 +5,7 @@ Limits are the results of v3.47; tighten them when a change makes a metric bette
 import os
 import random
 import sys
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # Thai examples on a Windows console (CI)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)

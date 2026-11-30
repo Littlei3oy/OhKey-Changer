@@ -15,6 +15,9 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONUTF8: "1"   # Thai text in logs and files on Windows runners
+
 jobs:
   windows:
     strategy:
