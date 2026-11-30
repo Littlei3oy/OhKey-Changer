@@ -66,6 +66,7 @@ jobs:
   release:
     needs: [windows, mac]
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -121,7 +122,9 @@ jobs:
           $env:_PYI_ARCHIVE_FILE = "C:\gone\OhKey.exe"
           $env:_PYI_PARENT_PROCESS_LEVEL = "1"
           $setup = (Get-ChildItem dist/OhKey-Setup-v*.exe)[0].FullName
-          Start-Process $setup -ArgumentList "/SILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          # -Wait would also wait for the Oh!Key it starts (runs forever): wait for the Setup only
+          $p = Start-Process $setup -ArgumentList "/SILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru
+          if (-not $p.WaitForExit(180000)) { throw "Setup did not finish in 3 minutes" }
           $app = "$env:LOCALAPPDATA\Programs\OhKey"
           for ($i = 0; $i -lt 30 -and -not (Test-Path "$app\OhKey.ini"); $i++) { Start-Sleep 1 }
           Get-ChildItem $app | Format-Table Length, Name
