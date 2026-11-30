@@ -53,15 +53,18 @@ It stays free: donations only on GitHub (prepared, switched off), nothing shown 
 - The zip attached here is the full repo, with a real `.github` folder.
 
 ## Next steps (in order)
-1. **Put it on GitHub.** The owner creates an empty public repo (e.g. `OhKey`) and connects GitHub to Claude.
-   Repo name decided: `Littlei3oy/OhKey-Changer` (already in `OhKey.ini.default`). Owner must also set Actions > Workflow permissions to Read and write, and set `GITHUB_URL` in `ohkey_core.py`
-   (falls back to UpdateRepo), push, then `git tag v3.52 && git push origin v3.52`.
-   Check that the Actions run is green and that the Release has all 5 files.
-2. Discord link -> `DISCORD_URL` in `ohkey_core.py` (Settings > Help shows it).
-3. Install the new OhKey-Setup by hand once (the old v3.42 exe can't update itself to the Setup way).
-4. Still open:
+1. **Done 30 Nov 2026:** repo https://github.com/Littlei3oy/OhKey-Changer (still **Private**), Actions = Read and write,
+   Release v3.52 built green with all 5 files, topics + issue templates added.
+   Note: a Claude session cannot push tags (HTTP 403). Make a release in the browser instead:
+   Releases > Draft new release > new tag `vX.Y` on `main` > Publish. That runs the workflow and fills in the files.
+2. Make the repo **Public** (owner decides) - until then the in-app Update and downloads do not work for others.
+3. Discord link -> `DISCORD_URL` in `ohkey_core.py` (Settings > Help shows it).
+4. Install OhKey-Setup-v3.52.exe by hand once (the old v3.42 exe can't update itself to the Setup way).
+5. Each PC: GitHub Desktop > Clone `Littlei3oy/OhKey-Changer` to a local folder (not Google Drive).
+6. Still open:
    - Make "fix while typing" off by default, or stricter? (asked, not answered yet)
-   - Tech debt not yet done: move update/tray out of OhKey.pyw, and go through about 40 `except` blocks.
+   - Tech debt: move update/tray out of OhKey.pyw, go through about 40 `except` blocks.
+   - Actions use Node 20 versions (warning only): move to newer checkout/setup-python/artifact actions some day.
    - Native-speaker check of the zh/ja/vi translations.
    - The owner checks Settings > Words > Never change for wrongly learned words.
 
