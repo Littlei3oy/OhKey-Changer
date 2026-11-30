@@ -44,7 +44,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "3.53"
+VERSION = "3.54"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -52,6 +52,7 @@ REINSTALL_HOOK_MIN = 10      # re-install the keyboard hook every N minutes (Win
 
 # ---------------- moving over from ThaiFix (the old name, up to v2.15) ----------------
 OLD_STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup\ThaiFix.lnk")
+
 
 
 def _find_old_thaifix():

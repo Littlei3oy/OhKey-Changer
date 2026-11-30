@@ -526,12 +526,21 @@ def autostart_disable():
         pass
 
 
+def clean_env():
+    """environment for a program we start (the Setup, a new Oh!Key, cmd): without the PyInstaller variables
+    of this running OhKey.exe. If a new OhKey.exe inherits them it looks for python312.dll in OUR temp
+    folder, which is gone once we exit -> "Failed to load Python DLL" (the v3.52 -> v3.53 update)."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("_MEI", "_PYI"))}
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    return env
+
+
 def spawn(cmd, cwd):
-    subprocess.Popen(cmd, cwd=cwd, creationflags=0x00000008 | 0x00000200)   # detached, new group
+    subprocess.Popen(cmd, cwd=cwd, env=clean_env(), creationflags=0x00000008 | 0x00000200)   # detached, new group
 
 
 def delete_folder_after_exit(path):
-    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & rmdir /s /q "{path}"', shell=True,
+    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & rmdir /s /q "{path}"', shell=True, env=clean_env(),
                      creationflags=0x08000000 | 0x00000008, cwd=os.environ.get("TEMP", "C:\\"))
 
 
@@ -598,7 +607,7 @@ def focus_window(title):
         traceback.print_exc()
     return False
 
-EXPORTS = ["hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
+EXPORTS = ["clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "kill_old_thaifix", "msgbox", "choose_folder",

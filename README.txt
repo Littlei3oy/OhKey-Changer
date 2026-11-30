@@ -1,4 +1,4 @@
-Oh!Key v3.53 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.54 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,12 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.54 (1 Dec 2026)
+  - Bug: Update (v3.52 -> v3.53) ended with "Failed to load Python DLL ... python312.dll" and Oh!Key
+    did not start again. The new OhKey.exe inherited settings of the old one that point to its temp
+    folder, already deleted. Oh!Key and the Setup now start programs without them.
+    If you saw that error: start Oh!Key from the Start menu once; v3.53 is installed and works.
 
 v3.53 (1 Dec 2026)
   - Watchdog: Windows can silently remove the keyboard hook (then Oh!Key stops fixing with no sign).

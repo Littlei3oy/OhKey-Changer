@@ -79,3 +79,23 @@ Filename: "{cmd}"; Parameters: "/c taskkill /f /im OhKey.exe"; Flags: runhidden;
 ; the app's own files next to OhKey.exe (settings, word lists, logs) - removed with the program
 Type: filesandordirs; Name: "{app}"
 Type: files; Name: "{userstartup}\Oh!Key.lnk"
+
+[Code]
+// An update is started by the running OhKey.exe, so this Setup inherits its PyInstaller variables.
+// The OhKey.exe we start at the end must not see them, or it looks for python312.dll in the old
+// app's temp folder (already gone) -> "Failed to load Python DLL". Also fixes updates from v3.53.
+function SetEnvironmentVariable(lpName: String; lpValue: String): BOOL;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+function ClearEnvironmentVariable(lpName: String; lpValue: Cardinal): BOOL;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+
+function InitializeSetup(): Boolean;
+begin
+  ClearEnvironmentVariable('_MEIPASS2', 0);
+  ClearEnvironmentVariable('_PYI_APPLICATION_HOME_DIR', 0);
+  ClearEnvironmentVariable('_PYI_ARCHIVE_FILE', 0);
+  ClearEnvironmentVariable('_PYI_PARENT_PROCESS_LEVEL', 0);
+  ClearEnvironmentVariable('_PYI_SPLASH_IPC', 0);
+  SetEnvironmentVariable('PYINSTALLER_RESET_ENVIRONMENT', '1');
+  Result := True;
+end;

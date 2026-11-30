@@ -11,4 +11,7 @@ time.sleep(2)
 assert w.H["kb"], "no keyboard hook"
 print("hook_check:", repr(w.hook_check()))
 w.stop_listener()
+os.environ["_PYI_APPLICATION_HOME_DIR"] = r"C:\gone"            # what a running OhKey.exe passes on
+env = w.clean_env()
+assert "_PYI_APPLICATION_HOME_DIR" not in env and env["PYINSTALLER_RESET_ENVIRONMENT"] == "1", "clean_env"
 print("hook smoke test: PASS")

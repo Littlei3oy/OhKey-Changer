@@ -1109,7 +1109,7 @@ def _update_job(icon):
             src = tmp
         if setup:                                # the standard way: the installer updates us and starts us again
             _sys.stderr.write(f"updating to v{vstr(up[0])} with {src}\n")
-            subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & "{src}" /SILENT /SUPPRESSMSGBOXES /NORESTART',
+            subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & "{src}" /SILENT /SUPPRESSMSGBOXES /NORESTART', env=clean_env(),
                              shell=True, cwd=os.path.dirname(src), creationflags=0x08000000 | 0x00000008)
             release_instance()
             stop_listener()
