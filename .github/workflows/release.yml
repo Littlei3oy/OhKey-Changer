@@ -111,6 +111,23 @@ jobs:
           python -m pip install pillow
           choco install innosetup --no-progress -y
           python build.py --setup-only
+      - name: Update test - Setup run the way Update runs it starts Oh!Key again
+        shell: pwsh
+        run: |
+          # Update starts the Setup from inside the running OhKey.exe, so the Setup inherits that app's
+          # PyInstaller variables (pointing to a temp folder that is gone by then). v3.53 died here with
+          # "Failed to load Python DLL". The Setup must still start a working Oh!Key.
+          $env:_PYI_APPLICATION_HOME_DIR = "C:\gone\_MEI00000"
+          $env:_PYI_ARCHIVE_FILE = "C:\gone\OhKey.exe"
+          $env:_PYI_PARENT_PROCESS_LEVEL = "1"
+          $setup = (Get-ChildItem dist/OhKey-Setup-v*.exe)[0].FullName
+          Start-Process $setup -ArgumentList "/SILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          $app = "$env:LOCALAPPDATA\Programs\OhKey"
+          for ($i = 0; $i -lt 30 -and -not (Test-Path "$app\OhKey.ini"); $i++) { Start-Sleep 1 }
+          Get-ChildItem $app | Format-Table Length, Name
+          if (-not (Test-Path "$app\OhKey.ini")) { throw "Oh!Key did not start after the Setup (no OhKey.ini)" }
+          Get-Process OhKey -ErrorAction SilentlyContinue | Stop-Process -Force
+          Write-Host "update test: PASS"
       - name: Check every file is there
         shell: pwsh
         run: |
