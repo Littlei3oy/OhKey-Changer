@@ -71,8 +71,16 @@ jobs:
           python-version: "3.12"
       - uses: actions/download-artifact@v4
         with:
+          name: win-x64
+          path: dist/x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-x86
+          path: dist/x86
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
           path: dist
-          merge-multiple: true
       # 1. sign OhKey.exe (both archs), before it goes into the zips and the Setup
       - name: Hand OhKey.exe to code signing
         id: unsigned-exe
@@ -101,6 +109,14 @@ jobs:
           python -m pip install pillow
           choco install innosetup --no-progress -y
           python build.py --setup-only
+      - name: Check every file is there
+        shell: pwsh
+        run: |
+          foreach ($p in "dist/x64/OhKey.exe","dist/x86/OhKey.exe","dist/OhKey-Setup-v*.exe","dist/OhKey-v*-mac.dmg",
+                         "dist/OhKey-Changer_v*-exe-x64.zip","dist/OhKey-Changer_v*-exe-x86.zip") {
+            if (-not (Test-Path $p)) { throw "missing: $p" }
+          }
+          Get-ChildItem dist -Recurse -File | Format-Table Length, FullName
       # 3. sign the Setup itself
       - name: Hand the Setup to code signing
         id: unsigned-setup
