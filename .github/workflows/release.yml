@@ -139,6 +139,14 @@ jobs:
           if (-not $ok) { throw "Oh!Key did not start after the Setup" }
           if (-not (Get-Process OhKey -ErrorAction SilentlyContinue)) { throw "Oh!Key started but then stopped" }
           if (Select-String -Path $err -Pattern "Traceback" -Quiet) { throw "Oh!Key logged an error while starting" }
+          # how much Oh!Key uses (shown in the log; onefile exe = a small starter + the app)
+          Start-Sleep 20
+          $ps = Get-Process OhKey
+          foreach ($p in $ps) { "use: pid {0}  RAM {1:N1} MB  private {2:N1} MB  CPU {3:N2} s since start" -f $p.Id, ($p.WorkingSet64/1MB), ($p.PrivateMemorySize64/1MB), $p.CPU }
+          $c1 = ($ps | Measure-Object CPU -Sum).Sum; Start-Sleep 30; $c2 = ((Get-Process OhKey) | Measure-Object CPU -Sum).Sum
+          "use: idle CPU {0:N3} % of one core" -f ((($c2 - $c1) / 30) * 100)
+          $d = (Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum
+          "use: disk {0:N1} MB" -f ($d/1MB)
           Get-Process OhKey -ErrorAction SilentlyContinue | Stop-Process -Force
           Write-Host "update test: PASS"
       - name: Check every file is there
