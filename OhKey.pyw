@@ -399,9 +399,12 @@ def watch_thread():
         return [os.path.getmtime(f) if os.path.exists(f) else 0 for f in watched]
     last_stamps = stamps()
     S.test_seen = ini_get("TestPopup", "")
+    last_files = 0.0
     while True:
         try:
-            now = stamps()
+            now = stamps() if time.time() - last_files > 1.5 else last_stamps   # files: every 1.5 s is plenty
+            if now is not last_stamps:
+                last_files = time.time()
             if now != last_stamps:                   # Settings window saved something -> use it
                 last_stamps = now
                 old_mode = S.mode
@@ -598,10 +601,13 @@ def bubble_loop():
         w.bind("<Leave>", leave)
         w.bind("<Button-1>", click)
 
+    m_seen = [False]
+
     def poll():
         try:
             while True:
                 m = BUBBLE.get_nowait()
+                m_seen[0] = True
                 title.config(text=m.get("title") or "")
                 body.config(text=m["body"])
                 foot.config(text=m.get("foot") or "")
@@ -632,7 +638,11 @@ def bubble_loop():
                 restart_timer(m.get("ms", 2500))
         except queue.Empty:
             pass
-        root.after(50, poll)
+        # quick while popups are coming (a fix shows at once), slow when nothing happened for 5 s:
+        # waking 20x a second all day cost CPU for nothing
+        st["busy"] = time.time() if m_seen[0] else st.get("busy", 0)
+        m_seen[0] = False
+        root.after(50 if time.time() - st.get("busy", 0) < 5 else 250, poll)
     poll()
     root.mainloop()
 
