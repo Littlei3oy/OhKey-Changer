@@ -88,7 +88,8 @@ CASES = [
 MIXED = ["ไปเปิดexcel", "ส่งemail", "ใช้google", "เปิดyoutube", "ลองcooldown", "เข้าfacebook", "กดlogin",
          "ลองdownload", "กดupload", "ตั้งpassword", "เล่นgameplay"]
 # keys, Thai layout at start, then Shift+Backspace (undo), then these keys -> want. Bug: undo then Space fixed it again.
-UNDO = [("sdmo", False, " ", "sdmo"), ("sdmo ", False, " ", "sdmo"), (keys_of("ไปประชุม") + " |sdmo", True, " ", "ไปประชุม sdmo")]   # | = switch to the English layout   # any made-up word, like pdmo was before v3.52
+UNDO = [("step |xt", True, "", "step ปะ"),   # Shift+Backspace: only the last word (owner 1 Dec 2026)
+         ("sdmo", False, " ", "sdmo"), ("sdmo ", False, " ", "sdmo"), (keys_of("ไปประชุม") + " |sdmo", True, " ", "ไปประชุม sdmo")]   # | = switch to the English layout   # any made-up word, like pdmo was before v3.52
 CONTINUED = [("แค", "jl'lyp", "แค่สงสัย"), ("สวั", "lfu", "สวัสดี")]
 
 

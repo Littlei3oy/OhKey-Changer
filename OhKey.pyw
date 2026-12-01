@@ -205,12 +205,8 @@ def manual_convert():
         release_shift()
         send_bs(1)
         return
-    words = t.split(" ")
-    sc = has_thai(words[-1])
-    i = len(words) - 1
-    while i > 0 and words[i - 1] != "" and has_thai(words[i - 1]) == sc:   # same-language tail only
-        i -= 1
-    run = " ".join(words[i:])
+    run = t.split(" ")[-1]                          # only the last word: a space ends it (step xt -> step ปะ,
+                                                    # never the words before it)
     seg = S.buf[len(t) - len(run):]                 # includes trailing spaces
     undo = bool(S.last_auto and S.buf.rstrip().endswith(S.last_auto.rstrip()))   # also after the Space
     if undo:                                         # undo: only the word Oh!Key just changed, never the words before it
