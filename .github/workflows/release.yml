@@ -126,9 +126,19 @@ jobs:
           $p = Start-Process $setup -ArgumentList "/SILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru
           if (-not $p.WaitForExit(180000)) { throw "Setup did not finish in 3 minutes" }
           $app = "$env:LOCALAPPDATA\Programs\OhKey"
-          for ($i = 0; $i -lt 30 -and -not (Test-Path "$app\OhKey.ini"); $i++) { Start-Sleep 1 }
+          # Oh!Key writes "started OK vX.Y" to logs\error.txt once the tray, hook and threads are up
+          $err = "$app\logs\error.txt"
+          $ok = $false
+          for ($i = 0; $i -lt 40; $i++) {
+            if ((Test-Path $err) -and (Select-String -Path $err -Pattern "started OK" -Quiet)) { $ok = $true; break }
+            Start-Sleep 1
+          }
+          Start-Sleep 8                                  # let it run a little: tray, hook watchdog, update check
           Get-ChildItem $app | Format-Table Length, Name
-          if (-not (Test-Path "$app\OhKey.ini")) { throw "Oh!Key did not start after the Setup (no OhKey.ini)" }
+          if (Test-Path $err) { Get-Content $err }
+          if (-not $ok) { throw "Oh!Key did not start after the Setup" }
+          if (-not (Get-Process OhKey -ErrorAction SilentlyContinue)) { throw "Oh!Key started but then stopped" }
+          if (Select-String -Path $err -Pattern "Traceback" -Quiet) { throw "Oh!Key logged an error while starting" }
           Get-Process OhKey -ErrorAction SilentlyContinue | Stop-Process -Force
           Write-Host "update test: PASS"
       - name: Check every file is there
