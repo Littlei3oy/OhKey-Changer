@@ -32,7 +32,10 @@ for i in range(26): VK[chr(97+i)] = 0x41+i
 for k,v in {";":0xBA,",":0xBC,".":0xBE,"/":0xBF,"'":0xDE,"[":0xDB,"]":0xDD," ":0x20,"-":0xBD,"=":0xBB}.items(): VK[k]=v
 for i in range(10): VK[str(i)]=0x30+i
 RV = {v:k for k,v in VK.items()}
-w.vk_char = lambda vk, shift: RV.get(vk)
+SHIFTED = {"(": "9", ")": "0", '"': "'", "!": "1", "?": "/", ":": ";", "<": ",", ">": ".", "_": "-", "+": "="}
+SHIFTED.update({chr(65+i): chr(97+i) for i in range(26)})
+RS = {v: k for k, v in SHIFTED.items()}
+w.vk_char = lambda vk, shift: RS.get(RV.get(vk), RV.get(vk)) if shift else RV.get(vk)
 sys.modules["ohkey_win"] = w
 sys.path.insert(0, APPDIR)
 spec = importlib.util.spec_from_file_location("ok", os.path.join(APPDIR,"OhKey.pyw"), loader=None)
@@ -51,7 +54,13 @@ def run(keys, thai=False):
             if not ok.on_keydown(0x0D, False): OUT.append("\n")
             continue
         typed_th = state["thai"]
-        blocked = ok.on_keydown(VK[ch], False)
+        if ch in SHIFTED:                      # Shift + key (e.g. "(" = Shift+9)
+            real = ok.down
+            ok.down = lambda vk: vk in (0x10, 0xA0)
+            blocked = ok.on_keydown(VK[SHIFTED[ch]], False)
+            ok.down = real
+        else:
+            blocked = ok.on_keydown(VK[ch], False)
         if not blocked:
             OUT.append(ok.E2T.get(ch,ch) if typed_th else ch)
     return "".join(OUT)

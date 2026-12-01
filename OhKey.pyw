@@ -104,8 +104,8 @@ def word_start():
     """index before the current word: after the last space, or where the keyboard language changed"""
     if len(S.lay) != len(S.buf):                       # resync after a trim or reset
         S.lay = (S.lay + lay_of(S.buf))[:len(S.buf)] if len(S.lay) < len(S.buf) else S.lay[:len(S.buf)]
-    p = S.buf.rfind(" ")
-    i = len(S.buf)
+    p = max(S.buf.rfind(" "), S.buf.rfind("("))       # "(" typed on the English layout starts a word too:
+    i = len(S.buf)                                     # (shv'l,6f) -> (ห้องสมุด)
     while i - 1 > p and S.lay[i - 1] == S.lay[-1]:
         i -= 1
     return i - 1
@@ -155,6 +155,18 @@ def auto_on_space(end=" "):
         apply_fix(q, tail, conv + end)
         S.last_auto = conv + end
         return True
+    if len(word) > 1 and word.endswith(")") and not has_thai(word):     # (shv'l,6f) : the ")" stays ")"
+        ok, why = should_convert(word[:-1])
+        if ok:
+            conv = convert(word[:-1]) + ")"
+            log("AUTO", word, conv, "brackets:" + why)
+            Q.put(("hint", "fix", tr("Fixed: {old} -> {new}\nWrong? Press {key} to undo. Oh!Key will remember.", old=word, new=conv, key=hotkey_text(S.hot.get('FixKey')))))
+            apply_fix(p, word, conv + end)
+            S.last_auto = conv + end
+            if not end:
+                send_enter()
+                S.buf, S.lay, S.last_auto = "", "", ""
+            return True
     ok, why = should_convert(word)
     if ok and has_thai(word) and not en_like(convert(word)) and not short_thai_then_english(word, at_space=True) \
             and split_point(word, at_space=True) > 0:
@@ -346,6 +358,10 @@ def on_keydown(vk, alt, packet=None):
             word_start()                             # Thai, then English-layout keys in the same word:
             S.buf = (S.buf + typed)[-200:]           # decided on Space (thai_continued / split_point),
             S.lay = (S.lay + lay_now)[-200:]         # never cut in pieces while typing
+            return False
+        if S.buf[p:p + 1] == "(" or word.endswith(")"):    # in brackets: decide on Space, not while typing
+            S.buf = (S.buf + typed)[-200:]                 # (a fix now switches to Thai and ")" would come
+            S.lay = (S.lay + lay_now)[-200:]               # out as ๗)
             return False
         ok, why = live_check(word)
         k = split_point(word)
