@@ -81,6 +81,8 @@ CASES = [
     # 2 letters typed on the English layout stay as typed (equations, short names): PRINCIPLES 3.3
     ("df ", False, "df"), (".md ", True, ".md"), (".txt ", True, ".txt"), (".sh ", True, "ให้"), (".md ", False, ".md"), (".py ", False, ".py"), ("readme.md ", False, "readme.md"), ("notes.txt ", False, "notes.txt"), ("dy ", False, "dy"), ("dx ", False, "dx"), ("cd ", False, "cd"), ("sk ", False, "sk"),
     ("pdmo ", True, "pdmo"),
+    (keys_of("เป็นข้อมูลจากในที่ประชุมหนะ "), True, "เป็นข้อมูลจากในที่ประชุมหนะ"),   # หนะ stays Thai, not sot (owner 2 Dec 2026)
+    (keys_of("ในที่ประชุมหนะ "), True, "ในที่ประชุมหนะ"), (keys_of("หนะ "), True, "หนะ"),
     ("(shv'l,6f) ", False, "(ห้องสมุด)"),   # brackets typed on the English layout stay brackets (owner 1 Dec 2026)
     ("(hello) ", False, "(hello)"), ("print(len) ", False, "print(len)"), ("f(x) ", False, "f(x)"),
     ("(df) ", False, "(df)"), ("pdmo ", False, "pdmo"), ("pdmo", False, "pdmo"),   # ยกทน = PDMO typed on the Thai layout (owner bug 30 Nov 2026)

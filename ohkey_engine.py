@@ -155,7 +155,7 @@ def live_check(w):
         return False, ""
     conv = convert(w)
     if has_thai(w):
-        if th_prefix_ok(w):
+        if th_prefix_ok(w) or th_zipf(w) > 0:          # a Thai word people use (หนะ): decide on Space, not now
             return False, ""
         if len(w) >= 5 and re.fullmatch(r"[A-Za-z]+", convert(w)) and short_thai_then_english(w):
             return True, "live:short-thai+english"
@@ -184,6 +184,17 @@ FILE_EXT = _list("file_ext.txt")
 THAI_KEYS = set(";,./'[]-=\\0123456789:<>{}|")   # keys that type Thai letters but are rare inside English words
 
 
+def thai_tail(suf, en):
+    """the end of a Thai run that is itself a used Thai word, at least as common as the English
+    reading (ประชุมหนะ: หนะ 2.8 vs sot 2.7), stays Thai: continuous Thai must never get an English
+    word stuck on its end. Also Thai when it reads as Thai and the English word is rare (no space
+    before it: the person was most likely still typing Thai). กดlogin still splits (สนเรื is not Thai)."""
+    zt, ze = th_zipf(suf), en_zipf(en)
+    if zt > 0 and zt >= ze:
+        return True
+    return thai_valid(suf) and 0 < ze < 3.0          # reads as Thai and the English word is rare: not sure -> Thai
+
+
 def split_point(w, at_space=False):
     """Two languages with no space between them (hello,yof^ = hello + มันดู): return k so that
     w[:k] stays as typed and only w[k:] is fixed; 0 = no split. Strict, because a wrong split breaks a word."""
@@ -199,14 +210,15 @@ def split_point(w, at_space=False):
         for k in range(2, len(w) - 2):                # longest English part first: ลองcooldown = ลอง + cooldown,
             pre, suf = w[:k], w[k:]                   # never ลองแนนสก + own
             c = convert(suf)
-            if has_thai(suf) and th_covered(pre) and re.fullmatch(r"[A-Za-z]+", c) and en_like(c) and check(suf)[0]:
+            if has_thai(suf) and th_covered(pre) and re.fullmatch(r"[A-Za-z]+", c) and en_like(c) and check(suf)[0] \
+                    and not thai_tail(suf, c):
                 return k
         for k in range(len(w) - 3, 1, -1):            # (old rule, for English parts not in the word list)
             pre, suf = w[:k], w[k:]
             c = convert(suf)
             if re.fullmatch(r"[A-Za-z]+", convert(w[k - 3:k] if k >= 3 else pre)) and en_compound(convert(w[max(0, k - 6):])):
                 continue                              # this English part is only the end of a longer word
-            if has_thai(suf) and th_covered(pre) and check(suf)[0]:
+            if has_thai(suf) and th_covered(pre) and check(suf)[0] and not thai_tail(suf, convert(suf)):
                 return k
         return 0                                  # while typing: never split (Thai+English in one word is rare)
         for k in range(len(w) - 4, 2, -1):            # on Space only, and only when both halves are clear:
@@ -362,6 +374,8 @@ def decide(w):
             return True, "short-thai+english"
         if len(conv) >= 2 and re.fullmatch(r"\d[\d.,:/\-+%]*", conv):
             return True, "number"                     # 100 typed on Thai layout = ๅจจ
+        if en_ok and 0 < th_zipf(w) >= en_zipf(conv):
+            return False, "thai-as-common"            # หนะ (2.8) is used at least as much as sot (2.7): keep Thai
         if en_ok:
             return True, "en-dict"
         if len(w) < 3 or thai_valid(w):

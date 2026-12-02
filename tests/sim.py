@@ -29,10 +29,11 @@ w.send_enter = lambda: OUT.append("\n")
 w.release_shift = lambda: None
 VK = {}
 for i in range(26): VK[chr(97+i)] = 0x41+i
-for k,v in {";":0xBA,",":0xBC,".":0xBE,"/":0xBF,"'":0xDE,"[":0xDB,"]":0xDD," ":0x20,"-":0xBD,"=":0xBB}.items(): VK[k]=v
+for k,v in {";":0xBA,",":0xBC,".":0xBE,"/":0xBF,"'":0xDE,"[":0xDB,"]":0xDD," ":0x20,"-":0xBD,"=":0xBB,"`":0xC0,"\\":0xDC}.items(): VK[k]=v
 for i in range(10): VK[str(i)]=0x30+i
 RV = {v:k for k,v in VK.items()}
-SHIFTED = {"(": "9", ")": "0", '"': "'", "!": "1", "?": "/", ":": ";", "<": ",", ">": ".", "_": "-", "+": "="}
+SHIFTED = {"(": "9", ")": "0", '"': "'", "!": "1", "?": "/", ":": ";", "<": ",", ">": ".", "_": "-", "+": "=", "~": "`", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6",
+           "&": "7", "*": "8", "{": "[", "}": "]", "|": "\\"}
 SHIFTED.update({chr(65+i): chr(97+i) for i in range(26)})
 RS = {v: k for k, v in SHIFTED.items()}
 w.vk_char = lambda vk, shift: RS.get(RV.get(vk), RV.get(vk)) if shift else RV.get(vk)
