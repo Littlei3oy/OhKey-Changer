@@ -65,6 +65,7 @@ plat.APP = APP
 globals().update({k: getattr(plat, k) for k in plat.EXPORTS})
 from ohkey_tray import *      # noqa: F401,F403  tray icon, tray messages, simple menu actions
 from ohkey_update import *    # noqa: F401,F403  update check / download / install, restart
+import ohkey_tools            # noqa: E402  Tools menu: links to the free web tools
 
 
 # ---------------- work queue: Q lives in ohkey_core.py ----------------
@@ -947,6 +948,19 @@ def main():
         stop_listener()
         icon.stop()
 
+    def open_tool(path):
+        def run(icon, _):
+            if not ohkey_tools.open_tool(path):
+                tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(path)), 6)
+        return run
+
+    def tools_menu():
+        """Tools > one submenu per group > each tool opens in the browser"""
+        items = [pystray.MenuItem(T(g), pystray.Menu(*[pystray.MenuItem(T(name), open_tool(path)) for name, path in tools]))
+                 for g, tools in ohkey_tools.groups()]
+        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(T("All tools (opens in your browser)"), open_tool(""))]
+        return pystray.Menu(*items)
+
     menu = pystray.Menu(
         pystray.MenuItem(APP, about),
         pystray.MenuItem(lambda _: (tr("Paused - click to resume") if S.mode == "Off" else tr("Pause")) + f"\t{pause_text()}",
@@ -964,6 +978,7 @@ def main():
             pystray.MenuItem(T("Disable Caps Lock\tAlt+CapsLock"), toggle_block_caps,
                              checked=lambda _: S.block_caps, visible=IS_WIN),
         )),
+        pystray.MenuItem(T("Tools"), tools_menu(), visible=ohkey_tools.tools_on()),
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Update"), pystray.Menu(
             pystray.MenuItem(update_label, do_update),
