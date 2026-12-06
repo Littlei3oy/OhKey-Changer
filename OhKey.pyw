@@ -423,7 +423,6 @@ def watch_thread():
                 old_mode = S.mode
                 load_config()
                 load_hotkeys()
-                refresh_tray()                        # Tools menu: pinned / hidden tools may have changed
                 test = ini_get("TestPopup", "")
                 if test and test != S.test_seen:          # Settings > Popup style > "Show it for real"
                     S.test_seen = test
@@ -432,7 +431,13 @@ def watch_thread():
                     S.last_mode = S.mode
                 if S.mode != old_mode:
                     S.buf = ""
-                refresh_tray()
+                # rebuild the tray menu only when something it shows changed: OhKey.ini is also written for
+                # other reasons (macropad status, Settings page), and rebuilding the menu from this thread
+                # while it is open crashes pystray on Windows ("Invalid menu handle", v3.65)
+                sig = (S.mode, S.log_level, ini_get("ToolsOn", ""), ini_get("ToolsPinned", ""), ini_get("Language", ""))
+                if sig != getattr(S, "menu_sig", None):
+                    S.menu_sig = sig
+                    refresh_tray()
             h = fg_id()
             if h != last_hwnd:
                 last_hwnd = h
