@@ -100,7 +100,8 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut,#
     <ol class="howto">
       <li>เสียบ macropad และปิดโปรแกรม MINI_KEYBOARD (ถ้าเปิดอยู่)</li>
       <li>กดปุ่ม <b>เชื่อมต่ออุปกรณ์</b> ด้านบน แล้วเลือกเครื่องในหน้าต่างที่เด้งขึ้น (มีหลายรายการ เลือกตัวไหนก็ได้) — เครื่องเปิดหน้านี้ครั้งต่อไปจะต่อให้เอง</li>
-      <li>ถ้ามีผังเดิมอยู่แล้ว กด <b>📂 เปิด config.yaml</b> ในขั้นที่ 3 เพื่อแก้ต่อจากของเดิม</li>
+      <li class="noOhKey">ถ้ามีผังเดิมอยู่แล้ว กด <b>📂 เปิด config.yaml</b> ในขั้นที่ 3 เพื่อแก้ต่อจากของเดิม</li>
+      <li class="onlyOhKey" style="display:none">ผังปุ่มที่บันทึกไว้จะโหลดขึ้นมาให้เอง แก้ต่อได้เลย</li>
     </ol>
     <details class="adv"><summary>ขั้นสูง: รุ่นชิป / จำนวนปุ่ม (ปกติไม่ต้องแก้)</summary>
     <div class="row">
@@ -153,7 +154,7 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut,#
     <div class="s3">
       <div class="row" style="margin-top:10px">
         <button class="primary" id="btnYaml">💾 บันทึก config.yaml + ใช้ทันที</button>
-        <button id="btnOpenYaml">📂 เปิด config.yaml</button>
+        <button id="btnOpenYaml" class="noOhKey">📂 เปิด config.yaml</button>
         <input type="file" id="fileIn" accept=".yaml,.yml,.json" hidden>
         <button id="btnClearLayer">ล้าง Layer นี้</button>
       </div>
@@ -825,8 +826,20 @@ function parseYaml(txt){
 
 /* ---------- บันทึก: เขียนทับ config.yaml ในโฟลเดอร์ + ส่งลงเครื่องทันที ---------- */
 let yamlHandle=null;
+/* เปิดผ่าน Oh!Key (http://127.0.0.1): บันทึกส่งให้ Oh!Key เก็บและเขียนลงเครื่องเอง ไม่ต้องเลือกไฟล์ */
+const OHKEY=location.protocol==="http:"&&location.hostname==="127.0.0.1";
+async function ohkey(path,body){
+  const r=await fetch(path,{method:body==null?"GET":"POST",headers:{"X-OhKey":"1","Content-Type":"text/plain;charset=utf-8"},body});
+  return r;
+}
 async function saveYaml(){
   const text=toYaml();
+  if(OHKEY){
+    try{ const j=await (await ohkey("/save",text)).json();
+      log(j.msg, j.ok?"o":"e"); }
+    catch(e){ log("ส่งให้ Oh!Key ไม่ได้ — Oh!Key ยังเปิดอยู่ไหม? ("+e.message+")","e"); }
+    return;
+  }
   try{
     if(window.showSaveFilePicker){
       if(!yamlHandle) yamlHandle=await showSaveFilePicker({suggestedName:"config.yaml",id:"macropad",types:[{description:"YAML",accept:{"text/yaml":[".yaml"]}}]});
@@ -860,8 +873,8 @@ $("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(f) loadText(await 
 let step=1;
 const HINT={
  2:["ขั้นที่ 2 · เช็คตำแหน่งปุ่ม","ปกติปุ่มจะเรียงตามมาตรฐานอยู่แล้ว (1 = ซ้ายบน ไล่ขวา, ลูกบิด ↺ ● ↻) · กด <b>✅ เช็คตำแหน่ง</b> แล้ว<b>ลองกดทุกปุ่มบนเครื่อง</b> ช่องที่ตรงกันจะ<b style='color:#4aa3ff'>สว่างฟ้า</b><br>ถ้าตรงหมด ไปขั้นที่ 3 ได้เลย · ถ้ามีช่องไม่ตรง ค่อยใช้ 🔍 ไล่ทีละปุ่ม หรือคลิกช่องนั้นแล้วกดปุ่มใหม่"],
- 3:["ขั้นที่ 3 · ตั้งค่า + บันทึก","คลิกช่องที่ต้องการ แล้วเลือกในกล่อง <b>แก้ไข</b> ทางขวา · เสร็จแล้วกด <b>💾 บันทึก</b> เลือกไฟล์ <b>config.yaml</b> ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที · ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา"],
- 4:["ขั้นที่ 4 · ทดสอบ","คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้ ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ"]
+ 3:["ขั้นที่ 3 · ตั้งค่า + บันทึก","คลิกช่องที่ต้องการ แล้วเลือกในกล่อง <b>แก้ไข</b> ทางขวา · เสร็จแล้วกด <b>💾 บันทึก</b> "+(OHKEY?"ค่าจะลงเครื่องทันที และ Oh!Key จะตั้งให้ใหม่ทุกครั้งที่เสียบ":"เลือกไฟล์ <b>config.yaml</b> ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที")+" · ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา"],
+ 4:["ขั้นที่ 4 · ทดสอบ","คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้ "+(OHKEY?"Oh!Key จะตั้งปุ่มให้ทุกครั้งที่เสียบ":"ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ")]
 };
 function goStep(n){
   if(wiz&&n!==2) endWiz(false);
@@ -883,6 +896,12 @@ $("back1").onclick=()=>goStep(1); $("back2").onclick=()=>goStep(2); $("back3").o
 if(!("hid" in navigator)){ $("noHid").style.display="block"; $("btnConnect").disabled=true; }
 if(!state.layers||state.layers.length<3) state.layers=[{},{},{}];
 startVerify();
+if(OHKEY){
+  document.querySelectorAll(".noOhKey").forEach(el=>el.style.display="none");
+  document.querySelectorAll(".onlyOhKey").forEach(el=>el.style.display="");
+  $("btnYaml").textContent="💾 บันทึก + ใช้ทันที";
+  ohkey("/config.yaml").then(r=>r.ok?r.text():null).then(t=>{ if(t) loadText(t,"ผังปุ่มที่บันทึกไว้"); }).catch(()=>{});
+}
 goStep(1);
 (async()=>{ try{ const ds=(await navigator.hid?.getDevices())||[]; const d=await pick(ds.filter(x=>pidModel(x.vendorId,x.productId))); if(d) await useDevice(d); }catch(e){} })();
 log("พร้อมใช้งาน — กด 'เชื่อมต่ออุปกรณ์'");

@@ -1,7 +1,8 @@
 """Oh!Key tool "Macropad keys": 12-key / 3-knob CH57x macropads (USB 1189:8842, model ch57x-1).
 Some of these forget their keys when unplugged, so Oh!Key writes the keys again every time one is plugged in.
-- tools/macropad-config.html (opens in Edge/Chrome, WebHID) is where the person chooses the keys; it saves
-  config.yaml. Oh!Key reads that file (default: macropad/config.yaml next to Oh!Key, Settings > Tools can change it).
+- tools/macropad-config.html is where the person chooses the keys. Oh!Key serves it on http://127.0.0.1 only
+  (Edge/Chrome, WebHID); its Save button hands the layout to Oh!Key, which keeps it in macropad/config.yaml
+  and writes it to the macropad at once. The person never picks or sees a file.
 - Writing the keys: the chip's own protocol (0xFB device type, 0xFD key messages, 0xFE end of layer),
   as worked out by the open-source macropad tools (kamaaina/macropad_tool) and the owner's write_chip.py.
 Only used while the tool is turned on in Settings > Tools. Windows only for now.
@@ -137,7 +138,7 @@ def messages(cfg):
 
 
 def config_path():
-    return ini_get("MacropadConfig", "").strip() or DEFAULT_CFG
+    return DEFAULT_CFG
 
 
 def load_cfg(path=None):
@@ -154,44 +155,168 @@ def find_path():
 
 def write(path, cfg):
     msgs = messages(cfg)                             # build all first: a bad key never leaves the chip half done
-    d = hid.device()
-    d.open_path(path)
+    with LOCK:
+        d = hid.device()
+        d.open_path(path)
+        try:
+            d.write(msgs[0])
+            time.sleep(0.05)
+            while d.read(72, 200):
+                pass
+            for m in msgs[1:]:
+                d.write(m)
+                time.sleep(0.2 if m is END else 0.03)
+        finally:
+            d.close()
+
+
+LOCK = threading.Lock()
+
+
+# ---- state for Settings > Tools (one line in OhKey.ini: MacropadState = <what>|<time>) ----
+def set_state(what):
+    ini_set("MacropadState", f"{what}|{time.strftime('%H:%M')}")
+
+
+def state():
+    """(what, time): set / unplugged / nolayout / busy / error:<text> / off"""
+    v = ini_get("MacropadState", "")
+    what, _, at = v.partition("|")
+    return what or "off", at
+
+
+def save_and_apply(text):
+    """the setup page pressed Save: check the layout, keep it, write it to the macropad if it is plugged in.
+    Returns (ok, message for the page, in the page's language: Thai)"""
     try:
-        d.write(msgs[0])
-        time.sleep(0.05)
-        while d.read(72, 200):
-            pass
-        for m in msgs[1:]:
-            d.write(m)
-            time.sleep(0.2 if m is END else 0.03)
-    finally:
-        d.close()
-
-
-def status(text):
-    ini_set("MacropadStatus", time.strftime("%d %b %H:%M  ") + text)
-
-
-def apply_now():
-    """write the keys now (Settings > Tools > Apply now); returns a message for the person"""
-    if not READY:
-        return "Macropad keys need Windows."
-    path = find_path()
-    if not path:
-        return "No macropad found. Plug it in and try again."
-    try:
-        write(path, load_cfg())
-    except FileNotFoundError:
-        return "No key layout yet. Open the setup page, choose the keys and save."
+        cfg = yaml.safe_load(text)
+        messages(cfg)
     except Exception as e:
-        return f"Could not set up the macropad: {e}"
-    status("keys written")
-    return "Macropad keys are set."
+        return False, f"ผังปุ่มไม่ถูกต้อง: {e}"
+    os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
+    tmp = DEFAULT_CFG + ".new"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, DEFAULT_CFG)
+    path = find_path() if READY else None
+    if not path:
+        set_state("unplugged")
+        return True, "บันทึกแล้ว ✔ เสียบ macropad เมื่อไหร่ Oh!Key จะตั้งปุ่มให้เอง"
+    try:
+        write(path, cfg)
+    except Exception as e:
+        set_state("error:" + str(e))
+        return False, f"บันทึกแล้ว แต่ส่งลงเครื่องไม่สำเร็จ: {e} (ลองถอดแล้วเสียบใหม่)"
+    set_state("set")
+    return True, "บันทึกแล้ว และตั้งปุ่มในเครื่องแล้ว ✔"
 
 
+# ---- the setup page, served only to this computer (127.0.0.1) while the tool is on ----
+PORT = 48843
+SERVER = {"httpd": None}
+
+
+def _server():
+    import http.server
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _ok_origin(self):
+            # only our own page: other web sites can't send the X-OhKey header without a CORS answer we never give
+            host = self.headers.get("Host", "")
+            return host in (f"127.0.0.1:{PORT}",) and self.headers.get("X-OhKey") == "1"
+
+        def _send(self, code, body, ctype):
+            data = body.encode("utf-8") if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            if self.path in ("/", "/macropad"):
+                if self.headers.get("Host", "") != f"127.0.0.1:{PORT}":
+                    return self._send(403, "", "text/plain")
+                with open(PAGE, "rb") as f:
+                    return self._send(200, f.read(), "text/html; charset=utf-8")
+            if self.path == "/config.yaml" and self._ok_origin():
+                try:
+                    with open(DEFAULT_CFG, encoding="utf-8") as f:
+                        return self._send(200, f.read(), "text/plain; charset=utf-8")
+                except OSError:
+                    return self._send(404, "", "text/plain")
+            self._send(404, "", "text/plain")
+
+        def do_POST(self):
+            if self.path != "/save" or not self._ok_origin():
+                return self._send(403, "", "text/plain")
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 200_000:
+                return self._send(413, "", "text/plain")
+            ok, msg = save_and_apply(self.rfile.read(n).decode("utf-8", "replace"))
+            import json
+            self._send(200, json.dumps({"ok": ok, "msg": msg}, ensure_ascii=False), "application/json")
+
+    try:
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    except OSError:
+        return None
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd
+
+
+def page_url():
+    return f"http://127.0.0.1:{PORT}/macropad"
+
+
+# ---- the old stand-alone autoconfig (Startup shortcut "Macropad Autoconfig") ----
+OLD_LNK = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs", "Startup",
+                       "Macropad Autoconfig.lnk")
+
+
+def old_autoconfig():
+    return sys.platform == "win32" and os.path.exists(OLD_LNK)
+
+
+def _old_folder():
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                              "(New-Object -ComObject WScript.Shell).CreateShortcut($env:LNK).WorkingDirectory"],
+                             env=dict(os.environ, LNK=OLD_LNK), capture_output=True, text=True, timeout=15,
+                             creationflags=0x08000000)
+        return out.stdout.strip()
+    except Exception:
+        return ""
+
+
+def take_over_old():
+    """Settings > Tools > "Remove the old one": keep its key layout, stop it, take it out of Startup"""
+    folder = _old_folder()
+    old_cfg = os.path.join(folder, "config.yaml") if folder else ""
+    if old_cfg and os.path.exists(old_cfg) and not os.path.exists(DEFAULT_CFG):
+        os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
+        __import__("shutil").copyfile(old_cfg, DEFAULT_CFG)
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*autoconfig.pyw*' } | "
+                        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
+                       capture_output=True, timeout=20, creationflags=0x08000000)
+    except Exception:
+        pass
+    try:
+        os.remove(OLD_LNK)
+    except OSError:
+        pass
+    return not os.path.exists(OLD_LNK)
+
+
+# ---- background: runs inside Oh!Key ----
 def watch(enabled, notify):
-    """runs in Oh!Key's background: when a macropad is plugged in (or at start), write its keys.
-    enabled() = is the tool turned on; notify(text) = short tray message."""
+    """while the tool is on: serve the setup page, and write the keys whenever a macropad is plugged in"""
     lock = None
     last = None
     while True:
@@ -201,30 +326,38 @@ def watch(enabled, notify):
                 if lock:
                     lock.close()
                     lock = None
-                time.sleep(3)
+                if SERVER["httpd"]:
+                    SERVER["httpd"].shutdown()
+                    SERVER["httpd"] = None
+                time.sleep(2)
                 continue
+            if not SERVER["httpd"]:
+                SERVER["httpd"] = _server()
             if lock is None:
                 lock = socket.socket()
                 try:
                     lock.bind(("127.0.0.1", LOCK_PORT))
-                except OSError:                     # the old stand-alone autoconfig is running: let it be
+                except OSError:                     # the old stand-alone autoconfig is still running
                     lock.close()
                     lock = None
-                    status("another macropad program is running - Oh!Key waits for it to stop")
-                    time.sleep(30)
+                    set_state("busy")
+                    time.sleep(10)
                     continue
             path = find_path()
             if path and path != last:
                 time.sleep(1.0)                      # let Windows finish setting the device up
-                try:
-                    write(path, load_cfg())
-                    status("keys written")
-                    notify("Macropad keys set.")
-                except FileNotFoundError:
-                    status("no key layout yet")
-                except Exception as e:
-                    status(f"error: {e}")
-                    traceback.print_exc()
+                if not os.path.exists(DEFAULT_CFG):
+                    set_state("nolayout")
+                else:
+                    try:
+                        write(path, load_cfg())
+                        set_state("set")
+                        notify("Macropad keys set.")
+                    except Exception as e:
+                        set_state("error:" + str(e))
+                        traceback.print_exc()
+            elif not path and (last is not None or state()[0] in ("off", "busy")):
+                set_state("unplugged" if os.path.exists(DEFAULT_CFG) else "nolayout")
             last = path
         except Exception:
             traceback.print_exc()
@@ -239,10 +372,8 @@ def start(enabled, notify):
 
 
 def open_page():
-    """the setup page needs Edge or Chrome (WebHID); Edge is on every Windows 10/11"""
-    os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
-    url = "file:///" + PAGE.replace("\\", "/")
+    """Edge (on every Windows 10/11) has WebHID; the page comes from Oh!Key itself"""
     try:
-        subprocess.Popen(["cmd", "/c", "start", "", "msedge", url], creationflags=0x08000000)
+        subprocess.Popen(["cmd", "/c", "start", "", "msedge", page_url()], creationflags=0x08000000)
     except Exception:
-        webbrowser.open(url)
+        webbrowser.open(page_url())
