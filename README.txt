@@ -1,4 +1,4 @@
-Oh!Key v3.62 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.63 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.62 (6 Dec 2026)
+v3.63 (6 Dec 2026)  (v3.62 was not released: it did not start)
   - Tray menu > Tools... opens Settings straight at the Tools page (one click). Once you have
     tools turned on, Tools is a submenu of them, with "Manage tools..." at the bottom.
     If Settings is already open, it switches to the Tools page.

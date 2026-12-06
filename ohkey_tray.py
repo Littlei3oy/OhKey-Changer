@@ -194,7 +194,12 @@ def window_icon(tk_root):
         traceback.print_exc()
 
 
-def open_settings(icon=None, _=None, page=""):
+def open_settings(icon=None, _=None):
+    """tray menu: Settings (pystray checks how many arguments a menu action takes: keep it to two)"""
+    show_settings()
+
+
+def show_settings(page=""):
     """the Settings window runs as its own process, so it can never freeze the tray or the keyboard hook.
     Only one at a time: a double-click (or a second click) brings the open window to the front.
     page = which page to show ("tools"); an open window switches to it too."""
@@ -210,7 +215,7 @@ def open_settings(icon=None, _=None, page=""):
 
 
 def open_tools_page(icon=None, _=None):
-    open_settings(page="tools")
+    show_settings("tools")
 
 
 def about(icon, _):
