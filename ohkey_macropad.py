@@ -185,6 +185,44 @@ def write(path, cfg):
 LOCK = threading.Lock()
 
 
+def _read_cmd(layer):
+    """ask the chip for the keys of one layer (0xFA), as write_chip.py does"""
+    return [0x03, 0xfa, 12, 3, layer, 0x02, 0xe0, 0xcb, 0x80, 0x00, 0xa0, 0xcc, 0x80,
+            0x00, 0x7c, 0xf2, 0x02, 0x69, 0x00, 0x00, 0x00, 0x00, 0x4d, 0x00, 0x2c, 0x02, 0xa0,
+            0xcc, 0x80, 0x00, 0xe8, 0x00, 0x00, 0x00, 0xb9, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x90, 0xcc, 0x80, 0x00, 0x20, 0xcd, 0x80, 0x00, 0xc0, 0x84, 0x26, 0x02, 0xa0,
+            0x62, 0x2f, 0x02, 0xc0, 0xcc, 0x80, 0x00, 0xc7, 0xb6, 0xc2]
+
+
+def matches(path, cfg):
+    """True = the 12 keys of layer 1 in the chip are the ones in cfg; False = they are not (the chip
+    forgot them, e.g. it was unplugged and plugged in again quickly); None = the chip did not answer"""
+    want = {}
+    for m in messages(cfg):
+        if m[1] == 0xfd and m[3] == 1 and 1 <= m[2] <= 12 and m[4] in (1, 2):
+            want[m[2]] = (m[4], m[11], m[12])
+    got = {}
+    with LOCK:
+        d = hid.device()
+        d.open_path(path)
+        try:
+            while d.read(72, 50):
+                pass
+            d.write(_read_cmd(1))
+            time.sleep(0.05)
+            while True:
+                r = d.read(72, 400)
+                if not r:
+                    break
+                if len(r) > 12 and r[1] == 0xfa and r[3] == 1:
+                    got[r[2]] = (r[4], r[11], r[12])
+        finally:
+            d.close()
+    if not got:
+        return None
+    return all(got.get(pos) == v for pos, v in want.items())
+
+
 # ---- state for Settings > Tools (one line in OhKey.ini: MacropadState = <what>|<time>) ----
 def set_state(what):
     ini_set("MacropadState", f"{what}|{time.strftime('%H:%M')}")
@@ -331,6 +369,7 @@ def watch(enabled, notify):
     """while the tool is on: serve the setup page, and write the keys whenever a macropad is plugged in"""
     lock = None
     last = None
+    next_check = 0.0
     while True:
         try:
             if not enabled():
@@ -356,18 +395,37 @@ def watch(enabled, notify):
                     time.sleep(10)
                     continue
             path = find_path()
-            if path and path != last:
-                time.sleep(1.0)                      # let Windows finish setting the device up
-                if not os.path.exists(DEFAULT_CFG):
+            if path and not os.path.exists(DEFAULT_CFG):
+                if state()[0] != "nolayout":
                     set_state("nolayout")
-                else:
-                    try:
-                        write(path, load_cfg())
-                        set_state("set")
+            elif path and (path != last or time.time() >= next_check):
+                # plugged in, or time for a check: the chip forgets its keys when unplugged, and a quick
+                # unplug/plug-in can happen between two looks, so read the keys back and write them if needed
+                first = path != last
+                if first:
+                    time.sleep(1.0)                  # let Windows finish setting the device up
+                cfg = load_cfg()
+                same = None if first else matches(path, cfg)
+                if not first and same is None:       # the chip does not answer reads: nothing to check
+                    next_check = float("inf")
+                elif same is not True:
+                    for attempt in range(3):
+                        write(path, cfg)
+                        time.sleep(0.3)
+                        same = matches(path, cfg)
+                        if same is not False:        # True, or the chip does not answer reads: trust the write
+                            break
+                    if same is False:                # never write again and again: wait for the next plug-in
+                        set_state("error:the macropad did not keep the keys")
+                        next_check = float("inf")
+                        last = path
+                        time.sleep(1)
+                        continue
+                    set_state("set")
+                    if first:
                         notify("Macropad keys set.")
-                    except Exception as e:
-                        set_state("error:" + str(e))
-                        traceback.print_exc()
+                if next_check != float("inf") or first:
+                    next_check = time.time() + 5
             elif not path and (last is not None or state()[0] in ("off", "busy")):
                 set_state("unplugged" if os.path.exists(DEFAULT_CFG) else "nolayout")
             last = path
@@ -375,7 +433,7 @@ def watch(enabled, notify):
             traceback.print_exc()
             last = None
             time.sleep(5)
-        time.sleep(2)
+        time.sleep(1)
 
 
 def carry_over_old_autoconfig():
