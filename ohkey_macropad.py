@@ -158,7 +158,14 @@ def load_cfg(path=None):
         return yaml.safe_load(f)
 
 
+_SEEN = {"v": None}
+
+
 def find_path():
+    found = [(i.get("usage_page"), i.get("interface_number"), i.get("path")) for i in hid.enumerate(VID, PID)]
+    if found != _SEEN["v"]:
+        _SEEN["v"] = found
+        log("devices 1189:8842: " + (", ".join(f"page {u:#06x} if {n}" for u, n, _ in found) if found else "none"))
     for i in hid.enumerate(VID, PID):
         if i.get("usage_page") == 0xff00:           # the only interface that takes the setup messages
             return i["path"]
@@ -167,6 +174,7 @@ def find_path():
 
 def write(path, cfg):
     msgs = messages(cfg)                             # build all first: a bad key never leaves the chip half done
+    log(f"writing {len(msgs)} messages to {path!r}")
     with LOCK:
         d = hid.device()
         d.open_path(path)
@@ -183,6 +191,26 @@ def write(path, cfg):
 
 
 LOCK = threading.Lock()
+LOG = os.path.join(BASE, "logs", "macropad.txt")
+NAMES = {v: k for k, v in KEYS.items()}
+NAMES_MEDIA = {v & 0xff: k for k, v in MEDIA.items()}
+
+
+def log(text):
+    """what the macropad tool did, so a problem can be found from the log alone (logs/macropad.txt, kept small)"""
+    try:
+        if os.path.exists(LOG) and os.path.getsize(LOG) > 200_000:
+            os.replace(LOG, LOG + ".old")
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+    except OSError:
+        pass
+
+
+def _name(typ, k1, k2):
+    if typ == 2:
+        return NAMES_MEDIA.get(k1, f"media{k1:02x}")
+    return NAMES.get(k2, "-" if k2 == 0 else f"key{k2:02x}")
 
 
 def _read_cmd(layer):
@@ -219,8 +247,13 @@ def matches(path, cfg):
         finally:
             d.close()
     if not got:
+        log("read back: the macropad did not answer")
         return None
-    return all(got.get(pos) == v for pos, v in want.items())
+    ok = all(got.get(pos) == v for pos, v in want.items())
+    if not ok:
+        log("read back layer 1: " + " ".join(f"{p}={_name(*got[p])}" for p in sorted(got)) +
+            "  | wanted: " + " ".join(f"{p}={_name(*want[p])}" for p in sorted(want)))
+    return ok
 
 
 # ---- state for Settings > Tools (one line in OhKey.ini: MacropadState = <what>|<time>) ----
@@ -241,6 +274,7 @@ def save_and_apply(text):
     try:
         cfg = yaml.safe_load(text)
         messages(cfg)
+        log("setup page saved a new layout")
     except Exception as e:
         return False, f"ผังปุ่มไม่ถูกต้อง: {e}"
     os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
@@ -415,6 +449,7 @@ def watch(enabled, notify):
                         same = matches(path, cfg)
                         if same is not False:        # True, or the chip does not answer reads: trust the write
                             break
+                    log(f"{'plugged in' if first else 'check'}: keys written, read back = {same}")
                     if same is False:                # never write again and again: wait for the next plug-in
                         set_state("error:the macropad did not keep the keys")
                         next_check = float("inf")

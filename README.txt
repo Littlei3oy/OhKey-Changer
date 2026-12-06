@@ -1,4 +1,4 @@
-Oh!Key v3.68 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.69 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,10 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.69 (7 Dec 2026)
+  - Macropad: every step is written to logs\macropad.txt (device found, keys written, keys read back),
+    so a problem can be found without asking you to test anything.
 
 v3.68 (6 Dec 2026)
   - Macropad: Oh!Key now reads the keys back from the macropad every few seconds and writes them again
