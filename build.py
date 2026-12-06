@@ -5,7 +5,7 @@
   python build.py --setup-only Windows: only OhKey-Setup + source zip + portable zips, from dist/x64 and/or dist/x86
                                (CI: runs after OhKey.exe is signed, so the zips and the Setup hold the signed exe)
 One OhKey-Setup for all Windows PCs: it installs the 64-bit OhKey.exe on 64-bit Windows, the 32-bit one on 32-bit.
-Needs: pip install pyinstaller pystray pillow   (+ Inno Setup 6 for the installer)"""
+Needs: pip install pyinstaller pystray pillow hidapi pyyaml   (+ Inno Setup 6 for the installer)"""
 import os
 import re
 import shutil
@@ -19,11 +19,11 @@ os.chdir(HERE)
 V = re.search(r'VERSION = "([\d.]+)"', open("ohkey_core.py", encoding="utf-8").read()).group(1)
 MAC = sys.platform == "darwin"
 ARCH = "mac" if MAC else ("x64" if struct.calcsize("P") == 8 else "x86")   # bitness of the Python that builds
-SOURCE = ["OhKey.pyw", "ohkey_core.py", "ohkey_engine.py", "ohkey_keys.py", "ohkey_win.py", "ohkey_mac.py", "ohkey_settings.py", "ohkey_icon.py", "ohkey_lang.py", "ohkey_tray.py", "ohkey_update.py", "ohkey_tools.py",
+SOURCE = ["OhKey.pyw", "ohkey_core.py", "ohkey_engine.py", "ohkey_keys.py", "ohkey_win.py", "ohkey_mac.py", "ohkey_settings.py", "ohkey_icon.py", "ohkey_lang.py", "ohkey_tray.py", "ohkey_update.py", "ohkey_tools.py", "ohkey_macropad.py",
           "README.txt", "OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
           "ignore_words.txt.default", "build_exe.bat", "build_mac.sh", "build.py", "make_build_files.py", "version_info.txt",
           "installer/OhKey.iss", "PRINCIPLES.md", "tests/sim.py", "tests/eval.py"]
-DATA_DIRS = ["dict", "lang"]
+DATA_DIRS = ["dict", "lang", "tools"]
 
 
 def step(t):
@@ -34,7 +34,7 @@ def pyinstaller():
     step(f"Oh!Key v{V} for {ARCH}")
     subprocess.check_call([sys.executable, "make_build_files.py"])
     sep = ":" if MAC else ";"
-    mods = ["ohkey_core", "ohkey_engine", "ohkey_keys", "ohkey_settings", "ohkey_icon", "ohkey_lang", "ohkey_tray", "ohkey_update", "ohkey_tools"]
+    mods = ["ohkey_core", "ohkey_engine", "ohkey_keys", "ohkey_settings", "ohkey_icon", "ohkey_lang", "ohkey_tray", "ohkey_update", "ohkey_tools", "ohkey_macropad"]
     if MAC:
         args = ["--noconfirm", "--windowed", "--name", "Oh!Key", "--icon", "OhKey.icns",
                 "--osx-bundle-identifier", "com.ohkey.changer", "--exclude-module", "ohkey_win"]
@@ -43,7 +43,7 @@ def pyinstaller():
         args = ["--noconfirm", "--onefile", "--noconsole", "--name", "OhKey", "--icon", "OhKey.ico",
                 "--version-file", "version_build.txt",
                 "--exclude-module", "ohkey_mac", "--exclude-module", "Quartz", "--exclude-module", "AppKit"]
-        mods.append("ohkey_win")
+        mods += ["ohkey_win", "hid", "yaml"]
     for m in mods:
         args += ["--hidden-import", m]
     for d in DATA_DIRS:

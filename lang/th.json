@@ -257,5 +257,16 @@
  "Count working days between two dates, without weekends.": "นับวันทำงานระหว่างสองวัน ไม่นับเสาร์อาทิตย์",
  "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in.": "เลือกว่าแต่ละปุ่มและลูกบิดของ macropad ทำอะไร Oh!Key จะตั้งค่าให้ใหม่ทุกครั้งที่เสียบ",
  "Tools...": "เครื่องมือ...",
- "Manage tools...": "จัดการเครื่องมือ..."
+ "Manage tools...": "จัดการเครื่องมือ...",
+ "Key layout: {name}": "ผังปุ่ม: {name}",
+ "No key layout yet: press Open, choose the keys, then Save and pick this file:": "ยังไม่มีผังปุ่ม: กด เปิด เลือกปุ่ม แล้วกดบันทึกและเลือกไฟล์นี้:",
+ "Last: {what}": "ล่าสุด: {what}",
+ "Set keys now": "ตั้งปุ่มเดี๋ยวนี้",
+ "Use another file...": "ใช้ไฟล์อื่น...",
+ "Choose the key layout (config.yaml)": "เลือกผังปุ่ม (config.yaml)",
+ "Macropad keys need Windows.": "ตั้งปุ่ม Macropad ใช้ได้บน Windows เท่านั้น",
+ "No macropad found. Plug it in and try again.": "ไม่พบ macropad เสียบสายแล้วลองใหม่",
+ "No key layout yet. Open the setup page, choose the keys and save.": "ยังไม่มีผังปุ่ม เปิดหน้าตั้งค่า เลือกปุ่ม แล้วบันทึก",
+ "Macropad keys are set.": "ตั้งปุ่ม Macropad แล้ว",
+ "Macropad keys set.": "ตั้งปุ่ม Macropad แล้ว"
 }

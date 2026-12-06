@@ -385,6 +385,38 @@ def tools_page(app, f, root, font):
         m.add_command(label=tr("Turn off"), command=lambda: change(ohkey_tools.set_on, tool_id, False))
         m.tk_popup(btn.winfo_rootx(), btn.winfo_rooty() + btn.winfo_height())
 
+    def macropad_extra(c):
+        """Macropad card: where the key layout is, write it now, what happened last"""
+        import ohkey_macropad as mp
+        x = tk.Frame(c, bg=CARD)
+        x.pack(fill="x", pady=(8, 0))
+        path = mp.config_path()
+        have = os.path.exists(path)
+        tk.Label(x, text=(tr("Key layout: {name}", name=os.path.basename(os.path.dirname(path)) + "\\" + os.path.basename(path))
+                          if have else tr("No key layout yet: press Open, choose the keys, then Save and pick this file:")),
+                 bg=CARD, fg=GREY, font=(fam, size - 1), wraplength=270, justify="left").pack(anchor="w")
+        if not have:
+            tk.Label(x, text=path, bg=CARD, fg=INK, font=(fam, size - 1), wraplength=270, justify="left").pack(anchor="w")
+        st = app.ini_get("MacropadStatus", "")
+        if st:
+            tk.Label(x, text=tr("Last: {what}", what=st), bg=CARD, fg=GREY, font=(fam, size - 1)).pack(anchor="w")
+        r = tk.Frame(x, bg=CARD)
+        r.pack(anchor="w", pady=(6, 0))
+
+        def apply():
+            messagebox.showinfo(app.APP, tr(mp.apply_now()), parent=root)
+            draw()
+
+        def choose():
+            from tkinter import filedialog as fd
+            p = fd.askopenfilename(parent=root, title=tr("Choose the key layout (config.yaml)"),
+                                   initialdir=os.path.dirname(path), filetypes=[("config.yaml", "*.yaml"), ("*", "*")])
+            if p:
+                app.ini_set("MacropadConfig", os.path.normpath(p))
+                draw()
+        flat_button(r, tr("Set keys now"), apply).pack(side="left")
+        flat_button(r, tr("Use another file..."), choose).pack(side="left", padx=(6, 0))
+
     def card(parent, t, on):
         tool_id, group, name, kind, desc = t
         ok = ohkey_tools.works(t)
@@ -405,6 +437,8 @@ def tools_page(app, f, root, font):
                  padx=6, pady=1).pack(anchor="w", pady=(10, 6))
         tk.Label(c, text=tr(desc), bg=CARD, fg="#374151", font=(fam, size), anchor="w", justify="left",
                  wraplength=270).pack(anchor="w", fill="x")
+        if on and ok and tool_id == "macropad":
+            macropad_extra(c)
         row = tk.Frame(c, bg=CARD)
         row.pack(side="bottom", fill="x", pady=(12, 0))           # buttons line up at the bottom of every card
         if on:

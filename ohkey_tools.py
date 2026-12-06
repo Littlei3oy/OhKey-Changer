@@ -119,3 +119,11 @@ def open_tool(tool_id=""):
         return bool(webbrowser.open(tool_url(tool_id)))
     except Exception:
         return False
+
+
+try:                                              # built-in tools add themselves when they can work here
+    import ohkey_macropad
+    if ohkey_macropad.READY:
+        register("macropad", ohkey_macropad.open_page)
+except Exception:
+    pass

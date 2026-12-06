@@ -930,6 +930,8 @@ def main():
     start_listener(on_keydown, on_mouse)
     threading.Thread(target=watch_thread, daemon=True).start()
     threading.Thread(target=worker, daemon=True).start()
+    import ohkey_macropad                            # Tools > Macropad keys: writes the keys on every plug-in
+    ohkey_macropad.start(lambda: ohkey_tools.is_on("macropad"), lambda text: tray_msg(tr(text), 3))
 
     def T(text):
         """menu text in the chosen language (looked up each time the menu opens)"""

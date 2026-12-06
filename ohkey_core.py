@@ -14,7 +14,7 @@ if FROZEN:
     _src = getattr(_sys, "_MEIPASS", "")
     for _root, _dirs, _files in _os.walk(_src):
         _rel = _os.path.relpath(_root, _src)
-        if _rel != "." and not _rel.startswith("dict"):
+        if _rel != "." and not _rel.startswith(("dict", "tools")):
             continue
         for _f in _files:
             if _rel == "." and not (_f.endswith(".default") or _f == "README.txt"):
@@ -45,7 +45,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "3.63"
+VERSION = "3.64"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
