@@ -1,54 +1,115 @@
-"""Oh!Key Tools: links to small free web tools (PDF, images, QR, text, dates), so people find them in one place.
-Each tool opens in the person's own web browser. Oh!Key sends nothing to it (no typed text, no files).
-TOOLS_URL empty = the Tools menu and the Tools page in Settings are hidden (the web tools are not online yet).
-Uses ohkey_lang only."""
+"""Oh!Key Tools: extra tools in one place (web tools and tools built into Oh!Key, e.g. a macropad setup later).
+Every tool is optional: the person can hide the ones they don't use and pin the ones they use often
+(pinned tools sit at the top of the tray menu > Tools). Saved in OhKey.ini: ToolsPinned, ToolsHidden.
+Web tools open in the person's own browser; Oh!Key sends nothing to them (no typed text, no files).
+A tool that can't work yet (web tools while TOOLS_URL is empty, a local tool with no code) is never shown.
+Uses ohkey_core (OhKey.ini) and ohkey_lang."""
 import webbrowser
 
 from ohkey_lang import tr
+from ohkey_core import ini_get, ini_set
 
-# Address of the tools website, e.g. "https://littlei3oy.github.io/ohkey-tools/". Empty = Tools hidden.
+# Address of the tools website, e.g. "https://littlei3oy.github.io/ohkey-tools/". Empty = web tools hidden.
 TOOLS_URL = ""
 
-# (group, tool name, page on the tools website) - English; translations live in lang/*.json
+# id, group, name (English; translations in lang/*.json), kind ("web" = page on TOOLS_URL, "local" = built in)
 TOOLS = [
-    ("Text", "Word and character count", "count"),
-    ("Text", "Number to Thai words (baht)", "baht-text"),
-    ("PDF", "Merge PDF", "pdf-merge"),
-    ("PDF", "Split PDF", "pdf-split"),
-    ("PDF", "Compress PDF", "pdf-compress"),
-    ("Images", "Resize image", "image-resize"),
-    ("Images", "Convert image (JPG, PNG, WEBP)", "image-convert"),
-    ("QR", "PromptPay QR", "qr-promptpay"),
-    ("QR", "QR for a link", "qr-link"),
-    ("Dates", "Thai year <-> Western year", "year-convert"),
-    ("Dates", "Count working days", "workdays"),
+    ("count", "Text", "Word and character count", "web"),
+    ("baht-text", "Text", "Number to Thai words (baht)", "web"),
+    ("pdf-merge", "PDF", "Merge PDF", "web"),
+    ("pdf-split", "PDF", "Split PDF", "web"),
+    ("pdf-compress", "PDF", "Compress PDF", "web"),
+    ("image-resize", "Images", "Resize image", "web"),
+    ("image-convert", "Images", "Convert image (JPG, PNG, WEBP)", "web"),
+    ("qr-promptpay", "QR", "PromptPay QR", "web"),
+    ("qr-link", "QR", "QR for a link", "web"),
+    ("year-convert", "Dates", "Thai year <-> Western year", "web"),
+    ("workdays", "Dates", "Count working days", "web"),
+    ("macropad", "Devices", "Macropad keys", "local"),
 ]
 
-
-def tools_on():
-    return bool(TOOLS_URL.strip())
-
-
-def tool_url(path=""):
-    return TOOLS_URL.strip().rstrip("/") + "/" + path
+# local tools: id -> function that opens it. A local tool with no entry here is not shown.
+LOCAL = {}
 
 
-def open_tool(path=""):
-    """open one tool (or the tools home page) in the default browser; False if it could not be opened"""
-    if not tools_on():
-        return False
-    try:
-        return bool(webbrowser.open(tool_url(path)))
-    except Exception:
-        return False
+def register(tool_id, run):
+    """a built-in tool adds itself here (e.g. the macropad setup)"""
+    LOCAL[tool_id] = run
 
 
-def groups():
-    """[(group, [(name, path), ...]), ...] in the order of TOOLS"""
+def _ids(key):
+    return [x.strip() for x in ini_get(key, "").split(",") if x.strip()]
+
+
+def works(t):
+    return bool(TOOLS_URL.strip()) if t[3] == "web" else t[0] in LOCAL
+
+
+def all_tools():
+    """every tool that can work now, hidden ones too (Settings > Tools lists these)"""
+    return [t for t in TOOLS if works(t)]
+
+
+def any_tools():
+    return bool(all_tools())
+
+
+def is_hidden(tool_id):
+    return tool_id in _ids("ToolsHidden")
+
+
+def is_pinned(tool_id):
+    return tool_id in _ids("ToolsPinned")
+
+
+def _set(key, tool_id, on):
+    ini_set(key, ",".join([x for x in _ids(key) if x != tool_id] + ([tool_id] if on else [])))
+
+
+def set_hidden(tool_id, on):
+    _set("ToolsHidden", tool_id, on)
+    if on:
+        _set("ToolsPinned", tool_id, False)          # a hidden tool is not pinned either
+
+
+def set_pinned(tool_id, on):
+    _set("ToolsPinned", tool_id, on)
+    if on:
+        _set("ToolsHidden", tool_id, False)
+
+
+def shown():
+    return [t for t in all_tools() if not is_hidden(t[0])]
+
+
+def pinned():
+    """pinned tools, in the order they were pinned"""
+    by_id = {t[0]: t for t in shown()}
+    return [by_id[i] for i in _ids("ToolsPinned") if i in by_id]
+
+
+def groups(tools=None):
+    """[(group, [tool, ...]), ...] in the order of TOOLS"""
     out = []
-    for g, name, path in TOOLS:
-        if not out or out[-1][0] != g:
-            out.append((g, []))
-        out[-1][1].append((name, path))
+    for t in (shown() if tools is None else tools):
+        if not out or out[-1][0] != t[1]:
+            out.append((t[1], []))
+        out[-1][1].append(t)
     return out
 
+
+def tool_url(tool_id=""):
+    return TOOLS_URL.strip().rstrip("/") + "/" + tool_id
+
+
+def open_tool(tool_id=""):
+    """open one tool ("" = the tools home page); False if it could not be opened"""
+    try:
+        if tool_id in LOCAL:
+            LOCAL[tool_id]()
+            return True
+        if not TOOLS_URL.strip():
+            return False
+        return bool(webbrowser.open(tool_url(tool_id)))
+    except Exception:
+        return False

@@ -423,6 +423,7 @@ def watch_thread():
                 old_mode = S.mode
                 load_config()
                 load_hotkeys()
+                refresh_tray()                        # Tools menu: pinned / hidden tools may have changed
                 test = ini_get("TestPopup", "")
                 if test and test != S.test_seen:          # Settings > Popup style > "Show it for real"
                     S.test_seen = test
@@ -954,12 +955,17 @@ def main():
                 tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(path)), 6)
         return run
 
-    def tools_menu():
-        """Tools > one submenu per group > each tool opens in the browser"""
-        items = [pystray.MenuItem(T(g), pystray.Menu(*[pystray.MenuItem(T(name), open_tool(path)) for name, path in tools]))
-                 for g, tools in ohkey_tools.groups()]
-        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(T("All tools (opens in your browser)"), open_tool(""))]
-        return pystray.Menu(*items)
+    def tools_items():
+        """Tools menu, built each time it opens: pinned tools first, then one submenu per group"""
+        items = [pystray.MenuItem("\u2605 " + tr(t[2]), open_tool(t[0])) for t in ohkey_tools.pinned()]
+        if items:
+            items.append(pystray.Menu.SEPARATOR)
+        items += [pystray.MenuItem(tr(g), pystray.Menu(*[pystray.MenuItem(tr(t[2]), open_tool(t[0])) for t in tools]))
+                  for g, tools in ohkey_tools.groups()]
+        if ohkey_tools.TOOLS_URL.strip():
+            items.append(pystray.MenuItem(tr("All tools (opens in your browser)"), open_tool("")))
+        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(tr("Choose and pin tools..."), open_settings)]
+        return items
 
     menu = pystray.Menu(
         pystray.MenuItem(APP, about),
@@ -978,7 +984,7 @@ def main():
             pystray.MenuItem(T("Disable Caps Lock\tAlt+CapsLock"), toggle_block_caps,
                              checked=lambda _: S.block_caps, visible=IS_WIN),
         )),
-        pystray.MenuItem(T("Tools"), tools_menu(), visible=ohkey_tools.tools_on()),
+        pystray.MenuItem(T("Tools"), pystray.Menu(tools_items), visible=lambda _: ohkey_tools.any_tools()),
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Update"), pystray.Menu(
             pystray.MenuItem(update_label, do_update),

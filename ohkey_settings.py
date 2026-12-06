@@ -688,11 +688,12 @@ def run(app):
     ttk.Button(u, text="Check now", command=check_now).pack(anchor="w")
     hint(u, "Oh!Key also checks by itself at start and every 6 hours.")
 
-    # ---------------- Tools (links to the free web tools; hidden until they are online) ----------------
+    # ---------------- Tools (optional extras: hide what you don't use, pin what you use often) ----------------
     import ohkey_tools
-    if ohkey_tools.tools_on():
+    if ohkey_tools.any_tools():
         t = page("Tools")
-        hint(t, "Free tools that open in your web browser. Oh!Key sends nothing to them.")
+        hint(t, "All optional. Pinned tools are at the top of the tray menu > Tools. "
+                "Web tools open in your browser; Oh!Key sends nothing to them.")
         srow = ttk.Frame(t)
         srow.pack(fill="x", pady=(0, PAD))
         ttk.Label(srow, text="Find a tool:").pack(side="left")
@@ -701,31 +702,40 @@ def run(app):
         tbox = ttk.Frame(t)
         tbox.pack(fill="both", expand=True)
 
-        def open_tool(path):
-            if not ohkey_tools.open_tool(path):
+        def open_tool(tool_id):
+            if not ohkey_tools.open_tool(tool_id):
                 messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
-                                                url=ohkey_tools.tool_url(path)), parent=root)
+                                                url=ohkey_tools.tool_url(tool_id)), parent=root)
+
+        def flip(kind, tool_id, var):
+            (ohkey_tools.set_pinned if kind == "pin" else ohkey_tools.set_hidden)(tool_id, var.get() if kind == "pin" else not var.get())
+            show_tools()                                     # pin turns Show on, hiding turns Pin off
 
         def show_tools(*_):
             for w in tbox.winfo_children():
                 w.destroy()
             q = find.get().strip().lower()
-            shown = 0
-            for g, tools in ohkey_tools.groups():
-                hits = [(n, p) for n, p in tools if not q or q in (tr(g) + " " + tr(n) + " " + n + " " + g).lower()]
+            found = 0
+            for g, tools in ohkey_tools.groups(ohkey_tools.all_tools()):
+                hits = [x for x in tools if not q or q in (tr(g) + " " + tr(x[2]) + " " + x[2] + " " + g).lower()]
                 if not hits:
                     continue
                 box = _ttk.LabelFrame(tbox, text=tr(g), padding=PAD)
                 box.pack(fill="x", pady=(0, PAD))
-                for k, (n, p) in enumerate(hits):
-                    _ttk.Button(box, text=tr(n), command=lambda p=p: open_tool(p)).grid(
-                        row=k // 3, column=k % 3, sticky="we", padx=(0, 6), pady=2)
-                shown += len(hits)
-            if not shown:
+                box.columnconfigure(0, weight=1)
+                for k, x in enumerate(hits):
+                    pin = tk.BooleanVar(value=ohkey_tools.is_pinned(x[0]))
+                    on = tk.BooleanVar(value=not ohkey_tools.is_hidden(x[0]))
+                    _ttk.Button(box, text=tr(x[2]), command=lambda i=x[0]: open_tool(i)).grid(row=k, column=0, sticky="w", pady=1)
+                    _ttk.Checkbutton(box, text=tr("Pin"), variable=pin,
+                                     command=lambda i=x[0], v=pin: flip("pin", i, v)).grid(row=k, column=1, padx=8)
+                    _ttk.Checkbutton(box, text=tr("Show in menu"), variable=on,
+                                     command=lambda i=x[0], v=on: flip("show", i, v)).grid(row=k, column=2)
+                found += len(hits)
+            if not found:
                 _ttk.Label(tbox, text=tr("No tool found."), style="Hint.TLabel").pack(anchor="w")
         find.trace_add("write", show_tools)
         show_tools()
-        ttk.Button(t, text="All tools (opens in your browser)", command=lambda: open_tool("")).pack(anchor="w")
 
     # ---------------- Help & logs ----------------
     l = page("Help & logs")
