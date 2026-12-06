@@ -690,7 +690,7 @@ def run(app):
 
     # ---------------- Tools (optional extras: hide what you don't use, pin what you use often) ----------------
     import ohkey_tools
-    if ohkey_tools.any_tools():
+    if True:                                          # always there; tools that don't work yet are greyed out
         t = page("Tools")
         hint(t, "All optional. Pinned tools are at the top of the tray menu > Tools. "
                 "Web tools open in your browser; Oh!Key sends nothing to them.")
@@ -716,7 +716,7 @@ def run(app):
                 w.destroy()
             q = find.get().strip().lower()
             found = 0
-            for g, tools in ohkey_tools.groups(ohkey_tools.all_tools()):
+            for g, tools in ohkey_tools.groups(ohkey_tools.TOOLS):
                 hits = [x for x in tools if not q or q in (tr(g) + " " + tr(x[2]) + " " + x[2] + " " + g).lower()]
                 if not hits:
                     continue
@@ -726,10 +726,13 @@ def run(app):
                 for k, x in enumerate(hits):
                     pin = tk.BooleanVar(value=ohkey_tools.is_pinned(x[0]))
                     on = tk.BooleanVar(value=not ohkey_tools.is_hidden(x[0]))
-                    _ttk.Button(box, text=tr(x[2]), command=lambda i=x[0]: open_tool(i)).grid(row=k, column=0, sticky="w", pady=1)
-                    _ttk.Checkbutton(box, text=tr("Pin"), variable=pin,
+                    ok = ohkey_tools.works(x)
+                    st = "normal" if ok else "disabled"
+                    _ttk.Button(box, text=tr(x[2]) if ok else tr(x[2]) + "  (" + tr("coming soon") + ")", state=st,
+                                command=lambda i=x[0]: open_tool(i)).grid(row=k, column=0, sticky="w", pady=1)
+                    _ttk.Checkbutton(box, text=tr("Pin"), variable=pin, state=st,
                                      command=lambda i=x[0], v=pin: flip("pin", i, v)).grid(row=k, column=1, padx=8)
-                    _ttk.Checkbutton(box, text=tr("Show in menu"), variable=on,
+                    _ttk.Checkbutton(box, text=tr("Show in menu"), variable=on, state=st,
                                      command=lambda i=x[0], v=on: flip("show", i, v)).grid(row=k, column=2)
                 found += len(hits)
             if not found:
