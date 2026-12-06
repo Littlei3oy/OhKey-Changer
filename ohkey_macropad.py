@@ -378,9 +378,25 @@ def watch(enabled, notify):
         time.sleep(2)
 
 
+def carry_over_old_autoconfig():
+    """the old stand-alone autoconfig kept its layout next to itself: use it, so the setup page opens
+    with the keys the person already had (nothing to redo, nothing to pick)"""
+    if os.path.exists(DEFAULT_CFG) or not old_autoconfig():
+        return
+    folder = _old_folder()
+    old_cfg = os.path.join(folder, "config.yaml") if folder else ""
+    if old_cfg and os.path.exists(old_cfg):
+        try:
+            os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
+            __import__("shutil").copyfile(old_cfg, DEFAULT_CFG)
+        except OSError:
+            traceback.print_exc()
+
+
 def start(enabled, notify):
     if READY:
         carry_over_v364()
+        threading.Thread(target=carry_over_old_autoconfig, daemon=True).start()
         threading.Thread(target=watch, args=(enabled, notify), daemon=True).start()
 
 
