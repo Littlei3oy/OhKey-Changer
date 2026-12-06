@@ -12,20 +12,21 @@ from ohkey_core import ini_get, ini_set
 # Address of the tools website, e.g. "https://littlei3oy.github.io/ohkey-tools/". Empty = web tools hidden.
 TOOLS_URL = ""
 
-# id, group, name (English; translations in lang/*.json), kind ("web" = page on TOOLS_URL, "local" = built in)
+# id, group, name, kind ("web" = page on TOOLS_URL, "local" = built in), one-line description
+# (English; translations in lang/*.json)
 TOOLS = [
-    ("count", "Text", "Word and character count", "web"),
-    ("baht-text", "Text", "Number to Thai words (baht)", "web"),
-    ("pdf-merge", "PDF", "Merge PDF", "web"),
-    ("pdf-split", "PDF", "Split PDF", "web"),
-    ("pdf-compress", "PDF", "Compress PDF", "web"),
-    ("image-resize", "Images", "Resize image", "web"),
-    ("image-convert", "Images", "Convert image (JPG, PNG, WEBP)", "web"),
-    ("qr-promptpay", "QR", "PromptPay QR", "web"),
-    ("qr-link", "QR", "QR for a link", "web"),
-    ("year-convert", "Dates", "Thai year <-> Western year", "web"),
-    ("workdays", "Dates", "Count working days", "web"),
-    ("macropad", "Devices", "Macropad keys", "local"),
+    ("count", "Text", "Word and character count", "web", "Count words, characters and lines in any text."),
+    ("baht-text", "Text", "Number to Thai words (baht)", "web", "Turn 1,250.50 into Thai words for documents and receipts."),
+    ("pdf-merge", "PDF", "Merge PDF", "web", "Join several PDF files into one."),
+    ("pdf-split", "PDF", "Split PDF", "web", "Take pages out of a PDF or cut it into parts."),
+    ("pdf-compress", "PDF", "Compress PDF", "web", "Make a PDF smaller so it is easy to send."),
+    ("image-resize", "Images", "Resize image", "web", "Make pictures smaller for chat, e-mail or the web."),
+    ("image-convert", "Images", "Convert image (JPG, PNG, WEBP)", "web", "Change a picture to another file type."),
+    ("qr-promptpay", "QR", "PromptPay QR", "web", "Make a PromptPay QR code to get paid, with or without an amount."),
+    ("qr-link", "QR", "QR for a link", "web", "Make a QR code for any web address."),
+    ("year-convert", "Dates", "Thai year <-> Western year", "web", "Switch between the Buddhist year and the Western year."),
+    ("workdays", "Dates", "Count working days", "web", "Count working days between two dates, without weekends."),
+    ("macropad", "Devices", "Macropad keys", "local", "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in."),
 ]
 
 # local tools: id -> function that opens it. A local tool with no entry here is not shown.

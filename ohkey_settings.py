@@ -295,6 +295,167 @@ def keys_off_page(app, f, hint):
 RESTART = {"again": False}
 
 
+TOOL_LOOK = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("IMG", "#0D9488"),
+             "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151")}
+
+
+def tools_page(app, f, root, font):
+    """Settings > Tools, like an app store: cards in two lists, In use (Open / pin / ...) and
+    Not in use (Turn on). Every tool is off until the person turns it on; one that can't work yet says Coming soon."""
+    import ohkey_tools
+    BG, CARD, LINE, INK, GREY, BLUE = "#F3F4F6", "#FFFFFF", "#D1D5DB", "#111827", "#4B5563", "#1D4ED8"
+    fam, size = font
+    f.configure(style="Tools.TFrame")
+    _ttk.Style(root).configure("Tools.TFrame", background=BG)
+    for w in f.winfo_children():                     # page() put the title on a plain background: match it
+        try:
+            w.configure(bg=BG)
+        except tk.TclError:
+            pass
+    tk.Label(f, text=tr("Turn on only the tools you want. They appear in the tray menu > Tools. "
+                        "Web tools open in your browser; Oh!Key sends nothing to them."),
+             bg=BG, fg=GREY, wraplength=600, justify="left", font=(fam, size)).pack(anchor="w", pady=(0, 10))
+
+    top = tk.Frame(f, bg=BG)
+    top.pack(fill="x", pady=(0, 10))
+    find = tk.StringVar()
+    box = tk.Frame(top, bg=CARD, highlightthickness=1, highlightbackground=LINE)
+    box.pack(side="left", fill="x", expand=True)
+    tk.Label(box, text="\u2315", bg=CARD, fg=GREY, font=(fam, size + 2)).pack(side="left", padx=(8, 2))
+    entry = tk.Entry(box, textvariable=find, relief="flat", bg=CARD, fg=INK, font=(fam, size + 1))
+    entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
+    hint_lbl = tk.Label(box, text=tr("Search tools"), bg=CARD, fg="#6B7280", font=(fam, size + 1))
+
+    def placeholder(*_):
+        if find.get():
+            hint_lbl.place_forget()
+        else:
+            hint_lbl.place(in_=entry, x=2, rely=0.5, anchor="w")
+    hint_lbl.bind("<Button-1>", lambda _e: entry.focus_set())
+    root.after_idle(placeholder)
+
+    # scrolling list of cards
+    wrap = tk.Frame(f, bg=BG)
+    wrap.pack(fill="both", expand=True)
+    cv = tk.Canvas(wrap, bg=BG, highlightthickness=0)
+    sb = _ttk.Scrollbar(wrap, orient="vertical", command=cv.yview)
+    inner = tk.Frame(cv, bg=BG)
+    win = cv.create_window(0, 0, window=inner, anchor="nw")
+    cv.configure(yscrollcommand=sb.set)
+    cv.pack(side="left", fill="both", expand=True)
+    sb.pack(side="right", fill="y")
+    inner.bind("<Configure>", lambda _e: cv.configure(scrollregion=cv.bbox("all")))
+    cv.bind("<Configure>", lambda e: (cv.itemconfigure(win, width=e.width), draw()))
+
+    def wheel(e):
+        if cv.winfo_ismapped():
+            cv.yview_scroll(-1 if (e.delta > 0 or getattr(e, "num", 0) == 4) else 1, "units")
+    for ev in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+        root.bind_all(ev, wheel, add="+")
+
+    def flat_button(parent, text, cmd, primary=False, enabled=True, width=None):
+        fg = "#FFFFFF" if primary else INK
+        bg = INK if primary else CARD
+        if not enabled:
+            fg, bg = "#6B7280", "#E5E7EB"
+        b = tk.Label(parent, text=text, bg=bg, fg=fg, font=(fam, size, "bold" if primary else "normal"),
+                     padx=10, pady=6, cursor="hand2" if enabled else "arrow",
+                     highlightthickness=0 if primary else 1, highlightbackground=LINE, width=width)
+        if enabled:
+            b.bind("<Button-1>", lambda _e: cmd())
+            hover = "#374151" if primary else "#F3F4F6"
+            b.bind("<Enter>", lambda _e: b.configure(bg=hover))
+            b.bind("<Leave>", lambda _e: b.configure(bg=bg))
+        return b
+
+    def open_tool(tool_id):
+        if not ohkey_tools.open_tool(tool_id):
+            messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
+                                            url=ohkey_tools.tool_url(tool_id)), parent=root)
+
+    def change(fn, *a):
+        fn(*a)
+        draw()
+
+    def more_menu(btn, tool_id):
+        m = tk.Menu(root, tearoff=0)
+        m.add_command(label=tr("Unpin") if ohkey_tools.is_pinned(tool_id) else tr("Pin to top of the menu"),
+                      command=lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
+        m.add_separator()
+        m.add_command(label=tr("Turn off"), command=lambda: change(ohkey_tools.set_on, tool_id, False))
+        m.tk_popup(btn.winfo_rootx(), btn.winfo_rooty() + btn.winfo_height())
+
+    def card(parent, t, on):
+        tool_id, group, name, kind, desc = t
+        ok = ohkey_tools.works(t)
+        c = tk.Frame(parent, bg=CARD, highlightthickness=1, highlightbackground=LINE, padx=14, pady=12)
+        head = tk.Frame(c, bg=CARD)
+        head.pack(fill="x")
+        glyph, color = TOOL_LOOK.get(group, ("\u2022", "#374151"))
+        tk.Label(head, text=glyph, bg=color, fg="#FFFFFF", width=4, height=2,
+                 font=(fam, size - 1, "bold")).pack(side="left", padx=(0, 10))
+        names = tk.Frame(head, bg=CARD)
+        names.pack(side="left", fill="x", expand=True)
+        tk.Label(names, text=tr(name), bg=CARD, fg=INK, font=(fam, size + 2, "bold"),
+                 anchor="w", justify="left", wraplength=210).pack(anchor="w")
+        tk.Label(names, text=tr(group), bg=CARD, fg=GREY, font=(fam, size - 1), anchor="w").pack(anchor="w")
+        badge = tr("Coming soon") if not ok else tr("In Oh!Key") if kind == "local" else tr("Opens in your browser")
+        tk.Label(c, text=badge.upper(), bg=CARD, fg="#6B7280" if not ok else BLUE, font=(fam, size - 2),
+                 highlightthickness=1, highlightbackground="#9CA3AF" if not ok else "#93C5FD",
+                 padx=6, pady=1).pack(anchor="w", pady=(10, 6))
+        tk.Label(c, text=tr(desc), bg=CARD, fg="#374151", font=(fam, size), anchor="w", justify="left",
+                 wraplength=270).pack(anchor="w", fill="x")
+        row = tk.Frame(c, bg=CARD)
+        row.pack(side="bottom", fill="x", pady=(12, 0))           # buttons line up at the bottom of every card
+        if on:
+            flat_button(row, tr("Open").upper(), lambda: open_tool(tool_id), primary=True, enabled=ok).pack(
+                side="left", fill="x", expand=True)
+            pinned = ohkey_tools.is_pinned(tool_id)
+            pin = flat_button(row, "\u2605" if pinned else "\u2606",
+                              lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
+            pin.pack(side="left", padx=(6, 0))
+            more = flat_button(row, "\u22ef", lambda: None)
+            more.bind("<Button-1>", lambda _e: more_menu(more, tool_id))
+            more.pack(side="left", padx=(6, 0))
+        else:
+            flat_button(row, (tr("Turn on") if ok else tr("Coming soon")).upper(),
+                        lambda: change(ohkey_tools.set_on, tool_id, True), primary=True, enabled=ok).pack(
+                side="left", fill="x", expand=True)
+        return c
+
+    def draw(*_):
+        placeholder()
+        for w in inner.winfo_children():
+            w.destroy()
+        q = find.get().strip().lower()
+        hits = [t for t in ohkey_tools.TOOLS if not q or q in " ".join(
+            (tr(t[1]), tr(t[2]), tr(t[4]), t[1], t[2], t[4])).lower()]
+        # tools that work come first, so the useful ones are at the top
+        used = [t for t in hits if ohkey_tools.is_on(t[0]) and ohkey_tools.works(t)]
+        used.sort(key=lambda t: not ohkey_tools.is_pinned(t[0]))
+        rest = [t for t in hits if t not in used]
+        rest.sort(key=lambda t: not ohkey_tools.works(t))
+        cols = 2 if cv.winfo_width() < 900 else 3
+        for title, tools, on in (("In use", used, True), ("Not in use", rest, False)):
+            tk.Label(inner, text=f"{tr(title).upper()}  ({len(tools)})", bg=BG, fg=GREY,
+                     font=(fam, size - 1, "bold")).pack(anchor="w", pady=(4, 6))
+            if not tools:
+                tk.Label(inner, text=tr("No tool found.") if q else
+                         tr("Nothing yet. Turn on a tool below and it shows here and in the tray menu.") if on else "-",
+                         bg=BG, fg=GREY, font=(fam, size)).pack(anchor="w", pady=(0, 14))
+                continue
+            grid = tk.Frame(inner, bg=BG)
+            grid.pack(fill="x", pady=(0, 16))
+            for k in range(cols):
+                grid.columnconfigure(k, weight=1, uniform="card")
+            for k, t in enumerate(tools):
+                card(grid, t, on).grid(row=k // cols, column=k % cols, sticky="nsew", padx=(0, 10), pady=(0, 10))
+        cv.yview_moveto(0)
+    find.trace_add("write", draw)
+    draw()
+
+
+
 def run(app):
     """app = the main Oh!Key module (its settings helpers and platform functions)"""
     from ohkey_lang import set_language
@@ -688,62 +849,8 @@ def run(app):
     ttk.Button(u, text="Check now", command=check_now).pack(anchor="w")
     hint(u, "Oh!Key also checks by itself at start and every 6 hours.")
 
-    # ---------------- Tools (optional extras: hide what you don't use, pin what you use often) ----------------
-    import ohkey_tools
-    if True:                                          # always there; tools that don't work yet are greyed out
-        t = page("Tools")
-        hint(t, "Every tool is optional and off until you turn it on. Tools you turn on appear in the tray menu > Tools; "
-                "pinned ones at the top. Web tools open in your browser; Oh!Key sends nothing to them.")
-        srow = ttk.Frame(t)
-        srow.pack(fill="x", pady=(0, PAD))
-        ttk.Label(srow, text="Find a tool:").pack(side="left")
-        find = tk.StringVar()
-        _ttk.Entry(srow, textvariable=find, width=30).pack(side="left", padx=6)
-        tbox = ttk.Frame(t)
-        tbox.pack(fill="both", expand=True)
-
-        def open_tool(tool_id):
-            if not ohkey_tools.open_tool(tool_id):
-                messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
-                                                url=ohkey_tools.tool_url(tool_id)), parent=root)
-
-        def turn(tool_id, on):
-            ohkey_tools.set_on(tool_id, on)
-            show_tools()
-
-        def pin(tool_id):
-            ohkey_tools.set_pinned(tool_id, not ohkey_tools.is_pinned(tool_id))
-            show_tools()
-
-        def show_tools(*_):
-            """two lists, like an app store: tools in use (Open / Pin / Turn off) and tools not in use (Turn on)"""
-            for w in tbox.winfo_children():
-                w.destroy()
-            q = find.get().strip().lower()
-            hits = [x for x in ohkey_tools.TOOLS if not q or q in (tr(x[1]) + " " + tr(x[2]) + " " + x[1] + " " + x[2]).lower()]
-            used = [x for x in hits if ohkey_tools.is_on(x[0])]
-            rest = [x for x in hits if not ohkey_tools.is_on(x[0])]
-            for title, tools, on in (("In use", used, True), ("Not in use", rest, False)):
-                box = _ttk.LabelFrame(tbox, text=tr(title) + f" ({len(tools)})", padding=PAD)
-                box.pack(fill="x", pady=(0, PAD))
-                box.columnconfigure(1, weight=1)
-                if not tools:
-                    _ttk.Label(box, text=tr("Turn on a tool below to use it.") if on else tr("No tool found.") if q else "-",
-                               style="Hint.TLabel").grid(row=0, column=0, sticky="w")
-                for k, x in enumerate(tools):
-                    ok = ohkey_tools.works(x)
-                    _ttk.Label(box, text=tr(x[1]), style="Hint.TLabel", width=10).grid(row=k, column=0, sticky="w")
-                    _ttk.Label(box, text=tr(x[2]) + ("" if ok else "  (" + tr("coming soon") + ")")).grid(row=k, column=1, sticky="w")
-                    if on:
-                        _ttk.Button(box, text=tr("Open"), state="normal" if ok else "disabled",
-                                    command=lambda i=x[0]: open_tool(i)).grid(row=k, column=2, padx=2, pady=1)
-                        _ttk.Button(box, text=tr("Unpin") if ohkey_tools.is_pinned(x[0]) else tr("Pin"),
-                                    command=lambda i=x[0]: pin(i)).grid(row=k, column=3, padx=2)
-                        _ttk.Button(box, text=tr("Turn off"), command=lambda i=x[0]: turn(i, False)).grid(row=k, column=4, padx=2)
-                    else:
-                        _ttk.Button(box, text=tr("Turn on"), command=lambda i=x[0]: turn(i, True)).grid(row=k, column=2, padx=2, pady=1)
-        find.trace_add("write", show_tools)
-        show_tools()
+    # ---------------- Tools (optional extras, off until turned on) ----------------
+    tools_page(app, page("Tools"), root, font)
 
     # ---------------- Help & logs ----------------
     l = page("Help & logs")
