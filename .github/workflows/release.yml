@@ -40,6 +40,8 @@ jobs:
           if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} but ohkey_core.py says v$v" }
       - name: Quality gate (PRINCIPLES.md)
         run: python tests/eval.py
+      - name: Tray menu rules (PRINCIPLES.md section 9)
+        run: python tests/menu_rules.py
       - name: Keyboard hook starts and the watchdog runs (real Windows)
         run: python tests/hook_smoke.py
       - run: python -m pip install pyinstaller pystray pillow hidapi pyyaml

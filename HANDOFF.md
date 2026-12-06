@@ -8,7 +8,7 @@ Thai Kedmanee <-> US English. It also turns keys off or remaps them (multi-key c
 has a Settings window with a sidebar, 5 interface languages (en base, th, zh, ja, vi), and updates itself.
 It stays free: donations only on GitHub (prepared, switched off), nothing shown in the app.
 
-## Rules for whoever works on it (read PRINCIPLES.md first)
+## Rules for whoever works on it (read PRINCIPLES.md first - section 9 for the tray menu)
 - **Rule 0:** if a change would break any rule in PRINCIPLES.md or raise a quality-gate limit,
   **stop and ask the owner first**: which rule, what it costs, the options. Never change it and fix it afterwards.
 - Priorities: 1. never change correct text, 2. common words, 3. rare words, 4. speed.

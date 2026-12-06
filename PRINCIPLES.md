@@ -126,6 +126,19 @@ both the old and the new way, released before the change.
 | Builds come only from GitHub Actions | code signing (when added) signs only what CI builds |
 
 
+## 9. Tray menu (pystray) - mistakes that already crashed Oh!Key
+
+Read before touching the tray menu. `tests/menu_rules.py` checks 1 and 2 and runs in CI before every build.
+
+1. A menu action is called with (icon, item) only. A function used as an action takes **at most 2**
+   arguments; for more, wrap it (`lambda i, _: show_settings("tools")`). v3.62 did not start.
+2. Never rebuild the menu (`update_menu()`, `refresh_tray()`) from a background thread just because
+   OhKey.ini changed: the menu may be open, and Windows then fails with "Invalid menu handle" and Oh!Key
+   closes. Rebuild only when something the menu shows changed (`S.menu_sig`). v3.65.
+3. OhKey.ini is written for many reasons (macropad status, Settings page, popups). Anything that writes it
+   often must not trigger menu rebuilds, popups or reloads that are not needed.
+4. Before a release: open the tray menu, open every submenu, click Tools and Settings, with a tool on and off.
+
 ## Code map (v3.55)
 | File | Does | May use |
 |---|---|---|
