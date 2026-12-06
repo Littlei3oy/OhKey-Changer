@@ -137,7 +137,10 @@ Read before touching the tray menu. `tests/menu_rules.py` checks 1 and 2 and run
    closes. Rebuild only when something the menu shows changed (`S.menu_sig`). v3.65.
 3. OhKey.ini is written for many reasons (macropad status, Settings page, popups). Anything that writes it
    often must not trigger menu rebuilds, popups or reloads that are not needed.
-4. Before a release: open the tray menu, open every submenu, click Tools and Settings, with a tool on and off.
+4. After `icon.stop()` (update, restart) nothing may touch the menu again (`UPDATE["stopping"]`). v3.64.
+5. A crashed Oh!Key can stay open behind its error box: the Setup closes every OhKey.exe before it
+   installs (`PrepareToInstall` in installer/OhKey.iss), so Update still works from a broken version.
+6. Before a release: open the tray menu, open every submenu, click Tools and Settings, with a tool on and off.
 
 ## Code map (v3.55)
 | File | Does | May use |

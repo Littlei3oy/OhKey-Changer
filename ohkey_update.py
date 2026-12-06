@@ -190,6 +190,7 @@ def _update_job(icon):
                              shell=True, cwd=os.path.dirname(src), creationflags=0x08000000 | 0x00000008)
             release_instance()
             stop_listener()
+            UPDATE["stopping"] = True                # no menu rebuild after this (PRINCIPLES.md section 9)
             icon.stop()
             return
         apply_zip(src)
@@ -200,10 +201,11 @@ def _update_job(icon):
         tray_msg(tr("Update failed: {err}\nSee logs\\error.txt", err=type(e).__name__))
     finally:
         UPDATE["busy"] = False
-        try:
-            icon.update_menu()
-        except Exception:
-            pass
+        if not UPDATE.get("stopping"):               # the icon is gone: rebuilding its menu crashed v3.64
+            try:
+                icon.update_menu()
+            except Exception:
+                pass
 
 
 def do_update(icon, _):
@@ -273,6 +275,7 @@ def restart(icon):
     release_instance()                             # let the new copy start
     spawn(LAUNCH + ["--restarted"], BASE)
     stop_listener()
+    UPDATE["stopping"] = True
     icon.stop()
 
 

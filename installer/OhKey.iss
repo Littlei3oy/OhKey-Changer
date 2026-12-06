@@ -99,3 +99,15 @@ begin
   SetEnvironmentVariable('PYINSTALLER_RESET_ENVIRONMENT', '1');
   Result := True;
 end;
+
+// An Oh!Key that crashed while handing over to this Setup (v3.64 with the macropad tool on) can stay open
+// behind its error box and keep OhKey.exe locked, so a silent update could not replace it.
+// Close every OhKey.exe first; the new one is started again at the end.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im OhKey.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(500);
+  Result := '';
+end;
