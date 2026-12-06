@@ -141,6 +141,18 @@ def config_path():
     return DEFAULT_CFG
 
 
+def carry_over_v364():
+    """v3.64 let people point Oh!Key at their own config.yaml (OhKey.ini MacropadConfig).
+    From v3.65 Oh!Key keeps the layout itself: copy that file in once, so nobody loses their keys."""
+    old = ini_get("MacropadConfig", "").strip()
+    if old and os.path.exists(old) and not os.path.exists(DEFAULT_CFG):
+        try:
+            os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
+            __import__("shutil").copyfile(old, DEFAULT_CFG)
+        except OSError:
+            traceback.print_exc()
+
+
 def load_cfg(path=None):
     with open(path or config_path(), encoding="utf-8") as f:
         return yaml.safe_load(f)
@@ -368,6 +380,7 @@ def watch(enabled, notify):
 
 def start(enabled, notify):
     if READY:
+        carry_over_v364()
         threading.Thread(target=watch, args=(enabled, notify), daemon=True).start()
 
 
