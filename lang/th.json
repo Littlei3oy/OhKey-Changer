@@ -231,9 +231,15 @@
  "No tool found.": "ไม่พบเครื่องมือ",
  "Devices": "อุปกรณ์",
  "Macropad keys": "ตั้งปุ่ม Macropad",
- "Choose and pin tools...": "เลือกและปักหมุดเครื่องมือ...",
+ "coming soon": "เร็วๆ นี้",
  "Pin": "ปักหมุด",
- "Show in menu": "แสดงในเมนู",
- "All optional. Pinned tools are at the top of the tray menu > Tools. Web tools open in your browser; Oh!Key sends nothing to them.": "ทุกอย่างเลือกใช้ได้ ไม่บังคับ เครื่องมือที่ปักหมุดจะอยู่บนสุดของเมนู tray > เครื่องมือ เครื่องมือบนเว็บเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งข้อมูลใดๆ ไปให้",
- "coming soon": "เร็วๆ นี้"
+ "Unpin": "เลิกปักหมุด",
+ "Open": "เปิด",
+ "Turn on": "เปิดใช้",
+ "Turn off": "ปิดใช้",
+ "In use": "ใช้งานอยู่",
+ "Not in use": "ยังไม่ได้ใช้",
+ "Turn on a tool below to use it.": "กด เปิดใช้ ที่เครื่องมือด้านล่างเพื่อเริ่มใช้",
+ "Choose tools...": "เลือกเครื่องมือ...",
+ "Every tool is optional and off until you turn it on. Tools you turn on appear in the tray menu > Tools; pinned ones at the top. Web tools open in your browser; Oh!Key sends nothing to them.": "ทุกเครื่องมือเป็นตัวเลือก ปิดไว้จนกว่าคุณจะกดเปิดใช้ เครื่องมือที่เปิดใช้จะอยู่ในเมนู tray > เครื่องมือ ตัวที่ปักหมุดอยู่บนสุด เครื่องมือบนเว็บเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งข้อมูลใดๆ ไปให้"
 }

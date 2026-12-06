@@ -692,8 +692,8 @@ def run(app):
     import ohkey_tools
     if True:                                          # always there; tools that don't work yet are greyed out
         t = page("Tools")
-        hint(t, "All optional. Pinned tools are at the top of the tray menu > Tools. "
-                "Web tools open in your browser; Oh!Key sends nothing to them.")
+        hint(t, "Every tool is optional and off until you turn it on. Tools you turn on appear in the tray menu > Tools; "
+                "pinned ones at the top. Web tools open in your browser; Oh!Key sends nothing to them.")
         srow = ttk.Frame(t)
         srow.pack(fill="x", pady=(0, PAD))
         ttk.Label(srow, text="Find a tool:").pack(side="left")
@@ -707,36 +707,41 @@ def run(app):
                 messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
                                                 url=ohkey_tools.tool_url(tool_id)), parent=root)
 
-        def flip(kind, tool_id, var):
-            (ohkey_tools.set_pinned if kind == "pin" else ohkey_tools.set_hidden)(tool_id, var.get() if kind == "pin" else not var.get())
-            show_tools()                                     # pin turns Show on, hiding turns Pin off
+        def turn(tool_id, on):
+            ohkey_tools.set_on(tool_id, on)
+            show_tools()
+
+        def pin(tool_id):
+            ohkey_tools.set_pinned(tool_id, not ohkey_tools.is_pinned(tool_id))
+            show_tools()
 
         def show_tools(*_):
+            """two lists, like an app store: tools in use (Open / Pin / Turn off) and tools not in use (Turn on)"""
             for w in tbox.winfo_children():
                 w.destroy()
             q = find.get().strip().lower()
-            found = 0
-            for g, tools in ohkey_tools.groups(ohkey_tools.TOOLS):
-                hits = [x for x in tools if not q or q in (tr(g) + " " + tr(x[2]) + " " + x[2] + " " + g).lower()]
-                if not hits:
-                    continue
-                box = _ttk.LabelFrame(tbox, text=tr(g), padding=PAD)
+            hits = [x for x in ohkey_tools.TOOLS if not q or q in (tr(x[1]) + " " + tr(x[2]) + " " + x[1] + " " + x[2]).lower()]
+            used = [x for x in hits if ohkey_tools.is_on(x[0])]
+            rest = [x for x in hits if not ohkey_tools.is_on(x[0])]
+            for title, tools, on in (("In use", used, True), ("Not in use", rest, False)):
+                box = _ttk.LabelFrame(tbox, text=tr(title) + f" ({len(tools)})", padding=PAD)
                 box.pack(fill="x", pady=(0, PAD))
-                box.columnconfigure(0, weight=1)
-                for k, x in enumerate(hits):
-                    pin = tk.BooleanVar(value=ohkey_tools.is_pinned(x[0]))
-                    on = tk.BooleanVar(value=not ohkey_tools.is_hidden(x[0]))
+                box.columnconfigure(1, weight=1)
+                if not tools:
+                    _ttk.Label(box, text=tr("Turn on a tool below to use it.") if on else tr("No tool found.") if q else "-",
+                               style="Hint.TLabel").grid(row=0, column=0, sticky="w")
+                for k, x in enumerate(tools):
                     ok = ohkey_tools.works(x)
-                    st = "normal" if ok else "disabled"
-                    _ttk.Button(box, text=tr(x[2]) if ok else tr(x[2]) + "  (" + tr("coming soon") + ")", state=st,
-                                command=lambda i=x[0]: open_tool(i)).grid(row=k, column=0, sticky="w", pady=1)
-                    _ttk.Checkbutton(box, text=tr("Pin"), variable=pin, state=st,
-                                     command=lambda i=x[0], v=pin: flip("pin", i, v)).grid(row=k, column=1, padx=8)
-                    _ttk.Checkbutton(box, text=tr("Show in menu"), variable=on, state=st,
-                                     command=lambda i=x[0], v=on: flip("show", i, v)).grid(row=k, column=2)
-                found += len(hits)
-            if not found:
-                _ttk.Label(tbox, text=tr("No tool found."), style="Hint.TLabel").pack(anchor="w")
+                    _ttk.Label(box, text=tr(x[1]), style="Hint.TLabel", width=10).grid(row=k, column=0, sticky="w")
+                    _ttk.Label(box, text=tr(x[2]) + ("" if ok else "  (" + tr("coming soon") + ")")).grid(row=k, column=1, sticky="w")
+                    if on:
+                        _ttk.Button(box, text=tr("Open"), state="normal" if ok else "disabled",
+                                    command=lambda i=x[0]: open_tool(i)).grid(row=k, column=2, padx=2, pady=1)
+                        _ttk.Button(box, text=tr("Unpin") if ohkey_tools.is_pinned(x[0]) else tr("Pin"),
+                                    command=lambda i=x[0]: pin(i)).grid(row=k, column=3, padx=2)
+                        _ttk.Button(box, text=tr("Turn off"), command=lambda i=x[0]: turn(i, False)).grid(row=k, column=4, padx=2)
+                    else:
+                        _ttk.Button(box, text=tr("Turn on"), command=lambda i=x[0]: turn(i, True)).grid(row=k, column=2, padx=2, pady=1)
         find.trace_add("write", show_tools)
         show_tools()
 

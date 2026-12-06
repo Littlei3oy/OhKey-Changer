@@ -1,6 +1,6 @@
 """Oh!Key Tools: extra tools in one place (web tools and tools built into Oh!Key, e.g. a macropad setup later).
-Every tool is optional: the person can hide the ones they don't use and pin the ones they use often
-(pinned tools sit at the top of the tray menu > Tools). Saved in OhKey.ini: ToolsPinned, ToolsHidden.
+Every tool is optional and OFF until the person turns it on in Settings > Tools (nothing is forced on anyone).
+Tools that are on appear in the tray menu > Tools; pinned ones sit at its top. OhKey.ini: ToolsOn, ToolsPinned.
 Web tools open in the person's own browser; Oh!Key sends nothing to them (no typed text, no files).
 A tool that can't work yet (web tools while TOOLS_URL is empty, a local tool with no code) is never shown.
 Uses ohkey_core (OhKey.ini) and ohkey_lang."""
@@ -54,8 +54,12 @@ def any_tools():
     return bool(all_tools())
 
 
-def is_hidden(tool_id):
-    return tool_id in _ids("ToolsHidden")
+def any_on():
+    return bool(shown())
+
+
+def is_on(tool_id):
+    return tool_id in _ids("ToolsOn")
 
 
 def is_pinned(tool_id):
@@ -66,20 +70,21 @@ def _set(key, tool_id, on):
     ini_set(key, ",".join([x for x in _ids(key) if x != tool_id] + ([tool_id] if on else [])))
 
 
-def set_hidden(tool_id, on):
-    _set("ToolsHidden", tool_id, on)
-    if on:
-        _set("ToolsPinned", tool_id, False)          # a hidden tool is not pinned either
+def set_on(tool_id, on):
+    _set("ToolsOn", tool_id, on)
+    if not on:
+        _set("ToolsPinned", tool_id, False)          # a tool that is off is not pinned either
 
 
 def set_pinned(tool_id, on):
     _set("ToolsPinned", tool_id, on)
     if on:
-        _set("ToolsHidden", tool_id, False)
+        _set("ToolsOn", tool_id, True)
 
 
 def shown():
-    return [t for t in all_tools() if not is_hidden(t[0])]
+    """tools that are on and work now (the tray menu shows these)"""
+    return [t for t in all_tools() if is_on(t[0])]
 
 
 def pinned():

@@ -135,7 +135,7 @@ both the old and the new way, released before the change.
 | `ohkey_win.py` / `ohkey_mac.py` | keyboard hook, layout switch, typing keys | nothing of ours |
 | `ohkey_tray.py` | tray icon, tray messages, simple menu actions | core, lang, platform |
 | `ohkey_update.py` | update check / download / Setup or zip, go back, restart | core, lang, platform, tray |
-| `ohkey_tools.py` | Tools: optional extras (web tools, built-in tools like a macropad setup), pin / hide per tool, only tools that work are shown | core, lang |
+| `ohkey_tools.py` | Tools: optional extras (web tools, built-in tools like a macropad setup), every tool off until turned on, pin, only tools that work are shown | core, lang |
 | `OhKey.pyw` | glue: hook logic, popups, menu layout, install, main() | all of the above |
 | `ohkey_settings.py`, `ohkey_icon.py`, `ohkey_lang.py` | Settings window, icon, interface text | |
 | `dict/*.txt` | every word list (incl. `en_wins.txt`, `key_runs.txt`) - data never lives in code | |
