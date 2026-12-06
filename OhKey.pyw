@@ -964,7 +964,7 @@ def main():
                   for g, tools in ohkey_tools.groups()]
         if ohkey_tools.TOOLS_URL.strip():
             items.append(pystray.MenuItem(tr("All tools (opens in your browser)"), open_tool("")))
-        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(tr("Choose tools..."), open_settings)]
+        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(tr("Manage tools..."), open_tools_page)]
         return items
 
     menu = pystray.Menu(
@@ -984,7 +984,9 @@ def main():
             pystray.MenuItem(T("Disable Caps Lock\tAlt+CapsLock"), toggle_block_caps,
                              checked=lambda _: S.block_caps, visible=IS_WIN),
         )),
-        pystray.MenuItem(T("Tools"), pystray.Menu(tools_items)),   # always there: "Choose tools..." leads to Settings > Tools
+        # no tool turned on yet: "Tools..." opens Settings > Tools in one click; else a submenu of your tools
+        pystray.MenuItem(T("Tools..."), open_tools_page, visible=lambda _: not ohkey_tools.any_on()),
+        pystray.MenuItem(T("Tools"), pystray.Menu(tools_items), visible=lambda _: ohkey_tools.any_on()),
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Update"), pystray.Menu(
             pystray.MenuItem(update_label, do_update),

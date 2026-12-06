@@ -237,7 +237,6 @@
  "Turn off": "ปิดใช้",
  "In use": "ใช้งานอยู่",
  "Not in use": "ยังไม่ได้ใช้",
- "Choose tools...": "เลือกเครื่องมือ...",
  "Turn on only the tools you want. They appear in the tray menu > Tools. Web tools open in your browser; Oh!Key sends nothing to them.": "เปิดใช้เฉพาะเครื่องมือที่ต้องการ แล้วจะขึ้นในเมนู tray > เครื่องมือ เครื่องมือบนเว็บเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งข้อมูลใดๆ ไปให้",
  "Search tools": "ค้นหาเครื่องมือ",
  "Coming soon": "เร็วๆ นี้",
@@ -256,5 +255,7 @@
  "Make a QR code for any web address.": "สร้าง QR จากลิงก์เว็บ",
  "Switch between the Buddhist year and the Western year.": "แปลงปี พ.ศ. กับ ค.ศ.",
  "Count working days between two dates, without weekends.": "นับวันทำงานระหว่างสองวัน ไม่นับเสาร์อาทิตย์",
- "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in.": "เลือกว่าแต่ละปุ่มและลูกบิดของ macropad ทำอะไร Oh!Key จะตั้งค่าให้ใหม่ทุกครั้งที่เสียบ"
+ "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in.": "เลือกว่าแต่ละปุ่มและลูกบิดของ macropad ทำอะไร Oh!Key จะตั้งค่าให้ใหม่ทุกครั้งที่เสียบ",
+ "Tools...": "เครื่องมือ...",
+ "Manage tools...": "จัดการเครื่องมือ..."
 }

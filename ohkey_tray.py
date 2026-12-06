@@ -194,14 +194,23 @@ def window_icon(tk_root):
         traceback.print_exc()
 
 
-def open_settings(icon=None, _=None):
+def open_settings(icon=None, _=None, page=""):
     """the Settings window runs as its own process, so it can never freeze the tray or the keyboard hook.
-    Only one at a time: a double-click (or a second click) brings the open window to the front."""
-    if time.time() - SETTINGS_OPENED["t"] < 2.0:
+    Only one at a time: a double-click (or a second click) brings the open window to the front.
+    page = which page to show ("tools"); an open window switches to it too."""
+    if page:
+        ini_set("SettingsGoTo", f"{page}@{time.time():.0f}")
+    elif time.time() - SETTINGS_OPENED["t"] < 2.0:
         return                                       # the second click of a double-click
+    else:
+        ini_set("SettingsGoTo", "")                  # plain Settings opens on General
     SETTINGS_OPENED["t"] = time.time()
     if not focus_window(f"{APP} - " + tr("Settings")):
         spawn(LAUNCH + ["--settings"], BASE)
+
+
+def open_tools_page(icon=None, _=None):
+    open_settings(page="tools")
 
 
 def about(icon, _):

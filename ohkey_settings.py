@@ -492,6 +492,7 @@ def run(app):
     body = ttk.Frame(root)
     body.pack(side="left", fill="both", expand=True)
     pages = []                                       # (button, frame)
+    by_name = {}                                     # "tools" -> page number (to open a page from the tray menu)
 
     def show_page(i):
         for j, (btn, fr) in enumerate(pages):
@@ -511,10 +512,9 @@ def run(app):
         btn.pack(fill="x", padx=6, pady=1)
         btn.bind("<Button-1>", lambda _e: show_page(i))
         pages.append((btn, f))
+        by_name[title.lower()] = i
         tk.Label(f, text=tr(title), font=(font[0], font[1] + 6, "bold"), fg="#111827",
                  bg=style.lookup("TFrame", "background") or root.cget("bg")).pack(anchor="w", pady=(0, 14))
-        if i == 0:
-            root.after_idle(lambda: show_page(0))
         return f
 
     def hint(parent, text):
@@ -895,6 +895,25 @@ def run(app):
     ttk.Button(brow, text="Open Oh!Key folder", command=lambda: app.open_path(app.BASE)).pack(side="left")
     _ttk.Label(l, text=tr("Folder: {path}", path=app.BASE), style="Hint.TLabel").pack(anchor="w", pady=(6, 0))
     ttk.Label(l, text="Report a wrong fix: tray menu > Report a wrong fix...", style="Hint.TLabel").pack(anchor="w", pady=(6, 0))
+
+    # first page: the one the tray menu asked for (OhKey.ini SettingsGoTo = "<page>@<time>"), else General.
+    # While open, the window keeps an eye on that line, so tray > Tools also works when Settings is already open.
+    seen = {"v": app.ini_get("SettingsGoTo", "")}
+    want = seen["v"].split("@")[0].lower()
+    show_page(by_name.get(want, 0))
+
+    def watch_goto():
+        v = app.ini_get("SettingsGoTo", "")
+        if v != seen["v"]:
+            seen["v"] = v
+            want = v.split("@")[0].lower()
+            if want in by_name:
+                show_page(by_name[want])
+                root.deiconify()
+                root.lift()
+                root.focus_force()
+        root.after(400, watch_goto)
+    root.after(400, watch_goto)
 
     root.lift()
     root.attributes("-topmost", True)
