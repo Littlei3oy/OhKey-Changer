@@ -65,6 +65,7 @@ plat.APP = APP
 globals().update({k: getattr(plat, k) for k in plat.EXPORTS})
 from ohkey_tray import *      # noqa: F401,F403  tray icon, tray messages, simple menu actions
 from ohkey_update import *    # noqa: F401,F403  update check / download / install, restart
+import ohkey_tools            # noqa: E402  Tools menu: links to the free web tools
 
 
 # ---------------- work queue: Q lives in ohkey_core.py ----------------
@@ -422,6 +423,7 @@ def watch_thread():
                 old_mode = S.mode
                 load_config()
                 load_hotkeys()
+                refresh_tray()                        # Tools menu: pinned / hidden tools may have changed
                 test = ini_get("TestPopup", "")
                 if test and test != S.test_seen:          # Settings > Popup style > "Show it for real"
                     S.test_seen = test
@@ -947,6 +949,24 @@ def main():
         stop_listener()
         icon.stop()
 
+    def open_tool(path):
+        def run(icon, _):
+            if not ohkey_tools.open_tool(path):
+                tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(path)), 6)
+        return run
+
+    def tools_items():
+        """Tools menu, built each time it opens: pinned tools first, then one submenu per group"""
+        items = [pystray.MenuItem("\u2605 " + tr(t[2]), open_tool(t[0])) for t in ohkey_tools.pinned()]
+        if items:
+            items.append(pystray.Menu.SEPARATOR)
+        items += [pystray.MenuItem(tr(g), pystray.Menu(*[pystray.MenuItem(tr(t[2]), open_tool(t[0])) for t in tools]))
+                  for g, tools in ohkey_tools.groups()]
+        if ohkey_tools.TOOLS_URL.strip():
+            items.append(pystray.MenuItem(tr("All tools (opens in your browser)"), open_tool("")))
+        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(tr("Choose tools..."), open_settings)]
+        return items
+
     menu = pystray.Menu(
         pystray.MenuItem(APP, about),
         pystray.MenuItem(lambda _: (tr("Paused - click to resume") if S.mode == "Off" else tr("Pause")) + f"\t{pause_text()}",
@@ -964,6 +984,7 @@ def main():
             pystray.MenuItem(T("Disable Caps Lock\tAlt+CapsLock"), toggle_block_caps,
                              checked=lambda _: S.block_caps, visible=IS_WIN),
         )),
+        pystray.MenuItem(T("Tools"), pystray.Menu(tools_items)),   # always there: "Choose tools..." leads to Settings > Tools
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Update"), pystray.Menu(
             pystray.MenuItem(update_label, do_update),

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Macropad Config (CH57x) — ตั้งค่าปุ่มผ่านเบราว์เซอร์</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0f1115;--panel:#181b22;--line:#2a2f3a;--txt:#e6e8ee;--mut:#8b93a5;--acc:#3ddc84;--acc2:#4aa3ff;--warn:#ffb347;--err:#ff5c5c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Leelawadee UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600}
+.status{padding:4px 10px;border-radius:6px;background:#2a1d1d;color:var(--err);font-weight:600}
+.status.ok{background:#16301f;color:var(--acc)}
+main{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 18px 0}
+main.two{grid-template-columns:minmax(0,1fr) minmax(340px,420px)}
+main>section{min-width:0}
+.logpanel{margin:16px 18px 18px}
+.log{height:120px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.panel h2{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+button{background:#232835;color:var(--txt);border:1px solid #343b4a;border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc2)}
+button.primary{background:var(--acc);color:#06210f;border-color:var(--acc);font-weight:600}
+button.blue{background:var(--acc2);color:#04182d;border-color:var(--acc2);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=number],input[type=text]{background:#10131a;color:var(--txt);border:1px solid #343b4a;border-radius:6px;padding:6px 8px;font:inherit}
+input[type=number]{width:70px}
+label{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button.active{background:var(--acc2);color:#04182d;border-color:var(--acc2);font-weight:600}
+.pad{display:flex;gap:18px;align-items:flex-start;padding:16px;background:#0b0d11;border-radius:10px;border:1px solid var(--line);overflow-x:auto}
+.grid{display:grid;gap:8px}
+.key{width:78px;height:70px;border-radius:9px;background:#1e222c;border:2px solid #303746;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;padding:4px;text-align:center;position:relative}
+.key .n{position:absolute;top:3px;left:6px;font-size:10px;color:var(--mut)}
+.key .v{font-size:11.5px;word-break:break-all;line-height:1.25}
+.key.set{border-color:#3d6b4f}
+.key.sel{border-color:var(--acc);box-shadow:0 0 0 2px #3ddc8455}
+.knobs{display:flex;flex-direction:column;gap:12px}
+.knob{display:flex;align-items:center;gap:6px}
+.knob .key.cap{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4f5c,#14161b)}
+.knob .key.cap.mapped{background:radial-gradient(circle at 35% 30%,#2f6b45,#10261a)}
+.knob .key.cap .n{left:50%;transform:translateX(-50%);top:6px;white-space:nowrap}
+.knob .key.cap .raw{right:auto;left:50%;transform:translateX(-50%);bottom:6px;white-space:nowrap}
+.knob .key{width:66px;height:52px}
+.ed-sec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.seq-item{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#10131a;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px}
+.seq-item label{display:flex;align-items:center;gap:3px;color:var(--txt);font-size:12.5px}
+.mut{color:var(--mut);font-size:12.5px}
+.log{height:150px;overflow:auto;background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap}
+.log .e{color:var(--err)} .log .o{color:var(--acc)} .log .w{color:var(--warn)}
+.tester{min-height:44px;background:#0b0d11;border:1px dashed #3a4255;border-radius:8px;padding:8px;font-family:Consolas,monospace;font-size:13px}
+.tester:focus{outline:2px solid var(--acc2)}
+.recording{outline:2px solid var(--err)!important}
+.key.ask{border-color:var(--err);box-shadow:0 0 0 3px #ff5c5c66;animation:bl 1s infinite}@keyframes bl{50%{opacity:.55}}
+.key.mapped{background:#173323}
+.key.skip{opacity:.35;border-style:dashed}
+.key .raw{position:absolute;bottom:2px;right:5px;font-size:9.5px;color:#7fe0a5}
+.key.ok{background:#173323;border-color:#3ddc84}
+.key.ok::after{content:"✓";position:absolute;top:2px;right:6px;color:#3ddc84;font-weight:700;font-size:13px}
+.knob .key.cap.ok{background:radial-gradient(circle at 35% 30%,#2f6b45,#10261a);border-color:#3ddc84}
+.key.hit{background:#4aa3ff!important;color:#04182d}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid #303746}
+.steps{display:flex;gap:6px;padding:12px 18px 0;flex-wrap:wrap}
+.steps button{border-radius:20px;padding:6px 14px}
+.steps button b{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#343b4a;margin-right:6px;font-size:12px;text-align:center}
+.steps button.on{background:var(--acc2);color:#04182d;border-color:var(--acc2);font-weight:600}
+.steps button.on b{background:#04182d;color:var(--acc2)}
+.steps button.done b{background:var(--acc);color:#06210f}
+.nav{display:flex;justify-content:space-between;margin-top:14px}
+.howto{margin:0 0 12px;padding-left:20px;line-height:1.8}
+.note{background:#231d10;border:1px solid #5a4a20;color:#f3d79a;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px}
+details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut,#999);font-size:13px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⌨️ Macropad Config</h1>
+  <span id="status" class="status">ยังไม่เชื่อมต่อ</span>
+  <button class="primary" id="btnConnect">เชื่อมต่ออุปกรณ์</button>
+  <button id="btnDisconnect" disabled>ตัดการเชื่อมต่อ</button>
+  <span class="mut" id="devInfo"></span>
+</header>
+
+<nav class="steps" id="steps">
+  <button data-s="1"><b>1</b> เชื่อมต่อ</button>
+  <button data-s="2"><b>2</b> หาตำแหน่งปุ่ม</button>
+  <button data-s="3"><b>3</b> ตั้งค่า + บันทึก</button>
+  <button data-s="4"><b>4</b> ทดสอบ</button>
+</nav>
+<main id="mainEl">
+<section>
+  <!-- STEP 1 -->
+  <div class="panel step" data-step="1">
+    <h2>ขั้นที่ 1 · เชื่อมต่อเครื่อง</h2>
+    <div id="noHid" class="note" style="display:none">เบราว์เซอร์นี้ไม่รองรับ WebHID — เปิดไฟล์นี้ด้วย <b>Chrome</b> หรือ <b>Edge</b> บนคอม</div>
+    <ol class="howto">
+      <li>เสียบ macropad และปิดโปรแกรม MINI_KEYBOARD (ถ้าเปิดอยู่)</li>
+      <li>กดปุ่ม <b>เชื่อมต่ออุปกรณ์</b> ด้านบน แล้วเลือกเครื่องในหน้าต่างที่เด้งขึ้น (มีหลายรายการ เลือกตัวไหนก็ได้) — เครื่องเปิดหน้านี้ครั้งต่อไปจะต่อให้เอง</li>
+      <li>ถ้ามีผังเดิมอยู่แล้ว กด <b>📂 เปิด config.yaml</b> ในขั้นที่ 3 เพื่อแก้ต่อจากของเดิม</li>
+    </ol>
+    <details class="adv"><summary>ขั้นสูง: รุ่นชิป / จำนวนปุ่ม (ปกติไม่ต้องแก้)</summary>
+    <div class="row">
+      <label>รุ่นชิป</label>
+      <select id="model">
+        <option value="auto">อัตโนมัติ (ตาม PID)</option>
+        <option value="fd884x">ch57x-1 · 1189:8840 / 8842</option>
+        <option value="884x">ch57x-1 แบบเก่า (0xFE) · 8850, 514c:8851</option>
+        <option value="8890">ch57x-2 · 1189:8890</option>
+        <option value="8850">ch57x-3 · 514c:8850 (4x4)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>แถว</label><input type="number" id="rows" min="1" max="4" value="3">
+      <label>คอลัมน์</label><input type="number" id="cols" min="1" max="5" value="4">
+      <label>ลูกบิด</label><input type="number" id="knobs" min="0" max="4" value="3">
+    </div>
+    </details>
+    <div class="nav"><span></span><button class="primary" id="go2" disabled>ถัดไป: หาตำแหน่งปุ่ม →</button></div>
+  </div>
+
+  <!-- PAD (ขั้น 2-4) -->
+  <div class="panel step" data-step="2 3 4">
+    <h2 id="padTitle"></h2>
+    <div id="padHint" class="note"></div>
+    <div class="tabs s3 s4" id="layerTabs"></div>
+    <div class="pad" id="pad"></div>
+    <div class="legend s2">
+      <span><i style="border-color:var(--err)"></i>กะพริบแดง = กดปุ่มนี้บนเครื่อง</span>
+      <span><i style="background:#4aa3ff"></i>สว่างฟ้า = เพิ่งกด</span>
+      <span><i style="background:#173323;border-color:#3ddc84"></i>✓ เขียว = กดเช็คแล้ว ตรงตำแหน่ง</span>
+      <span><i style="opacity:.35;border-style:dashed"></i>ข้าม (ไม่มีปุ่มนี้)</span>
+    </div>
+    <div class="legend s3 s4">
+      <span><i style="border-color:#3d6b4f"></i>ตั้งค่าแล้ว</span>
+      <span><i style="border-color:var(--acc)"></i>กำลังแก้</span>
+    </div>
+
+    <div class="s2">
+      <div id="wiz" class="note" style="display:none"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="btnQuick" disabled>✅ เช็คตำแหน่ง (เรียงตามมาตรฐาน)</button>
+        <button class="blue" id="btnDetect" disabled>🔍 ไล่ทีละปุ่ม (ละเอียด)</button>
+        <button id="btnResetMap">เริ่มใหม่</button>
+        <span class="mut" id="mapInfo"></span>
+      </div>
+      <div class="nav"><button id="back1">← ย้อน</button><button class="primary" id="go3">ถัดไป: ตั้งค่าปุ่ม →</button></div>
+    </div>
+
+    <div class="s3">
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="btnYaml">💾 บันทึก config.yaml + ใช้ทันที</button>
+        <button id="btnOpenYaml">📂 เปิด config.yaml</button>
+        <input type="file" id="fileIn" accept=".yaml,.yml,.json" hidden>
+        <button id="btnClearLayer">ล้าง Layer นี้</button>
+      </div>
+      <div class="nav"><button id="back2">← ย้อน</button><button class="primary" id="go4">ถัดไป: ทดสอบ →</button></div>
+    </div>
+
+    <div class="s4">
+      <div class="mut" style="margin-top:8px">ถ้าปุ่มไม่ตรง กลับไปขั้นที่ 3 แก้แล้วกดบันทึกใหม่</div>
+    </div>
+  </div>
+
+  <!-- STEP 4 test -->
+  <div class="panel step" data-step="4" style="margin-top:16px">
+    <h2>ทดสอบปุ่ม</h2>
+    <div class="mut" style="margin-bottom:6px">คลิกในกล่องแล้วกดปุ่มบน macropad</div>
+    <div class="tester" id="tester" tabindex="0">คลิกที่นี่แล้วกดปุ่ม…</div>
+    <div class="row" style="margin-top:8px"><button id="btnClearTest">ล้าง</button><button id="back3">← กลับไปแก้ปุ่ม</button></div>
+  </div>
+
+  <div class="panel step" data-step="4" style="margin-top:16px">
+    <details class="adv"><summary>ไฟ LED (ไม่บังคับ · ตั้งได้แค่ชั่วคราว)</summary>
+    <div class="row">
+      <label>Layer</label><select id="ledLayer"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select>
+      <label>โหมด</label>
+      <select id="ledMode">
+        <option value="off">ปิด</option><option value="backlight">เปิดค้าง</option>
+        <option value="shock">shock</option><option value="shock2">shock2</option><option value="press">ติดเมื่อกด</option>
+      </select>
+      <label>สี</label>
+      <select id="ledColor">
+        <option value="0">ขาว (เฉพาะเปิดค้าง)</option><option value="1">แดง</option><option value="2">ส้ม</option><option value="3">เหลือง</option>
+        <option value="4" selected>เขียว</option><option value="5">ฟ้าอมเขียว</option><option value="6">น้ำเงิน</option><option value="7">ม่วง</option>
+      </select>
+      <button id="btnLed" disabled>ตั้งไฟ</button>
+    </div>
+    <div class="row">
+      <label>ch57x-2 โหมดเลข</label><input type="number" id="led8890" min="0" max="255" value="1">
+      <button id="btnLed8890" disabled>ตั้งไฟ (ch57x-2)</button>
+    </div>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="panel step" data-step="3">
+    <h2>แก้ไข: <span id="edTitle">—</span></h2>
+    <div id="editor"></div>
+  </div>
+</section>
+</main>
+<div class="panel logpanel">
+  <h2>Log</h2>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+"use strict";
+/* ===================== ข้อมูลคีย์ (HID usage) ===================== */
+const KEYS = [];
+const addK = (name, label, hid, code) => KEYS.push({name, label, hid, code});
+"abcdefghijklmnopqrstuvwxyz".split("").forEach((c,i)=>addK(c, c.toUpperCase(), 4+i, "Key"+c.toUpperCase()));
+"1234567890".split("").forEach((c,i)=>addK(c, c, 30+i, "Digit"+c));
+[["enter","Enter",40,"Enter"],["escape","Esc",41,"Escape"],["backspace","Backspace",42,"Backspace"],["tab","Tab",43,"Tab"],
+ ["space","Space",44,"Space"],["minus","- _",45,"Minus"],["equal","= +",46,"Equal"],["leftbracket","[ {",47,"BracketLeft"],
+ ["rightbracket","] }",48,"BracketRight"],["backslash","\\ |",49,"Backslash"],["nonushash","NonUS #",50,null],["semicolon","; :",51,"Semicolon"],
+ ["quote","' \"",52,"Quote"],["grave","` ~",53,"Backquote"],["comma",", <",54,"Comma"],["dot",". >",55,"Period"],["slash","/ ?",56,"Slash"],
+ ["capslock","CapsLock",57,"CapsLock"]].forEach(a=>addK(...a));
+for(let i=1;i<=12;i++) addK("f"+i,"F"+i,57+i,"F"+i);
+[["printscreen","PrtSc",70,"PrintScreen"],["scrolllock","ScrollLock",71,"ScrollLock"],["pause","Pause",72,"Pause"],["insert","Insert",73,"Insert"],
+ ["home","Home",74,"Home"],["pageup","PageUp",75,"PageUp"],["delete","Delete",76,"Delete"],["end","End",77,"End"],["pagedown","PageDown",78,"PageDown"],
+ ["right","→",79,"ArrowRight"],["left","←",80,"ArrowLeft"],["down","↓",81,"ArrowDown"],["up","↑",82,"ArrowUp"],["numlock","NumLock",83,"NumLock"],
+ ["numpadslash","Num /",84,"NumpadDivide"],["numpadasterisk","Num *",85,"NumpadMultiply"],["numpadminus","Num -",86,"NumpadSubtract"],
+ ["numpadplus","Num +",87,"NumpadAdd"],["numpadenter","Num Enter",88,"NumpadEnter"]].forEach(a=>addK(...a));
+for(let i=1;i<=9;i++) addK("numpad"+i,"Num "+i,88+i,"Numpad"+i);
+[["numpad0","Num 0",98,"Numpad0"],["numpaddot","Num .",99,"NumpadDecimal"],["nonusbackslash","NonUS \\",100,"IntlBackslash"],
+ ["application","Menu",101,"ContextMenu"],["power","Power",102,null],["numpadequal","Num =",103,"NumpadEqual"]].forEach(a=>addK(...a));
+for(let i=13;i<=24;i++) addK("f"+i,"F"+i,91+i,"F"+i);
+const KEY_BY_HID = Object.fromEntries(KEYS.map(k=>[k.hid,k]));
+const KEY_BY_CODE = Object.fromEntries(KEYS.filter(k=>k.code).map(k=>[k.code,k]));
+
+const MODS = [["ctrl",1,"Ctrl"],["shift",2,"Shift"],["alt",4,"Alt"],["win",8,"Win"],["rctrl",16,"RCtrl"],["rshift",32,"RShift"],["ralt",64,"RAlt"],["rwin",128,"RWin"]];
+const MOD_CODE_8850 = {1:0xf1,2:0xf2,4:0xf3,8:0xf4,16:0xf5,32:0xf6,64:0xf7,128:0xf8};
+
+const MEDIA = [["volumeup","เพิ่มเสียง",0xe9],["volumedown","ลดเสียง",0xea],["mute","ปิด/เปิดเสียง",0xe2],["play","Play/Pause",0xcd],
+ ["next","เพลงถัดไป",0xb5],["prev","เพลงก่อนหน้า",0xb6],["stop","Stop",0xb7],["screenbrightnessup","เพิ่มความสว่างจอ",0x6f],
+ ["screenbrightnessdown","ลดความสว่างจอ",0x70],["calculator","เครื่องคิดเลข",0x192],["screenlock","ล็อกจอ",0x19e],
+ ["favorites","Favorites",0x182],["webpagehome","Browser Home",0x223],["webpageback","Browser Back",0x224],["webpageforward","Browser Forward",0x225]];
+const MEDIA_BY_CODE = Object.fromEntries(MEDIA.map(m=>[m[2],m]));
+
+/* ===================== สถานะ ===================== */
+const LS = "ch57x-web-config-v1";
+let state = load() || {rows:3, cols:4, knobs:3, model:"auto", layers:[{},{},{}]};
+let cur = {layer:0, slot:null};
+let dev = null, outSize = 63, detected = null;
+
+function load(){ try{ return JSON.parse(localStorage.getItem(LS)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+function log(msg, cls=""){ const d=document.createElement("div"); if(cls) d.className=cls; d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`; $("log").appendChild(d); $("log").scrollTop=1e9; }
+
+/* slot id: "b<idx>" or "k<knob>-<0|1|2>"  (0=ccw,1=press,2=cw) */
+function slotLabel(id){
+  if(id[0]==="b") return "ปุ่ม #"+(+id.slice(1)+1);
+  const [k,a]=id.slice(1).split("-").map(Number);
+  return `ลูกบิด ${k+1} · ${["หมุนซ้าย ↺","กด ●","หมุนขวา ↻"][a]}`;
+}
+function describe(s){
+  if(!s||s.type==="none") return "";
+  if(s.type==="key"){
+    return (s.delay?`⏱${s.delay} `:"")+s.seq.map(a=>{
+      const m=MODS.filter(x=>a.mods&x[1]).map(x=>x[2]);
+      const k=a.code?(KEY_BY_HID[a.code]?.label||`<${a.code}>`):"";
+      return [...m,k].filter(Boolean).join("+");
+    }).join(", ");
+  }
+  if(s.type==="media") return "🎵 "+(MEDIA_BY_CODE[s.media]?.[1]||s.media);
+  if(s.type==="mouse"){
+    const m=s.mouse, mod={1:"Ctrl+",2:"Shift+",4:"Alt+"}[m.mod]||"";
+    const btn=["","ซ้าย","ขวา","ซ้าย+ขวา","กลาง","ซ้าย+กลาง","ขวา+กลาง","ทั้ง3"][m.buttons||0];
+    if(m.action==="click") return `🖱 ${mod}คลิก${btn}`;
+    if(m.action==="wheel") return `🖱 ${mod}ล้อ ${m.delta>0?"ขึ้น":"ลง"} ${Math.abs(m.delta)}`;
+    if(m.action==="move") return `🖱 ${mod}เลื่อน (${m.dx},${m.dy})`;
+    if(m.action==="drag") return `🖱 ${mod}ลาก${btn} (${m.dx},${m.dy})`;
+  }
+  return "?";
+}
+
+/* ===================== วาดหน้าจอ ===================== */
+function renderTabs(){
+  const t=$("layerTabs"); t.innerHTML="";
+  [0,1,2].forEach(i=>{ const b=document.createElement("button"); b.textContent="Layer "+(i+1); if(i===cur.layer) b.className="active";
+    b.onclick=()=>{cur.layer=i; renderAll();}; t.appendChild(b); });
+}
+function keyEl(id){
+  const s=state.layers[cur.layer][id];
+  const d=document.createElement("div");
+  d.className="key"+(s&&s.type!=="none"?" set":"")+(cur.slot===id?" sel":"")+(wiz&&wiz.ask===id?" ask":"");
+  d.innerHTML=`<span class="n">${id[0]==="b"?(+id.slice(1)+1):["↺","●","↻"][+id.split("-")[1]]}</span><span class="v"></span>`;
+  d.querySelector(".v").textContent=describe(s)||"—";
+  const mp = wiz ? wiz.map : state.map;
+  if(mp){
+    if(mp[id]){ d.classList.add("mapped"); const r=document.createElement("span"); r.className="raw"; r.textContent="ชิป:"+chipLabel(mp[id]); d.appendChild(r); }
+    else if(mp[id]===null) d.classList.add("skip");
+  }
+  d.dataset.id=id;
+  if(step===2 && checked.has(id)) d.classList.add("ok");
+  d.onclick=()=>{ if(step===2){ if(!wiz) fixOne(id); return; } if(step!==3) return; cur.slot=id; renderAll();};
+  return d;
+}
+function renderPad(){
+  const p=$("pad"); p.innerHTML="";
+  const g=document.createElement("div"); g.className="grid"; g.style.gridTemplateColumns=`repeat(${state.cols},auto)`;
+  for(let i=0;i<state.rows*state.cols;i++) g.appendChild(keyEl("b"+i));
+  p.appendChild(g);
+  if(state.knobs>0){
+    const kn=document.createElement("div"); kn.className="knobs";
+    for(let k=0;k<state.knobs;k++){
+      const r=document.createElement("div"); r.className="knob";
+      r.appendChild(keyEl(`k${k}-0`));
+      const cap=keyEl(`k${k}-1`); cap.classList.add("cap");
+      cap.querySelector(".n").textContent="K"+(k+1)+" ●";
+      r.appendChild(cap);
+      r.appendChild(keyEl(`k${k}-2`));
+      kn.appendChild(r);
+    }
+    p.appendChild(kn);
+  }
+}
+function opt(v,t,sel){ return `<option value="${v}"${sel?" selected":""}>${t}</option>`; }
+function keySelect(val){
+  return `<select class="kc">${opt(0,"(ไม่มีคีย์ — กดแค่ modifier)",!val)}${KEYS.map(k=>opt(k.hid,k.label+"  ·  "+k.name,k.hid===val)).join("")}</select>`;
+}
+function renderEditor(){
+  const ed=$("editor");
+  if(!cur.slot){ $("edTitle").textContent="—"; ed.innerHTML='<div class="mut">👈 คลิกปุ่มหรือลูกบิดในผังทางซ้าย</div>'; return; }
+  $("edTitle").textContent=`${slotLabel(cur.slot)} (Layer ${cur.layer+1})`;
+  const L=state.layers[cur.layer];
+  const s=L[cur.slot]||{type:"none"};
+  let h=`<div class="row"><label>ประเภท</label><select id="edType">
+    ${opt("none","ไม่ตั้งค่า (คงค่าเดิมในเครื่อง)",s.type==="none")}${opt("key","คีย์บอร์ด / คีย์ผสม / มาโคร",s.type==="key")}
+    ${opt("media","มีเดีย (เสียง, เพลง)",s.type==="media")}${opt("mouse","เมาส์",s.type==="mouse")}</select></div>`;
+  if(s.type==="key"){
+    h+=`<div class="ed-sec"><div class="mut" style="margin-bottom:6px">กดหลายจังหวะเรียงกันได้ (มาโคร) · ch57x-1/3 สูงสุด 18 จังหวะ, ch57x-2 สูงสุด 5</div>`;
+    s.seq.forEach((a,i)=>{
+      h+=`<div class="seq-item" data-i="${i}"><b>${i+1}.</b>${MODS.map(m=>`<label><input type="checkbox" class="md" value="${m[1]}"${a.mods&m[1]?" checked":""}>${m[2]}</label>`).join("")}
+        ${keySelect(a.code)} <button class="rec" title="กดคีย์บนคีย์บอร์ดเพื่อจับค่า">🎙 จับคีย์</button> <button class="del">✕</button></div>`;
+    });
+    h+=`<div class="row"><button id="edAdd">+ เพิ่มจังหวะ</button><label>หน่วงเวลา (ms, ch57x-1)</label><input type="number" id="edDelay" min="0" max="6000" value="${s.delay||0}"></div></div>`;
+  } else if(s.type==="media"){
+    h+=`<div class="ed-sec row"><label>คำสั่ง</label><select id="edMedia">${MEDIA.map(m=>opt(m[2],m[1],m[2]===s.media)).join("")}</select></div>`;
+  } else if(s.type==="mouse"){
+    const m=s.mouse;
+    h+=`<div class="ed-sec"><div class="row"><label>การกระทำ</label><select id="mAct">${opt("click","คลิก",m.action==="click")}${opt("wheel","หมุนล้อ",m.action==="wheel")}${opt("move","เลื่อนเมาส์",m.action==="move")}${opt("drag","ลาก (ไม่รองรับ ch57x-3)",m.action==="drag")}</select>
+      <label>กดค้าง</label><select id="mMod">${opt(0,"—",!m.mod)}${opt(1,"Ctrl",m.mod==1)}${opt(2,"Shift",m.mod==2)}${opt(4,"Alt",m.mod==4)}</select></div>`;
+    if(m.action==="click"||m.action==="drag") h+=`<div class="row"><label>ปุ่มเมาส์</label>${[["1","ซ้าย"],["2","ขวา"],["4","กลาง"]].map(b=>`<label><input type="checkbox" class="mb" value="${b[0]}"${(m.buttons||0)&b[0]?" checked":""}>${b[1]}</label>`).join("")}</div>`;
+    if(m.action==="wheel") h+=`<div class="row"><label>จำนวน (+ขึ้น / -ลง)</label><input type="number" id="mDelta" min="-127" max="127" value="${m.delta??1}"></div>`;
+    if(m.action==="move"||m.action==="drag") h+=`<div class="row"><label>dx</label><input type="number" id="mDx" min="-127" max="127" value="${m.dx||0}"><label>dy</label><input type="number" id="mDy" min="-127" max="127" value="${m.dy||0}"></div>`;
+    h+=`</div>`;
+  }
+  h+=`<div class="ed-sec mut">สรุป: <b style="color:var(--txt)">${describe(s)||"ไม่ตั้งค่า"}</b></div>`;
+  ed.innerHTML=h;
+
+  const commit=()=>{ L[cur.slot]=s; if(s.type==="none") delete L[cur.slot]; save(); renderPad(); renderEditor(); };
+  $("edType").onchange=e=>{
+    s.type=e.target.value;
+    if(s.type==="key"&&!s.seq) s.seq=[{mods:0,code:4}];
+    if(s.type==="media"&&!s.media) s.media=0xe9;
+    if(s.type==="mouse"&&!s.mouse) s.mouse={action:"click",buttons:1,mod:0,delta:1,dx:0,dy:0};
+    commit();
+  };
+  if(s.type==="key"){
+    ed.querySelectorAll(".seq-item").forEach(row=>{
+      const i=+row.dataset.i, a=s.seq[i];
+      row.querySelectorAll(".md").forEach(cb=>cb.onchange=()=>{ a.mods=[...row.querySelectorAll(".md")].reduce((t,c)=>t|(c.checked?+c.value:0),0); commit(); });
+      row.querySelector(".kc").onchange=e=>{ a.code=+e.target.value; commit(); };
+      row.querySelector(".del").onclick=()=>{ s.seq.splice(i,1); if(!s.seq.length) s.type="none"; commit(); };
+      row.querySelector(".rec").onclick=ev=>{
+        const btn=ev.target; btn.classList.add("recording"); btn.textContent="กดคีย์…";
+        const h=e=>{
+          if(["ControlLeft","ControlRight","ShiftLeft","ShiftRight","AltLeft","AltRight","MetaLeft","MetaRight"].includes(e.code)) return;
+          e.preventDefault(); window.removeEventListener("keydown",h,true);
+          a.mods=(e.ctrlKey?1:0)|(e.shiftKey?2:0)|(e.altKey?4:0)|(e.metaKey?8:0);
+          const k=KEY_BY_CODE[e.code]; if(k) a.code=k.hid; else log("จับคีย์นี้ไม่ได้: "+e.code,"w");
+          commit();
+        };
+        window.addEventListener("keydown",h,true);
+      };
+    });
+    $("edAdd").onclick=()=>{ s.seq.push({mods:0,code:4}); commit(); };
+    $("edDelay").onchange=e=>{ s.delay=Math.max(0,Math.min(6000,+e.target.value||0)); commit(); };
+  }
+  if(s.type==="media") $("edMedia").onchange=e=>{ s.media=+e.target.value; commit(); };
+  if(s.type==="mouse"){
+    const m=s.mouse;
+    $("mAct").onchange=e=>{ m.action=e.target.value; if(!m.buttons) m.buttons=1; commit(); };
+    $("mMod").onchange=e=>{ m.mod=+e.target.value; commit(); };
+    ed.querySelectorAll(".mb").forEach(cb=>cb.onchange=()=>{ m.buttons=[...ed.querySelectorAll(".mb")].reduce((t,c)=>t|(c.checked?+c.value:0),0); commit(); });
+    if($("mDelta")) $("mDelta").onchange=e=>{ m.delta=clamp8(e.target.value); commit(); };
+    if($("mDx")) $("mDx").onchange=e=>{ m.dx=clamp8(e.target.value); commit(); };
+    if($("mDy")) $("mDy").onchange=e=>{ m.dy=clamp8(e.target.value); commit(); };
+  }
+}
+const clamp8=v=>Math.max(-127,Math.min(127,parseInt(v)||0));
+function renderAll(){
+  $("rows").value=state.rows; $("cols").value=state.cols; $("knobs").value=state.knobs; $("model").value=state.model;
+  renderTabs(); renderPad(); renderEditor();
+}
+
+/* ===================== Protocol (อ้างอิง ch57x-keyboard-tool) ===================== */
+const u8=v=>v&0xff;
+function msg64(arr){ const b=new Uint8Array(64); b.set(arr.map(u8)); return b; }
+
+function effModel(){
+  if(state.model!=="auto") return state.model;
+  return detected || "884x";
+}
+function keyId(model, id){
+  if(id[0]==="x") return +id.slice(1);
+  const nb=state.rows*state.cols, nk=state.knobs;
+  if(id[0]==="b"){
+    const n=+id.slice(1);
+    const max = (model==="8890"||model==="mini")?12 : model==="8850"?16 : 15;
+    if(n>=max) throw new Error(`ปุ่ม #${n+1} เกินจำนวนที่รุ่นนี้รองรับ`);
+    if((model==="884x"||model==="fd884x") && nk===4 && n>=12) throw new Error("รุ่น 12 ปุ่ม 4 ลูกบิด ใช้ได้สูงสุด 12 ปุ่ม");
+    return n+1;
+  }
+  const [k,a]=id.slice(1).split("-").map(Number);
+  if(model==="8890"||model==="mini"){ if(k>=3) throw new Error("ลูกบิดเกิน 3"); return 13+3*k+a; }
+  if(model==="8850") return 17+3*k+a;
+  if(k===3 && nb<=12 && model!=="fd884x") return 13+a;
+  if(k>=3) throw new Error("ลูกบิดเกิน 3");
+  return 16+3*k+a;
+}
+const KIND={key:1,media:2,mouse:3};
+
+function encode(model, layer, id, s){
+  const out=[], send=a=>out.push(msg64(a));
+  const kid=keyId(model,id), L=layer+1, kind=KIND[s.type];
+  if(model==="fd884x"){
+    // อ้างอิง kamaaina/macropad_tool: คำสั่ง 0xFD = เขียนลงหน่วยความจำถาวร
+    const m=[0x03,0xfd,kid,L,kind,0,0,0,0,0];
+    if(s.type==="key"){
+      if(s.seq.length>17) throw new Error("มาโครยาวเกิน 17");
+      m.push(s.seq.length); s.seq.forEach(a=>m.push(a.mods,a.code||0));
+    } else if(s.type==="media"){
+      const lo=s.media&0xff, hi=s.media>>8;
+      m.push(hi||2, lo, hi);
+    } else { const x=s.mouse;
+      if(x.action==="move"||x.action==="drag") throw new Error("รุ่นนี้รองรับแค่คลิกกับล้อเมาส์");
+      m.push(1, x.mod||0, 0);
+      if(x.action==="click"){ if(!x.buttons) throw new Error("เลือกปุ่มเมาส์"); m[12]=x.buttons; }
+      else { while(m.length<16) m.push(0); m[15]=x.delta>0?1:0xff; }
+    }
+    send(m);
+    if(s.type==="key"&&s.delay){ const d=m.slice(); d[4]=5; d[5]=s.delay&0xff; d[6]=s.delay>>8; send(d); }
+    send([0x03,0xfd,0xfe,0xff]);
+  } else if(model==="884x"){
+    const m=[0x03,0xfe,kid,L,kind,0,0,0,0,0];
+    if(s.type==="key"){
+      if(s.seq.length>18) throw new Error("มาโครยาวเกิน 18");
+      m.push(s.seq.length===1&&!s.seq[0].code?0:s.seq.length);
+      s.seq.forEach(a=>m.push(a.mods,a.code||0));
+    } else if(s.type==="media"){ m.push(0, s.media&0xff, s.media>>8, 0,0,0,0); }
+    else { const x=s.mouse, md=x.mod||0;
+      if(x.action==="move") m.push(5,md,0,x.dx,x.dy);
+      else if(x.action==="drag") m.push(5,md,x.buttons,x.dx,x.dy);
+      else if(x.action==="click"){ if(!x.buttons) throw new Error("เลือกปุ่มเมาส์"); m.push(1,md,x.buttons); }
+      else m.push(3,md,0,0,0,x.delta);
+    }
+    send(m);
+    if(s.type==="key"&&s.delay){ send([0x03,0xfe,kid,L,5,s.delay&0xff,s.delay>>8]); }
+    send([0x03,0xaa,0xaa]); send([0x03,0xfd,0xfe,0xff]); send([0x03,0xaa,0xaa]);
+  } else if(model==="8890"||model==="mini"){
+    if(model==="mini") send([0x03,0xa1,L]);           // MINI KeyBoard: เลือก layer
+    else send([0x03,0xfe,L,1,1,0,0,0,0]);
+    const t=(L<<4)|kind;
+    if(s.type==="key"){
+      if(s.delay) throw new Error("รุ่นนี้ไม่รองรับการหน่วงเวลา");
+      if(s.seq.length>5) throw new Error("รุ่นนี้มาโครยาวได้สูงสุด 5 จังหวะ");
+      const first = model==="mini" ? {mods:s.seq[0].mods,code:0} : {mods:0,code:0};
+      [first,...s.seq].forEach((a,i)=>send([0x03,kid,t,s.seq.length,i,a.mods,a.code||0,0,0]));
+    } else if(s.type==="media"){ send([0x03,kid,t,s.media&0xff,s.media>>8,0,0,0,0]); }
+    else { const x=s.mouse, md=x.mod||0;
+      if(x.action==="move") send([0x03,kid,t,0,x.dx,x.dy,0,md,0]);
+      else if(x.action==="drag") send([0x03,kid,t,x.buttons,x.dx,x.dy,0,md,0]);
+      else if(x.action==="click"){ if(!x.buttons) throw new Error("เลือกปุ่มเมาส์"); send([0x03,kid,t,x.buttons,0,0,0,md,0]); }
+      else send([0x03,kid,t,0,0,0,x.delta,md,0]);
+    }
+    send([0x03,0xaa,0xaa,0,0,0,0,0,0]);
+  } else { // 8850 4x4
+    const m=[0x03,0xfd,kid,L,kind];
+    if(s.type==="key"){
+      const seq=[];
+      s.seq.forEach(a=>{ MODS.forEach(md=>{ if(a.mods&md[1]) seq.push([0,0,MOD_CODE_8850[md[1]]]); }); seq.push([0,0,a.code||0]); });
+      if(seq.length>18) throw new Error("มาโครยาวเกิน 18");
+      m.push(0,seq.length); seq.forEach(t=>m.push(...t));
+    } else if(s.type==="media"){ m.push(0,2,0,0,s.media&0xff,0,0,s.media>>8); }
+    else { const x=s.mouse, d=[1,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+      d[4]={1:0xf1,2:0xf2,4:0xf3}[x.mod]||0;
+      if(x.action==="drag") throw new Error("รุ่น ch57x-3 ไม่รองรับการลาก");
+      if(x.action==="move"){ d[10]=x.dx; d[13]=x.dy; }
+      else if(x.action==="click"){ if(!x.buttons) throw new Error("เลือกปุ่มเมาส์"); d[7]=x.buttons; }
+      else d[16]=x.delta;
+      m.push(...d);
+    }
+    send(m); send([0x03,0xfd,0xfe,0xff]);
+  }
+  return out;
+}
+function slotOrder(){
+  const ids=[]; for(let i=0;i<state.rows*state.cols;i++) ids.push("b"+i);
+  for(let k=0;k<state.knobs;k++) for(let a=0;a<3;a++) ids.push(`k${k}-${a}`);
+  return ids;
+}
+
+/* ===================== WebHID ===================== */
+const FILTERS=[{vendorId:0x1189},{vendorId:0x514c}];
+function pidModel(vid,pid){
+  if(vid===0x1189&&(pid===0x8842||pid===0x8840)) return "fd884x";
+  if(vid===0x1189&&[0x8840,0x8850].includes(pid)) return "884x";
+  if(vid===0x514c&&pid===0x8851) return "884x";
+  if(vid===0x1189&&pid===0x8890) return "8890";
+  if(vid===0x514c&&pid===0x8850) return "8850";
+  return null;
+}
+function reportSize(d){
+  for(const c of d.collections) for(const r of (c.outputReports||[])) if(r.reportId===3){
+    const bits=(r.items||[]).reduce((t,i)=>t+i.reportSize*i.reportCount,0); return bits?Math.ceil(bits/8):63;
+  }
+  return null;
+}
+async function pick(devices){
+  for(const d of devices){ if(reportSize(d)!==null){ return d; } }
+  return null;
+}
+async function connect(){
+  if(!("hid" in navigator)){ log("เบราว์เซอร์ไม่รองรับ WebHID","e"); return; }
+  try{
+    const list=await navigator.hid.requestDevice({filters:FILTERS});
+    if(!list.length){ log("ไม่ได้เลือกอุปกรณ์","w"); return; }
+    let d=await pick(list);
+    if(!d){ // ลองดูอุปกรณ์ที่อนุญาตแล้วทั้งหมด (collection อื่นของเครื่องเดียวกัน)
+      const all=(await navigator.hid.getDevices()).filter(x=>x.vendorId===list[0].vendorId&&x.productId===list[0].productId);
+      d=await pick(all);
+    }
+    if(!d){
+      log("เจอเครื่องแล้ว แต่ไม่พบช่องสำหรับตั้งค่า (Report ID 3) — ลองกดเชื่อมต่อใหม่แล้วเลือกรายการอื่นของเครื่องนี้","e");
+      list.forEach(x=>log(`  ${x.productName} ${hex(x.vendorId)}:${hex(x.productId)} collections: `+x.collections.map(c=>`usagePage ${hex(c.usagePage)}/usage ${hex(c.usage)} out[${(c.outputReports||[]).map(r=>r.reportId)}]`).join("; "),"w"));
+      return;
+    }
+    await useDevice(d);
+  }catch(e){ log("เชื่อมต่อไม่สำเร็จ: "+e.message,"e"); }
+}
+async function useDevice(d){
+  try{
+    if(!d.opened) await d.open();
+    dev=d; outSize=reportSize(d); detected=pidModel(d.vendorId,d.productId);
+    $("status").textContent="Connected"; $("status").className="status ok";
+    $("devInfo").textContent=`${d.productName||"Macropad"} · ${hex(d.vendorId)}:${hex(d.productId)} · รุ่น: ${detected?{"fd884x":"ch57x-1","884x":"ch57x-1","8890":"ch57x-2","8850":"ch57x-3"}[detected]:"ไม่รู้จัก (เลือกเอง)"}`;
+    log(`เชื่อมต่อแล้ว ${hex(d.vendorId)}:${hex(d.productId)} (report ${outSize+1} bytes)`,"o");
+    if(!detected) log("ไม่รู้จัก PID นี้ — ลองเลือกรุ่นชิปเองในช่อง 'รุ่นชิป'","w");
+    setButtons(true);
+    goStep(2);
+  }catch(e){ log("เชื่อมต่อไม่สำเร็จ: "+e.message,"e"); }
+}
+const hex=v=>v.toString(16).padStart(4,"0");
+function setButtons(on){ ["go2","btnQuick","btnDetect","btnLed","btnLed8890","btnDisconnect"].forEach(id=>$(id).disabled=!on); $("btnConnect").disabled=on; }
+async function disconnect(){ if(typeof goStep==="function") setTimeout(()=>goStep(1)); try{ if(dev) await dev.close(); }catch(e){} dev=null; setButtons(false); $("status").textContent="ยังไม่เชื่อมต่อ"; $("status").className="status"; $("devInfo").textContent=""; log("ตัดการเชื่อมต่อแล้ว"); }
+navigator.hid?.addEventListener("disconnect",e=>{ if(dev&&e.device===dev){ log("อุปกรณ์ถูกถอดออก","w"); disconnect(); } });
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function sendAll(msgs){
+  for(const m of msgs){
+    const data=new Uint8Array(outSize); data.set(m.slice(1,1+outSize));
+    await dev.sendReport(m[0], data);
+    await sleep((m[1]===0xfd||m[1]===0xaa)?40:15);
+  }
+}
+async function write(layers){
+  if(!dev) return;
+  const model=effModel(); const msgs=[]; let n=0;
+  try{
+    for(const L of layers) for(const id of slotOrder()){
+      const s=state.layers[L][id]; if(!s||s.type==="none"||(state.map&&state.map[id]===null)) continue;
+      msgs.push(...encode(model,L,rawOf(id),s)); n++;
+    }
+  }catch(e){ log("ค่าไม่ถูกต้อง: "+e.message,"e"); return; }
+  if(!n){ log("ไม่มีปุ่มที่ตั้งค่าไว้ใน layer ที่เลือก","w"); return; }
+  try{ log(`กำลังเขียน ${n} รายการ (${msgs.length} packets, รุ่น ${model})…`); await sendAll(msgs); log("ส่งลงเครื่องแล้ว ✔ ใช้ได้ทันที (ถอดสายแล้วตัวอัตโนมัติจะเขียนให้ใหม่)","o"); }
+  catch(e){ log("เขียนไม่สำเร็จ: "+e.message+" — ลองถอดสายเสียบใหม่ หรือเปลี่ยนรุ่นชิป","e"); }
+}
+
+/* ===================== ปุ่มต่างๆ ===================== */
+$("btnConnect").onclick=connect;
+$("btnDisconnect").onclick=disconnect;
+$("btnClearLayer").onclick=()=>{ if(confirm(`ล้างค่าบนหน้านี้ของ Layer ${cur.layer+1}? (ไม่กระทบค่าในเครื่อง)`)){ state.layers[cur.layer]={}; save(); renderAll(); } };
+["rows","cols","knobs"].forEach(id=>$(id).onchange=e=>{ state[id]=Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||1)); cur.slot=null; save(); renderAll(); });
+$("model").onchange=e=>{ state.model=e.target.value; save(); };
+
+$("btnLed").onclick=async()=>{
+  const mode=$("ledMode").value, color=+$("ledColor").value, layer=+$("ledLayer").value;
+  let code; if(mode==="off") code=0; else if(mode==="backlight") code=color===0?5:((color<<4)|1);
+  else { if(color===0){ log("สีขาวใช้ได้เฉพาะ backlight","w"); return; } code=(color<<4)|({shock:2,shock2:3,press:4}[mode]); }
+  try{ await sendAll([msg64([0x03,0xfe,0xb0,layer+1,0x08,0,0,0,0,0,0x01,0,code]),msg64([0x03,0xfd,0xfe,0xff])]); log("ตั้งไฟแล้ว","o"); }catch(e){ log("ตั้งไฟไม่สำเร็จ: "+e.message,"e"); }
+};
+$("btnLed8890").onclick=async()=>{
+  const m=+$("led8890").value&0xff;
+  try{ await sendAll([msg64([0x03,0xa1,0x01]),msg64([0x03,0xb0,0x18,m]),msg64([0x03,0xaa,0xa1])]); log("ตั้งไฟ (ch57x-2) แล้ว","o"); }catch(e){ log("ตั้งไฟไม่สำเร็จ: "+e.message,"e"); }
+};
+
+/* ทดสอบปุ่ม */
+const tester=$("tester"); let firstTest=true;
+tester.addEventListener("keydown",e=>{
+  e.preventDefault();
+  if(firstTest){ tester.textContent=""; firstTest=false; }
+  const mods=[e.ctrlKey&&"Ctrl",e.shiftKey&&"Shift",e.altKey&&"Alt",e.metaKey&&"Win"].filter(Boolean);
+  const k=KEY_BY_CODE[e.code]?.label || e.key;
+  const isMod=["Control","Shift","Alt","Meta"].includes(e.key);
+  const span=document.createElement("span"); span.textContent=(isMod?e.key:[...mods,k].join("+"))+"   ";
+  tester.appendChild(span);
+});
+tester.addEventListener("wheel",e=>{ e.preventDefault(); if(firstTest){ tester.textContent=""; firstTest=false; } tester.append(e.deltaY<0?"[ล้อขึ้น]   ":"[ล้อลง]   "); },{passive:false});
+tester.addEventListener("mousedown",e=>{ if(firstTest) return; tester.append(`[คลิก${["ซ้าย","กลาง","ขวา"][e.button]||e.button}]   `); });
+tester.addEventListener("contextmenu",e=>e.preventDefault());
+$("btnClearTest").onclick=()=>{ tester.textContent="คลิกที่นี่แล้วกดปุ่ม…"; firstTest=true; };
+
+/* ===================== หาตำแหน่งปุ่มอัตโนมัติ ===================== */
+// state.map: ตำแหน่งบนหน้าจอ -> ช่องจริงในชิป
+function rawOf(id){ return (state.map&&state.map[id])||id; }
+function chipLabel(r){ if(r[0]==="x") return "id"+r.slice(1); if(r[0]==="b") return "#"+(+r.slice(1)+1); const [k,a]=r.slice(1).split("-").map(Number); return "K"+(k+1)+["↺","●","↻"][a]; }
+function flash(raw){ const phys=Object.keys(wiz.map).find(k=>wiz.map[k]===raw); if(!phys) return; const el=document.querySelector(`.key[data-id="${phys}"]`); if(el){ el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),400);} }
+function rawSlots(model){
+  const ids=[]; let nb, nk;
+  if(model==="8890"||model==="mini"){ nb=12; nk=3; } else if(model==="8850"){ nb=16; nk=3; }
+  else { nb = state.knobs===4?12:15; nk = state.knobs===4?4:3; }
+  for(let i=0;i<nb;i++) ids.push("b"+i);
+  for(let k=0;k<nk;k++) for(let a=0;a<3;a++) ids.push(`k${k}-${a}`);
+  // เผื่อชิปที่นับเลขเลื่อน: ใส่ช่องเลขดิบต่อท้ายอีก 3 ช่อง
+  const last=keyId(model, ids[ids.length-1]);
+  for(let j=1;j<=3;j++) ids.push("x"+(last+j));
+  return ids;
+}
+const TEST_CODES=[...Array(26)].map((_,i)=>4+i).concat([30,31,32,33,34,35,36,37,38,39]); // a-z,1-0
+let wiz=null;
+function updMapInfo(){ const n=state.map?Object.values(state.map).filter(Boolean).length:0; $("mapInfo").textContent=n?`ใช้ผังที่จับคู่เอง ${n} ช่อง`:"ใช้ลำดับมาตรฐาน"; }
+async function startDetect(quick){
+  if(!dev) return;
+  const model=effModel(), raws=rawSlots(model);
+  if(raws.length>TEST_CODES.length){ log("ช่องเยอะเกิน","e"); return; }
+  const L=cur.layer, msgs=[], codeToRaw={};
+  try{
+    for(let LL=0;LL<3;LL++) raws.forEach((r,i)=>{ const c=TEST_CODES[i]; codeToRaw[c]=r; msgs.push(...encode(model,LL,r,{type:"key",seq:[{mods:0,code:c}]})); });
+  }catch(e){ log("เตรียมทดสอบไม่สำเร็จ: "+e.message,"e"); return; }
+  log(`ล้างค่าเดิมทุก Layer แล้วใส่ค่าทดสอบ (${raws.length} ช่อง × 3 Layer)…`);
+  try{ await sendAll(msgs); }catch(e){ log("เขียนค่าทดสอบไม่สำเร็จ: "+e.message,"e"); return; }
+  quickRaws=raws;
+  const phys = quick ? (state.knobs>0?["b0","k0-0"]:["b0"]) : slotOrder();
+  wiz={i:0, phys, codeToRaw, map:{}, L, ask:phys[0], quick};
+  cur.slot=null; showWiz(); renderPad();
+  window.addEventListener("keydown",wizKey,true);
+}
+function showWiz(){
+  const w=$("wiz"); w.style.display="block";
+  const id=wiz.phys[wiz.i];
+  w.innerHTML=`<b>${wiz.single?"แก้ช่องนี้":`ขั้นที่ ${wiz.i+1}/${wiz.phys.length}`}</b> — ทำตามช่องที่<span style="color:var(--err)">กะพริบสีแดง</span>บนจอ: <b>${id[0]==="b"?"กดปุ่มตำแหน่งนี้บนเครื่อง":slotLabel(id)}</b>
+   <div style="margin-top:6px"><button id="wSkip">ข้าม (ไม่มีปุ่มนี้)</button> <button id="wBack">ย้อน</button> <button id="wCancel">ยกเลิก</button></div>
+   <div class="mut" style="margin-top:4px">อย่าคลิกที่อื่นระหว่างนี้ · ตอนนี้ปุ่มในเครื่องถูกล้างค่าเก่าแล้ว กดได้เลยไม่มีผลกับเครื่อง</div>`;
+  $("wSkip").onclick=()=>nextWiz(null);
+  $("wBack").onclick=()=>{ if(wiz.i>0){ wiz.i--; delete wiz.map[wiz.phys[wiz.i]]; wiz.ask=wiz.phys[wiz.i]; showWiz(); renderPad(); } };
+  $("wCancel").onclick=()=>endWiz(false);
+}
+function wizKey(e){
+  if(!wiz) return;
+  e.preventDefault(); e.stopPropagation();
+  if(e.repeat) return;
+  const now=Date.now(); if(wiz.last && now-wiz.last<350) return; wiz.last=now;
+  const k=KEY_BY_CODE[e.code]; if(!k) return;
+  const raw=wiz.codeToRaw[k.hid]; if(!raw) return;
+  e.preventDefault(); e.stopPropagation();
+  flash(raw); if(Object.values(wiz.map).includes(raw)){ log(`ปุ่มนี้ถูกจับคู่ไปแล้ว (${raw}) — กดปุ่มที่กะพริบ`,"w"); return; }
+  nextWiz(raw);
+}
+function nextWiz(raw){
+  const id=wiz.phys[wiz.i];
+  if(raw){ wiz.map[id]=raw; log(`${slotLabel(id)} = ช่องในชิป ${chipLabel(raw)}`,"o"); } else wiz.map[id]=null;
+  wiz.i++;
+  if(wiz.i>=wiz.phys.length) return endWiz(true);
+  wiz.ask=wiz.phys[wiz.i]; showWiz(); renderPad();
+}
+function endWiz(ok){
+  window.removeEventListener("keydown",wizKey,true);
+  if(ok){ if(wiz.quick){ state.map=autoFill(wiz.map); save(); log("จับคู่อัตโนมัติเสร็จ ✔ ลองกดทุกปุ่มเพื่อเช็ค — ช่องที่ไม่ตรงให้คลิกช่องนั้นแล้วกดใหม่","o"); wiz=null; $("wiz").style.display="none"; updMapInfo(); renderPad(); startVerify(); return; } state.map=wiz.map; save(); if(wiz.single){ log("แก้ช่องแล้ว ✔","o"); wiz=null; $("wiz").style.display="none"; updMapInfo(); renderPad(); return; } log("จับคู่ตำแหน่งเสร็จ ✔ ตอนนี้ปุ่มบนจอตรงกับเครื่องแล้ว — ปุ่มในเครื่องตอนนี้เป็นค่าทดสอบ (a,b,c…) ทุก Layer — ตั้งค่าแล้วกด เขียนทุก Layer","o"); }
+  else if(!wiz.single) log("ยกเลิกการหาตำแหน่ง — ปุ่มในเครื่องยังเป็นค่าทดสอบ (a,b,c…)","w");
+  wiz=null; $("wiz").style.display="none"; updMapInfo(); renderPad(); if(ok) goStep(3);
+}
+$("btnDetect").onclick=()=>{ if(confirm(`ระบบจะล้างค่าเดิมทุกปุ่ม ทุก Layer ในเครื่อง แล้วใส่ค่าทดสอบ (a, b, c…) แทน เพื่อไม่ให้ปุ่มทำงานตามค่าเก่าระหว่างหา แล้วให้คุณกดปุ่มตามที่จอบอก\nเสร็จแล้วต้องเขียนค่าจริงอีกครั้ง — ทำต่อไหม?`)) startDetect(); };
+$("btnResetMap").onclick=()=>{ delete state.map; save(); updMapInfo(); log("รีเซ็ตการจับคู่ตำแหน่งแล้ว"); };
+updMapInfo();
+
+/* ⚡ จับคู่อัตโนมัติ: กดปุ่ม 1 กับหมุนซ้าย K1 แล้วเดาที่เหลือจากรูปแบบการเลื่อน */
+let quickRaws=null;
+async function startQuick(){
+  if(!dev) return;
+  const model=effModel(), raws=rawSlots(model), msgs=[];
+  delete state.map; save(); updMapInfo();
+  try{ for(let LL=0;LL<3;LL++) raws.forEach((r,i)=>msgs.push(...encode(model,LL,r,{type:"key",seq:[{mods:0,code:TEST_CODES[i]}]}))); }
+  catch(e){ log("เตรียมไม่สำเร็จ: "+e.message,"e"); return; }
+  log(`ล้างค่าเดิมทุก Layer แล้วใส่ค่าทดสอบ (ช้าๆ เพื่อไม่ให้ตกหล่น)…`);
+  try{ await sendAll(msgs); }catch(e){ log("เขียนไม่สำเร็จ: "+e.message,"e"); return; }
+  checked.clear(); renderPad(); updChecked();
+  log("พร้อม ✔ ลองกดทุกปุ่ม/หมุนลูกบิด — ช่องที่ตรงกันจะสว่างฟ้า ถ้าตรงหมดไปขั้นที่ 3 ได้เลย","o");
+}
+function autoFill(map){
+  const raws=quickRaws, idx=r=>raws.indexOf(r), out={};
+  const nb=state.rows*state.cols;
+  const db = map["b0"]!=null ? idx(map["b0"]) - 0 : 0;
+  for(let i=0;i<nb;i++){ const r=raws[i+db]; if(r && r[0]!=="k" ) out["b"+i]=r; else if(r) out["b"+i]=r; }
+  if(state.knobs>0 && map["k0-0"]){
+    const dk = idx(map["k0-0"]) - idx("k0-0");
+    for(let k=0;k<state.knobs;k++) for(let a=0;a<3;a++){ const r=raws[idx(`k${k}-${a}`)+dk]; if(r) out[`k${k}-${a}`]=r; }
+  }
+  return out;
+}
+$("btnQuick").onclick=()=>{ if(confirm("ระบบจะล้างค่าเดิมทุกปุ่ม ทุก Layer ในเครื่อง แล้วใส่ค่าทดสอบตามลำดับมาตรฐาน (ปุ่ม 1 = ซ้ายบน …)\nจากนั้นกดปุ่มบนเครื่อง ช่องบนจอจะสว่างฟ้าให้ดูว่าตรงไหม — ทำต่อไหม?")) startQuick(); };
+
+/* โหมดเช็ค: กดปุ่มบนเครื่องแล้วช่องบนจอจะสว่างฟ้า */
+let verifyOn=false; const checked=new Set();
+function updChecked(){ const tot=slotOrder().length; $("mapInfo").textContent=`กดเช็คแล้ว ${[...checked].filter(x=>slotOrder().includes(x)).length}/${tot} ช่อง`+(checked.size>=tot?" ✔ ครบแล้ว":""); }
+function startVerify(){
+  if(verifyOn) return; verifyOn=true;
+  window.addEventListener("keydown",e=>{
+    if(!verifyOn||wiz||step!==2) return;
+    const k=KEY_BY_CODE[e.code]; if(!k) return;
+    const raws=rawSlots(effModel()); const i=TEST_CODES.indexOf(k.hid); const raw=raws[i]; if(!raw) return;
+    e.preventDefault();
+    const phys = state.map ? Object.keys(state.map).find(p=>state.map[p]===raw) : (slotOrder().includes(raw)?raw:null);
+    if(phys){ checked.add(phys); renderPad(); updChecked(); const el=document.querySelector(`.key[data-id="${phys}"]`); if(el){ el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),500);} }
+    else log(`ปุ่มที่กด (ชิป ${chipLabel(raw)}) ยังไม่ถูกจับคู่ — คลิกช่องบนจอที่ตรงกับปุ่มนี้แล้วกดใหม่`,"w");
+  },true);
+}
+
+/* แก้ทีละช่อง: คลิกช่องในขั้นที่ 2 แล้วกดปุ่มบนเครื่องใหม่ */
+function fixOne(id){
+  if(!dev){ log("เชื่อมต่อเครื่องก่อน","w"); return; }
+  if(!state.map){ state.map=Object.fromEntries(slotOrder().map(x=>[x,x])); }
+  const raws=rawSlots(effModel()), codeToRaw={};
+  raws.forEach((r,i)=>codeToRaw[TEST_CODES[i]]=r);
+  const map={...state.map}; delete map[id];
+  wiz={i:0, phys:[id], codeToRaw, map, L:cur.layer, ask:id, single:true};
+  showWiz(); renderPad();
+  window.addEventListener("keydown",wizKey,true);
+  log(`แก้ช่อง ${slotLabel(id)} — กดปุ่มนี้บนเครื่อง`);
+}
+
+/* ===================== ส่งออก YAML สำหรับ ch57x-keyboard-tool ===================== */
+function toToolStr(s){
+  if(!s||s.type==="none") return null;
+  if(s.type==="key"){
+    const seq=s.seq.map(a=>{ const m=MODS.filter(x=>a.mods&x[1]).map(x=>x[0]); const k=a.code?(KEY_BY_HID[a.code]?.name||`<${a.code}>`):null; return [...m,k].filter(Boolean).join("-"); }).join(",");
+    return (s.delay?`{delay(${s.delay})}`:"")+seq;
+  }
+  if(s.type==="media") return MEDIA_BY_CODE[s.media]?.[0]||null;
+  const x=s.mouse, mod={1:"ctrl-",2:"shift-",4:"alt-"}[x.mod]||"";
+  const bn=[[1,"left"],[2,"right"],[4,"middle"]].filter(b=>(x.buttons||0)&b[0]).map(b=>b[1]).join("+")||"left";
+  if(x.action==="click") return mod+`click(${bn})`;
+  if(x.action==="wheel") return mod+`wheel(${x.delta})`;
+  if(x.action==="move") return mod+`move(${x.dx},${x.dy})`;
+  return mod+`drag(${bn},${x.dx},${x.dy})`;
+}
+function toYaml(){
+  const q=v=>v===null?"~":JSON.stringify(v);
+  const model={"884x":"ch57x-1","fd884x":"ch57x-1","8890":"ch57x-2","8850":"ch57x-3"}[effModel()];
+  let y=`# สร้างจาก macropad-config.html\nmodel: ${model}\norientation: normal\nrows: ${state.rows}\ncolumns: ${state.cols}\nknobs: ${state.knobs}\n\nlayers:\n`;
+  for(let L=0;L<3;L++){
+    const ly=state.layers[L]||{};
+    y+=`  - buttons:\n`;
+    for(let r=0;r<state.rows;r++){ const row=[]; for(let c=0;c<state.cols;c++) row.push(q(toToolStr(ly["b"+(r*state.cols+c)]))); y+=`      - [${row.join(", ")}]\n`; }
+    y+=`    knobs:\n`;
+    for(let k=0;k<state.knobs;k++) y+=`      - ccw: ${q(toToolStr(ly[`k${k}-0`]))}\n        press: ${q(toToolStr(ly[`k${k}-1`]))}\n        cw: ${q(toToolStr(ly[`k${k}-2`]))}\n`;
+  }
+  return y;
+}
+
+/* ---------- อ่าน config.yaml กลับเป็นผังในหน้า ---------- */
+const MEDIA_BY_NAME=Object.fromEntries(MEDIA.map(m=>[m[0],m[2]])); MEDIA_BY_NAME.previous=0xb6;
+const KEY_BY_NAME=Object.fromEntries(KEYS.map(k=>[k.name,k.hid]));
+const MOD_BY_NAME=Object.fromEntries(MODS.map(m=>[m[0],m[1]]));
+function fromToolStr(v){
+  if(v==null) return null;
+  let str=String(v).trim(), delay=0; if(!str) return null;
+  const dm=str.match(/^\{delay\((\d+)\)\}(.*)$/); if(dm){ delay=+dm[1]; str=dm[2]; }
+  const low=str.toLowerCase();
+  if(MEDIA_BY_NAME[low]!=null) return {type:"media",media:MEDIA_BY_NAME[low]};
+  let base=low, mod=0;
+  for(const [n,b] of [["ctrl",1],["shift",2],["alt",4]]) if(base.startsWith(n+"-")&&base.includes("(")){ mod|=b; base=base.slice(n.length+1); }
+  const fn=base.match(/^(click|wheel|move|drag)\((.*)\)$/);
+  if(fn){ const a=fn[2].split(",");
+    const btn=t=>t.split("+").reduce((x,y)=>x|({left:1,right:2,middle:4}[y]||0),0);
+    if(fn[1]==="click") return {type:"mouse",mouse:{action:"click",buttons:btn(a[0]),mod}};
+    if(fn[1]==="wheel") return {type:"mouse",mouse:{action:"wheel",delta:+a[0],mod}};
+    if(fn[1]==="move") return {type:"mouse",mouse:{action:"move",dx:+a[0],dy:+a[1],mod}};
+    return {type:"mouse",mouse:{action:"drag",buttons:btn(a[0]),dx:+a[1],dy:+a[2],mod}};
+  }
+  const seq=low.split(",").filter(Boolean).map(ch=>{ let mods=0,code=0;
+    ch.split("-").forEach(p=>{ if(MOD_BY_NAME[p]) mods|=MOD_BY_NAME[p]; else if(KEY_BY_NAME[p]!=null) code=KEY_BY_NAME[p];
+      else if(/^<\d+>$/.test(p)) code=+p.slice(1,-1); else throw new Error("ไม่รู้จักปุ่ม "+p); });
+    return {mods,code}; });
+  return {type:"key",seq,delay};
+}
+function parseYaml(txt){
+  const num=k=>{ const m=txt.match(new RegExp("^"+k+":\\s*(\\d+)","m")); return m?+m[1]:null; };
+  const st={rows:num("rows")||3, cols:num("columns")||4, knobs:num("knobs")??3, model:state.model, map:state.map, layers:[{},{},{}]};
+  const val=t=>{ t=t.trim(); if(t==="~"||t==="null"||t==="") return null; return t.startsWith('"')?JSON.parse(t):t; };
+  const blocks=txt.split(/^\s*- buttons:\s*$/m).slice(1);
+  blocks.slice(0,3).forEach((b,L)=>{
+    const ly=st.layers[L]; let bi=0;
+    const [btnPart,knobPart=""]=b.split(/^\s*knobs:\s*$/m);
+    btnPart.split("\n").forEach(line=>{ const m=line.match(/^\s*- \[(.*)\]\s*$/); if(!m) return;
+      const cells=JSON.parse("["+m[1].replace(/~/g,"null")+"]");
+      cells.forEach(c=>{ const s=fromToolStr(c); if(s) ly["b"+bi]=s; bi++; }); });
+    let k=-1;
+    knobPart.split("\n").forEach(line=>{ const m=line.match(/^\s*(-\s*)?(ccw|press|cw):\s*(.*)$/); if(!m) return;
+      if(m[2]==="ccw") k++;
+      const s=fromToolStr(val(m[3])); if(s) ly[`k${k}-${{ccw:0,press:1,cw:2}[m[2]]}`]=s; });
+  });
+  return st;
+}
+
+/* ---------- บันทึก: เขียนทับ config.yaml ในโฟลเดอร์ + ส่งลงเครื่องทันที ---------- */
+let yamlHandle=null;
+async function saveYaml(){
+  const text=toYaml();
+  try{
+    if(window.showSaveFilePicker){
+      if(!yamlHandle) yamlHandle=await showSaveFilePicker({suggestedName:"config.yaml",id:"macropad",types:[{description:"YAML",accept:{"text/yaml":[".yaml"]}}]});
+      const w=await yamlHandle.createWritable(); await w.write(text); await w.close();
+      log(`บันทึก ${yamlHandle.name} แล้ว ✔ (ครั้งต่อไปกดบันทึกจะเขียนทับไฟล์เดิมเลย)`,"o");
+    } else {
+      const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/yaml"})); a.download="config.yaml"; a.click();
+      log("ดาวน์โหลด config.yaml แล้ว → ย้ายไปทับไฟล์ในโฟลเดอร์ macropad-config","o");
+    }
+  }catch(e){ if(e.name!=="AbortError") log("บันทึกไม่สำเร็จ: "+e.message,"e"); return; }
+  if(dev) await write([0,1,2]);
+  else log("ยังไม่ได้เชื่อมต่อเครื่อง — ถอดสายแล้วเสียบใหม่ ตัวอัตโนมัติจะเขียนค่าให้","w");
+}
+$("btnYaml").onclick=saveYaml;
+$("btnOpenYaml").onclick=async()=>{
+  try{
+    if(window.showOpenFilePicker){
+      const [h]=await showOpenFilePicker({id:"macropad",types:[{description:"YAML",accept:{"text/yaml":[".yaml",".yml"]}}]});
+      loadText(await (await h.getFile()).text(), h.name); yamlHandle=h;
+    } else $("fileIn").click();
+  }catch(e){ if(e.name!=="AbortError") log("เปิดไม่สำเร็จ: "+e.message,"e"); }
+};
+function loadText(t,name){
+  try{ const st=name.endsWith(".json")?JSON.parse(t):parseYaml(t); if(!st.layers) throw new Error("ไม่มี layers");
+    state=st; save(); cur.slot=null; renderAll(); log(`เปิด ${name} แล้ว`,"o"); }
+  catch(e){ log("ไฟล์ไม่ถูกต้อง: "+e.message,"e"); }
+}
+$("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(f) loadText(await f.text(), f.name); e.target.value=""; };
+
+/* ===================== ขั้นตอน ===================== */
+let step=1;
+const HINT={
+ 2:["ขั้นที่ 2 · เช็คตำแหน่งปุ่ม","ปกติปุ่มจะเรียงตามมาตรฐานอยู่แล้ว (1 = ซ้ายบน ไล่ขวา, ลูกบิด ↺ ● ↻) · กด <b>✅ เช็คตำแหน่ง</b> แล้ว<b>ลองกดทุกปุ่มบนเครื่อง</b> ช่องที่ตรงกันจะ<b style='color:#4aa3ff'>สว่างฟ้า</b><br>ถ้าตรงหมด ไปขั้นที่ 3 ได้เลย · ถ้ามีช่องไม่ตรง ค่อยใช้ 🔍 ไล่ทีละปุ่ม หรือคลิกช่องนั้นแล้วกดปุ่มใหม่"],
+ 3:["ขั้นที่ 3 · ตั้งค่า + บันทึก","คลิกช่องที่ต้องการ แล้วเลือกในกล่อง <b>แก้ไข</b> ทางขวา · เสร็จแล้วกด <b>💾 บันทึก</b> เลือกไฟล์ <b>config.yaml</b> ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที · ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา"],
+ 4:["ขั้นที่ 4 · ทดสอบ","คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้ ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ"]
+};
+function goStep(n){
+  if(wiz&&n!==2) endWiz(false);
+  step=n;
+  $("mainEl").classList.toggle("two", n===3);
+  document.querySelector("main>section:last-child").style.display = n===3 ? "" : "none";
+  document.querySelectorAll(".step").forEach(el=>el.style.display=el.dataset.step.split(" ").includes(String(n))?"":"none");
+  ["s2","s3","s4"].forEach(c=>document.querySelectorAll("."+c).forEach(el=>{ if(!el.classList.contains("s"+n)) el.style.display="none"; }));
+  document.querySelectorAll(".s"+n).forEach(el=>el.style.display="");
+  if(HINT[n]){ $("padTitle").textContent=HINT[n][0]; $("padHint").innerHTML=HINT[n][1]; }
+  document.querySelectorAll("#steps button").forEach(b=>{ const k=+b.dataset.s; b.className=(k===n?"on":"")+(k<n?" done":""); });
+  if(n!==3) cur.slot=null;
+  renderAll();
+}
+document.querySelectorAll("#steps button").forEach(b=>b.onclick=()=>{ const k=+b.dataset.s; if(k>1&&!dev){ log("เชื่อมต่อเครื่องก่อน (ขั้นที่ 1)","w"); return; } goStep(k); });
+$("go2").onclick=()=>goStep(2); $("go3").onclick=()=>goStep(3); $("go4").onclick=()=>goStep(4);
+$("back1").onclick=()=>goStep(1); $("back2").onclick=()=>goStep(2); $("back3").onclick=()=>goStep(3);
+
+if(!("hid" in navigator)){ $("noHid").style.display="block"; $("btnConnect").disabled=true; }
+if(!state.layers||state.layers.length<3) state.layers=[{},{},{}];
+startVerify();
+goStep(1);
+(async()=>{ try{ const ds=(await navigator.hid?.getDevices())||[]; const d=await pick(ds.filter(x=>pidModel(x.vendorId,x.productId))); if(d) await useDevice(d); }catch(e){} })();
+log("พร้อมใช้งาน — กด 'เชื่อมต่ออุปกรณ์'");
+</script>
+</body>
+</html>

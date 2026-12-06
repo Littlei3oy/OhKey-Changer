@@ -688,6 +688,63 @@ def run(app):
     ttk.Button(u, text="Check now", command=check_now).pack(anchor="w")
     hint(u, "Oh!Key also checks by itself at start and every 6 hours.")
 
+    # ---------------- Tools (optional extras: hide what you don't use, pin what you use often) ----------------
+    import ohkey_tools
+    if True:                                          # always there; tools that don't work yet are greyed out
+        t = page("Tools")
+        hint(t, "Every tool is optional and off until you turn it on. Tools you turn on appear in the tray menu > Tools; "
+                "pinned ones at the top. Web tools open in your browser; Oh!Key sends nothing to them.")
+        srow = ttk.Frame(t)
+        srow.pack(fill="x", pady=(0, PAD))
+        ttk.Label(srow, text="Find a tool:").pack(side="left")
+        find = tk.StringVar()
+        _ttk.Entry(srow, textvariable=find, width=30).pack(side="left", padx=6)
+        tbox = ttk.Frame(t)
+        tbox.pack(fill="both", expand=True)
+
+        def open_tool(tool_id):
+            if not ohkey_tools.open_tool(tool_id):
+                messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
+                                                url=ohkey_tools.tool_url(tool_id)), parent=root)
+
+        def turn(tool_id, on):
+            ohkey_tools.set_on(tool_id, on)
+            show_tools()
+
+        def pin(tool_id):
+            ohkey_tools.set_pinned(tool_id, not ohkey_tools.is_pinned(tool_id))
+            show_tools()
+
+        def show_tools(*_):
+            """two lists, like an app store: tools in use (Open / Pin / Turn off) and tools not in use (Turn on)"""
+            for w in tbox.winfo_children():
+                w.destroy()
+            q = find.get().strip().lower()
+            hits = [x for x in ohkey_tools.TOOLS if not q or q in (tr(x[1]) + " " + tr(x[2]) + " " + x[1] + " " + x[2]).lower()]
+            used = [x for x in hits if ohkey_tools.is_on(x[0])]
+            rest = [x for x in hits if not ohkey_tools.is_on(x[0])]
+            for title, tools, on in (("In use", used, True), ("Not in use", rest, False)):
+                box = _ttk.LabelFrame(tbox, text=tr(title) + f" ({len(tools)})", padding=PAD)
+                box.pack(fill="x", pady=(0, PAD))
+                box.columnconfigure(1, weight=1)
+                if not tools:
+                    _ttk.Label(box, text=tr("Turn on a tool below to use it.") if on else tr("No tool found.") if q else "-",
+                               style="Hint.TLabel").grid(row=0, column=0, sticky="w")
+                for k, x in enumerate(tools):
+                    ok = ohkey_tools.works(x)
+                    _ttk.Label(box, text=tr(x[1]), style="Hint.TLabel", width=10).grid(row=k, column=0, sticky="w")
+                    _ttk.Label(box, text=tr(x[2]) + ("" if ok else "  (" + tr("coming soon") + ")")).grid(row=k, column=1, sticky="w")
+                    if on:
+                        _ttk.Button(box, text=tr("Open"), state="normal" if ok else "disabled",
+                                    command=lambda i=x[0]: open_tool(i)).grid(row=k, column=2, padx=2, pady=1)
+                        _ttk.Button(box, text=tr("Unpin") if ohkey_tools.is_pinned(x[0]) else tr("Pin"),
+                                    command=lambda i=x[0]: pin(i)).grid(row=k, column=3, padx=2)
+                        _ttk.Button(box, text=tr("Turn off"), command=lambda i=x[0]: turn(i, False)).grid(row=k, column=4, padx=2)
+                    else:
+                        _ttk.Button(box, text=tr("Turn on"), command=lambda i=x[0]: turn(i, True)).grid(row=k, column=2, padx=2, pady=1)
+        find.trace_add("write", show_tools)
+        show_tools()
+
     # ---------------- Help & logs ----------------
     l = page("Help & logs")
     links = app.contact_links()

@@ -1,0 +1,120 @@
+"""Oh!Key Tools: extra tools in one place (web tools and tools built into Oh!Key, e.g. a macropad setup later).
+Every tool is optional and OFF until the person turns it on in Settings > Tools (nothing is forced on anyone).
+Tools that are on appear in the tray menu > Tools; pinned ones sit at its top. OhKey.ini: ToolsOn, ToolsPinned.
+Web tools open in the person's own browser; Oh!Key sends nothing to them (no typed text, no files).
+A tool that can't work yet (web tools while TOOLS_URL is empty, a local tool with no code) is never shown.
+Uses ohkey_core (OhKey.ini) and ohkey_lang."""
+import webbrowser
+
+from ohkey_lang import tr
+from ohkey_core import ini_get, ini_set
+
+# Address of the tools website, e.g. "https://littlei3oy.github.io/ohkey-tools/". Empty = web tools hidden.
+TOOLS_URL = ""
+
+# id, group, name (English; translations in lang/*.json), kind ("web" = page on TOOLS_URL, "local" = built in)
+TOOLS = [
+    ("count", "Text", "Word and character count", "web"),
+    ("baht-text", "Text", "Number to Thai words (baht)", "web"),
+    ("pdf-merge", "PDF", "Merge PDF", "web"),
+    ("pdf-split", "PDF", "Split PDF", "web"),
+    ("pdf-compress", "PDF", "Compress PDF", "web"),
+    ("image-resize", "Images", "Resize image", "web"),
+    ("image-convert", "Images", "Convert image (JPG, PNG, WEBP)", "web"),
+    ("qr-promptpay", "QR", "PromptPay QR", "web"),
+    ("qr-link", "QR", "QR for a link", "web"),
+    ("year-convert", "Dates", "Thai year <-> Western year", "web"),
+    ("workdays", "Dates", "Count working days", "web"),
+    ("macropad", "Devices", "Macropad keys", "local"),
+]
+
+# local tools: id -> function that opens it. A local tool with no entry here is not shown.
+LOCAL = {}
+
+
+def register(tool_id, run):
+    """a built-in tool adds itself here (e.g. the macropad setup)"""
+    LOCAL[tool_id] = run
+
+
+def _ids(key):
+    return [x.strip() for x in ini_get(key, "").split(",") if x.strip()]
+
+
+def works(t):
+    return bool(TOOLS_URL.strip()) if t[3] == "web" else t[0] in LOCAL
+
+
+def all_tools():
+    """every tool that can work now, hidden ones too (Settings > Tools lists these)"""
+    return [t for t in TOOLS if works(t)]
+
+
+def any_tools():
+    return bool(all_tools())
+
+
+def any_on():
+    return bool(shown())
+
+
+def is_on(tool_id):
+    return tool_id in _ids("ToolsOn")
+
+
+def is_pinned(tool_id):
+    return tool_id in _ids("ToolsPinned")
+
+
+def _set(key, tool_id, on):
+    ini_set(key, ",".join([x for x in _ids(key) if x != tool_id] + ([tool_id] if on else [])))
+
+
+def set_on(tool_id, on):
+    _set("ToolsOn", tool_id, on)
+    if not on:
+        _set("ToolsPinned", tool_id, False)          # a tool that is off is not pinned either
+
+
+def set_pinned(tool_id, on):
+    _set("ToolsPinned", tool_id, on)
+    if on:
+        _set("ToolsOn", tool_id, True)
+
+
+def shown():
+    """tools that are on and work now (the tray menu shows these)"""
+    return [t for t in all_tools() if is_on(t[0])]
+
+
+def pinned():
+    """pinned tools, in the order they were pinned"""
+    by_id = {t[0]: t for t in shown()}
+    return [by_id[i] for i in _ids("ToolsPinned") if i in by_id]
+
+
+def groups(tools=None):
+    """[(group, [tool, ...]), ...] in the order of TOOLS"""
+    out = []
+    for t in (shown() if tools is None else tools):
+        if not out or out[-1][0] != t[1]:
+            out.append((t[1], []))
+        out[-1][1].append(t)
+    return out
+
+
+def tool_url(tool_id=""):
+    return TOOLS_URL.strip().rstrip("/") + "/" + tool_id
+
+
+def open_tool(tool_id=""):
+    """open one tool ("" = the tools home page); False if it could not be opened"""
+    try:
+        if tool_id in LOCAL:
+            LOCAL[tool_id]()
+            return True
+        if not TOOLS_URL.strip():
+            return False
+        return bool(webbrowser.open(tool_url(tool_id)))
+    except Exception:
+        return False
