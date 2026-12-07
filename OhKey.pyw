@@ -695,6 +695,16 @@ def fixed_later(old, new, manual=False):
         traceback.print_exc()
 
 
+def show_notice(text):
+    """a short message in the same place and style as the fix messages (Settings > Popups)"""
+    pos = popup_pos() if S.popup_style != "windows" and BUBBLE_ON["ok"] else None
+    if pos:
+        title, _, rest = text.partition("\n")
+        BUBBLE.put({"title": "Oh!Key  -  " + title, "body": rest, "pos": pos, "ms": 4000})
+    else:
+        tray_msg(text, 5.0)
+
+
 def show_fixed(old, new, manual=False):
     """Box for each fix, so you can see it working; quick fixes in a row = one box"""
     now = time.time()
@@ -1021,7 +1031,7 @@ def main():
             tray_msg(tr("Restarted - v{v}", v=VERSION), 3)
         elif "--autostart" not in _sys.argv and ini_get("AutoStartSet", "0") == "1":
             tray_msg(tr("Running - {mode} mode", mode=tr(S.mode)), 2.5)     # opened by hand; silent when Windows starts it
-        threading.Thread(target=update_watch, daemon=True).start()
+        threading.Thread(target=update_watch, args=(show_notice,), daemon=True).start()
         start_bubble()
         threading.Thread(target=autostart_default, daemon=True).start()
 

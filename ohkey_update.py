@@ -279,8 +279,9 @@ def restart(icon):
     icon.stop()
 
 
-def update_watch():
-    """check at start and every 6 hours; once per new version ask "Update now?" (Yes = update right away)"""
+def update_watch(notice=None):
+    """check at start and every 6 hours; once per new version show a small message, the same kind as a fix
+    message (no question box: the person updates from the tray menu when they want)"""
     told = None
     for _ in range(60):                                  # the tray icon is needed to run the update
         if S.icon:
@@ -291,13 +292,9 @@ def update_watch():
         if up and up[0] != told:
             told = up[0]
             if S.icon:
-                S.icon.update_menu()
+                S.icon.update_menu()                     # the menu now shows "Update to vX" (it changed)
             if ini_get("UpdateAsked", "") != vstr(up[0]) and not UPDATE["busy"]:
-                ini_set("UpdateAsked", vstr(up[0]))        # ask once per version; the tray menu keeps offering it
-                if msgbox(tr("Oh!Key v{v} is out (you have v{cur}).", v=vstr(up[0]), cur=VERSION) + "\n\n"
-                          + tr("Update now? It takes about half a minute and Oh!Key starts again by itself."),
-                          0x24 | 0x40000) == 6:            # Yes/No, always on top
-                    do_update(S.icon, None)
-                    continue
-            tray_msg(tr("New version v{v} available\nTray menu > Update", v=vstr(up[0])))
+                ini_set("UpdateAsked", vstr(up[0]))        # once per version; the tray menu keeps offering it
+                text = tr("New version v{v} available\nTray menu > Update", v=vstr(up[0]))
+                (notice or tray_msg)(text)
         time.sleep(6 * 3600)
