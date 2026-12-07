@@ -458,6 +458,10 @@ def watch(enabled, notify):
                         continue
                     set_state("set")
                     if first:
+                        try:
+                            numlock_for(cfg)
+                        except Exception:
+                            traceback.print_exc()
                         notify("Macropad keys set.")
                 if next_check != float("inf") or first:
                     next_check = time.time() + 5
@@ -469,6 +473,23 @@ def watch(enabled, notify):
             last = None
             time.sleep(5)
         time.sleep(1)
+
+
+def numlock_for(cfg):
+    """keys set to numpad digits type nothing useful while NumLock is off (Windows often starts with it off):
+    when the macropad is plugged in, or Oh!Key starts, and the layout uses them, turn NumLock on once.
+    Only at those moments, so turning it off by hand later is respected."""
+    uses = any(str(k or "").lower().replace(" ", "") in {f"numpad{d}" for d in "0123456789"} | {"numpaddot"}
+               for layer in cfg.get("layers", []) for row in layer.get("buttons", []) for k in row)
+    if not uses or sys.platform != "win32":
+        return
+    import ctypes
+    u = ctypes.windll.user32
+    if u.GetKeyState(0x90) & 1:
+        return
+    u.keybd_event(0x90, 0x45, 0x1, 0)                 # VK_NUMLOCK down (extended key)
+    u.keybd_event(0x90, 0x45, 0x1 | 0x2, 0)           # up
+    log("NumLock was off and the layout uses numpad keys: turned NumLock on")
 
 
 def carry_over_old_autoconfig():
