@@ -2,6 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta name="site-root" content="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Set up the keys and knobs of CH57x macropads (12 keys, 3 knobs, 1189:8842) right in Chrome or Edge. No program to install.">
 <title>Macropad Config (CH57x) — ตั้งค่าปุ่มผ่านเบราว์เซอร์</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -210,6 +213,250 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut,#
   <div class="log" id="log"></div>
 </div>
 
+<script>
+window.MP_EN = {
+"Macropad Config (CH57x) — ตั้งค่าปุ่มผ่านเบราว์เซอร์": "Macropad Config (CH57x) — set up your keys in the browser",
+"ยังไม่เชื่อมต่อ": "Not connected",
+"เชื่อมต่ออุปกรณ์": "Connect device",
+"ตัดการเชื่อมต่อ": "Disconnect",
+"หาตำแหน่งปุ่ม": "Find key positions",
+"ตั้งค่า + บันทึก": "Set keys + save",
+"ขั้นที่ 1 · เชื่อมต่อเครื่อง": "Step 1 · Connect",
+"เบราว์เซอร์นี้ไม่รองรับ WebHID — เปิดไฟล์นี้ด้วย": "This browser has no WebHID — open this page in",
+"บนคอม": "on a computer",
+"เสียบ macropad และปิดโปรแกรม MINI_KEYBOARD (ถ้าเปิดอยู่)": "Plug in the macropad and close the MINI_KEYBOARD program (if it is open)",
+"ด้านบน แล้วเลือกเครื่องในหน้าต่างที่เด้งขึ้น (มีหลายรายการ เลือกตัวไหนก็ได้) — เครื่องเปิดหน้านี้ครั้งต่อไปจะต่อให้เอง": "above, then pick the device in the window that opens (it may be listed several times: any one works). Next time this page connects by itself",
+"ถ้ามีผังเดิมอยู่แล้ว กด": "If you already have a layout file, press",
+"📂 เปิด config.yaml": "📂 Open layout file",
+"ในขั้นที่ 3 เพื่อแก้ต่อจากของเดิม": "in step 3 to carry on from it",
+"ผังปุ่มที่บันทึกไว้จะโหลดขึ้นมาให้เอง แก้ต่อได้เลย": "Your saved layout opens by itself: just carry on",
+"ขั้นสูง: รุ่นชิป / จำนวนปุ่ม (ปกติไม่ต้องแก้)": "Advanced: chip model / number of keys (usually leave as is)",
+"รุ่นชิป": "Chip model",
+"อัตโนมัติ (ตาม PID)": "Automatic (from the USB ID)",
+"ch57x-1 แบบเก่า (0xFE)": "ch57x-1 old style (0xFE)",
+"คอลัมน์": "Columns",
+"ถัดไป: หาตำแหน่งปุ่ม →": "Next: find key positions →",
+"กะพริบแดง = กดปุ่มนี้บนเครื่อง": "Blinking red = press this key on the device",
+"สว่างฟ้า = เพิ่งกด": "Blue = just pressed",
+"✓ เขียว = กดเช็คแล้ว ตรงตำแหน่ง": "✓ Green = checked, in the right place",
+"ข้าม (ไม่มีปุ่มนี้)": "Skip (no such key)",
+"ตั้งค่าแล้ว": "Set",
+"กำลังแก้": "Editing",
+"✅ เช็คตำแหน่ง (เรียงตามมาตรฐาน)": "✅ Check positions (standard order)",
+"🔍 ไล่ทีละปุ่ม (ละเอียด)": "🔍 One key at a time (detailed)",
+"เริ่มใหม่": "Start over",
+"← ย้อน": "← Back",
+"ถัดไป: ตั้งค่าปุ่ม →": "Next: set keys →",
+"💾 บันทึก config.yaml + ใช้ทันที": "💾 Save layout + use now",
+"💾 บันทึก + ใช้ทันที": "💾 Save + use now",
+"ล้าง Layer นี้": "Clear this layer",
+"ถัดไป: ทดสอบ →": "Next: test →",
+"ถ้าปุ่มไม่ตรง กลับไปขั้นที่ 3 แก้แล้วกดบันทึกใหม่": "If a key is wrong, go back to step 3, fix it and save again",
+"ทดสอบปุ่ม": "Test keys",
+"คลิกในกล่องแล้วกดปุ่มบน macropad": "Click in the box, then press keys on the macropad",
+"คลิกที่นี่แล้วกดปุ่ม…": "Click here, then press a key…",
+"← กลับไปแก้ปุ่ม": "← Back to the keys",
+"ไฟ LED (ไม่บังคับ · ตั้งได้แค่ชั่วคราว)": "LED light (optional · only until unplugged)",
+"เปิดค้าง": "Always on",
+"ติดเมื่อกด": "On key press",
+"ขาว (เฉพาะเปิดค้าง)": "White (always-on only)",
+"ฟ้าอมเขียว": "Cyan",
+"ch57x-2 โหมดเลข": "ch57x-2 number mode",
+"ตั้งไฟ (ch57x-2)": "Set light (ch57x-2)",
+"ตั้งไฟ": "Set light",
+"แก้ไข:": "Edit:",
+"ปิด/เปิดเสียง": "Mute",
+"เพิ่มเสียง": "Volume up",
+"ลดเสียง": "Volume down",
+"เพลงถัดไป": "Next track",
+"เพลงก่อนหน้า": "Previous track",
+"เพิ่มความสว่างจอ": "Brightness up",
+"ลดความสว่างจอ": "Brightness down",
+"เครื่องคิดเลข": "Calculator",
+"ล็อกจอ": "Lock screen",
+"หมุนซ้าย ↺": "Turn left ↺",
+"หมุนขวา ↻": "Turn right ↻",
+"กด ●": "Press ●",
+"ซ้าย+กลาง": "left+middle",
+"ขวา+กลาง": "right+middle",
+"ซ้าย+ขวา": "left+right",
+"ทั้ง3": "all 3",
+"(ไม่มีคีย์ — กดแค่ modifier)": "(no key — modifier only)",
+"👈 คลิกปุ่มหรือลูกบิดในผังทางซ้าย": "👈 Click a key or knob on the left",
+"ประเภท": "Type",
+"ไม่ตั้งค่า (คงค่าเดิมในเครื่อง)": "Not set (keep what the device has)",
+"คีย์บอร์ด / คีย์ผสม / มาโคร": "Keyboard / shortcut / macro",
+"มีเดีย (เสียง, เพลง)": "Media (volume, music)",
+"เมาส์": "Mouse",
+"กดหลายจังหวะเรียงกันได้ (มาโคร) · ch57x-1/3 สูงสุด 18 จังหวะ, ch57x-2 สูงสุด 5": "Several presses in a row (macro) · ch57x-1/3 up to 18, ch57x-2 up to 5",
+"กดคีย์บนคีย์บอร์ดเพื่อจับค่า": "Press a key on your keyboard to capture it",
+"🎙 จับคีย์": "🎙 Capture key",
+"+ เพิ่มจังหวะ": "+ Add press",
+"หน่วงเวลา (ms, ch57x-1)": "Delay (ms, ch57x-1)",
+"การกระทำ": "Action",
+"หมุนล้อ": "Scroll wheel",
+"เลื่อนเมาส์": "Move mouse",
+"ลาก (ไม่รองรับ ch57x-3)": "Drag (not on ch57x-3)",
+"กดค้าง": "Hold",
+"ปุ่มเมาส์": "Mouse button",
+"จำนวน (+ขึ้น / -ลง)": "Amount (+up / -down)",
+"สรุป:": "Summary:",
+"ไม่ตั้งค่า": "Not set",
+"กดคีย์…": "Press a key…",
+"จับคีย์นี้ไม่ได้:": "Can't capture this key:",
+"เกินจำนวนที่รุ่นนี้รองรับ": "is more than this model has",
+"รุ่น 12 ปุ่ม 4 ลูกบิด ใช้ได้สูงสุด 12 ปุ่ม": "The 12-key 4-knob model takes up to 12 keys",
+"ลูกบิดเกิน 3": "More than 3 knobs",
+"มาโครยาวเกิน 17": "Macro longer than 17",
+"มาโครยาวเกิน 18": "Macro longer than 18",
+"รุ่นนี้รองรับแค่คลิกกับล้อเมาส์": "This model only does mouse clicks and the wheel",
+"เลือกปุ่มเมาส์": "Pick a mouse button",
+"รุ่นนี้ไม่รองรับการหน่วงเวลา": "This model has no delays",
+"รุ่นนี้มาโครยาวได้สูงสุด 5 จังหวะ": "This model's macros take up to 5 presses",
+"รุ่น ch57x-3 ไม่รองรับการลาก": "ch57x-3 can't drag",
+"เบราว์เซอร์ไม่รองรับ WebHID": "This browser has no WebHID",
+"ไม่ได้เลือกอุปกรณ์": "No device picked",
+"เจอเครื่องแล้ว แต่ไม่พบช่องสำหรับตั้งค่า (Report ID 3) — ลองกดเชื่อมต่อใหม่แล้วเลือกรายการอื่นของเครื่องนี้": "Found the device but not its setup channel (Report ID 3). Press Connect again and pick another entry of this device",
+"เชื่อมต่อไม่สำเร็จ:": "Could not connect:",
+"ไม่รู้จัก (เลือกเอง)": "unknown (pick it yourself)",
+"ไม่รู้จัก PID นี้ — ลองเลือกรุ่นชิปเองในช่อง": "Unknown USB ID: pick the chip model yourself in",
+"เชื่อมต่อแล้ว": "Connected",
+"ตัดการเชื่อมต่อแล้ว": "Disconnected",
+"อุปกรณ์ถูกถอดออก": "Device unplugged",
+"ค่าไม่ถูกต้อง:": "Not valid:",
+"ไม่มีปุ่มที่ตั้งค่าไว้ใน layer ที่เลือก": "No keys set on the chosen layers",
+"กำลังเขียน": "Writing",
+"รายการ": "items",
+"ส่งลงเครื่องแล้ว ✔ ใช้ได้ทันที (ถอดสายแล้วตัวอัตโนมัติจะเขียนให้ใหม่)": "Written to the macropad ✔ Ready to use",
+"เขียนไม่สำเร็จ:": "Could not write:",
+"— ลองถอดสายเสียบใหม่ หรือเปลี่ยนรุ่นชิป": "— unplug and plug in again, or change the chip model",
+"(ไม่กระทบค่าในเครื่อง)": "(the device is not changed)",
+"ล้างค่าบนหน้านี้ของ Layer": "Clear this page's keys of layer",
+"สีขาวใช้ได้เฉพาะ backlight": "White only works as always-on",
+"ตั้งไฟแล้ว": "Light set",
+"ตั้งไฟไม่สำเร็จ:": "Could not set the light:",
+"[ล้อขึ้น]": "[wheel up]",
+"[ล้อลง]": "[wheel down]",
+"ช่องจริงในชิป": "chip slot",
+"ใช้ผังที่จับคู่เอง": "Using your own matched layout:",
+"ใช้ลำดับมาตรฐาน": "Using the standard order",
+"ช่องเยอะเกิน": "Too many slots",
+"เตรียมทดสอบไม่สำเร็จ:": "Could not prepare the test:",
+"ล้างค่าเดิมทุก Layer แล้วใส่ค่าทดสอบ": "Clearing every layer and putting in test keys",
+"เขียนค่าทดสอบไม่สำเร็จ:": "Could not write the test keys:",
+"แก้ช่องนี้": "Fix this slot",
+"— ทำตามช่องที่": "— follow the slot that is",
+"กะพริบสีแดง": "blinking red",
+"บนจอ:": "on screen:",
+"กดปุ่มตำแหน่งนี้บนเครื่อง": "press the key in this place on the device",
+"ยกเลิก": "Cancel",
+"อย่าคลิกที่อื่นระหว่างนี้ · ตอนนี้ปุ่มในเครื่องถูกล้างค่าเก่าแล้ว กดได้เลยไม่มีผลกับเครื่อง": "Don't click elsewhere meanwhile · the device's old keys are cleared, pressing them does nothing",
+"ปุ่มนี้ถูกจับคู่ไปแล้ว": "This key is already matched",
+"— กดปุ่มที่กะพริบ": "— press the blinking one",
+"= ช่องในชิป": "= chip slot",
+"จับคู่อัตโนมัติเสร็จ ✔ ลองกดทุกปุ่มเพื่อเช็ค — ช่องที่ไม่ตรงให้คลิกช่องนั้นแล้วกดใหม่": "Matched ✔ Press every key to check — click any wrong slot and press again",
+"แก้ช่องแล้ว ✔": "Slot fixed ✔",
+"จับคู่ตำแหน่งเสร็จ ✔ ตอนนี้ปุ่มบนจอตรงกับเครื่องแล้ว — ปุ่มในเครื่องตอนนี้เป็นค่าทดสอบ (a,b,c…) ทุก Layer — ตั้งค่าแล้วกด เขียนทุก Layer": "Positions matched ✔ The screen now matches the device — its keys are test keys (a,b,c…) on every layer: set your keys and save",
+"ยกเลิกการหาตำแหน่ง — ปุ่มในเครื่องยังเป็นค่าทดสอบ (a,b,c…)": "Stopped — the device keys are still test keys (a,b,c…)",
+"ระบบจะล้างค่าเดิมทุกปุ่ม ทุก Layer ในเครื่อง แล้วใส่ค่าทดสอบ (a, b, c…) แทน เพื่อไม่ให้ปุ่มทำงานตามค่าเก่าระหว่างหา แล้วให้คุณกดปุ่มตามที่จอบอก\nเสร็จแล้วต้องเขียนค่าจริงอีกครั้ง — ทำต่อไหม?": "This clears every key on every layer of the device and puts in test keys (a, b, c…), then asks you to press keys as shown.\nAfterwards you save your real keys again — go on?",
+"รีเซ็ตการจับคู่ตำแหน่งแล้ว": "Position matching reset",
+"เตรียมไม่สำเร็จ:": "Could not prepare:",
+"(ช้าๆ เพื่อไม่ให้ตกหล่น)": "(slowly, so nothing is missed)",
+"พร้อม ✔ ลองกดทุกปุ่ม/หมุนลูกบิด — ช่องที่ตรงกันจะสว่างฟ้า ถ้าตรงหมดไปขั้นที่ 3 ได้เลย": "Ready ✔ Press every key / turn every knob — matching slots light up blue. All right? Go to step 3",
+"ระบบจะล้างค่าเดิมทุกปุ่ม ทุก Layer ในเครื่อง แล้วใส่ค่าทดสอบตามลำดับมาตรฐาน (ปุ่ม 1 = ซ้ายบน …)\nจากนั้นกดปุ่มบนเครื่อง ช่องบนจอจะสว่างฟ้าให้ดูว่าตรงไหม — ทำต่อไหม?": "This clears every key on every layer of the device and puts in test keys in the standard order (key 1 = top left …).\nThen press keys on the device: the matching slot lights up blue — go on?",
+"กดเช็คแล้ว": "Checked",
+"ช่อง": "slots",
+"✔ ครบแล้ว": "✔ all done",
+"ยังไม่ถูกจับคู่ — คลิกช่องบนจอที่ตรงกับปุ่มนี้แล้วกดใหม่": "is not matched yet — click the slot for this key on screen and press again",
+"ปุ่มที่กด": "The key you pressed",
+"เชื่อมต่อเครื่องก่อน (ขั้นที่ 1)": "Connect the device first (step 1)",
+"เชื่อมต่อเครื่องก่อน": "Connect the device first",
+"— กดปุ่มนี้บนเครื่อง": "— press this key on the device",
+"แก้ช่อง": "Fix slot",
+"ไม่รู้จักปุ่ม": "Unknown key",
+"ส่งให้ Oh!Key ไม่ได้ — Oh!Key ยังเปิดอยู่ไหม? (": "Could not reach Oh!Key — is it running? (",
+"(ครั้งต่อไปกดบันทึกจะเขียนทับไฟล์เดิมเลย)": "(next time Save writes over the same file)",
+"ดาวน์โหลด config.yaml แล้ว → ย้ายไปทับไฟล์ในโฟลเดอร์ macropad-config": "Downloaded config.yaml",
+"บันทึกไม่สำเร็จ:": "Could not save:",
+"ยังไม่ได้เชื่อมต่อเครื่อง — ถอดสายแล้วเสียบใหม่ ตัวอัตโนมัติจะเขียนค่าให้": "The device is not connected — connect it in step 1 and save again",
+"เปิดไม่สำเร็จ:": "Could not open:",
+"ไม่มี layers": "no layers",
+"ไฟล์ไม่ถูกต้อง:": "Not a valid file:",
+"ขั้นที่ 2 · เช็คตำแหน่งปุ่ม": "Step 2 · Check key positions",
+"ปกติปุ่มจะเรียงตามมาตรฐานอยู่แล้ว (1 = ซ้ายบน ไล่ขวา, ลูกบิด ↺ ● ↻) · กด": "Keys are usually in the standard order (1 = top left, to the right; knobs ↺ ● ↻) · press",
+"✅ เช็คตำแหน่ง": "✅ Check positions",
+"ลองกดทุกปุ่มบนเครื่อง": "press every key on the device",
+"ช่องที่ตรงกันจะ": "; matching slots",
+"สว่างฟ้า": "light up blue",
+"ถ้าตรงหมด ไปขั้นที่ 3 ได้เลย · ถ้ามีช่องไม่ตรง ค่อยใช้ 🔍 ไล่ทีละปุ่ม หรือคลิกช่องนั้นแล้วกดปุ่มใหม่": "All right? Go to step 3 · A slot is wrong? Use 🔍 one key at a time, or click that slot and press the key again",
+"ขั้นที่ 3 · ตั้งค่า + บันทึก": "Step 3 · Set keys + save",
+"คลิกช่องที่ต้องการ แล้วเลือกในกล่อง": "Click a slot, then choose in the",
+"ทางขวา · เสร็จแล้วกด": "box on the right · then press",
+"💾 บันทึก": "💾 Save",
+"ค่าจะลงเครื่องทันที และ Oh!Key จะตั้งให้ใหม่ทุกครั้งที่เสียบ": "the keys go to the device at once, and Oh!Key sets them again on every plug-in",
+"ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที": "and the keys go to the device at once",
+"· ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา": "· Knobs: left box ↺ = turn left, middle ● = press, right box ↻ = turn right",
+"ขั้นที่ 4 · ทดสอบ": "Step 4 · Test",
+"คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้": "Click in the test box and press keys / turn knobs · some of these chips forget their keys when unplugged:",
+"Oh!Key จะตั้งปุ่มให้ทุกครั้งที่เสียบ": "Oh!Key sets them again on every plug-in",
+"ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ": "Oh!Key (free) can set them again on every plug-in",
+"ผังปุ่มที่บันทึกไว้": "your saved layout",
+"พร้อมใช้งาน — กด": "Ready — press",
+"เลือกไฟล์": "choose the file",
+"ขั้นที่": "Step",
+"ลูกบิด": "Knob",
+"ปุ่ม #": "Key #",
+"เชื่อมต่อ": "Connect",
+"ทดสอบ": "Test",
+"หรือ": "or",
+"กดปุ่ม": "press",
+"แถว": "Rows",
+"โหมด": "Mode",
+"ปิด": "Off",
+"สี": "Colour",
+"แดง": "Red", "ส้ม": "Orange", "เหลือง": "Yellow", "เขียว": "Green", "น้ำเงิน": "Blue", "ม่วง": "Purple",
+"ล้าง": "Clear",
+"ชิป:": "chip:",
+"คำสั่ง": "Command",
+"คลิก": "click",
+"ซ้าย": "left", "ขวา": "right", "กลาง": "middle", "ขึ้น": "up", "ลง": "down",
+"ล้อ": "wheel ", "เลื่อน": "move ", "ลาก": "drag ",
+"ย้อน": "Back",
+"รุ่น": "model",
+"แก้ไข": "Edit",
+"แล้ว": "",
+"เปิด": "Opened",
+"บันทึก": "Saved",
+"เขียนค่าลงเครื่อง": "Write to the macropad",
+"ค่าจะลงเครื่องทันที": "the keys go to the device at once",
+"(ฟรี) ตั้งปุ่มให้ใหม่ทุกครั้งที่เสียบได้": "(free) can set them again on every plug-in"
+};
+/* where this page runs: inside Oh!Key (http://127.0.0.1), on the tools web site, or opened as a file */
+const MODE = (location.protocol==="http:"&&location.hostname==="127.0.0.1") ? "ohkey" : (location.protocol==="file:" ? "file" : "web");
+const LANG = (()=>{ try{ const q=new URLSearchParams(location.search).get("lang"); if(q) localStorage.setItem("lang",q);
+  const v=q||localStorage.getItem("lang")||navigator.language||"en"; return v.toLowerCase().startsWith("th")?"th":"en"; }catch(e){ return "en"; } })();
+const MP_KEYS = Object.keys(window.MP_EN).sort((a,b)=>b.length-a.length);
+function trText(s){
+  if(LANG!=="en"||!s||!/[฀-๿]/.test(s)) return s;
+  for(const k of MP_KEYS) if(s.includes(k)) s=s.split(k).join(window.MP_EN[k]);
+  return s;
+}
+function trNode(n){
+  if(LANG!=="en") return;
+  if(n.nodeType===3){ const t=trText(n.nodeValue); if(t!==n.nodeValue) n.nodeValue=t; return; }
+  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE") return;
+  for(const a of ["placeholder","title","aria-label"]) if(n.hasAttribute&&n.hasAttribute(a)) n.setAttribute(a,trText(n.getAttribute(a)));
+  for(const c of n.childNodes) trNode(c);
+}
+if(LANG==="en"){
+  document.documentElement.lang="en";
+  const _confirm=window.confirm.bind(window), _alert=window.alert.bind(window);
+  window.confirm=m=>_confirm(trText(m)); window.alert=m=>_alert(trText(m));
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") trNode(m.target); else m.addedNodes.forEach(trNode); } })
+    .observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+  document.addEventListener("DOMContentLoaded",()=>{ document.title=trText(document.title); trNode(document.body); });
+}
+</script>
 <script>
 "use strict";
 /* ===================== ข้อมูลคีย์ (HID usage) ===================== */
@@ -834,6 +1081,11 @@ async function ohkey(path,body){
 }
 async function saveYaml(){
   const text=toYaml();
+  if(MODE==="web"){
+    if(!dev){ log("เชื่อมต่อเครื่องก่อน (ขั้นที่ 1)","w"); return; }
+    await write([0,1,2]);
+    return;
+  }
   if(OHKEY){
     try{ const j=await (await ohkey("/save",text)).json();
       log(j.msg, j.ok?"o":"e"); }
@@ -873,8 +1125,8 @@ $("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(f) loadText(await 
 let step=1;
 const HINT={
  2:["ขั้นที่ 2 · เช็คตำแหน่งปุ่ม","ปกติปุ่มจะเรียงตามมาตรฐานอยู่แล้ว (1 = ซ้ายบน ไล่ขวา, ลูกบิด ↺ ● ↻) · กด <b>✅ เช็คตำแหน่ง</b> แล้ว<b>ลองกดทุกปุ่มบนเครื่อง</b> ช่องที่ตรงกันจะ<b style='color:#4aa3ff'>สว่างฟ้า</b><br>ถ้าตรงหมด ไปขั้นที่ 3 ได้เลย · ถ้ามีช่องไม่ตรง ค่อยใช้ 🔍 ไล่ทีละปุ่ม หรือคลิกช่องนั้นแล้วกดปุ่มใหม่"],
- 3:["ขั้นที่ 3 · ตั้งค่า + บันทึก","คลิกช่องที่ต้องการ แล้วเลือกในกล่อง <b>แก้ไข</b> ทางขวา · เสร็จแล้วกด <b>💾 บันทึก</b> "+(OHKEY?"ค่าจะลงเครื่องทันที และ Oh!Key จะตั้งให้ใหม่ทุกครั้งที่เสียบ":"เลือกไฟล์ <b>config.yaml</b> ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที")+" · ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา"],
- 4:["ขั้นที่ 4 · ทดสอบ","คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้ "+(OHKEY?"Oh!Key จะตั้งปุ่มให้ทุกครั้งที่เสียบ":"ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ")]
+ 3:["ขั้นที่ 3 · ตั้งค่า + บันทึก","คลิกช่องที่ต้องการ แล้วเลือกในกล่อง <b>แก้ไข</b> ทางขวา · เสร็จแล้วกด <b>💾 บันทึก</b> "+(OHKEY?"ค่าจะลงเครื่องทันที และ Oh!Key จะตั้งให้ใหม่ทุกครั้งที่เสียบ":MODE==="web"?"ค่าจะลงเครื่องทันที":"เลือกไฟล์ <b>config.yaml</b> ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที")+" · ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา"],
+ 4:["ขั้นที่ 4 · ทดสอบ","คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้ "+(OHKEY?"Oh!Key จะตั้งปุ่มให้ทุกครั้งที่เสียบ":MODE==="web"?"<a href='https://github.com/Littlei3oy/OhKey-Changer/releases/latest' target='_blank'>Oh!Key</a> (ฟรี) ตั้งปุ่มให้ใหม่ทุกครั้งที่เสียบได้":"ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ")]
 };
 function goStep(n){
   if(wiz&&n!==2) endWiz(false);
@@ -896,6 +1148,12 @@ $("back1").onclick=()=>goStep(1); $("back2").onclick=()=>goStep(2); $("back3").o
 if(!("hid" in navigator)){ $("noHid").style.display="block"; $("btnConnect").disabled=true; }
 if(!state.layers||state.layers.length<3) state.layers=[{},{},{}];
 startVerify();
+if(MODE==="web"){
+  $("btnYaml").textContent="💾 เขียนค่าลงเครื่อง";
+  const dl=document.createElement("button"); dl.textContent="⬇ config.yaml";
+  dl.onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([toYaml()],{type:"text/yaml"})); a.download="config.yaml"; a.click(); };
+  $("btnYaml").after(dl);
+}
 if(OHKEY){
   document.querySelectorAll(".noOhKey").forEach(el=>el.style.display="none");
   document.querySelectorAll(".onlyOhKey").forEach(el=>el.style.display="");
@@ -906,5 +1164,6 @@ goStep(1);
 (async()=>{ try{ const ds=(await navigator.hid?.getDevices())||[]; const d=await pick(ds.filter(x=>pidModel(x.vendorId,x.productId))); if(d) await useDevice(d); }catch(e){} })();
 log("พร้อมใช้งาน — กด 'เชื่อมต่ออุปกรณ์'");
 </script>
+<script src="../assets/site.js" defer></script>
 </body>
 </html>

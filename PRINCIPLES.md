@@ -14,7 +14,9 @@ own and fix it afterwards - that is how the same bugs keep coming back.
 - It fixes text typed with the **wrong keyboard layout**, between the two layouts of the chosen pair
   (now Thai Kedmanee <-> English US). It is not a spell checker and not an autocorrect for typos.
 - It also manages small keyboard chores: Caps Lock, turning keys off / remapping them.
-- Free for everyone. No ads, no account, no telemetry, nothing typed ever leaves the computer.
+- Free for everyone. No ads in the program, no account, no telemetry, nothing typed ever leaves the computer.
+  (Owner's decision, 7 Dec 2026: the separate Oh!Key Tools web site (web/, tools/) may show AdSense ads.
+  The program only opens it when the person picks a tool; it never shows, mentions or nags about ads or money.)
   The app never mentions money or donations (that lives on the GitHub page only).
 - **Made for ordinary people, not programmers.** Users have no Python, no command line, no
   developer tools and should never need them. Install = run the Setup. Update = one "Yes" when
