@@ -9,81 +9,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+/* same light look as the Oh!Key Tools site (assets/page.css) */
 :root{
-  --bg:#0B0F17;--panel:#131926;--line:#242E42;--txt:#F1F5F9;--mut:#94A3B8;
-  --acc:#1FC7B4;--acc2:#A78BFA;--orange:#F97316;--warn:#FBBF24;--err:#F87171
+  --bg:#F8FAFC;--panel:#FFFFFF;--line:#E2E8F0;--line2:#CBD5E1;--txt:#0F172A;--mut:#64748B;
+  --acc:#0F9488;--acc-soft:#CCFBF1;--acc-ink:#115E59;--acc2:#7C3AED;--acc2-soft:#EDE9FE;
+  --orange:#F97316;--warn:#B45309;--err:#DC2626
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Plus Jakarta Sans","IBM Plex Sans Thai","Segoe UI",sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
-body>header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#0F1522;border-bottom:1px solid var(--line);flex-wrap:wrap}
-body>header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-0.01em}
-.status{padding:4px 11px;border-radius:999px;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:var(--err);font-weight:600;font-size:12.5px}
-.status.ok{background:rgba(31,199,180,0.14);border-color:rgba(31,199,180,0.4);color:var(--acc)}
+body{margin:0;font-family:"Plus Jakarta Sans","IBM Plex Sans Thai","Segoe UI",sans-serif;background:var(--bg);
+  background-image:radial-gradient(at 0% 0%,rgba(31,199,180,.08) 0,transparent 48%),radial-gradient(at 100% 0%,rgba(167,139,250,.09) 0,transparent 48%);
+  color:var(--txt);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body>header:not(.okt-header){display:flex;align-items:center;gap:12px;padding:14px 20px;max-width:1160px;margin:0 auto;flex-wrap:wrap}
+body>header:not(.okt-header) h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-0.01em}
+.status{padding:4px 11px;border-radius:999px;background:#FEE2E2;border:1px solid #FCA5A5;color:var(--err);font-weight:600;font-size:12.5px}
+.status.ok{background:var(--acc-soft);border-color:#5EEAD4;color:var(--acc-ink)}
 main{display:grid;grid-template-columns:1fr;gap:16px;max-width:1160px;margin:0 auto;padding:16px 20px 0}
 main.two{grid-template-columns:minmax(0,1fr) minmax(350px,430px)}
 main>section{min-width:0}
 .logpanel{max-width:1120px;margin:16px auto 24px}
 @media(max-width:1160px){.logpanel{margin:16px 20px 24px}}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,0.22)}
-.panel h2{font-size:13px;margin:0 0 12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-button{background:#1B2334;color:var(--txt);border:1px solid #2E3A52;border-radius:9px;padding:7px 13px;cursor:pointer;font:600 13.5px/1.3 inherit;transition:border-color .15s,background .15s,transform .1s}
-button:hover:not(:disabled){border-color:var(--acc);background:#222C40}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-button.primary{background:linear-gradient(135deg,#1FC7B4,#0F9488);color:#04201C;border-color:#1FC7B4;font-weight:700}
-button.primary:hover:not(:disabled){filter:brightness(1.06)}
-button.blue{background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#FFFFFF;border-color:#A78BFA;font-weight:700}
-button.blue:hover:not(:disabled){filter:brightness(1.08)}
-button:disabled{opacity:.42;cursor:not-allowed}
-select,input[type=number],input[type=text]{background:#0B0F17;color:var(--txt);border:1px solid #2E3A52;border-radius:8px;padding:6px 10px;font:inherit}
+@media(max-width:900px){main,main.two{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px -2px rgba(15,23,42,.06),0 2px 4px -2px rgba(15,23,42,.04)}
+.panel h2{font-size:15px;margin:0 0 12px;color:var(--txt);font-weight:700}
+button{background:#fff;color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:7px 13px;cursor:pointer;font:600 13.5px/1.3 inherit;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--acc);background:#F0FDFA}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+button.primary:hover:not(:disabled){background:#0D7F75;border-color:#0D7F75}
+button.blue{background:var(--acc2);color:#fff;border-color:var(--acc2);font-weight:700}
+button.blue:hover:not(:disabled){background:#6D28D9}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=number],input[type=text]{background:#fff;color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font:inherit}
 input[type=number]{width:72px}
 label{color:var(--mut);font-weight:500}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button.active{background:var(--acc2);color:#0F0722;border-color:var(--acc2);font-weight:700}
-.pad{display:flex;gap:18px;align-items:flex-start;padding:18px;background:#080B11;border-radius:12px;border:1px solid var(--line);overflow-x:auto}
+.tabs button.active{background:var(--acc2);color:#fff;border-color:var(--acc2);font-weight:700}
+.pad{display:flex;gap:18px;align-items:flex-start;padding:18px;background:#F1F5F9;border-radius:12px;border:1px solid var(--line);overflow-x:auto}
 .grid{display:grid;gap:9px}
-.key{width:80px;height:72px;border-radius:11px;background:#1A2232;border:2px solid #2D384E;border-bottom-width:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;padding:4px;text-align:center;position:relative;transition:border-color .12s,transform .1s}
-.key:hover{border-color:#4B5B7C}
+.key{width:80px;height:72px;border-radius:11px;background:#fff;border:1.5px solid var(--line2);border-bottom-width:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;padding:4px;text-align:center;position:relative;transition:border-color .12s}
+.key:hover{border-color:#94A3B8}
 .key .n{position:absolute;top:4px;left:7px;font-size:10px;color:var(--mut);font-family:"JetBrains Mono",monospace}
 .key .v{font-size:11.5px;word-break:break-all;line-height:1.25;font-weight:600}
-.key.set{border-color:#0F9488;background:#11292B}
-.key.sel{border-color:var(--orange);box-shadow:0 0 0 2px rgba(249,115,22,0.45)}
+.key.set{border-color:var(--acc);background:#F0FDFA}
+.key.sel{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.35)}
 .knobs{display:flex;flex-direction:column;gap:12px}
 .knob{display:flex;align-items:center;gap:6px}
-.knob .key.cap{width:76px;height:76px;border-radius:50%;border-bottom-width:2px;background:radial-gradient(circle at 35% 30%,#3B465E,#121722)}
-.knob .key.cap.mapped{background:radial-gradient(circle at 35% 30%,#185B55,#0D2426)}
+.knob .key.cap{width:76px;height:76px;border-radius:50%;border-bottom-width:1.5px;background:radial-gradient(circle at 35% 30%,#fff,#E2E8F0)}
+.knob .key.cap.mapped{background:radial-gradient(circle at 35% 30%,#F0FDFA,#CCFBF1)}
 .knob .key.cap .n{left:50%;transform:translateX(-50%);top:6px;white-space:nowrap}
 .knob .key.cap .raw{right:auto;left:50%;transform:translateX(-50%);bottom:6px;white-space:nowrap}
 .knob .key{width:68px;height:54px}
 .ed-sec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.seq-item{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#0B0F17;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:6px}
+.seq-item{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:6px}
 .seq-item label{display:flex;align-items:center;gap:3px;color:var(--txt);font-size:12.5px}
 .mut{color:var(--mut);font-size:12.5px}
-.log{height:140px;overflow:auto;background:#080B11;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12px;white-space:pre-wrap}
-.log .e{color:var(--err)} .log .o{color:var(--acc)} .log .w{color:var(--warn)}
-.tester{min-height:46px;background:#080B11;border:1.5px dashed #334155;border-radius:9px;padding:10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
+.log{height:140px;overflow:auto;background:#F8FAFC;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12px;white-space:pre-wrap;color:#334155}
+.log .e{color:var(--err)} .log .o{color:var(--acc-ink)} .log .w{color:var(--warn)}
+.tester{min-height:46px;background:#fff;border:1.5px dashed var(--line2);border-radius:9px;padding:10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
 .tester:focus{outline:2px solid var(--acc);border-style:solid}
 .recording{outline:2px solid var(--orange)!important}
-.key.ask{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,0.45);animation:bl 1s infinite}@keyframes bl{50%{opacity:.55}}
-.key.mapped{background:#112C2E}
-.key.skip{opacity:.35;border-style:dashed}
-.key .raw{position:absolute;bottom:3px;right:6px;font-size:9.5px;color:#5EEAD4;font-family:"JetBrains Mono",monospace}
-.key.ok{background:#112C2E;border-color:var(--acc)}
+.key.ask{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.4);animation:bl 1s infinite}@keyframes bl{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.key.ask{animation:none}}
+.key.mapped{background:#F0FDFA}
+.key.skip{opacity:.4;border-style:dashed}
+.key .raw{position:absolute;bottom:3px;right:6px;font-size:9.5px;color:var(--acc-ink);font-family:"JetBrains Mono",monospace}
+.key.ok{background:#F0FDFA;border-color:var(--acc)}
 .key.ok::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--acc);font-weight:700;font-size:13px}
-.knob .key.cap.ok{background:radial-gradient(circle at 35% 30%,#185B55,#0D2426);border-color:var(--acc)}
-.key.hit{background:var(--acc2)!important;color:#0F0722}
+.knob .key.cap.ok{background:radial-gradient(circle at 35% 30%,#F0FDFA,#CCFBF1);border-color:var(--acc)}
+.key.hit{background:#DBEAFE!important;border-color:#3B82F6!important}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid #2D384E}
-.steps{display:flex;gap:8px;max-width:1160px;margin:0 auto;padding:14px 20px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid var(--line2)}
+.steps{display:flex;gap:8px;max-width:1160px;margin:0 auto;padding:6px 20px 0;flex-wrap:wrap}
 .steps button{border-radius:999px;padding:6px 14px}
-.steps button b{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#263147;margin-right:6px;font-size:12px;text-align:center}
-.steps button.on{background:var(--acc2);color:#0F0722;border-color:var(--acc2);font-weight:700}
-.steps button.on b{background:#0F0722;color:var(--acc2)}
-.steps button.done b{background:var(--acc);color:#04201C}
+.steps button b{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#E2E8F0;margin-right:6px;font-size:12px;text-align:center}
+.steps button.on{background:var(--acc2);color:#fff;border-color:var(--acc2);font-weight:700}
+.steps button.on b{background:#fff;color:var(--acc2)}
+.steps button.done b{background:var(--acc);color:#fff}
 .nav{display:flex;justify-content:space-between;margin-top:14px}
 .howto{margin:0 0 12px;padding-left:20px;line-height:1.8}
-.note{background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.32);color:#FED7AA;border-radius:9px;padding:9px 12px;font-size:12.5px;margin-bottom:10px}
+.note{background:#FFF7ED;border:1px solid #FED7AA;color:#7C2D12;border-radius:9px;padding:9px 12px;font-size:12.5px;margin-bottom:10px}
 details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:6px}
 </style>
 </head>
@@ -141,14 +146,14 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
     <div class="tabs s3 s4" id="layerTabs"></div>
     <div class="pad" id="pad"></div>
     <div class="legend s2">
-      <span><i style="border-color:var(--err)"></i>กะพริบแดง = กดปุ่มนี้บนเครื่อง</span>
-      <span><i style="background:#4aa3ff"></i>สว่างฟ้า = เพิ่งกด</span>
-      <span><i style="background:#173323;border-color:#3ddc84"></i>✓ เขียว = กดเช็คแล้ว ตรงตำแหน่ง</span>
+      <span><i style="border-color:var(--orange)"></i>กะพริบ = กดปุ่มนี้บนเครื่อง</span>
+      <span><i style="background:#DBEAFE;border-color:#3B82F6"></i>สว่างฟ้า = เพิ่งกด</span>
+      <span><i style="background:#F0FDFA;border-color:var(--acc)"></i>✓ เขียว = กดเช็คแล้ว ตรงตำแหน่ง</span>
       <span><i style="opacity:.35;border-style:dashed"></i>ข้าม (ไม่มีปุ่มนี้)</span>
     </div>
     <div class="legend s3 s4">
-      <span><i style="border-color:#3d6b4f"></i>ตั้งค่าแล้ว</span>
-      <span><i style="border-color:var(--acc)"></i>กำลังแก้</span>
+      <span><i style="border-color:var(--acc);background:#F0FDFA"></i>ตั้งค่าแล้ว</span>
+      <span><i style="border-color:var(--orange)"></i>กำลังแก้</span>
     </div>
 
     <div class="s2">
@@ -244,7 +249,7 @@ window.MP_EN = {
 "ch57x-1 แบบเก่า (0xFE)": "ch57x-1 old style (0xFE)",
 "คอลัมน์": "Columns",
 "ถัดไป: หาตำแหน่งปุ่ม →": "Next: find key positions →",
-"กะพริบแดง = กดปุ่มนี้บนเครื่อง": "Blinking red = press this key on the device",
+"กะพริบ = กดปุ่มนี้บนเครื่อง": "Blinking = press this key on the device",
 "สว่างฟ้า = เพิ่งกด": "Blue = just pressed",
 "✓ เขียว = กดเช็คแล้ว ตรงตำแหน่ง": "✓ Green = checked, in the right place",
 "ข้าม (ไม่มีปุ่มนี้)": "Skip (no such key)",
@@ -436,6 +441,14 @@ window.MP_EN = {
 "เปิด": "Opened",
 "บันทึก": "Saved",
 "เขียนค่าลงเครื่อง": "Write to the macropad",
+"ในเครื่องยังไม่มีปุ่มที่ตั้งไว้": "No keys are set on the macropad yet",
+"ปุ่มในเครื่องตรงกับผังบนหน้านี้แล้ว": "The macropad's keys already match this layout",
+"ในเครื่องมีปุ่มที่ตั้งไว้แล้ว": "The macropad already has keys set:",
+"— โหลดมาแสดงบนหน้านี้แทนผังเดิมไหม?": "— show them here instead of this layout?",
+"อ่านปุ่มที่ตั้งไว้ในเครื่องแล้ว": "Read the keys set on the macropad:",
+"แก้ต่อได้เลย": "carry on editing",
+"ในเครื่องมีปุ่มที่ตั้งไว้": "The macropad has keys set:",
+"(ไม่ได้โหลดมาแทน)": "(not loaded)",
 "ค่าจะลงเครื่องทันที": "the keys go to the device at once",
 "(ฟรี) ตั้งปุ่มให้ใหม่ทุกครั้งที่เสียบได้": "(free) can set them again on every plug-in"
 };
@@ -814,6 +827,7 @@ async function useDevice(d){
     if(!detected) log("ไม่รู้จัก PID นี้ — ลองเลือกรุ่นชิปเองในช่อง 'รุ่นชิป'","w");
     setButtons(true);
     goStep(2);
+    showChipKeys();
   }catch(e){ log("เชื่อมต่อไม่สำเร็จ: "+e.message,"e"); }
 }
 const hex=v=>v.toString(16).padStart(4,"0");
@@ -841,6 +855,56 @@ async function write(layers){
   if(!n){ log("ไม่มีปุ่มที่ตั้งค่าไว้ใน layer ที่เลือก","w"); return; }
   try{ log(`กำลังเขียน ${n} รายการ (${msgs.length} packets, รุ่น ${model})…`); await sendAll(msgs); log("ส่งลงเครื่องแล้ว ✔ ใช้ได้ทันที (ถอดสายแล้วตัวอัตโนมัติจะเขียนให้ใหม่)","o"); }
   catch(e){ log("เขียนไม่สำเร็จ: "+e.message+" — ลองถอดสายเสียบใหม่ หรือเปลี่ยนรุ่นชิป","e"); }
+}
+
+
+/* ---------- อ่านปุ่มที่ตั้งไว้ในเครื่องตอนเชื่อมต่อ (ch57x-1: คำสั่ง 0xFA แบบเดียวกับ Oh!Key) ---------- */
+const READ_CMD=L=>[0x03,0xfa,12,3,L,0x02,0xe0,0xcb,0x80,0x00,0xa0,0xcc,0x80,0x00,0x7c,0xf2,0x02,0x69,0x00,0x00,0x00,0x00,0x4d,0x00,0x2c,0x02,0xa0,
+  0xcc,0x80,0x00,0xe8,0x00,0x00,0x00,0xb9,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x90,0xcc,0x80,0x00,0x20,0xcd,0x80,0x00,0xc0,0x84,0x26,0x02,0xa0,
+  0x62,0x2f,0x02,0xc0,0xcc,0x80,0x00,0xc7,0xb6,0xc2];
+function rawFromPos(pos){ if(pos>=1&&pos<=15) return "b"+(pos-1); if(pos>=16&&pos<25){ const k=Math.floor((pos-16)/3), a=(pos-16)%3; return `k${k}-${a}`; } return null; }
+function decodeSlot(d){        // d = input report without its report id: [0xfa,pos,layer,type,...,count@9,...]
+  const type=d[3];
+  if(type===1){ const n=d[9]; const seq=[];
+    for(let i=0;i<Math.min(n,17);i++){ const mods=d[10+2*i]||0, code=d[11+2*i]||0; if(mods||code) seq.push({mods,code}); }
+    return seq.length?{type:"key",seq,delay:0}:null; }
+  if(type===2){ const v=(d[10]|(d[11]<<8)); return v?{type:"media",media:v}:null; }
+  if(type===3){ if(d[11]) return {type:"mouse",mouse:{action:"click",buttons:d[11],mod:d[10]||0}};
+    if(d[14]) return {type:"mouse",mouse:{action:"wheel",delta:d[14]===1?1:-1,mod:d[10]||0}}; }
+  return null;
+}
+async function readChip(){
+  if(!dev||effModel()!=="fd884x") return null;
+  const got=[{},{},{}]; let any=false;
+  const onRep=e=>{ const d=new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength);
+    if(e.reportId!==3||d[0]!==0xfa) return; const L=d[2]-1; if(L<0||L>2) return; got[L][d[1]]=d.slice(); any=true; };
+  dev.addEventListener("inputreport",onRep);
+  try{
+    for(let L=1;L<=3;L++){ const m=READ_CMD(L); const data=new Uint8Array(outSize); data.set(m.slice(1,1+outSize)); await dev.sendReport(3,data); await sleep(450); }
+  }catch(e){ return null; }
+  finally{ dev.removeEventListener("inputreport",onRep); }
+  if(!any) return null;
+  const inv={}; if(state.map) for(const [phys,raw] of Object.entries(state.map)) if(raw) inv[raw]=phys;
+  const layers=[{},{},{}];
+  for(let L=0;L<3;L++) for(const [pos,d] of Object.entries(got[L])){
+    const raw=rawFromPos(+pos); if(!raw) continue; const id=state.map?inv[raw]:raw; if(!id) continue;
+    const sl=decodeSlot(d); if(sl) layers[L][id]=sl; }
+  return layers;
+}
+const countSet=ls=>ls.reduce((t,l)=>t+Object.keys(l).length,0);
+async function showChipKeys(){
+  const ls=await readChip();
+  if(!ls){ return; }
+  const n=countSet(ls);
+  if(!n){ log("ในเครื่องยังไม่มีปุ่มที่ตั้งไว้","w"); return; }
+  const sig=ls2=>JSON.stringify(ls2.map(l=>Object.keys(l||{}).sort().map(id=>[id,toToolStr(l[id])]).filter(([,v])=>v)));
+  const same=sig(ls)===sig(state.layers);
+  if(same){ log(`ปุ่มในเครื่องตรงกับผังบนหน้านี้แล้ว (${n} ช่อง) ✔`,"o"); return; }
+  const mine=countSet(state.layers.map(l=>Object.fromEntries(Object.entries(l||{}).filter(([,v])=>v&&v.type!=="none"))));
+  if(!mine||confirm(`ในเครื่องมีปุ่มที่ตั้งไว้แล้ว ${n} ช่อง — โหลดมาแสดงบนหน้านี้แทนผังเดิมไหม?`)){
+    state.layers=ls; save(); cur.slot=null; renderAll();
+    log(`อ่านปุ่มที่ตั้งไว้ในเครื่องแล้ว ${n} ช่อง ✔ แก้ต่อได้เลย`,"o");
+  } else log(`ในเครื่องมีปุ่มที่ตั้งไว้ ${n} ช่อง (ไม่ได้โหลดมาแทน)`,"w");
 }
 
 /* ===================== ปุ่มต่างๆ ===================== */
@@ -1132,7 +1196,7 @@ $("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(f) loadText(await 
 /* ===================== ขั้นตอน ===================== */
 let step=1;
 const HINT={
- 2:["ขั้นที่ 2 · เช็คตำแหน่งปุ่ม","ปกติปุ่มจะเรียงตามมาตรฐานอยู่แล้ว (1 = ซ้ายบน ไล่ขวา, ลูกบิด ↺ ● ↻) · กด <b>✅ เช็คตำแหน่ง</b> แล้ว<b>ลองกดทุกปุ่มบนเครื่อง</b> ช่องที่ตรงกันจะ<b style='color:#4aa3ff'>สว่างฟ้า</b><br>ถ้าตรงหมด ไปขั้นที่ 3 ได้เลย · ถ้ามีช่องไม่ตรง ค่อยใช้ 🔍 ไล่ทีละปุ่ม หรือคลิกช่องนั้นแล้วกดปุ่มใหม่"],
+ 2:["ขั้นที่ 2 · เช็คตำแหน่งปุ่ม","ปกติปุ่มจะเรียงตามมาตรฐานอยู่แล้ว (1 = ซ้ายบน ไล่ขวา, ลูกบิด ↺ ● ↻) · กด <b>✅ เช็คตำแหน่ง</b> แล้ว<b>ลองกดทุกปุ่มบนเครื่อง</b> ช่องที่ตรงกันจะ<b style='color:#2563EB'>สว่างฟ้า</b><br>ถ้าตรงหมด ไปขั้นที่ 3 ได้เลย · ถ้ามีช่องไม่ตรง ค่อยใช้ 🔍 ไล่ทีละปุ่ม หรือคลิกช่องนั้นแล้วกดปุ่มใหม่"],
  3:["ขั้นที่ 3 · ตั้งค่า + บันทึก","คลิกช่องที่ต้องการ แล้วเลือกในกล่อง <b>แก้ไข</b> ทางขวา · เสร็จแล้วกด <b>💾 บันทึก</b> "+(OHKEY?"ค่าจะลงเครื่องทันที และ Oh!Key จะตั้งให้ใหม่ทุกครั้งที่เสียบ":MODE==="web"?"ค่าจะลงเครื่องทันที":"เลือกไฟล์ <b>config.yaml</b> ในโฟลเดอร์ macropad-config (ครั้งแรกครั้งเดียว) ค่าจะลงเครื่องทันที")+" · ลูกบิด: ช่องซ้าย ↺ = หมุนซ้าย, ตัวลูกบิดตรงกลาง ● = กด, ช่องขวา ↻ = หมุนขวา"],
  4:["ขั้นที่ 4 · ทดสอบ","คลิกในกล่องทดสอบแล้วกดปุ่ม/หมุนลูกบิดบนเครื่อง · ชิปจำค่าเองไม่ได้ "+(OHKEY?"Oh!Key จะตั้งปุ่มให้ทุกครั้งที่เสียบ":MODE==="web"?"<a href='https://github.com/Littlei3oy/OhKey-Changer/releases/latest' target='_blank'>Oh!Key</a> (ฟรี) ตั้งปุ่มให้ใหม่ทุกครั้งที่เสียบได้":"ตัวอัตโนมัติ (autoconfig) จะเขียน config.yaml ให้ทุกครั้งที่เสียบ")]
 };

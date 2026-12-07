@@ -53,7 +53,7 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "body>header.okt-header{display:block;padding:0;gap:0}" +
+    "body>header.okt-header{display:block;padding:0;gap:0;max-width:none;margin:0}" +
     ".okt-header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,0.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-family:'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif}" +
     ".okt-bar{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;font-size:14.5px}" +
     ".okt-logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-0.01em;color:#fff!important;text-decoration:none;margin-right:10px;padding:4px 6px;border-radius:8px}" +
