@@ -27,7 +27,7 @@ main{display:grid;grid-template-columns:1fr;gap:16px;max-width:1160px;margin:0 a
 main.two{grid-template-columns:minmax(0,1fr) minmax(350px,430px)}
 main>section{min-width:0}
 .logpanel{max-width:1120px;margin:16px auto 24px}
-@media(max-width:1160px){.logpanel{margin:16px 20px 24px}}
+@media(max-width:1160px){.logpanel{margin:16px 20px 24px;width:calc(100% - 40px)}}
 @media(max-width:900px){main,main.two{grid-template-columns:1fr}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px -2px rgba(15,23,42,.06),0 2px 4px -2px rgba(15,23,42,.04)}
 .panel h2{font-size:15px;margin:0 0 12px;color:var(--txt);font-weight:700}
@@ -190,8 +190,9 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
     <div class="row" style="margin-top:8px"><button id="btnClearTest">ล้าง</button><button id="back3">← กลับไปแก้ปุ่ม</button></div>
   </div>
 
-  <div class="panel step" data-step="4" style="margin-top:16px">
-    <details class="adv"><summary>ไฟ LED (ไม่บังคับ · ตั้งได้แค่ชั่วคราว)</summary>
+  <div class="panel step" data-step="3 4" style="margin-top:16px">
+    <h2>ไฟ LED</h2>
+    <div class="mut" style="margin-bottom:8px">ไม่บังคับ · เครื่องจำสีไฟไว้จนกว่าจะถอดสาย</div>
     <div class="row">
       <label>Layer</label><select id="ledLayer"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select>
       <label>โหมด</label>
@@ -206,6 +207,7 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
       </select>
       <button id="btnLed" disabled>ตั้งไฟ</button>
     </div>
+    <details class="adv"><summary>รุ่น ch57x-2</summary>
     <div class="row">
       <label>ch57x-2 โหมดเลข</label><input type="number" id="led8890" min="0" max="255" value="1">
       <button id="btnLed8890" disabled>ตั้งไฟ (ch57x-2)</button>
@@ -270,6 +272,9 @@ window.MP_EN = {
 "คลิกที่นี่แล้วกดปุ่ม…": "Click here, then press a key…",
 "← กลับไปแก้ปุ่ม": "← Back to the keys",
 "ไฟ LED (ไม่บังคับ · ตั้งได้แค่ชั่วคราว)": "LED light (optional · only until unplugged)",
+"ไม่บังคับ · เครื่องจำสีไฟไว้จนกว่าจะถอดสาย": "Optional · the macropad keeps the light until it is unplugged",
+"ไฟ LED": "LED light",
+"รุ่น ch57x-2": "ch57x-2 model",
 "เปิดค้าง": "Always on",
 "ติดเมื่อกด": "On key press",
 "ขาว (เฉพาะเปิดค้าง)": "White (always-on only)",
