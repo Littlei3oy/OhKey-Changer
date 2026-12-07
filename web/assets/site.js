@@ -3,6 +3,7 @@
 (function () {
   // AdSense: put the publisher id here once the site is approved, e.g. "ca-pub-1234567890123456". Empty = no ads.
   var ADSENSE = "";
+
   var lang = (function () {
     try {
       var q = new URLSearchParams(location.search).get("lang");
@@ -11,38 +12,97 @@
       return v.toLowerCase().indexOf("th") === 0 ? "th" : "en";
     } catch (e) { return "en"; }
   })();
+
+  try { document.documentElement.lang = lang; } catch (e) {}
+
   var T = {
-    tools: { en: "Tools", th: "เครื่องมือ" }, about: { en: "About", th: "เกี่ยวกับ" },
+    tools: { en: "Tools", th: "เครื่องมือ" },
+    about: { en: "About", th: "เกี่ยวกับ" },
     privacy: { en: "Privacy", th: "ความเป็นส่วนตัว" },
-    free: { en: "Free tools that run in your browser. Nothing you use here is uploaded.",
-            th: "เครื่องมือฟรีที่ทำงานในเบราว์เซอร์ของคุณ ไม่มีการอัปโหลดข้อมูล" },
-    get: { en: "Get Oh!Key for Windows (free)", th: "โหลด Oh!Key สำหรับ Windows (ฟรี)" }
+    free: {
+      en: "Free tools that run in your browser. Nothing you use here is uploaded.",
+      th: "เครื่องมือฟรีที่ทำงานในเบราว์เซอร์ของคุณ ไม่มีการอัปโหลดข้อมูล"
+    },
+    get: {
+      en: "Get Oh!Key for Windows (free)",
+      th: "โหลด Oh!Key สำหรับ Windows (ฟรี)"
+    },
+    switchTitle: {
+      en: "สลับเป็นภาษาไทย",
+      th: "Switch to English"
+    }
   };
   function t(k) { return T[k][lang]; }
-  var root = (document.querySelector('meta[name="site-root"]') || {}).content || "/";
+
+  var root = (document.querySelector('meta[name="site-root"]') || {}).content || "./";
+  if (root && root.slice(-1) !== "/") root += "/";
+
+  // Add favicon automatically if missing
+  if (!document.querySelector('link[rel="icon"]')) {
+    var fav = document.createElement("link");
+    fav.rel = "icon";
+    fav.type = "image/png";
+    fav.href = root + "assets/icon.png";
+    document.head.appendChild(fav);
+  }
+
+  var path = location.pathname.toLowerCase();
+  var isAbout = path.indexOf("/about") !== -1;
+  var isPrivacy = path.indexOf("/privacy") !== -1;
+  var isTools = !isAbout && !isPrivacy;
+
   var css = document.createElement("style");
   css.textContent =
-    ".okt-bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 18px;background:#111827;color:#fff;font:14px system-ui,sans-serif}" +
-    ".okt-bar a{color:#E5E7EB;text-decoration:none}.okt-bar a:hover{color:#fff;text-decoration:underline}" +
-    ".okt-logo{font-weight:700;color:#fff!important;font-size:16px}.okt-sp{flex:1}" +
-    ".okt-lang{background:none;border:1px solid #6B7280;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}" +
-    ".okt-foot{padding:18px;color:#6B7280;font:13px system-ui,sans-serif;text-align:center}.okt-foot a{color:#4B5563}" +
-    ".okt-ad{max-width:970px;margin:14px auto;min-height:0;text-align:center}";
+    "body>header.okt-header{display:block;padding:0;gap:0}" +
+    ".okt-header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,0.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-family:'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif}" +
+    ".okt-bar{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;font-size:14.5px}" +
+    ".okt-logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-0.01em;color:#fff!important;text-decoration:none;margin-right:10px;padding:4px 6px;border-radius:8px}" +
+    ".okt-logo img{width:28px;height:28px;border-radius:7px;display:block;box-shadow:0 2px 6px rgba(0,0,0,0.35)}" +
+    ".okt-nav{display:flex;align-items:center;gap:4px}" +
+    ".okt-nav a{color:#CBD5E1;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:8px;transition:background .15s,color .15s}" +
+    ".okt-nav a:hover{color:#fff;background:rgba(255,255,255,0.08)}" +
+    ".okt-nav a.okt-active{color:#fff;background:rgba(31,199,180,0.2);box-shadow:inset 0 0 0 1px rgba(31,199,180,0.45)}" +
+    ".okt-sp{flex:1}" +
+    ".okt-lang{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#fff;border-radius:8px;padding:5px 12px;font:600 13px/1.2 'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}" +
+    ".okt-lang:hover{background:rgba(249,115,22,0.22);border-color:#F97316}" +
+    ".okt-lang:focus-visible,.okt-bar a:focus-visible{outline:2px solid #F97316;outline-offset:2px}" +
+    ".okt-ad{max-width:1000px;margin:20px auto 6px;padding:0 20px;min-height:0;text-align:center}" +
+    ".okt-foot{margin-top:auto;border-top:1px solid rgba(148,163,184,0.25);background:rgba(255,255,255,0.6);color:#475569;font:13.5px/1.6 'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif;padding:22px 20px}" +
+    ".okt-foot-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}" +
+    ".okt-foot-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}" +
+    ".okt-foot a{color:#0F766E;font-weight:600;text-decoration:none}" +
+    ".okt-foot a:hover{text-decoration:underline;color:#7C3AED}" +
+    "@media(max-width:600px){.okt-bar{padding:10px 14px}.okt-foot-in{flex-direction:column;text-align:center}}";
   document.head.appendChild(css);
-  var bar = document.createElement("div");
-  bar.className = "okt-bar";
-  bar.innerHTML = '<a class="okt-logo" href="' + root + '">Oh!Key Tools</a>' +
-    '<a href="' + root + '">' + t("tools") + '</a><a href="' + root + 'about/">' + t("about") + '</a>' +
-    '<a href="' + root + 'privacy/">' + t("privacy") + '</a><span class="okt-sp"></span>' +
-    '<button class="okt-lang" title="Language / ภาษา">' + (lang === "th" ? "English" : "ไทย") + "</button>";
-  bar.querySelector("button").onclick = function () {
+
+  var header = document.createElement("header");
+  header.className = "okt-header";
+  header.innerHTML =
+    '<div class="okt-bar">' +
+      '<a class="okt-logo" href="' + root + '">' +
+        '<img src="' + root + 'assets/icon.png" alt="" width="28" height="28">' +
+        '<span>Oh!Key Tools</span>' +
+      '</a>' +
+      '<nav class="okt-nav" aria-label="Primary">' +
+        '<a href="' + root + '"' + (isTools ? ' class="okt-active"' : '') + '>' + t("tools") + '</a>' +
+        '<a href="' + root + 'about/"' + (isAbout ? ' class="okt-active"' : '') + '>' + t("about") + '</a>' +
+        '<a href="' + root + 'privacy/"' + (isPrivacy ? ' class="okt-active"' : '') + '>' + t("privacy") + '</a>' +
+      '</nav>' +
+      '<span class="okt-sp"></span>' +
+      '<button type="button" class="okt-lang" title="' + t("switchTitle") + '">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' +
+        '<span>' + (lang === "th" ? "English" : "ไทย") + '</span>' +
+      '</button>' +
+    '</div>';
+
+  header.querySelector("button").onclick = function () {
     try { localStorage.setItem("lang", lang === "th" ? "en" : "th"); } catch (e) {}
-    var u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString();
+    var u = new URL(location.href);
+    u.searchParams.delete("lang");
+    location.href = u.toString();
   };
-  document.body.insertBefore(bar, document.body.firstChild);
-  var foot = document.createElement("div");
-  foot.className = "okt-foot";
-  foot.innerHTML = t("free") + ' · <a href="https://github.com/Littlei3oy/OhKey-Changer/releases/latest">' + t("get") + "</a>";
+  document.body.insertBefore(header, document.body.firstChild);
+
   if (ADSENSE) {
     var ad = document.createElement("div");
     ad.className = "okt-ad";
@@ -50,13 +110,30 @@
       '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
     document.body.appendChild(ad);
     var s = document.createElement("script");
-    s.async = true; s.crossOrigin = "anonymous";
+    s.async = true;
+    s.crossOrigin = "anonymous";
     s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE;
     document.head.appendChild(s);
     (window.adsbygoogle = window.adsbygoogle || []).push({});
   }
+
+  var foot = document.createElement("footer");
+  foot.className = "okt-foot";
+  foot.innerHTML =
+    '<div class="okt-foot-in">' +
+      '<span>' + t("free") + '</span>' +
+      '<div class="okt-foot-links">' +
+        '<a href="' + root + 'about/">' + t("about") + '</a>' +
+        '<span>·</span>' +
+        '<a href="' + root + 'privacy/">' + t("privacy") + '</a>' +
+        '<span>·</span>' +
+        '<a href="https://github.com/Littlei3oy/OhKey-Changer/releases/latest" target="_blank" rel="noopener">' + t("get") + '</a>' +
+      '</div>' +
+    '</div>';
   document.body.appendChild(foot);
-  document.querySelectorAll("[data-en]").forEach(function (el) {   // simple pages: data-en / data-th text
-    var v = el.getAttribute("data-" + lang); if (v != null) el.innerHTML = v;
+
+  document.querySelectorAll("[data-en]").forEach(function (el) {
+    var v = el.getAttribute("data-" + lang);
+    if (v != null) el.innerHTML = v;
   });
 })();
