@@ -68,6 +68,11 @@ def thai_valid(t):
             if c in "ะำ" and not (is_cons(prev) or prev in TONE or (c == "ะ" and prev == "า")):
                 return False                          # เกาะ, เปาะ: า + ะ is a real vowel form
         prev = c
+    i = t.find("ฯ")                                   # ไปยาลน้อย: only after a real word (กรุงเทพฯ, ฯลฯ)
+    while i != -1:
+        if (i < 2 and t[:3] != "ฯลฯ") or t[i - 1] in "ฤฦ" or (i + 1 < len(t) and t[i + 1] not in "ล "):
+            return False
+        i = t.find("ฯ", i + 1)
     return True
 
 
