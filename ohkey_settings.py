@@ -2,6 +2,8 @@
 Every change is written to OhKey.ini / the word lists at once; the running Oh!Key sees the file
 change within a second and reloads - so there is no Save button."""
 import os
+import threading
+import time
 import tkinter as tk
 from tkinter import ttk as _ttk, messagebox, filedialog
 import types
@@ -859,18 +861,66 @@ def run(app):
         check(h, "CapsLockKeys", "Use Ctrl+CapsLock", "Off = those two keys do nothing special")
 
     # ---------------- Updates ----------------
+    # one status line and one button: no dialogs, nothing to know about GitHub or folders
     u = page("Updates")
-    _ttk.Label(u, text=tr("Installed: v{v}", v=app.VERSION), style="Title.TLabel").pack(anchor="w", pady=(0, 8))
+    _ttk.Label(u, text=tr("Installed: v{v}", v=app.VERSION), style="Title.TLabel").pack(anchor="w", pady=(0, 6))
+    status = tk.StringVar(value=tr("Checking for a new version..."))
+    _ttk.Label(u, textvariable=status).pack(anchor="w", pady=(0, 8))
+    urow = ttk.Frame(u)
+    urow.pack(anchor="w", pady=(0, 4))
+    upd_btn = _ttk.Button(urow, text=tr("Update now"))
+    chk_btn = _ttk.Button(urow, text=tr("Check again"))
+    chk_btn.pack(side="left")
+    hint(u, "Oh!Key also checks by itself at start and every 6 hours, and tells you once when a new version is out.")
+    found = {"v": None}
+
+    def show_result(up, err=None):
+        chk_btn.state(["!disabled"])
+        if err:
+            status.set(tr("Could not check right now (no internet?). Try again later."))
+            upd_btn.pack_forget()
+        elif up:
+            found["v"] = up
+            status.set(tr("v{v} is ready to install. It takes about half a minute; Oh!Key starts again by itself.",
+                          v=app.vstr(up[0])))
+            upd_btn.configure(text=tr("Update to v{v}", v=app.vstr(up[0])))
+            upd_btn.pack(side="left", padx=(0, 8), before=chk_btn)
+        else:
+            status.set(tr("You have the newest version."))
+            upd_btn.pack_forget()
+
+    def check_now():
+        chk_btn.state(["disabled"])
+        status.set(tr("Checking for a new version..."))
+
+        def work():                                  # in the background: the window never freezes
+            try:
+                app.load_config()
+                up = app.find_update()
+                root.after(0, lambda: show_result(up))
+            except Exception as e:
+                root.after(0, lambda: show_result(None, e))
+        threading.Thread(target=work, daemon=True).start()
+
+    def update_now():
+        app.ini_set("UpdateNow", str(time.time()))   # the tray part of Oh!Key does the update, then restarts
+        upd_btn.state(["disabled"])
+        status.set(tr("Updating... Oh!Key closes and starts again by itself in about half a minute."))
+    upd_btn.configure(command=update_now)
+    chk_btn.configure(command=check_now)
+    root.after(300, check_now)
+
+    # where updates come from: only for testing new versions before they are released
+    adv = ttk.LabelFrame(u, text="Advanced (for testing)", padding=PAD)
+    adv.pack(fill="x", pady=(18, 0))
     src = tk.StringVar(value=app.ini_get("UpdateSource", "github").lower())
     folder = tk.StringVar(value=app.ini_get("UpdateFolder", ""))
-    sbox = ttk.LabelFrame(u, text="Get updates from", padding=PAD)
-    sbox.pack(fill="x", pady=(0, PAD))
-    _ttk.Radiobutton(sbox, text=f"GitHub ({app.ini_get('UpdateRepo', '')})", value="github", variable=src,
-                    command=lambda: app.ini_set("UpdateSource", "github")).pack(anchor="w")
-    frow = ttk.Frame(sbox)
+    _ttk.Radiobutton(adv, text=tr("Normal updates (recommended)"), value="github", variable=src,
+                     command=lambda: (app.ini_set("UpdateSource", "github"), check_now())).pack(anchor="w")
+    frow = ttk.Frame(adv)
     frow.pack(fill="x", pady=(4, 0))
-    ttk.Radiobutton(frow, text="A folder:", value="folder", variable=src,
-                    command=lambda: app.ini_set("UpdateSource", "folder")).pack(side="left")
+    ttk.Radiobutton(frow, text="Test versions from a folder:", value="folder", variable=src,
+                    command=lambda: (app.ini_set("UpdateSource", "folder"), check_now())).pack(side="left")
     ttk.Label(frow, textvariable=folder, style="Hint.TLabel").pack(side="left", padx=6)
 
     def browse():
@@ -881,17 +931,8 @@ def run(app):
             app.ini_set("UpdateFolder", folder.get())
             src.set("folder")
             app.ini_set("UpdateSource", "folder")
+            check_now()
     ttk.Button(frow, text="Change...", command=browse).pack(side="left")
-
-    def check_now():
-        app.load_config()
-        up = app.find_update()
-        if up:
-            messagebox.showinfo(app.APP, tr("v{v} is available.\nTray menu > Update > Update to v{v}", v=app.vstr(up[0])), parent=root)
-        else:
-            messagebox.showinfo(app.APP, tr("Up to date (v{v}).", v=app.VERSION), parent=root)
-    ttk.Button(u, text="Check now", command=check_now).pack(anchor="w")
-    hint(u, "Oh!Key also checks by itself at start and every 6 hours.")
 
     # ---------------- Tools (optional extras, off until turned on) ----------------
     tools_page(app, page("Tools"), root, font)

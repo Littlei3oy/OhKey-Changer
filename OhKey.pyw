@@ -121,6 +121,10 @@ def apply_fix(p, old, conv, keep_layout=False):
     S.lay = (S.lay[:p + 1] + lay_of(conv))[-200:]
     if not keep_layout:
         switch_layout(has_thai(conv))
+        # some apps (Electron / browser chat boxes) keep the English layout or switch back: until the next
+        # space, keys typed on the English layout go on as Thai, so the rest of the word is not left in English
+        S.force_thai = has_thai(conv) and not conv.endswith((" ", "\n"))
+        S.forced_switch_tried = False
     counted(conv)
     if S.show_fixes:
         Q.put(("fixed", old, conv.strip()))
@@ -313,6 +317,7 @@ def on_keydown(vk, alt, packet=None):
     confirm_learn()
     if ctrl or alt or down(0x5B) or down(0x5C):
         S.buf = ""
+        S.force_thai = False
         return False
     if vk == 0x0D and S.mode == "Auto" and not password_field() and auto_on_space(end=""):
         return True                                  # last word before Enter fixed (e.g. chat messages)
@@ -328,9 +333,25 @@ def on_keydown(vk, alt, packet=None):
         S.packet_thai = None
     if ch is None:                                   # arrows, Enter, Tab, numpad ... -> start over
         S.buf, S.last_auto = "", ""
+        S.force_thai = False
         return False
     if ch == " ":
         S.fixed_in_run = False
+        S.force_thai = False
+    th_now = S.packet_thai if S.packet_thai is not None else fg_is_thai()
+    if S.force_thai and ch != " " and S.mode == "Auto" and not password_field():
+        if th_now:
+            S.force_thai = False                     # the layout did switch: nothing to do
+        elif ch in E2T:
+            t = E2T[ch]                              # the app kept English: type the Thai letter ourselves
+            send_text(t)
+            S.buf = (S.buf + t)[-200:]
+            S.lay = (S.lay + "t")[-200:]
+            if not S.forced_switch_tried:
+                S.forced_switch_tried = True
+                log("LAYOUT", ch, t, "app kept the English layout after a Thai fix: typing Thai for it")
+                switch_layout(True)
+            return True
     if ch == " " and S.mode == "Auto" and auto_on_space():
         return True
     if ch != " ":
@@ -423,6 +444,11 @@ def watch_thread():
                 old_mode = S.mode
                 load_config()
                 load_hotkeys()
+                upd = ini_get("UpdateNow", "")
+                if upd and upd != getattr(S, "update_seen", "") and S.icon and not UPDATE["busy"]:
+                    S.update_seen = upd                   # Settings > Updates > "Update now"
+                    ini_set("UpdateNow", "")
+                    threading.Thread(target=do_update, args=(S.icon, None), daemon=True).start()
                 test = ini_get("TestPopup", "")
                 if test and test != S.test_seen:          # Settings > Popup style > "Show it for real"
                     S.test_seen = test

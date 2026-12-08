@@ -118,6 +118,7 @@ MIXED = ["ไปเปิดexcel", "ส่งemail", "ใช้google", "เป
 # keys, Thai layout at start, then Shift+Backspace (undo), then these keys -> want. Bug: undo then Space fixed it again.
 UNDO = [("step |xt", True, "", "step ปะ"),   # Shift+Backspace: only the last word (owner 1 Dec 2026)
          ("sdmo", False, " ", "sdmo"), ("sdmo ", False, " ", "sdmo"), (keys_of("ไปประชุม") + " |sdmo", True, " ", "ไปประชุม sdmo")]   # | = switch to the English layout   # any made-up word, like pdmo was before v3.52
+KEEPS_EN = [("]v'rb, ", "ลองพิม"), ("]v'rb,f^c]h;,yo[y8 ", "ลองพิมดูแล้วมันบัค"), ("]v' ok ", "ลอง ok")]
 CONTINUED = [("แค", "jl'lyp", "แค่สงสัย"), ("สวั", "lfu", "สวัสดี")]
 
 
@@ -148,6 +149,17 @@ def cases():
         got = continued(th, en)
         if got != want:
             bad.append((th + en, want, got))
+    real = ok.switch_layout                      # an app (chat box) that keeps the English layout after a fix:
+    ok.switch_layout = lambda th: None           # the rest of the word must still come out Thai (v3.74)
+    try:
+        for keys, want in KEEPS_EN:
+            ok.S.force_thai = False
+            got = run(keys, False).strip()
+            if got != want:
+                bad.append(("app keeps EN: " + keys, want, got))
+    finally:
+        ok.switch_layout = real
+        ok.S.force_thai = False
     for keys, th, after, want in UNDO:
         keep = ok.S.ignore
         run(keys.split("|")[0], th)

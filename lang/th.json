@@ -269,5 +269,17 @@
  "An older macropad program starts with Windows. Oh!Key does its job now.": "มีโปรแกรม macropad ตัวเก่าเปิดพร้อม Windows ตอนนี้ Oh!Key ทำหน้าที่นี้แทนแล้ว",
  "Remove the old program": "เอาตัวเก่าออก",
  "Done. Oh!Key sets your macropad keys from now on.": "เรียบร้อย ต่อจากนี้ Oh!Key จะตั้งปุ่ม macropad ให้",
- "Could not remove it. Restart the computer and try again.": "เอาออกไม่สำเร็จ ลองรีสตาร์ทคอมแล้วทำใหม่"
+ "Could not remove it. Restart the computer and try again.": "เอาออกไม่สำเร็จ ลองรีสตาร์ทคอมแล้วทำใหม่",
+ "Checking for a new version...": "กำลังตรวจหาเวอร์ชันใหม่...",
+ "Update now": "อัปเดตเลย",
+ "Check again": "ตรวจอีกครั้ง",
+ "Oh!Key also checks by itself at start and every 6 hours, and tells you once when a new version is out.": "Oh!Key ตรวจเองตอนเปิดและทุก 6 ชั่วโมง และจะบอกครั้งเดียวเมื่อมีเวอร์ชันใหม่",
+ "Could not check right now (no internet?). Try again later.": "ตรวจไม่ได้ตอนนี้ (อินเทอร์เน็ตไม่ต่อ?) ลองใหม่ภายหลัง",
+ "v{v} is ready to install. It takes about half a minute; Oh!Key starts again by itself.": "v{v} พร้อมติดตั้ง ใช้เวลาประมาณครึ่งนาที แล้ว Oh!Key จะเปิดขึ้นมาเอง",
+ "Update to v{v}": "อัปเดตเป็น v{v}",
+ "You have the newest version.": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+ "Updating... Oh!Key closes and starts again by itself in about half a minute.": "กำลังอัปเดต... Oh!Key จะปิดแล้วเปิดขึ้นมาเองในประมาณครึ่งนาที",
+ "Advanced (for testing)": "ขั้นสูง (สำหรับทดสอบ)",
+ "Normal updates (recommended)": "อัปเดตปกติ (แนะนำ)",
+ "Test versions from a folder:": "เวอร์ชันทดสอบจากโฟลเดอร์:"
 }
