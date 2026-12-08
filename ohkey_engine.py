@@ -136,6 +136,25 @@ def ignored(w):
 EN_START = re.compile(r"[aeiouy]|.[aeiouy]|bl|br|ch|cl|cr|dr|fl|fr|gl|gr|kn|ph|pl|pr|sc|sh|sk|sl|sm|sn|sp|st|sw|th|tr|tw|wh|wr")
 
 
+def thai_run(w):
+    """Thai typed on with no space that reads as Thai: a possible Thai letter order, 6+ letters, with a real
+    Thai word of 3+ letters in it. Never turned into English, whole or in part, while typing or on Space -
+    even when a piece of it (a name, slang, a typo) is not in the dictionary (PRINCIPLES 3.6, v3.73).
+    English typed on the Thai layout almost never reads like this (ฟำกำ... has no 3-letter Thai word)."""
+    if len(w) < 6 or not has_thai(w) or not thai_valid(w) or not S.th_dict:
+        return False
+    for k in range(2, len(w) - 2):                    # ส่ง + email: the English part alone is impossible Thai
+        suf = w[k:]                                   # (ำทฟรส) -> a real mixed word, not a Thai run
+        c = convert(suf)
+        if th_covered(w[:k]) and en_known(c) and (not thai_valid(suf) or (len(c) >= 5 and en_zipf(c) >= 3.0)):
+            return False
+    for i in range(len(w)):
+        for j in range(min(len(w), i + S.th_maxlen), i + 2, -1):
+            if w[i:j] in S.th_dict:
+                return True
+    return False
+
+
 def short_thai_then_english(w, at_space=False):
     """ฟอcamera case: 1-2 Thai letters, then an English word = one English word typed on the Thai layout
     (avcamera), not a Thai word + an English word. True = fix the WHOLE word."""
@@ -155,6 +174,9 @@ def live_check(w):
         return False, ""
     conv = convert(w)
     if has_thai(w):
+        typing = w.rstrip("".join(PRE))                        # เ แ โ ใ ไ at the end: the next letter is on its way
+        if thai_run(w) or (len(typing) >= 3 and thai_valid(typing) and not en_known(conv)):
+            return False, ""                           # reads as Thai: decide on Space, never cut it while typing
         if th_prefix_ok(w) or th_zipf(w) > 0:          # a Thai word people use (หนะ): decide on Space, not now
             return False, ""
         if len(w) >= 5 and re.fullmatch(r"[A-Za-z]+", convert(w)) and short_thai_then_english(w):
@@ -200,6 +222,8 @@ def split_point(w, at_space=False):
     w[:k] stays as typed and only w[k:] is fixed; 0 = no split. Strict, because a wrong split breaks a word."""
     check = decide if at_space else live_check
     if has_thai(w):                                   # Thai first, then English typed on the Thai layout
+        if thai_run(w):
+            return 0                                  # reads as Thai: never cut an English word off it
         if th_covered(w) or (not at_space and th_prefix_ok(w)):
             return 0                                  # it is (or can still become) real Thai: never split
         c = convert(w)
@@ -360,6 +384,8 @@ def decide(w):
                 return True, "freq: english more common"
         if w in S.th_dict:
             return False, "th-dict"
+        if thai_run(w):
+            return False, "thai-run"
         en_ok = re.fullmatch(r"[A-Za-z]+(?:'[A-Za-z]+)?", conv) and en_like(conv)
         if th_covered(w):                             # splits into Thai words
             if en_ok and len(conv) >= 3:

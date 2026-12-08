@@ -20,6 +20,7 @@ LIMITS = {
     "common TH typed on EN (not fixed)": 3.06,    # raised on purpose in v3.48 (PRINCIPLES 5)
     "common EN typed on TH (not fixed)": 0.44,
     "Thai sentences, no spaces (count)": 0,
+    "Thai with unknown words, no spaces (count)": 2,   # names / slang / typos in a Thai run (v3.73)
     "fixed cases (count wrong)": 0,
 }
 SH = set('~!@#$%^&*()_+{}|:"<>?QWERTYUIOPASDFGHJKLZXCVBNM')
@@ -65,6 +66,31 @@ def sentences():
     bad = []
     for _ in range(1500):
         s = "".join(random.sample(ws, 3))
+        r = run(keys_of(s) + " ", True).strip()
+        if r != s:
+            bad.append((s, r))
+    return len(bad), bad[:5]
+
+
+def sentences_unknown():
+    """Thai typed with no space where one piece is NOT in the dictionary (a name, slang, a typo).
+    Before v3.73 a piece of it often came out as English (ขนมขิงหัน้สักที -> ขนมขิงหันhlydmu)."""
+    random.seed(3)
+    ws = [w for w in ok.S.th_dict if 1 < len(w) < 7 and typeable(w) and not any(x in w for x in ". ๆ/")]
+    ws.sort()
+    cons, vow = "กขคงจฉชซดตถทธนบปผพฟมยรลวสหอฮ", ["า", "ิ", "ี", "ุ", "ู", "ั", "เ", "แ", "โ", "ไ", "ำ"]
+
+    def syl():
+        c, v = random.choice(cons), random.choice(vow)
+        s = v + c if v in "เแโไ" else c + v + random.choice("นมงกดบ") if v == "ั" else c + v
+        return s + random.choice(["", "่", "้", ""])
+    bad = []
+    for _ in range(1500):
+        parts = random.sample(ws, 2) + ["".join(syl() for _ in range(random.randint(1, 2)))]
+        random.shuffle(parts)
+        s = "".join(parts)
+        if not typeable(s) or not ok.thai_valid(s):
+            continue
         r = run(keys_of(s) + " ", True).strip()
         if r != s:
             bad.append((s, r))
@@ -149,6 +175,7 @@ def cases():
 def main():
     res = weighted()
     res["Thai sentences, no spaces (count)"] = sentences()
+    res["Thai with unknown words, no spaces (count)"] = sentences_unknown()
     res["fixed cases (count wrong)"] = cases()
     failed = False
     for name, limit in LIMITS.items():

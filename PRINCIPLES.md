@@ -56,7 +56,11 @@ When in doubt, do nothing. The person can always press the fix hotkey (Shift+Bac
 5. **Neither is a word** -> look at the shape: impossible Thai (e.g. starts with a vowel or tone mark),
    English with no vowel, Thai-only keys inside the word. Shape alone never overrides 1-4.
 6. **Thai typed with no space is Thai.** While someone types Thai without a space, no part of it is
-   turned into English while typing. Thai that went on with English-layout keys in the same word is
+   turned into English while typing.
+   This holds even when a piece of it is not in the dictionary (a name, slang, a typo): Thai that
+   reads as Thai (possible letter order + a real 3+ letter Thai word in it) is never turned into English,
+   whole or in part, while typing or on Space (`thai_run`, v3.73). Only an English part that is impossible
+   Thai on its own (ส่ง + ำทฟรส = email) or a common long English word (google, password) is split off. Thai that went on with English-layout keys in the same word is
    fixed into Thai on Space (แค + jl'lyp -> แค่สงสัย).
 7. **Mixed words** (ไปเปิดexcel, testหน่อย) are split only on Space, at a real word boundary, and the
    English part must be a known word.
