@@ -148,6 +148,10 @@ def thai_run(w):
     English typed on the Thai layout almost never reads like this (ฟำกำ... has no 3-letter Thai word)."""
     if len(w) < 6 or not has_thai(w) or not thai_valid(w) or not S.th_dict:
         return False
+    c = convert(w)                                    # แสฟีกำ = claude: a common English word and not Thai words
+    if en_known(c) and en_zipf(c) >= 3.0 and not any(
+            w[i:j] in S.th_dict for i in range(len(w)) for j in range(i + 4, len(w) + 1)):
+        return False                                  # only 2-3 letter scraps of Thai (แส ฟีก กำ): English wins
     for k in range(2, len(w) - 2):                    # ส่ง + email: the English part alone is impossible Thai
         suf = w[k:]                                   # (ำทฟรส) -> a real mixed word, not a Thai run
         c = convert(suf)
@@ -178,6 +182,8 @@ def live_check(w):
     if not S.live or ignored(w) or any(c in w for c in "@:\\") or re.fullmatch(r"[\d.,/\-+%]+", w):
         return False, ""
     conv = convert(w)
+    if w.lower() in getattr(S, "always", ()):
+        return True, conv
     if has_thai(w):
         typing = w.rstrip("".join(PRE))                        # เ แ โ ใ ไ at the end: the next letter is on its way
         if thai_run(w) or (len(typing) >= 3 and thai_valid(typing) and not en_known(conv)):
@@ -375,6 +381,8 @@ def decide(w):
     Pure: looks only at the text and the word lists (the password check is done by the caller)."""
     if len(w) < 2 or w.lower() in S.ignore:
         return False, "short/ignored"
+    if w.lower() in getattr(S, "always", ()):                 # you fixed this word by hand twice: fix it from now on
+        return True, "learned-fix"
     if "://" in w or "@" in w or "\\" in w:
         return False, "url/email/path"
     conv = convert(w)

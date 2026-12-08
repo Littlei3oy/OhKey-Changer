@@ -222,6 +222,8 @@ def manual_convert():
         S.pending_learn = ""                     # undo pressed again (e.g. holding Shift+Backspace): not a real undo
     elif undo and S.learn:
         S.pending_learn = conv.strip()           # learned when you type on (see confirm_learn)
+    elif S.learn and seg.strip() and " " not in seg.strip():
+        Q.put(("learn_fix", seg.strip()))        # a miss: fixed by hand twice -> Oh!Key fixes it by itself
     S.last_auto = ""
     release_shift()
     send_bs(len(seg))
@@ -528,6 +530,23 @@ def confirm_learn():
         S.pending_learn = ""
 
 
+def learn_fix(w):
+    """a word Auto missed and you fixed by hand: the 2nd time, add it to always_fix.txt"""
+    if len(w) < 3 or w.lower() in S.always or w.lower() in S.ignore:
+        return
+    S.miss_count = getattr(S, "miss_count", {})
+    S.miss_count[w] = S.miss_count.get(w, 0) + 1
+    if S.miss_count[w] < 2:
+        return
+    try:
+        with open(os.path.join(BASE, "always_fix.txt"), "a", encoding="utf-8") as f:
+            f.write(w + "\n")
+        S.always = S.always | {w.lower()}
+        tray_msg(tr("Learned: will fix \"{a}\" to \"{b}\" by itself from now on", a=w, b=convert(w)))
+    except OSError:
+        traceback.print_exc()
+
+
 def learn_word(w):
     if not w or w.lower() in S.ignore:
         return
@@ -777,6 +796,8 @@ def worker():
                 hint(job[1], job[2])
             elif job[0] == "learn":
                 learn_word(job[1])
+            elif job[0] == "learn_fix":
+                learn_fix(job[1])
             elif job[0] == "toggle":
                 set_mode(S.last_mode if S.mode == "Off" else "Off")
         except Exception:

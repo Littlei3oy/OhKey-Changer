@@ -45,7 +45,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "3.75"
+VERSION = "3.76"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -140,7 +140,7 @@ class S:   # shared state (buffer is only touched by the hook thread)
     mode = "Auto"
     log_level = 0
     excludes = set()
-    eng = instant = ignore = set()
+    eng = instant = ignore = always = set()
     en_dict = th_dict = set()
     th_maxlen = 1
     en_sorted = th_sorted = []
@@ -190,6 +190,7 @@ def load_config():
     S.eng = load_words(user_words_file("en"))         # (load_words joins BASE, but an absolute path wins)
     S.instant = load_words("instant_words.txt")
     S.ignore = load_words("ignore_words.txt")
+    S.always = load_words("always_fix.txt")           # words you fixed by hand twice (Settings > Words)
     S.en_dict = load_words(os.path.join("dict", "en_words.txt"))
     S.th_dict = load_words(os.path.join("dict", "th_words.txt")) | load_words(user_words_file("th"))
     S.th_maxlen = max((len(w) for w in S.th_dict), default=1)

@@ -281,5 +281,6 @@
  "Updating... Oh!Key closes and starts again by itself in about half a minute.": "กำลังอัปเดต... Oh!Key จะปิดแล้วเปิดขึ้นมาเองในประมาณครึ่งนาที",
  "Advanced (for testing)": "ขั้นสูง (สำหรับทดสอบ)",
  "Normal updates (recommended)": "อัปเดตปกติ (แนะนำ)",
- "Test versions from a folder:": "เวอร์ชันทดสอบจากโฟลเดอร์:"
+ "Test versions from a folder:": "เวอร์ชันทดสอบจากโฟลเดอร์:",
+ "Learned: will fix \"{a}\" to \"{b}\" by itself from now on": "จำแล้ว: ต่อไปจะแก้ \"{a}\" เป็น \"{b}\" ให้เอง"
 }
