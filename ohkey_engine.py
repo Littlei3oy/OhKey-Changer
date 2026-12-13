@@ -177,9 +177,12 @@ def short_thai_then_english(w, at_space=False):
     return False
 
 
+HELD = re.compile(r"(.)\1{3,}")                     # the same key 4+ times in a row
+
+
 def live_check(w):
     """fix while typing: True only when the word clearly cannot be the layout it is typed in"""
-    if not S.live or ignored(w) or any(c in w for c in "@:\\") or re.fullmatch(r"[\d.,/\-+%]+", w):
+    if not S.live or HELD.search(w) or len(set(w)) == 1 or ignored(w) or any(c in w for c in "@:\\") or re.fullmatch(r"[\d.,/\-+%]+", w):
         return False, ""
     conv = convert(w)
     if w.lower() in getattr(S, "always", ()):
@@ -381,6 +384,8 @@ def decide(w):
     Pure: looks only at the text and the word lists (the password check is done by the caller)."""
     if len(w) < 2 or w.lower() in S.ignore:
         return False, "short/ignored"
+    if HELD.search(w):                                # wwwwww: a key held down (a game, not typing)
+        return False, "held-key"
     if w.lower() in getattr(S, "always", ()):                 # you fixed this word by hand twice: fix it from now on
         return True, "learned-fix"
     if "://" in w or "@" in w or "\\" in w:
