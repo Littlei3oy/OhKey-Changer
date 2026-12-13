@@ -1,4 +1,4 @@
-Oh!Key v3.76 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.77 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,10 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.77 (13 Dec 2026)
+  - Games: Oh!Key rests while a full-screen game is in front (WASD no longer gets "fixed"), and works
+    again when you leave the game. On by default; Settings > Apps > Rest while a game is full screen.
 
 v3.76 (8 Dec 2026)
   - Fix: English words typed on the Thai layout that happen to hold short Thai scraps (claude -> แสฟีกำ)

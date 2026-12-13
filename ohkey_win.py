@@ -603,7 +603,52 @@ def focus_window(title):
         traceback.print_exc()
     return False
 
-EXPORTS = ["clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
+
+NOT_GAMES = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "explorer.exe",
+             "vlc.exe", "mpc-hc64.exe", "mpc-hc.exe", "potplayermini64.exe", "potplayermini.exe", "wmplayer.exe",
+             "powerpnt.exe", "winword.exe", "excel.exe", "acrord32.exe", "acrobat.exe", "zoom.exe", "ms-teams.exe",
+             "teams.exe", "applicationframehost.exe", "code.exe", "windowsterminal.exe", "claude.exe"}
+
+
+class _RECT(ctypes.Structure):
+    _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+
+
+class _MINFO(ctypes.Structure):
+    _fields_ = [("cb", wt.DWORD), ("mon", _RECT), ("work", _RECT), ("flags", wt.DWORD)]
+
+
+user32.MonitorFromWindow.restype = ctypes.c_void_p
+user32.MonitorFromWindow.argtypes = [wt.HWND, wt.DWORD]
+user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+
+
+def fg_fullscreen():
+    """is the app in front covering its whole screen, and not a browser/player/office app? (= a game)"""
+    try:
+        h = user32.GetForegroundWindow()
+        if not h:
+            return False
+        cls = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(h, cls, 64)
+        if cls.value in ("Progman", "WorkerW", "Shell_TrayWnd"):
+            return False
+        r = _RECT()
+        if not user32.GetWindowRect(h, ctypes.byref(r)):
+            return False
+        mi = _MINFO()
+        mi.cb = ctypes.sizeof(_MINFO)
+        if not user32.GetMonitorInfoW(user32.MonitorFromWindow(h, 2), ctypes.byref(mi)):
+            return False
+        m = mi.mon
+        if not (r.l <= m.l and r.t <= m.t and r.r >= m.r and r.b >= m.b):
+            return False
+        return fg_exe() not in NOT_GAMES
+    except Exception:
+        return False
+
+
+EXPORTS = ["fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",

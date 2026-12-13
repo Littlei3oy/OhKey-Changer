@@ -45,7 +45,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "3.76"
+VERSION = "3.77"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -156,6 +156,8 @@ class S:   # shared state (buffer is only touched by the hook thread)
     caps_hinted = False
     packet_thai = None
     skip_remote = True
+    pause_fullscreen = True
+    in_game = False
     update = None          # (version tuple, zip path) when a newer zip is found
     buf = ""
     lay = ""               # per character of buf: "t" typed on the Thai layout, "e" on English
@@ -185,6 +187,7 @@ def load_config():
         S.log_level = 0
     S.excludes = {x.strip().lower() for x in ini_get("ExcludeApps", "").split(",") if x.strip()}
     S.skip_remote = ini_get("SkipRemoteWindows", "1") != "0"
+    S.pause_fullscreen = ini_get("PauseFullscreen", "1") != "0"   # games in full screen: Oh!Key rests
     if S.skip_remote:                                  # the remote computer does the fixing, not this one
         S.excludes |= {"mstsc.exe", "anydesk.exe", "teamviewer.exe", "rustdesk.exe", "vmconnect.exe", "parsecd.exe"}
     S.eng = load_words(user_words_file("en"))         # (load_words joins BASE, but an absolute path wins)

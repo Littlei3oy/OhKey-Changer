@@ -94,7 +94,7 @@ def should_convert(w):
 
 # ---------------- hook logic (runs in the hook thread; must stay fast) ----------------
 def active():
-    return S.mode != "Off" and not S.excluded
+    return S.mode != "Off" and not S.excluded and not S.in_game
 
 
 def lay_of(text):
@@ -427,7 +427,7 @@ def on_mouse():
 
 def watch_thread():
     """foreground window change -> reset; excluded apps; periodic hook re-install (self-heal)"""
-    last_hwnd, last_reinstall, last_check = None, time.time(), time.time()
+    last_hwnd, last_reinstall, last_check, last_fs = None, time.time(), time.time(), 0
     watched = [INI] + [os.path.join(BASE, n) for n in ("instant_words.txt", "ignore_words.txt")] + \
         [os.path.join(WORDS_DIR, c + ".txt") for c in ("en", "th")]
 
@@ -471,6 +471,14 @@ def watch_thread():
                 last_hwnd = h
                 S.fg_changed = True
                 S.excluded = fg_exe() in S.excludes or (S.skip_remote and is_remote_window(fg_title()))
+                S.in_game = False
+                last_fs = 0
+            if S.pause_fullscreen and time.time() - last_fs > 1:  # a game going full screen: Oh!Key rests
+                last_fs = time.time()
+                g = fg_fullscreen()
+                if g != S.in_game:
+                    S.in_game = g
+                    log("GAME", fg_exe(), "full screen: paused" if g else "back: working")
             if time.time() - last_check > 2:                      # is the keyboard hook still there?
                 last_check = time.time()
                 did = hook_check()

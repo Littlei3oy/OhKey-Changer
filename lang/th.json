@@ -282,5 +282,7 @@
  "Advanced (for testing)": "ขั้นสูง (สำหรับทดสอบ)",
  "Normal updates (recommended)": "อัปเดตปกติ (แนะนำ)",
  "Test versions from a folder:": "เวอร์ชันทดสอบจากโฟลเดอร์:",
- "Learned: will fix \"{a}\" to \"{b}\" by itself from now on": "จำแล้ว: ต่อไปจะแก้ \"{a}\" เป็น \"{b}\" ให้เอง"
+ "Learned: will fix \"{a}\" to \"{b}\" by itself from now on": "จำแล้ว: ต่อไปจะแก้ \"{a}\" เป็น \"{b}\" ให้เอง",
+ "Rest while a game is full screen": "พักเมื่อเล่นเกมเต็มจอ",
+ "Oh!Key stops fixing while a full-screen game is in front, and works again when you leave it": "Oh!Key หยุดแก้ตอนเกมเต็มจออยู่ด้านหน้า และกลับมาทำงานเองเมื่อออกจากเกม"
 }

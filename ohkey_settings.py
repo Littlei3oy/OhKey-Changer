@@ -734,6 +734,9 @@ def run(app):
 
     # ---------------- Apps ----------------
     a = page("Apps")
+    if app.IS_WIN:
+        check(a, "PauseFullscreen", "Rest while a game is full screen",
+              "Oh!Key stops fixing while a full-screen game is in front, and works again when you leave it")
     hint(a, "Oh!Key does nothing in these apps (games, terminals, password managers).")
     arow = ttk.Frame(a)
     arow.pack(fill="x", pady=(0, 6))
