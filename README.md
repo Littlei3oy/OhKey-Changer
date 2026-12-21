@@ -82,8 +82,7 @@ A missing line falls back to English.
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/). (Application in progress - downloads are not signed yet.)
+Downloads are not code-signed yet, so Windows may show a warning the first time (see [Download](#download)).
 
 See the [Code signing policy](CODE_SIGNING_POLICY.md) - which files are signed, who approves them, and what
 Oh!Key sends over the network.

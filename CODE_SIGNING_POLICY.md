@@ -1,10 +1,8 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-**Status:** applying to the SignPath Foundation open-source program. Until it is approved, Windows
-files are not signed (Windows may show "Windows protected your PC" - click More info > Run anyway).
+**Status:** Windows files are not signed yet (Windows may show "Windows protected your PC" - click
+More info > Run anyway). The rest of this page is how signing will work once Oh!Key has a certificate;
+the build is prepared for [SignPath](https://about.signpath.io/).
 
 ## What is signed
 Only files built by GitHub Actions (`.github/workflows/release.yml`) from this public repository,
