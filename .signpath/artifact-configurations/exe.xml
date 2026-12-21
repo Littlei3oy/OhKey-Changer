@@ -2,11 +2,14 @@
 <!-- SignPath artifact configuration "exe": both OhKey.exe builds, before they go into the zips and the Setup.
      Copy this into SignPath (project OhKey-Changer > Artifact configurations > slug "exe"). -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
   <zip-file>
-    <pe-file path="x64/OhKey.exe">
+    <pe-file path="x64/OhKey.exe" product-name="Oh!Key" product-version="${version}">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="x86/OhKey.exe">
+    <pe-file path="x86/OhKey.exe" product-name="Oh!Key" product-version="${version}">
       <authenticode-sign />
     </pe-file>
   </zip-file>

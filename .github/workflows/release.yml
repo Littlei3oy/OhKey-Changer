@@ -5,8 +5,10 @@
 #   OhKey-vX.Y-mac.dmg            macOS (beta)
 #   OhKey-Changer_vX.Y-exe-x64.zip / -x86.zip   portable OhKey.exe, no install
 #   OhKey-Changer_vX.Y.zip        Python files (runs anywhere Python runs; for developers)
-# Code signing (CODE_SIGNING.md): switched on by the repo variable SIGNPATH_ORGANIZATION_ID and the
+# Code signing (CODE_SIGNING_POLICY.md): switched on by the repo variable SIGNPATH_ORGANIZATION_ID and the
 # secret SIGNPATH_API_TOKEN. Without them the release is built unsigned, exactly as before.
+# With them, every release waits for a person to approve TWO signing requests on signpath.io (first OhKey.exe,
+# then the Setup), up to 2 hours each. Not approved in time = the run fails and no files are published.
 name: Release
 
 on:
@@ -16,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: read      # SignPath reads the build details and the unsigned files
 
 env:
   PYTHONUTF8: "1"   # Thai text in logs and files on Windows runners
@@ -68,7 +71,7 @@ jobs:
   release:
     needs: [windows, mac]
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 330      # 2 x 2 hours of waiting for signing approval, plus the build
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -86,6 +89,12 @@ jobs:
         with:
           name: mac
           path: dist
+      - name: Version for the signing requests
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path ohkey_core.py -Pattern 'VERSION = "([\d.]+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
       # 1. sign OhKey.exe (both archs), before it goes into the zips and the Setup
       - name: Hand OhKey.exe to code signing
         id: unsigned-exe
@@ -98,7 +107,7 @@ jobs:
             dist/x86/OhKey.exe
       - name: Sign OhKey.exe
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v1
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -107,6 +116,9 @@ jobs:
           artifact-configuration-slug: exe
           github-artifact-id: ${{ steps.unsigned-exe.outputs.artifact-id }}
           wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
           output-artifact-directory: dist
       # 2. portable zips, source zip and one Setup for all Windows PCs
       - name: One installer for all Windows PCs + zips
@@ -169,7 +181,7 @@ jobs:
           path: dist/OhKey-Setup-v*.exe
       - name: Sign the Setup
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v1
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -178,7 +190,21 @@ jobs:
           artifact-configuration-slug: setup
           github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
           wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
           output-artifact-directory: dist
+      - name: Check the signatures
+        if: vars.SIGNPATH_ORGANIZATION_ID != '' && startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          # never publish a file that Windows would call "Unknown publisher" once signing is switched on
+          $files = @("dist/x64/OhKey.exe", "dist/x86/OhKey.exe") + (Get-ChildItem dist/OhKey-Setup-v*.exe).FullName
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f
+            "{0}: {1} - {2}" -f $f, $s.Status, $s.SignerCertificate.Subject
+            if ($s.Status -ne "Valid") { throw "not signed correctly: $f" }
+          }
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -189,6 +215,10 @@ jobs:
             dist/OhKey-Changer_v*-exe-*.zip
             dist/OhKey-Changer_v*.zip
           generate_release_notes: true
+          append_body: true
+          body: |
+
+            [Code signing policy](https://github.com/Littlei3oy/OhKey-Changer/blob/main/CODE_SIGNING_POLICY.md)
       - name: Keep the files (manual runs)
         if: "!startsWith(github.ref, 'refs/tags/v')"
         uses: actions/upload-artifact@v6

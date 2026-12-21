@@ -1,0 +1,54 @@
+# Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/).
+
+**Status:** applying to the SignPath Foundation open-source program. Until it is approved, Windows
+files are not signed (Windows may show "Windows protected your PC" - click More info > Run anyway).
+
+## What is signed
+Only files built by GitHub Actions (`.github/workflows/release.yml`) from this public repository,
+from a version tag `vX.Y`:
+
+- `OhKey.exe` (64-bit and 32-bit), inside `OhKey-Changer_vX.Y-exe-x64.zip` / `-x86.zip`
+- `OhKey-Setup-vX.Y.exe`
+
+Nothing built on a personal computer is ever signed. The macOS build and the Python zip are not
+covered by this policy.
+
+## How a release is made
+1. The change is on `main` of this repository, with a new `VERSION`.
+2. A version tag `vX.Y` starts GitHub Actions. It checks the tag against `VERSION`, runs the tests and
+   builds everything on GitHub's own machines.
+3. `OhKey.exe`, then the Setup that contains it, are sent to SignPath. An approver checks and approves
+   each signing request by hand.
+4. The signed files are checked and published on
+   [Releases](https://github.com/Littlei3oy/OhKey-Changer/releases). If signing fails or is not
+   approved, no files are published.
+
+## Team
+| Role | People |
+|---|---|
+| Authors (committers) and reviewers | [Littlei3oy](https://github.com/Littlei3oy) |
+| Approvers (each release signing request) | [Littlei3oy](https://github.com/Littlei3oy) |
+
+Changes from anyone else come as pull requests and are reviewed by a reviewer before they are merged.
+Two-factor authentication is required on GitHub and SignPath for every account above.
+
+## Privacy
+Oh!Key reads the keys you type only on your computer, to fix words typed in the wrong keyboard
+layout. What you type is not sent anywhere, unless you choose to report a wrong fix (below).
+Logging is off by default; if you turn it on, the log stays on your computer.
+
+It uses the network only for:
+- **Update check:** at start and every 6 hours it asks GitHub
+  (`api.github.com/repos/Littlei3oy/OhKey-Changer/releases/latest`) for the newest version.
+  Turn it off: Settings > Updates > Advanced > "Test versions from a folder".
+- **Update:** when you click Update, it downloads the new Setup from GitHub Releases.
+- **Report a wrong fix:** only when you choose it - it opens a GitHub issue page in your browser,
+  filled in with up to 15 recent wrong fixes from your log (time, app, typed text, result). GitHub receives
+  that text when the page opens; it becomes public only if you press Submit, and you can edit it first.
+- **Links:** contact links and web pages open in your browser only when you click them.
+
+## Uninstall
+Windows Settings > Apps > Oh!Key > Uninstall, or right-click the Oh!Key icon > Uninstall.
