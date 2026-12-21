@@ -5,7 +5,7 @@
 <p align="center">Fixes text typed with the wrong keyboard layout - automatically.<br>
 แก้คำที่พิมพ์ผิดแป้นภาษาให้อัตโนมัติ</p>
 
-<p align="center"><b><a href="../../releases/latest">Download for Windows · macOS</a></b> &nbsp;·&nbsp; free, no ads, nothing sent from your computer</p>
+<p align="center"><b><a href="../../releases/latest">Download for Windows · macOS</a></b> &nbsp;·&nbsp; free, no ads, what you type stays on your computer</p>
 
 ---
 
@@ -39,18 +39,21 @@ Linux is not supported yet.
   Thai + English (`ไปเปิดexcel`), and Thai that went on with the wrong layout mid-word.
 - **Learns**: undo a fix with `Shift+Backspace` and keep typing, and that word is never changed again.
 - **Keys**: turn a broken key off, or make one key work as another key or a combination
-  (`F1 → Ctrl + C`) - replaces small AutoHotkey scripts.
+  (`F1 → Ctrl + C`).
 - **Caps Lock**: optionally turn it off (Alt+CapsLock for real capitals).
 - **Popups**: a small note for each fix - Windows notification, Oh!Key's own box, or next to the cursor.
 - **Your words**: lists of words never to change, always to fix, and your own real words per language.
+- **Macropad keys** (optional, off until you turn it on in Settings → Tools): choose what each key and knob of
+  a small USB macropad does. Oh!Key sets it up again every time you plug it in. Windows only.
 - **Interface languages**: English, ไทย, 中文, 日本語, Tiếng Việt.
 
 ## Privacy
 
 Oh!Key reads the keys you press so it can fix them - so it is built to keep them to itself:
-no ads, no account, no telemetry. Nothing you type leaves your computer. The only thing it reads
-from the internet is the latest version number on this page (Settings → Updates). Logging is
-off by default and stays on your computer.
+no ads, no account, no telemetry. What you type stays on your computer, unless you choose
+**Report a wrong fix**: that opens a GitHub page filled in with your recent wrong fixes, which you can edit
+before you submit it. By itself, Oh!Key only checks this page for a new version (Settings → Updates).
+Logging is off by default and stays on your computer. Details: [Privacy](CODE_SIGNING_POLICY.md#privacy).
 
 ## Build from source
 
@@ -90,7 +93,7 @@ Oh!Key sends over the network.
 Oh!Key แก้คำที่พิมพ์ผิดแป้น ไทย ↔ อังกฤษ ให้เองตอนพิมพ์ แล้วสลับแป้นให้ถูกภาษา
 ดาวน์โหลด `OhKey-Setup` จากหน้า [Releases](../../releases/latest) แล้วติดตั้ง (ถ้า Windows เตือน ให้กด
 More info → Run anyway) ไม่ต้องมี Python อัปเดตได้จากเมนูคลิกขวาไอคอน > Update
-ใช้ฟรี ไม่มีโฆษณา ไม่ส่งข้อมูลการพิมพ์ออกจากเครื่อง
+ใช้ฟรี ไม่มีโฆษณา ไม่ส่งข้อมูลการพิมพ์ออกจากเครื่อง ยกเว้นเมื่อคุณเลือกแจ้งคำที่แก้ผิด (Report a wrong fix) เอง
 
 ## Credits & license
 
