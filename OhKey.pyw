@@ -159,7 +159,7 @@ def auto_on_space(end=" "):
     if m and S.lay[s + 1:s + 1 + len(m.group(1))] == "t" * len(m.group(1)) and S.lay[-1:] == "e":
         th, rest = m.groups()                    # พemote: the first key(s) went out on the Thai layout, the rest
         fixed = convert(th) + rest               # on English -> "remote", when that is an English word and the
-        if fixed.isascii() and en_like(fixed) and not (th_zipf(th) >= 4 and en_like(rest)):   # Thai bit isn't a
+        if fixed.isascii() and en_known(fixed) and not (th_zipf(th) >= 3 and en_known(rest)):  # Thai bit isn't a
             log("AUTO", run, fixed, "thai-first-keys")                                      # common word glued on
             apply_fix(s, run, fixed + end)
             S.last_auto = fixed + end
