@@ -401,7 +401,6 @@
  "Quitting Oh!Key also ends it. The lid, the power button and Start > Sleep still work as normal.": "ปิด Oh!Key ก็หยุดด้วย ส่วนการพับจอ ปุ่ม Power และ Start > Sleep ยังใช้ได้ตามปกติ",
  "Keep awake has ended: the computer sleeps as normal again": "หมดเวลาไม่ให้คอมหลับแล้ว คอมกลับมาหลับตามปกติ",
  "Computer": "ตัวเครื่อง",
- "Network order": "ลำดับเน็ต",
  "When both are connected, choose whether the computer uses the cable (LAN) or Wi-Fi first.": "ถ้าต่อทั้งสายแลนและ Wi-Fi เลือกได้ว่าจะให้คอมใช้อันไหนก่อน",
  "Now: cable (LAN) first": "ตอนนี้: ใช้สายแลนก่อน",
  "Now: Wi-Fi first": "ตอนนี้: ใช้ Wi-Fi ก่อน",
@@ -411,5 +410,7 @@
  "Use first": "ใช้ก่อน",
  "Cable (LAN)": "สายแลน",
  "Let Windows decide": "ให้ Windows เลือกเอง",
- "Windows asks for permission (administrator) each time you change it. Lower order number = used first.": "Windows จะขออนุญาต (สิทธิ์ผู้ดูแล) ทุกครั้งที่เปลี่ยน เลขลำดับน้อยกว่า = ใช้ก่อน"
+ "Windows asks for permission (administrator) each time you change it. Lower order number = used first.": "Windows จะขออนุญาต (สิทธิ์ผู้ดูแล) ทุกครั้งที่เปลี่ยน เลขลำดับน้อยกว่า = ใช้ก่อน",
+ "Cable or Wi-Fi": "ใช้สายแลนหรือ Wi-Fi",
+ "Macropad Setup": "ตั้งค่า Macropad"
 }

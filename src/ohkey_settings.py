@@ -440,7 +440,7 @@ def network_view(app, f, root, font, back):
     __import__("ohkey_icon").tool_icon(tk, head, "network", 52, BG).pack(side="left", padx=(0, 14))
     t = tk.Frame(head, bg=BG)
     t.pack(side="left", fill="x", expand=True)
-    tk.Label(t, text=tr("Network order"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
+    tk.Label(t, text=tr("Cable or Wi-Fi"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
     state = tk.Label(t, bg=BG, fg=GREY, font=(fam, size), wraplength=520, justify="left")
     state.pack(anchor="w")
     card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")

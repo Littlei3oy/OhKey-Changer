@@ -1,4 +1,4 @@
-"""Oh!Key tool "Network order": choose whether the wired network (LAN) or Wi-Fi is used first when both are
+"""Oh!Key tool "Cable or Wi-Fi": choose whether the wired network (LAN) or Wi-Fi is used first when both are
 connected (replaces network_priority.bat). Windows uses the connection with the lower interface metric.
 Reading needs nothing; changing needs administrator rights, so the change runs through one UAC prompt."""
 import os

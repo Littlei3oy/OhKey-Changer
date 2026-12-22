@@ -1086,14 +1086,14 @@ def main():
     start_listener(on_keydown, on_mouse)
     threading.Thread(target=watch_thread, daemon=True).start()
     threading.Thread(target=worker, daemon=True).start()
-    import ohkey_macropad                            # Tools > Macropad keys: writes the keys on every plug-in
+    import ohkey_macropad                            # Tools > Macropad Setup: writes the keys on every plug-in
     ohkey_macropad.start(lambda: ohkey_tools.is_on("macropad"), lambda text: tray_msg(tr(text), 3))
     import ohkey_battery                             # Tools > Device batteries: levels in the menu, low warning
     ohkey_tools.register("battery", lambda: show_settings("battery"))   # its window lives in Settings
     if IS_WIN:
         ohkey_tools.register("mouse", lambda: show_settings("mouse"))
         ohkey_tools.register("awake", lambda: show_settings("awake"))   # Tools > Keep awake
-        ohkey_tools.register("network", lambda: show_settings("network"))   # Tools > Network order
+        ohkey_tools.register("network", lambda: show_settings("network"))   # Tools > Cable or Wi-Fi
         import ohkey_awake
         ohkey_awake.start(lambda text: tray_msg(tr(text), 3))   # Tools > Mouse buttons, also in Settings
     def battery_warning(t, urgent):

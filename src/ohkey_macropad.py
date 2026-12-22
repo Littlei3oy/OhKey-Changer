@@ -1,4 +1,4 @@
-"""Oh!Key tool "Macropad keys": CH57x macropads with the "fd" setup messages (USB 1189:8842 and 1189:8840, any size).
+"""Oh!Key tool "Macropad Setup": CH57x macropads with the "fd" setup messages (USB 1189:8842 and 1189:8840, any size).
 Some of these forget their keys when unplugged, so Oh!Key writes the keys again every time one is plugged in.
 - tools/macropad-config.html is where the person chooses the keys. Oh!Key serves it on http://127.0.0.1 only
   (Edge/Chrome, WebHID); its Save button hands the layout to Oh!Key, which keeps it in macropad/config.yaml

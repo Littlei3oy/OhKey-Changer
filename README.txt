@@ -110,8 +110,8 @@ v3.90 (23 Dec 2026)
   - Fix: ดีกว่าน + uh (keys typed on the English layout) + มั้ย stayed "ดีกว่านuhมั้ย". Keys whose Thai starts
     with a vowel or tone mark (uh = ี้) can only finish the Thai letter before them, so they are now fixed to
     "ดีกว่านี้มั้ย" even though "uh" is English. An English word next to Thai (ไปok, ใช้okได้) still stays.
-  - New tool group "Computer": Keep awake and Network order sit together (Devices stays for mouse, macropad, batteries).
-  - New tool: Network order (replaces network_priority.bat). Cable (LAN) first, Wi-Fi first, or let Windows decide;
+  - New tool group "Computer": Keep awake and Cable or Wi-Fi sit together (Devices stays for mouse, macropad, batteries).
+  - New tool: Cable or Wi-Fi (replaces network_priority.bat). Cable (LAN) first, Wi-Fi first, or let Windows decide;
     shows the order now. Windows asks for administrator once per change.
   - New tool: Keep awake (like PowerToys Awake). Stops the computer from sleeping until you turn it off or for
     1/2/4/8 hours, and can keep the screen on. Ends by itself when the time is up or Oh!Key quits.
@@ -119,7 +119,8 @@ v3.90 (23 Dec 2026)
   - New tool: Mouse buttons (Settings > Tools). Make the side buttons or middle button work as a key or keys
     together, or do nothing - only while the tool is on, and if you like only while chosen programs (a game)
     are in front. WHY: you asked for side buttons for games; a separate tool so it is off the rest of the time.
-  - Tools: Macropad keys has its own drawn icon (keys and knobs), like QR code maker.
+  - Macropad keys is now called Macropad Setup (app and Tools site), the name people search for.
+  - Tools: Macropad Setup has its own drawn icon (keys and knobs), like QR code maker.
   - Tidier source: every program file except OhKey.pyw is in src/ (no change for OhKey.exe users).
     Why: 40 files at the top of the repo made it hard to see what is what.
   - Trying a test version can be undone: untick "Also get test versions" and the Update button offers
