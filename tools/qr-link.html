@@ -109,12 +109,9 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       <b style="font-size:14px" data-en="File on your computer?" data-th="ไฟล์อยู่ในเครื่อง?">File on your computer?</b>
       <div id="gdOff" class="note warn" data-en="Uploading straight from here is coming soon. For now, upload it to Google Drive yourself, then use the box above." data-th="การอัปโหลดจากหน้านี้ตรงๆ จะเปิดเร็วๆ นี้ ระหว่างนี้อัปไฟล์ขึ้น Google Drive เองก่อน แล้วใช้ช่องด้านบน">Uploading straight from here is coming soon.</div>
       <div id="gdOn" class="hidden">
-        <ol style="font-size:14px;margin:6px 0 10px;padding-left:20px">
-          <li data-en="Connect your Google Drive (once)." data-th="เชื่อม Google Drive ของคุณ (ครั้งแรกครั้งเดียว)">Connect your Google Drive (once).</li>
-          <li data-en="Drop the file below. It goes to your own Drive, not to us." data-th="ลากไฟล์มาวางข้างล่าง ไฟล์ไปอยู่ใน Drive ของคุณเอง ไม่ได้มาที่เรา">Drop the file below.</li>
-          <li data-en="The QR appears on the right, ready to download." data-th="QR ขึ้นด้านขวา พร้อมดาวน์โหลด">The QR appears on the right.</li></ol>
-        <div class="btns" style="margin:0 0 10px"><button type="button" class="btn alt" id="gdSign" data-en="1. Connect Google Drive" data-th="1. เชื่อม Google Drive">1. Connect Google Drive</button></div>
-        <div class="drop" id="drop"><span data-en="2. Drop a file here, or" data-th="2. ลากไฟล์มาวาง หรือ">2. Drop a file here, or</span> <label style="color:var(--teal-ink);font-weight:700;cursor:pointer"><input type="file" id="gdFile" class="hidden"><span data-en="choose a file" data-th="เลือกไฟล์">choose a file</span></label></div>
+        <div class="drop" id="drop" style="padding:28px 18px"><span data-en="Drop a file here, or" data-th="ลากไฟล์มาวางตรงนี้ หรือ">Drop a file here, or</span> <label style="color:var(--teal-ink);font-weight:700;cursor:pointer"><input type="file" id="gdFile" class="hidden"><span data-en="choose a file" data-th="เลือกไฟล์">choose a file</span></label></div>
+        <p style="font-size:13px;color:var(--ink-muted);margin:6px 0 0" data-en="It goes into your own Google Drive (you'll be asked to sign in the first time). We never see it." data-th="ไฟล์จะเข้า Google Drive ของคุณเอง (ครั้งแรกจะให้เข้าสู่ระบบ Google) เราไม่เห็นไฟล์">It goes into your own Google Drive.</p>
+        <div class="btns hidden" id="gdGo"><button type="button" class="btn" id="gdGoBtn"></button><button type="button" class="btn alt" id="gdCancel" data-en="Cancel" data-th="ยกเลิก">Cancel</button></div>
         <label class="chk"><input type="checkbox" id="gdPublic" checked> <span data-en="Anyone with the link can open it (needed for others to scan it)" data-th="ใครมีลิงก์ก็เปิดได้ (ต้องเปิดไว้ คนอื่นถึงสแกนแล้วเปิดได้)">Anyone with the link can open it</span></label>
         <div class="bar hidden" id="gdBar"><i></i></div>
         <div id="gdMsg"></div>
@@ -476,16 +473,24 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     if (!window.google || !google.accounts) { gdMsg("bad", L("Google sign-in didn't load. Check the connection and reload.", "โหลดระบบเข้าสู่ระบบ Google ไม่ได้ ตรวจเน็ตแล้วโหลดหน้าใหม่")); return; }
     gClient = gClient || google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: "https://www.googleapis.com/auth/drive.file", callback: function () {} });
     gClient.callback = function (r) { if (r.error) { gdMsg("bad", L("Not connected: ", "ยังไม่ได้เชื่อม: ") + r.error); return; }
-      gToken = r.access_token; $("gdSign").textContent = L("Connected", "เชื่อมแล้ว"); if (then) then(); };
+      gToken = r.access_token; if (then) then(); };
     gClient.requestAccessToken();
   }
-  $("gdSign").onclick = function () { signIn(); };
+  // A dropped file has no click behind it, and browsers block sign-in pop-ups without one, so the first time we ask for one click.
+  var pending = null;
+  function take(file) {
+    if (gToken) return upload(file);
+    pending = file; $("gdGo").classList.remove("hidden");
+    $("gdGoBtn").textContent = L("Sign in to Google and upload ", "เข้าสู่ Google แล้วอัป ") + file.name;
+  }
+  $("gdGoBtn").onclick = function () { var f = pending; $("gdGo").classList.add("hidden"); pending = null; signIn(function () { upload(f); }); };
+  $("gdCancel").onclick = function () { pending = null; $("gdGo").classList.add("hidden"); };
   function upload(file) {
     if (!gToken) return signIn(function () { upload(file); });
     var meta = { name: file.name }, form = new FormData();
     form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
     form.append("file", file);
-    var x = new XMLHttpRequest(); $("gdBar").classList.remove("hidden");
+    var x = new XMLHttpRequest(); $("gdBar").classList.remove("hidden"); gdMsg("info", L("Uploading ", "กำลังอัป ") + file.name + "...");
     x.open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink");
     x.setRequestHeader("Authorization", "Bearer " + gToken);
     x.upload.onprogress = function (e) { if (e.lengthComputable) $("gdBar").firstChild.style.width = (e.loaded / e.total * 100) + "%"; };
@@ -503,11 +508,11 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     x.onerror = function () { gdMsg("bad", L("Upload failed. Check the connection.", "อัปโหลดไม่สำเร็จ ตรวจเน็ต")); };
     x.send(form);
   }
-  $("gdFile").onchange = function () { if (this.files[0]) upload(this.files[0]); };
+  $("gdFile").onchange = function () { if (this.files[0]) take(this.files[0]); };
   var drop = $("drop");
   drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("on"); };
   drop.ondragleave = function () { drop.classList.remove("on"); };
-  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("on"); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("on"); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); };
 
   /* ---------- wiring ---------- */
   var HELP = {
