@@ -1151,6 +1151,9 @@ def run(app):
     folder = tk.StringVar(value=app.ini_get("UpdateFolder", ""))
     _ttk.Radiobutton(adv, text=tr("Normal updates (recommended)"), value="github", variable=src,
                      command=lambda: (app.ini_set("UpdateSource", "github"), check_now())).pack(anchor="w")
+    tv = tk.BooleanVar(value=app.ini_get("UpdateTest", "0") == "1")
+    ttk.Checkbutton(adv, text=tr("Also get test versions (to try a version before everyone gets it)"), variable=tv,
+                    command=lambda: (app.ini_set("UpdateTest", "1" if tv.get() else "0"), check_now())).pack(anchor="w", padx=(22, 0))
     frow = ttk.Frame(adv)
     frow.pack(fill="x", pady=(4, 0))
     ttk.Radiobutton(frow, text="Test versions from a folder:", value="folder", variable=src,

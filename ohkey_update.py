@@ -93,13 +93,20 @@ def find_update():
     best = None
     try:
         if S.update_src == "github" and S.update_repo:
-            with http_get(f"https://api.github.com/repos/{S.update_repo}/releases/latest") as r:
-                rel = json.load(r)
-            ver = vtuple(rel.get("tag_name", "0"))
-            assets = [a for a in rel.get("assets", []) if zip_kind_ok(a.get("name", ""))]
-            asset = next((a for a in assets if a["name"].lower().endswith(".exe")), None) or (assets[0] if assets else None)
-            if asset and ver > vtuple(VERSION):
-                best = (ver, asset["browser_download_url"])
+            # "Also get test versions" (Settings > Updates): pre-releases count too, so the owner can try a
+            # version through this same Update button before it is set as the latest release for everyone.
+            test = ini_get("UpdateTest", "0") == "1"
+            url = f"https://api.github.com/repos/{S.update_repo}/releases" + ("?per_page=10" if test else "/latest")
+            with http_get(url) as r:
+                rels = json.load(r)
+            for rel in (rels if test else [rels]):
+                if rel.get("draft"):
+                    continue
+                ver = vtuple(rel.get("tag_name", "0"))
+                assets = [a for a in rel.get("assets", []) if zip_kind_ok(a.get("name", ""))]
+                asset = next((a for a in assets if a["name"].lower().endswith(".exe")), None) or (assets[0] if assets else None)
+                if asset and ver > vtuple(VERSION) and (not best or ver > best[0]):
+                    best = (ver, asset["browser_download_url"])
         elif S.update_dir:
             for f in os.listdir(S.update_dir):
                 m = zip_kind_ok(f)

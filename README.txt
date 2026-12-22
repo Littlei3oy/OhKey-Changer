@@ -110,6 +110,8 @@ v3.86 (22 Dec 2026)
     the battery page now say so, and Oh!Key tries again within 10 minutes (was up to 60), right away when they reconnect.
     Why: it showed one number with no reason, and after closing the other app it could take an hour to show L/R.
   - The panel shows the real Oh!Key icon (grey while paused). Why: the old blue/orange square meant nothing.
+  - Settings > Updates > Advanced: "Also get test versions". Why: a test version could only be installed by hand;
+    now the owner (or anyone who ticks it) gets it through the normal Update button, others don't.
 
 v3.85 (22 Dec 2026)  (v3.84 was never released: it did not start)
   - Device batteries reads each brand its own way: Galaxy Buds show left, right and case, and each one
