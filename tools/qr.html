@@ -189,6 +189,9 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     </div>
     <label class="f" data-en="Logo in the middle" data-th="โลโก้ตรงกลาง">Logo in the middle</label>
     <div class="row"><input type="file" id="logo" accept="image/*"><div><input type="range" id="logoS" min="10" max="24" value="20" style="width:100%" aria-label="Logo size"></div></div>
+    <div class="row"><div><label class="f" for="logoShape" data-en="Background behind the logo" data-th="พื้นหลังโลโก้">Background behind the logo</label>
+      <select id="logoShape"><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option><option value="rounded" data-en="Rounded square" data-th="สี่เหลี่ยมขอบมน">Rounded square</option><option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="none" data-en="None (logo only)" data-th="ไม่มี (โลโก้อย่างเดียว)">None</option></select></div>
+      <div><label class="chk" style="margin-top:32px"><input type="checkbox" id="logoClip"> <span data-en="Round the logo's own corners" data-th="ทำมุมโลโก้ให้มนด้วย">Round the logo's own corners</span></label></div></div>
     <button type="button" class="btn alt hidden" id="logoX" style="margin-top:6px" data-en="Remove logo" data-th="เอาโลโก้ออก">Remove logo</button>
     <div class="row">
       <div><label class="f" for="cap" data-en="Caption" data-th="ข้อความประกอบ">Caption</label><input type="text" id="cap" placeholder="Scan me"></div>
@@ -384,7 +387,10 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
         pen.frame(x, y, 7 * cell, cell, o.eyeC, rr); sq(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, o.eyeC, o.eye === "rounded" ? cell * .8 : 0); }
     });
     if (logoImg) { var ls = S * o.logoS, pad = ls * .16, cx = S / 2, cy = top + S / 2;
-      pen.circle(cx, cy, ls / 2 + pad, o.transp ? "#ffffff" : o.bg); pen.image(logoImg, cx - ls / 2, cy - ls / 2, ls); }
+      var plate = o.transp ? "#ffffff" : o.bg, ps = ls + pad * 2, sh = $("logoShape").value;
+      if (sh === "circle") pen.circle(cx, cy, ls / 2 + pad, plate);
+      else if (sh !== "none") pen.path(rrPath(cx - ps / 2, cy - ps / 2, ps, ps, sh === "rounded" ? ps * .22 : 0), plate);
+      pen.image(logoImg, cx - ls / 2, cy - ls / 2, ls, $("logoClip").checked ? ls * .2 : 0); }
     var ty = o.capPos === "top" ? Math.round(fs * .3) : S - Math.round(cell * quiet * .5);
     lines.forEach(function (l, i) { pen.text(l, S / 2, ty + i * lh + fs, fs, o.capC); });
     return { W: S, H: H };
@@ -424,7 +430,8 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       circle: function (x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); },
       ring: function (x, y, r, t, c) { g.strokeStyle = c; g.lineWidth = t; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); },
       frame: function (x, y, s, t, c, r) { g.strokeStyle = c; g.lineWidth = t; rr(x + t / 2, y + t / 2, s - t, s - t, r); g.stroke(); },
-      image: function (im, x, y, s) { var k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, x + (s - w) / 2, y + (s - h) / 2, w, h); },
+      image: function (im, x, y, s, r) { var k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k, ix = x + (s - w) / 2, iy = y + (s - h) / 2;
+        g.save(); if (r) g.clip(new Path2D(rrPath(ix, iy, w, h, r))); g.drawImage(im, ix, iy, w, h); g.restore(); },
       text: function (t, x, y, fs, c) { g.fillStyle = c; g.font = FONT.replace("SIZE", fs); g.textAlign = "center"; g.fillText(t, x, y); }
     };
   }
@@ -439,7 +446,9 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       circle: function (x, y, r, c) { a('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="' + c + '"/>'); },
       ring: function (x, y, r, t, c) { a('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="' + t.toFixed(2) + '"/>'); },
       frame: function (x, y, s, t, c, r) { a('<rect x="' + (x + t / 2).toFixed(2) + '" y="' + (y + t / 2).toFixed(2) + '" width="' + (s - t).toFixed(2) + '" height="' + (s - t).toFixed(2) + '"' + (r ? ' rx="' + r.toFixed(2) + '"' : "") + ' fill="none" stroke="' + c + '" stroke-width="' + t.toFixed(2) + '"/>'); },
-      image: function (im, x, y, s) { a('<image href="' + im.src + '" x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" preserveAspectRatio="xMidYMid meet"/>'); },
+      image: function (im, x, y, s, r) { var k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k, ix = x + (s - w) / 2, iy = y + (s - h) / 2, id = "lg" + parts.length;
+        if (r) a('<clipPath id="' + id + '"><path d="' + rrPath(ix, iy, w, h, r) + '"/></clipPath>');
+        a('<image href="' + im.src + '" x="' + ix + '" y="' + iy + '" width="' + w + '" height="' + h + '"' + (r ? ' clip-path="url(#' + id + ')"' : "") + '/>'); },
       text: function (t, x, y, fs, c) { a('<text x="' + x + '" y="' + y + '" font-size="' + fs + '" font-weight="700" font-family="IBM Plex Sans Thai, Plus Jakarta Sans, sans-serif" text-anchor="middle" fill="' + c + '">' + e(t) + '</text>'); },
       done: function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + parts.join("") + '</svg>'; }
     };
