@@ -28,7 +28,7 @@ jobs:
           mkdir -p _site/qr-link
           cp tools/qr-link.html _site/qr-link/index.html
           mkdir -p _site/qr-promptpay
-          cp tools/promptpay.html _site/qr-promptpay/index.html
+          cp tools/qr-link.html _site/qr-promptpay/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

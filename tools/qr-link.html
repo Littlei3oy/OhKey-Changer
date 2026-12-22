@@ -54,8 +54,8 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 <main>
 <section class="hero" style="padding-bottom:8px">
   <h1 data-en="QR code maker" data-th="สร้าง QR code">QR code maker</h1>
-  <p class="lead" data-en="Links, Wi-Fi, contact cards and files. Cleans and shortens links, adds your logo and a caption, and checks the code still scans before you download it."
-     data-th="ทำ QR จากลิงก์ Wi-Fi นามบัตร หรือไฟล์ ล้างและย่อลิงก์ ใส่โลโก้และข้อความ แล้วตรวจให้ว่ายังสแกนได้ก่อนดาวน์โหลด">Links, Wi-Fi, contact cards and files.</p>
+  <p class="lead" data-en="Links, PromptPay, files, Wi-Fi and contact cards. Cleans and shortens links, adds your logo and a caption, and checks the code still scans before you download it."
+     data-th="ทำ QR จากลิงก์ พร้อมเพย์ ไฟล์ Wi-Fi หรือนามบัตร ล้างและย่อลิงก์ ใส่โลโก้และข้อความ แล้วตรวจให้ว่ายังสแกนได้ก่อนดาวน์โหลด">Links, Wi-Fi, contact cards and files.</p>
 </section>
 
 <div class="qr-wrap">
@@ -63,9 +63,13 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   <div class="panel">
     <div class="tabs" role="group" aria-label="QR type" id="tabs">
       <button type="button" data-t="link" aria-pressed="true" data-en="Link" data-th="ลิงก์">Link</button>
+      <button type="button" data-t="pp" aria-pressed="false" data-en="PromptPay" data-th="พร้อมเพย์">PromptPay</button>
       <button type="button" data-t="file" aria-pressed="false" data-en="File" data-th="ไฟล์">File</button>
-      <button type="button" data-t="text" aria-pressed="false" data-en="Text" data-th="ข้อความ">Text</button>
       <button type="button" data-t="wifi" aria-pressed="false" data-en="Wi-Fi" data-th="Wi-Fi">Wi-Fi</button>
+      <button type="button" id="moreBtn" aria-expanded="false" data-en="More ▾" data-th="อื่นๆ ▾">More ▾</button>
+    </div>
+    <div class="tabs hidden" role="group" aria-label="More QR types" id="more" style="margin-top:-6px;padding:8px;background:var(--surface-muted);border-radius:var(--radius-sm)">
+      <button type="button" data-t="text" aria-pressed="false" data-en="Text" data-th="ข้อความ">Text</button>
       <button type="button" data-t="vcard" aria-pressed="false" data-en="Contact" data-th="นามบัตร">Contact</button>
       <button type="button" data-t="email" aria-pressed="false" data-en="Email" data-th="อีเมล">Email</button>
       <button type="button" data-t="tel" aria-pressed="false" data-en="Phone / SMS" data-th="โทร / SMS">Phone / SMS</button>
@@ -116,6 +120,18 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
         <div class="bar hidden" id="gdBar"><i></i></div>
         <div id="gdMsg"></div>
       </div>
+    </div>
+
+    <div data-pane="pp" class="hidden">
+      <label class="f" for="ppId" data-en="PromptPay phone number, ID card number or e-Wallet ID" data-th="เบอร์โทร เลขบัตรประชาชน หรือเลข e-Wallet ที่ผูกพร้อมเพย์">PromptPay number</label>
+      <input type="tel" id="ppId" inputmode="numeric" placeholder="081-234-5678" autocomplete="off">
+      <p class="note info hidden" id="ppHint"></p>
+      <label class="f" for="ppAmt" data-en="Amount (leave empty to let the payer type it)" data-th="ยอดเงิน (เว้นว่างให้คนจ่ายกรอกเอง)">Amount</label>
+      <input type="text" id="ppAmt" inputmode="decimal" placeholder="0.00">
+      <div class="tabs" id="ppChips" style="margin:8px 0 0"></div>
+      <label class="f" for="ppName" data-en="Name under the QR (optional)" data-th="ชื่อใต้ QR (ไม่บังคับ)">Name under the QR</label>
+      <input type="text" id="ppName" placeholder="ร้านกาแฟบ้านสวน" maxlength="40">
+      <p class="note info" data-en="A PromptPay QR can only receive money. Your number stays in this page." data-th="QR พร้อมเพย์ใช้รับเงินได้อย่างเดียว เลขของคุณอยู่ในหน้านี้เท่านั้น">A PromptPay QR can only receive money.</p>
     </div>
 
     <div data-pane="text" class="hidden"><label class="f" for="txt" data-en="Text" data-th="ข้อความ">Text</label><textarea id="txt"></textarea></div>
@@ -264,9 +280,32 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   function showNotes(n) { $("notes").innerHTML = n.map(function (x) { return '<p class="note ' + x[0] + '"></p>'; }).join("");
     [].forEach.call($("notes").children, function (el, i) { el.textContent = n[i][1]; }); }
   function esc(s, chars) { return String(s || "").replace(new RegExp("([" + chars + "])", "g"), "\\$1"); }
+  /* PromptPay (EMVCo, Thai QR tag 29); output checked against the promptpay-qr library */
+  function tlv(id, v) { return id + ("0" + v.length).slice(-2) + v; }
+  function crc16(s) { var c = 0xFFFF; for (var i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (var j = 0; j < 8; j++) c = c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1; c &= 0xFFFF; } return ("000" + c.toString(16).toUpperCase()).slice(-4); }
+  function idOk(d) { var s = 0; for (var i = 0; i < 12; i++) s += +d[i] * (13 - i); return (11 - s % 11) % 10 === +d[12]; }
+  var ppInfo = null;
+  function ppData() {
+    var d = $("ppId").value.replace(/\D/g, ""), h = $("ppHint"), t = null, msg = "", cls = "info";
+    if (/^0\d{9}$/.test(d)) t = ["01", "0066" + d.slice(1), L("Phone number", "เบอร์โทร")];
+    else if (/^66\d{9}$/.test(d)) t = ["01", "00" + d, L("Phone number", "เบอร์โทร")];
+    else if (d.length === 13) { if (idOk(d)) t = ["02", d, L("ID card / tax number", "เลขบัตรประชาชน / เลขผู้เสียภาษี")]; else { msg = L("This 13-digit number fails the ID check.", "เลข 13 หลักนี้ไม่ผ่านการตรวจเลขบัตร"); cls = "bad"; } }
+    else if (d.length === 15) t = ["03", d, "e-Wallet"];
+    else if (d) { msg = L("Use a 10-digit phone, 13-digit ID or 15-digit e-Wallet.", "ใช้เบอร์ 10 หลัก เลขบัตร 13 หลัก หรือ e-Wallet 15 หลัก"); cls = "bad"; }
+    var a = $("ppAmt").value.replace(/[,\s฿]/g, "");
+    if (a && !(/^\d+(\.\d{1,2})?$/.test(a) && +a > 0)) { msg = L("Amount: numbers only, e.g. 150 or 99.50", "ยอดเงิน: ใส่ตัวเลข เช่น 150 หรือ 99.50"); cls = "bad"; t = null; }
+    a = a ? (+a).toFixed(2) : "";
+    if (t) msg = "✓ " + t[2];
+    h.className = "note " + cls + (msg ? "" : " hidden"); h.textContent = msg;
+    if (!t) { ppInfo = null; return ""; }
+    ppInfo = { amt: a, kind: t[2] };
+    var s = tlv("00", "01") + tlv("01", a ? "12" : "11") + tlv("29", tlv("00", "A000000677010111") + tlv(t[0], t[1])) + tlv("58", "TH") + tlv("53", "764") + (a ? tlv("54", a) : "") + "6304";
+    return s + crc16(s);
+  }
   function content() {
     switch (type) {
       case "link": return linkContent();
+      case "pp": return ppData();
       case "file": if (fileLink) return fileLink; var fp = normUrl($("fileUrl").value), fid = driveId(fp); return fid ? "https://drive.google.com/file/d/" + fid + "/view" : (fp ? fp.toString() : "");
       case "text": return $("txt").value;
       case "wifi": if (!$("ssid").value) return "";
@@ -299,7 +338,12 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     return { style: $("style").value, eye: $("eye").value, ec: logoImg ? "H" : "M",
       fg: hex($("fgT").value, "#0f172a"), eyeC: hex($("eyeT").value, "#0f172a"), bg: hex($("bgT").value, "#ffffff"),
       transp: $("transp").checked, size: +$("size").value, radius: +$("radius").value / 100,
-      logoS: +$("logoS").value / 100, cap: $("cap").value.trim(), capPos: $("capPos").value, capC: $("capC").value };
+      logoS: +$("logoS").value / 100, cap: $("cap").value.trim() || ppCaption(), capPos: $("capPos").value, capC: $("capC").value };
+  }
+  function ppCaption() {
+    if (type !== "pp" || !ppInfo) return "";
+    var n = $("ppName").value.trim(), a = ppInfo.amt ? Number(ppInfo.amt).toLocaleString("th-TH", { minimumFractionDigits: 2 }) + " ฿" : "";
+    return [n, a].filter(Boolean).join(" · ") || "PromptPay";
   }
   function matrix(data, ec) {
     qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
@@ -381,6 +425,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   function render() {
     var data = content(), o = opts(), cv = $("cv");
     $("gets").textContent = gets(data);
+    $("final").classList.toggle("hidden", type === "pp" && !!data);
     $("final").textContent = data || L("Fill in the details on the left to make a code.", "กรอกข้อมูลด้านซ้ายเพื่อสร้าง QR");
     ["dlPng", "dlSvg", "copy"].forEach(function (id) { $(id).disabled = !data; });
     if (!data) { cv.width = cv.height = 10; $("scan").textContent = ""; last.data = ""; return; }
@@ -430,7 +475,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   };
   function getHist() { try { return JSON.parse(localStorage.getItem("qr-history") || "[]"); } catch (e) { return []; } }
   function remember() {
-    if (type === "wifi") return; // never keep Wi-Fi passwords
+    if (type === "wifi" || type === "pp") return; // never keep Wi-Fi passwords or PromptPay numbers
     var h = getHist().filter(function (x) { return x.d !== last.data; }); h.unshift({ d: last.data, t: Date.now() });
     try { localStorage.setItem("qr-history", JSON.stringify(h.slice(0, 15))); } catch (e) {} drawHist();
   }
@@ -535,6 +580,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   /* ---------- wiring ---------- */
   var HELP = {
     link: L("Scanning opens a web page.", "สแกนแล้วเปิดหน้าเว็บ"),
+    pp: L("People scan it with any Thai banking app to pay you.", "สแกนด้วยแอปธนาคารไหนก็ได้ เพื่อโอนเงินให้คุณ"),
     file: L("Scanning opens a file (PDF, picture, menu...) from Google Drive.", "สแกนแล้วเปิดไฟล์ (PDF รูป เมนู...) จาก Google Drive"),
     text: L("Scanning shows this text. No internet needed.", "สแกนแล้วเห็นข้อความนี้ ไม่ต้องใช้เน็ต"),
     wifi: L("Guests scan to join your Wi-Fi without typing the password.", "แขกสแกนแล้วต่อ Wi-Fi ได้เลย ไม่ต้องพิมพ์รหัส"),
@@ -549,6 +595,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     if (type === "wifi") return GETS.wifi + $("ssid").value; if (type === "vcard") return GETS.vcard + $("vn").value;
     if (type === "email") return GETS.email + $("em").value; if (type === "text") return GETS.text;
     if (type === "tel") return ($("psms").checked ? L("A text message to ", "ส่ง SMS ถึง ") : L("A call to ", "โทรหา ")) + $("pn").value;
+    if (type === "pp") return L("Pays you by PromptPay", "โอนเงินพร้อมเพย์ให้คุณ") + (ppInfo && ppInfo.amt ? " " + ppInfo.amt + " ฿" : L(" (they type the amount)", " (คนจ่ายกรอกยอด)"));
     return (type === "file" ? GETS.file : GETS.link) + d;
   }
   var PRESETS = [[L("Classic", "คลาสสิก"), "#0f172a", "square", "square"], [L("Soft", "มุมมน"), "#0f172a", "rounded", "rounded"],
@@ -558,9 +605,16 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       [].forEach.call($("presets").children, function (x) { x.setAttribute("aria-pressed", x === b); }); render(); };
     $("presets").append(b); });
   function setTab(t) { type = t; $("tabHelp").textContent = HELP[t];
-    [].forEach.call($("tabs").children, function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
+    document.querySelectorAll("#tabs [data-t],#more [data-t]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
+    var inMore = !!document.querySelector('#more [data-t="' + t + '"]');
+    if (inMore) $("more").classList.remove("hidden");
+    $("moreBtn").setAttribute("aria-pressed", inMore);
     document.querySelectorAll("[data-pane]").forEach(function (p) { p.classList.toggle("hidden", p.dataset.pane !== t); }); render(); }
-  $("tabs").onclick = function (e) { if (e.target.dataset.t) setTab(e.target.dataset.t); };
+  $("tabs").onclick = $("more").onclick = function (e) { if (e.target.dataset.t) setTab(e.target.dataset.t); };
+  $("moreBtn").onclick = function () { var closed = $("more").classList.toggle("hidden"); this.setAttribute("aria-expanded", !closed); };
+  [20, 50, 100, 500].forEach(function (n) { var b = document.createElement("button"); b.type = "button"; b.textContent = n + " ฿"; b.onclick = function () { $("ppAmt").value = n; render(); }; $("ppChips").append(b); });
+  // Opened as /qr-promptpay/ or ?type=pp: start on PromptPay.
+  if (/promptpay/.test(location.pathname) || new URLSearchParams(location.search).get("type") === "pp") setTimeout(function () { setTab("pp"); }, 0);
   $("dmode").onclick = function (e) { if (!e.target.dataset.m) return; driveMode = e.target.dataset.m;
     [].forEach.call(this.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === driveMode); }); shortUrl = ""; render(); };
   $("url").addEventListener("input", function () { shortUrl = ""; $("shortMsg").innerHTML = ""; $("unshort").classList.add("hidden"); });
