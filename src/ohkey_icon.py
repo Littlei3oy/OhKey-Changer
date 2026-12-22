@@ -122,16 +122,21 @@ def _mouse_icon(tk, parent, size, bg_outer):
 
 
 def _awake_icon(tk, parent, size, bg_outer):
-    """a monitor showing "Zz" crossed out: the computer does not sleep"""
+    """a hot cup of coffee whose body is a screen (frame + dark inside), on a saucer: the computer stays awake"""
+    import math
     s = size / 36.0
+    BG, W = "#B45309", "#FFFFFF"
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#B45309", outline="")
-    W, w = "#FFFFFF", max(2, round(2.2 * s))
-    c.create_rectangle(5 * s, 7 * s, 31 * s, 25 * s, outline=W, width=w)
-    c.create_line(18 * s, 25 * s, 18 * s, 29 * s, fill=W, width=w)
-    c.create_line(12 * s, 30 * s, 24 * s, 30 * s, fill=W, width=w)
-    c.create_text(18 * s, 16 * s, text="Zz", fill=W, font=("Segoe UI", -max(8, round(11 * s)), "bold"))
-    c.create_line(9 * s, 22 * s, 27 * s, 10 * s, fill="#FCD34D", width=max(2, round(2.6 * s)))
+    c.create_rectangle(0, 0, size, size, fill=BG, outline="")
+    c.create_rectangle(7 * s, 15 * s, 25 * s, 29 * s, fill=W, outline="")
+    c.create_rectangle(9.6 * s, 17.6 * s, 22.4 * s, 26.4 * s, fill=BG, outline="")
+    c.create_arc(21.5 * s, 16.5 * s, 30.5 * s, 25.5 * s, start=-90, extent=180, style="arc", outline=W, width=max(2, round(2.4 * s)))
+    c.create_rectangle(5 * s, 30.2 * s, 27 * s, 31.8 * s, fill=W, outline="")
+    for x in (12.5, 19.5):
+        pts = []
+        for t in range(11):
+            pts += [(x + 1.3 * math.sin(t / 10 * math.pi * 2)) * s, (12 - t * 0.65) * s]
+        c.create_line(*pts, fill=W, width=max(1, round(1.8 * s)), smooth=True)
     return c
 
 def _network_icon(tk, parent, size, bg_outer):
