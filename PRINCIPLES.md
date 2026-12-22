@@ -160,7 +160,8 @@ tried on a real PC first, and finding what broke gets hard. So:
    owner can install it from its page and try it. Only when it works, he edits the release and ticks
    "Set as the latest release".
 3. **Every release says what changed AND why, in detail** (owner, 22 Dec 2026): one heading per change,
-   a "why" line (the problem it solves) and a "now" line when it helps. Thai first; the same goes into
+   a "why" line (the problem it solves) and a "now" line when it helps. English first, then the same in Thai
+   below (owner: English is the main language, or both). The same goes into
    README.txt. A one-line summary is not enough. The release form gets this text before Publish.
 4. **The owner presses Publish release, every time.** Claude prepares the release page and then says
    plainly, in the chat, that it is ready and waiting for him to press it. Never leave him to find out that
