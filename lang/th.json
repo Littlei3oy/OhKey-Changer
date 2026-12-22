@@ -371,5 +371,18 @@
  "Go back to v{v}": "กลับไปใช้ v{v}",
  "Update to v{v} - test version (restarts by itself)": "อัปเป็น v{v} - เวอร์ชันทดสอบ (เปิดใหม่เอง)",
  "v{v} (test version) is ready to try. It takes about half a minute; Oh!Key starts again by itself. Not happy with it? Untick \"Also get test versions\" to go back.": "v{v} (เวอร์ชันทดสอบ) พร้อมให้ลอง ใช้เวลาประมาณครึ่งนาที Oh!Key จะเปิดใหม่เอง ถ้าไม่ชอบ เอาติ๊ก \"รับเวอร์ชันทดสอบด้วย\" ออกเพื่อกลับไปเวอร์ชันเต็ม",
- "Try v{v} (test version)": "ลอง v{v} (เวอร์ชันทดสอบ)"
+ "Try v{v} (test version)": "ลอง v{v} (เวอร์ชันทดสอบ)",
+ "Mouse buttons": "ปุ่มเมาส์",
+ "Make the side buttons and middle button of your mouse do something else, e.g. only while a game is open. Turn this tool off and the mouse works as normal.": "เปลี่ยนให้ปุ่มข้างและปุ่มกลางของเมาส์ทำอย่างอื่น เช่น เฉพาะตอนเปิดเกม ปิดเครื่องมือนี้แล้วเมาส์กลับมาทำงานปกติ",
+ "Side button: back": "ปุ่มข้าง: ย้อนกลับ",
+ "Side button: forward": "ปุ่มข้าง: ไปข้างหน้า",
+ "Middle button (wheel click)": "ปุ่มกลาง (กดลูกกลิ้ง)",
+ "Works as normal": "ทำงานปกติ",
+ "Does nothing": "ไม่ทำอะไร",
+ "As normal": "ปกติ",
+ "Click the box, then press the key or hold several keys together, e.g. Ctrl + C.": "คลิกที่กล่อง แล้วกดปุ่มคีย์บอร์ด หรือกดหลายปุ่มพร้อมกัน เช่น Ctrl + C",
+ "Click the box and press the key(s) first": "คลิกที่กล่องแล้วกดปุ่มก่อน",
+ "Works only while this tool is on. Turn it off in Tools and the mouse works as normal again.": "ใช้ได้เฉพาะตอนเปิดเครื่องมือนี้ ปิดในหน้าเครื่องมือแล้วเมาส์กลับมาทำงานปกติ",
+ "Only while these programs are in front (leave empty for everywhere)": "เฉพาะตอนโปรแกรมเหล่านี้อยู่หน้าสุด (เว้นว่าง = ทุกที่)",
+ "Program file names, separated by commas, e.g. valorant.exe, eldenring.exe. Task Manager > Details shows them.": "ชื่อไฟล์โปรแกรม คั่นด้วยจุลภาค เช่น valorant.exe, eldenring.exe ดูได้ใน Task Manager > Details"
 }

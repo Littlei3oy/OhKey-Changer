@@ -16,12 +16,19 @@ AUTOSTART_LABEL = "Start with Windows"
 TRAY_WHERE = "next to the clock (click ^ if hidden)"
 ENGINE = {"keydown": lambda vk, alt, ch=None: False, "mouse": lambda: None}
 OPT = {"read_injected": True,  # read keys that remote-desktop apps (AnyDesk, TeamViewer...) send
-       "keymap": {}}           # Settings > Keys: {key: (keys it works as) or () = off}; works even when paused
+       "keymap": {},
+       "mousemap": {},         # Tools > Mouse buttons: {0x04 middle / 0x05 back / 0x06 forward: keys or () = off}
+       "mouse_apps": set()}    # ... only while one of these programs (exe names) is in front; empty = everywhere           # Settings > Keys: {key: (keys it works as) or () = off}; works even when paused
 H = {"kb": None, "ms": None, "tid": 0, "seen": 0, "thread": None, "fixed": 0, "last_fix": 0.0}
 
 # ---------------- Win32 ----------------
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+class MSLLHOOKSTRUCT(ctypes.Structure):
+    _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long), ("mouseData", wt.DWORD), ("flags", wt.DWORD),
+                ("time", wt.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
+
+
 LRESULT = ctypes.c_ssize_t
 HOOKPROC = ctypes.WINFUNCTYPE(LRESULT, ctypes.c_int, wt.WPARAM, wt.LPARAM)
 
@@ -354,9 +361,41 @@ def kb_proc(n, wparam, lparam):
     return user32.CallNextHookEx(None, n, wparam, lparam)
 
 
+_MS_HELD = {}                                        # button -> keys pressed for it (so its "up" matches)
+
+
+def _mouse_button(wparam, lparam):
+    """(button as a Windows key code, is_up) for middle / side buttons, else None"""
+    if wparam in (0x0207, 0x0208):
+        return 0x04, wparam == 0x0208
+    if wparam in (0x020B, 0x020C):
+        data = ctypes.cast(lparam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents.mouseData >> 16
+        return {1: 0x05, 2: 0x06}.get(data), wparam == 0x020C
+    return None
+
+
 @HOOKPROC
 def ms_proc(n, wparam, lparam):
     H["seen"] = kernel32.GetTickCount()
+    try:
+        if n == 0 and (OPT["mousemap"] or _MS_HELD):
+            b = _mouse_button(wparam, lparam)
+            if b and b[0]:
+                btn, up = b
+                if up:
+                    if btn in _MS_HELD:
+                        to = _MS_HELD.pop(btn)
+                        if to:
+                            REMAP_Q.put((to, True))
+                        return 1
+                elif btn in OPT["mousemap"] and (not OPT["mouse_apps"] or (fg_exe() or "").lower() in OPT["mouse_apps"]):
+                    to = OPT["mousemap"][btn]
+                    _MS_HELD[btn] = to
+                    if to:
+                        REMAP_Q.put((to, False))
+                    return 1                         # the real click never reaches the program
+    except Exception:
+        traceback.print_exc()
     if n == 0 and wparam in (0x0201, 0x0204, 0x0207):   # mouse button down -> caret moved
         ENGINE["mouse"]()
     return user32.CallNextHookEx(None, n, wparam, lparam)

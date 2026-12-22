@@ -27,6 +27,7 @@ TOOLS = [
     ("year-convert", "Dates", "Thai year <-> Western year", "web", "Switch between the Buddhist year and the Western year."),
     ("workdays", "Dates", "Count working days", "web", "Count working days between two dates, without weekends."),
     ("battery", "Devices", "Device batteries", "local", "See the battery of your Bluetooth and Logitech mice, keyboards and headphones, and get a warning when one runs low."),
+    ("mouse", "Devices", "Mouse buttons", "local", "Make the side buttons and middle button of your mouse do something else, e.g. only while a game is open. Turn this tool off and the mouse works as normal."),
     ("macropad", "Devices", "Macropad keys", "local", "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in."),
 ]
 
@@ -134,3 +135,5 @@ try:
         register("battery", lambda: None)              # OhKey.pyw replaces it: opens Settings > Device batteries
 except Exception:
     pass
+if __import__("sys").platform == "win32":
+    register("mouse", lambda: None)                    # OhKey.pyw replaces it: opens Settings > Mouse buttons

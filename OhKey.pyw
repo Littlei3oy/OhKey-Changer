@@ -264,6 +264,9 @@ def load_hotkeys():
     S.legacy_caps = IS_WIN and ini_get("CapsLockKeys", "1") != "0"     # Ctrl/Shift+CapsLock shortcuts
     OPT["read_injected"] = ini_get("ReadRemoteKeys", "1") != "0"      # keys sent by AnyDesk, TeamViewer...
     OPT["keymap"] = parse_keymap(ini_get("KeyMap", ""), ini_get("BlockKeys", ""))   # Settings > Keys
+    mouse_on = IS_WIN and "mouse" in [x.strip() for x in ini_get("ToolsOn", "").split(",")]   # Tools > Mouse buttons
+    OPT["mousemap"] = {k: v for k, v in parse_keymap(ini_get("MouseMap", "")).items() if k in (4, 5, 6)} if mouse_on else {}
+    OPT["mouse_apps"] = {x.strip().lower() for x in ini_get("MouseApps", "").split(",") if x.strip()}
 
 
 def held_mods(alt):
@@ -1079,6 +1082,8 @@ def main():
     ohkey_macropad.start(lambda: ohkey_tools.is_on("macropad"), lambda text: tray_msg(tr(text), 3))
     import ohkey_battery                             # Tools > Device batteries: levels in the menu, low warning
     ohkey_tools.register("battery", lambda: show_settings("battery"))   # its window lives in Settings
+    if IS_WIN:
+        ohkey_tools.register("mouse", lambda: show_settings("mouse"))   # Tools > Mouse buttons, also in Settings
     def battery_warning(t, urgent):
         text = tr(t[0], **t[1])
         if urgent and BUBBLE_ON["ok"]:              # almost empty: a box that stays until clicked, no focus taken

@@ -103,6 +103,9 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 v3.90 (23 Dec 2026)
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
     The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
+  - New tool: Mouse buttons (Settings > Tools). Make the side buttons or middle button work as a key or keys
+    together, or do nothing - only while the tool is on, and if you like only while chosen programs (a game)
+    are in front. WHY: you asked for side buttons for games; a separate tool so it is off the rest of the time.
   - Tools: Macropad keys has its own drawn icon (keys and knobs), like QR code maker.
   - Tidier source: every program file except OhKey.pyw is in src/ (no change for OhKey.exe users).
     Why: 40 files at the top of the repo made it hard to see what is what.

@@ -66,6 +66,8 @@ def save_ico(path):
 
 def tool_icon(tk, parent, tool_id, size, bg_outer):
     """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
+    if tool_id == "mouse":
+        return _mouse_icon(tk, parent, size, bg_outer)
     if tool_id == "macropad":
         return _macropad_icon(tk, parent, size, bg_outer)
     if tool_id != "qr":
@@ -97,4 +99,18 @@ def _macropad_icon(tk, parent, size, bg_outer):
         for x in range(4):
             x0, y0 = 7.5 + x * 5.6, 15 + y * 5.4
             c.create_rectangle(x0 * s, y0 * s, (x0 + 3.8) * s, (y0 + 3.6) * s, fill=W, outline="")
+    return c
+
+
+def _mouse_icon(tk, parent, size, bg_outer):
+    """a mouse seen from above with its two side buttons marked"""
+    s = size / 36.0
+    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
+    c.create_rectangle(0, 0, size, size, fill="#2563EB", outline="")
+    W = "#FFFFFF"
+    c.create_oval(11 * s, 6 * s, 25 * s, 30 * s, outline=W, width=max(2, round(2 * s)))
+    c.create_line(18 * s, 7 * s, 18 * s, 15 * s, fill=W, width=max(1, round(1.6 * s)))
+    c.create_rectangle(16.8 * s, 10 * s, 19.2 * s, 14 * s, fill=W, outline="")        # wheel
+    c.create_rectangle(7.5 * s, 14 * s, 10.5 * s, 17.5 * s, fill="#FCD34D", outline="")   # side buttons
+    c.create_rectangle(7.5 * s, 19 * s, 10.5 * s, 22.5 * s, fill="#FCD34D", outline="")
     return c

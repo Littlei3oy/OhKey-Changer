@@ -324,6 +324,106 @@ def _device_icon(parent, kind, on, bg):
     return c
 
 
+MOUSE_BUTTONS = ((0x05, "Side button: back"), (0x06, "Side button: forward"), (0x04, "Middle button (wheel click)"))
+
+
+def mouse_dialog(parent, app, title, dst, on_ok):
+    """what one mouse button does: as normal, nothing, or key(s) together (e.g. Ctrl + C)"""
+    win = tk.Toplevel(parent)
+    win.title(tr(title))
+    win.transient(parent.winfo_toplevel())
+    win.resizable(False, False)
+    body = ttk.Frame(win, padding=20)
+    body.pack(fill="both")
+    ttk.Label(body, text=title, font=("Segoe UI", 11, "bold")).pack(anchor="w")
+    what = tk.StringVar(value="key" if dst else ("off" if dst == () else "normal"))
+    ttk.Radiobutton(body, text="Works as normal", value="normal", variable=what).pack(anchor="w", pady=(8, 2))
+    ttk.Radiobutton(body, text="Does nothing", value="off", variable=what).pack(anchor="w", pady=2)
+    r = ttk.Frame(body)
+    r.pack(fill="x", pady=(2, 0))
+    ttk.Radiobutton(r, text="Works as:", value="key", variable=what).pack(side="left")
+    b, show, st = capture_box(r, app, lambda k: what.set("key"), combo=True)
+    b.pack(side="left", padx=(8, 0))
+    if dst:
+        show(dst)
+    ttk.Label(body, text="Click the box, then press the key or hold several keys together, e.g. Ctrl + C.",
+              style="Hint.TLabel").pack(anchor="w", pady=(8, 0))
+    msg = ttk.Label(body, text="", foreground="#B91C1C")
+    msg.pack(anchor="w", pady=(6, 0))
+
+    def ok():
+        if what.get() == "key" and not st["keys"]:
+            msg.config(text=tr("Click the box and press the key(s) first"))
+            return
+        win.destroy()
+        on_ok(None if what.get() == "normal" else (() if what.get() == "off" else st["keys"]))
+    btns = ttk.Frame(body)
+    btns.pack(fill="x", pady=(14, 0))
+    ttk.Button(btns, text="Cancel", command=win.destroy).pack(side="right")
+    ttk.Button(btns, text="Save", command=ok).pack(side="right", padx=(0, 8))
+    win.grab_set()
+
+
+def mouse_view(app, f, root, font, back):
+    """Tools > Mouse buttons, shown in place of the tools list. Saved in OhKey.ini as MouseMap (same form as
+    KeyMap, buttons 0x04/0x05/0x06) and MouseApps; the running Oh!Key uses them only while the tool is on."""
+    fam, size = font
+    BG, CARD, INK, GREY, BLUE = "#F3F4F6", "#FFFFFF", "#111827", "#4B5563", "#1D4ED8"
+    page = tk.Frame(f, bg=BG)
+    page.pack(fill="both", expand=True)
+    link = tk.Label(page, text="\u2039  " + tr("Tools"), bg=BG, fg=BLUE, cursor="hand2", font=(fam, size, "bold"))
+    link.pack(anchor="w")
+    link.bind("<Button-1>", lambda _e: back())
+    head = tk.Frame(page, bg=BG)
+    head.pack(fill="x", pady=(10, 12))
+    __import__("ohkey_icon").tool_icon(tk, head, "mouse", 52, BG).pack(side="left", padx=(0, 14))
+    t = tk.Frame(head, bg=BG)
+    t.pack(side="left", fill="x", expand=True)
+    tk.Label(t, text=tr("Mouse buttons"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
+    tk.Label(t, text=tr("Works only while this tool is on. Turn it off in Tools and the mouse works as normal again."),
+             bg=BG, fg=GREY, font=(fam, size), wraplength=520, justify="left").pack(anchor="w")
+    m = {k: v for k, v in app.parse_keymap(app.ini_get("MouseMap", "")).items() if k in (4, 5, 6)}
+    card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
+    card.pack(fill="x")
+
+    def draw():
+        for w in card.winfo_children():
+            w.destroy()
+        for i, (btn, name) in enumerate(MOUSE_BUTTONS):
+            row = tk.Frame(card, bg=CARD)
+            row.pack(fill="x", padx=16, pady=(12 if i == 0 else 4, 12 if i == 2 else 4))
+            tk.Label(row, text=tr(name), bg=CARD, fg=INK, font=(fam, size, "bold"), width=26, anchor="w").pack(side="left")
+            now = tr("As normal") if btn not in m else key_name(app, m[btn])
+            tk.Label(row, text=now, bg=CARD, fg=GREY if btn not in m else BLUE, font=(fam, size), anchor="w").pack(side="left", fill="x", expand=True)
+            ttk.Button(row, text="Change", command=lambda b=btn, n=name: change(b, n)).pack(side="right")
+
+    def change(btn, name):
+        def done(keys):
+            if keys is None:
+                m.pop(btn, None)
+            else:
+                m[btn] = keys
+            app.ini_set("MouseMap", app.keymap_text(m))
+            draw()
+        mouse_dialog(page, app, tr(name), m.get(btn), done)
+    draw()
+    tk.Label(page, text=tr("Only while these programs are in front (leave empty for everywhere)"), bg=BG, fg=INK,
+             font=(fam, size, "bold")).pack(anchor="w", pady=(16, 4))
+    apps = tk.StringVar(value=app.ini_get("MouseApps", ""))
+    row = tk.Frame(page, bg=BG)
+    row.pack(fill="x")
+    e = ttk.Entry(row, textvariable=apps, width=48)
+    e.pack(side="left")
+
+    def save_apps(*_):
+        app.ini_set("MouseApps", ",".join(x.strip().lower() for x in apps.get().replace(";", ",").split(",") if x.strip()))
+    e.bind("<FocusOut>", save_apps)
+    e.bind("<Return>", save_apps)
+    tk.Label(page, text=tr("Program file names, separated by commas, e.g. valorant.exe, eldenring.exe. Task Manager > Details shows them."),
+             bg=BG, fg=GREY, font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
+    return page
+
+
 def battery_view(app, f, root, font, back):
     """Tools > Device batteries, shown in place of the tools list (back link returns).
     One card per device: icon, name, state, a bar that fills, what to do next, big %, rechargeable or not."""
@@ -587,7 +687,7 @@ def tools_page(app, f, root, font):
             b.bind("<Leave>", lambda _e: b.configure(bg=bg))
         return b
 
-    def open_battery():
+    def open_battery(builder=None):
         """the tool's own page takes the place of the tools list (no extra window)"""
         if getattr(root, "_battery_open", None) is not None and root._battery_open.winfo_exists():
             return
@@ -601,13 +701,17 @@ def tools_page(app, f, root, font):
                 info.pop("in", None)
                 w.pack(**info)
             draw()
-        view = battery_view(app, f, root, font, back)
+        view = (builder or battery_view)(app, f, root, font, back)
         root._battery_open = view
     root._open_battery = open_battery
+    root._open_mouse = lambda: open_battery(mouse_view)
 
     def open_tool(tool_id):
         if tool_id == "battery":                     # opens in place of the list; the back link returns
             open_battery()
+            return
+        if tool_id == "mouse":
+            open_battery(mouse_view)
             return
         if not ohkey_tools.open_tool(tool_id):
             messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
@@ -1256,19 +1360,19 @@ def run(app):
     # While open, the window keeps an eye on that line, so tray > Tools also works when Settings is already open.
     seen = {"v": app.ini_get("SettingsGoTo", "")}
     want = seen["v"].split("@")[0].lower()
-    show_page(by_name.get("tools" if want == "battery" else want, 0))
-    if want == "battery":
-        root.after(300, lambda: getattr(root, "_open_battery", lambda: None)())
+    show_page(by_name.get("tools" if want in ("battery", "mouse") else want, 0))
+    if want in ("battery", "mouse"):
+        root.after(300, lambda w=want: getattr(root, "_open_" + w, lambda: None)())
 
     def watch_goto():
         v = app.ini_get("SettingsGoTo", "")
         if v != seen["v"]:
             seen["v"] = v
             want = v.split("@")[0].lower()
-            if want == "battery":
+            if want in ("battery", "mouse"):
                 show_page(by_name.get("tools", 0))
                 root.deiconify()
-                root.after(200, lambda: getattr(root, "_open_battery", lambda: None)())
+                root.after(200, lambda w=want: getattr(root, "_open_" + w, lambda: None)())
             elif want in by_name:
                 show_page(by_name[want])
                 root.deiconify()
