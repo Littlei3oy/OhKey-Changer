@@ -66,6 +66,8 @@ def save_ico(path):
 
 def tool_icon(tk, parent, tool_id, size, bg_outer):
     """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
+    if tool_id == "awake":
+        return _awake_icon(tk, parent, size, bg_outer)
     if tool_id == "mouse":
         return _mouse_icon(tk, parent, size, bg_outer)
     if tool_id == "macropad":
@@ -113,4 +115,18 @@ def _mouse_icon(tk, parent, size, bg_outer):
     c.create_rectangle(16.8 * s, 10 * s, 19.2 * s, 14 * s, fill=W, outline="")        # wheel
     c.create_rectangle(7.5 * s, 14 * s, 10.5 * s, 17.5 * s, fill="#FCD34D", outline="")   # side buttons
     c.create_rectangle(7.5 * s, 19 * s, 10.5 * s, 22.5 * s, fill="#FCD34D", outline="")
+    return c
+
+
+def _awake_icon(tk, parent, size, bg_outer):
+    """a coffee cup with steam: the computer stays awake"""
+    s = size / 36.0
+    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
+    c.create_rectangle(0, 0, size, size, fill="#B45309", outline="")
+    W = "#FFFFFF"
+    w = max(2, round(2 * s))
+    c.create_rectangle(9 * s, 16 * s, 23 * s, 28 * s, outline=W, width=w)
+    c.create_arc(20 * s, 17.5 * s, 28 * s, 25.5 * s, start=-90, extent=180, style="arc", outline=W, width=w)
+    for x in (13, 19):
+        c.create_line(x * s, 12 * s, (x - 1.5) * s, 9.5 * s, x * s, 7 * s, fill=W, width=max(1, round(1.6 * s)), smooth=True)
     return c

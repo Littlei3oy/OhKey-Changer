@@ -424,6 +424,66 @@ def mouse_view(app, f, root, font, back):
     return page
 
 
+def awake_view(app, f, root, font, back):
+    """Tools > Keep awake: how long, and whether the screen stays on. Turning it on here turns the tool on."""
+    import time
+    import ohkey_tools
+    fam, size = font
+    BG, CARD, INK, GREY, BLUE = "#F3F4F6", "#FFFFFF", "#111827", "#4B5563", "#1D4ED8"
+    page = tk.Frame(f, bg=BG)
+    page.pack(fill="both", expand=True)
+    link = tk.Label(page, text="\u2039  " + tr("Tools"), bg=BG, fg=BLUE, cursor="hand2", font=(fam, size, "bold"))
+    link.pack(anchor="w")
+    link.bind("<Button-1>", lambda _e: back())
+    head = tk.Frame(page, bg=BG)
+    head.pack(fill="x", pady=(10, 12))
+    __import__("ohkey_icon").tool_icon(tk, head, "awake", 52, BG).pack(side="left", padx=(0, 14))
+    t = tk.Frame(head, bg=BG)
+    t.pack(side="left", fill="x", expand=True)
+    tk.Label(t, text=tr("Keep awake"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
+    state = tk.Label(t, bg=BG, fg=GREY, font=(fam, size), wraplength=520, justify="left")
+    state.pack(anchor="w")
+    card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
+    card.pack(fill="x")
+    inner = tk.Frame(card, bg=CARD)
+    inner.pack(fill="x", padx=16, pady=14)
+
+    def show():
+        on = ohkey_tools.is_on("awake")
+        try:
+            end = float(app.ini_get("AwakeUntil", "0") or 0)
+        except ValueError:
+            end = 0
+        if not on:
+            state.config(text=tr("Off: the computer sleeps as set in Windows"), fg=GREY)
+        else:
+            state.config(fg="#15803D", text=tr("On: the computer will not sleep") +
+                         ("" if not end else " " + tr("until {t}", t=time.strftime("%H:%M", time.localtime(end)))))
+
+    def start(hours):
+        app.ini_set("AwakeUntil", "0" if not hours else str(int(time.time() + hours * 3600)))
+        ohkey_tools.set_on("awake", True)
+        show()
+
+    def stop():
+        ohkey_tools.set_on("awake", False)
+        app.ini_set("AwakeUntil", "0")
+        show()
+    tk.Label(inner, text=tr("Keep the computer awake"), bg=CARD, fg=INK, font=(fam, size, "bold")).pack(anchor="w")
+    row = tk.Frame(inner, bg=CARD)
+    row.pack(fill="x", pady=(8, 4))
+    for label, h in (("Until I turn it off", 0), ("1 hour", 1), ("2 hours", 2), ("4 hours", 4), ("8 hours", 8)):
+        ttk.Button(row, text=tr(label), command=lambda h=h: start(h)).pack(side="left", padx=(0, 6))
+    ttk.Button(inner, text=tr("Turn off (sleep as normal)"), command=stop).pack(anchor="w", pady=(6, 10))
+    scr = tk.BooleanVar(value=app.ini_get("AwakeScreen", "0") == "1")
+    ttk.Checkbutton(inner, text=tr("Keep the screen on too"), variable=scr,
+                    command=lambda: app.ini_set("AwakeScreen", "1" if scr.get() else "0")).pack(anchor="w")
+    tk.Label(page, text=tr("Quitting Oh!Key also ends it. The lid, the power button and Start > Sleep still work as normal."),
+             bg=BG, fg=GREY, font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(10, 0))
+    show()
+    return page
+
+
 def battery_view(app, f, root, font, back):
     """Tools > Device batteries, shown in place of the tools list (back link returns).
     One card per device: icon, name, state, a bar that fills, what to do next, big %, rechargeable or not."""
@@ -705,6 +765,7 @@ def tools_page(app, f, root, font):
         root._battery_open = view
     root._open_battery = open_battery
     root._open_mouse = lambda: open_battery(mouse_view)
+    root._open_awake = lambda: open_battery(awake_view)
 
     def open_tool(tool_id):
         if tool_id == "battery":                     # opens in place of the list; the back link returns
@@ -712,6 +773,9 @@ def tools_page(app, f, root, font):
             return
         if tool_id == "mouse":
             open_battery(mouse_view)
+            return
+        if tool_id == "awake":
+            open_battery(awake_view)
             return
         if not ohkey_tools.open_tool(tool_id):
             messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
@@ -1360,8 +1424,8 @@ def run(app):
     # While open, the window keeps an eye on that line, so tray > Tools also works when Settings is already open.
     seen = {"v": app.ini_get("SettingsGoTo", "")}
     want = seen["v"].split("@")[0].lower()
-    show_page(by_name.get("tools" if want in ("battery", "mouse") else want, 0))
-    if want in ("battery", "mouse"):
+    show_page(by_name.get("tools" if want in ("battery", "mouse", "awake") else want, 0))
+    if want in ("battery", "mouse", "awake"):
         root.after(300, lambda w=want: getattr(root, "_open_" + w, lambda: None)())
 
     def watch_goto():
@@ -1369,7 +1433,7 @@ def run(app):
         if v != seen["v"]:
             seen["v"] = v
             want = v.split("@")[0].lower()
-            if want in ("battery", "mouse"):
+            if want in ("battery", "mouse", "awake"):
                 show_page(by_name.get("tools", 0))
                 root.deiconify()
                 root.after(200, lambda w=want: getattr(root, "_open_" + w, lambda: None)())

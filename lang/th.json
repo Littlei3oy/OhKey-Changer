@@ -384,5 +384,20 @@
  "Click the box and press the key(s) first": "คลิกที่กล่องแล้วกดปุ่มก่อน",
  "Works only while this tool is on. Turn it off in Tools and the mouse works as normal again.": "ใช้ได้เฉพาะตอนเปิดเครื่องมือนี้ ปิดในหน้าเครื่องมือแล้วเมาส์กลับมาทำงานปกติ",
  "Only while these programs are in front (leave empty for everywhere)": "เฉพาะตอนโปรแกรมเหล่านี้อยู่หน้าสุด (เว้นว่าง = ทุกที่)",
- "Program file names, separated by commas, e.g. valorant.exe, eldenring.exe. Task Manager > Details shows them.": "ชื่อไฟล์โปรแกรม คั่นด้วยจุลภาค เช่น valorant.exe, eldenring.exe ดูได้ใน Task Manager > Details"
+ "Program file names, separated by commas, e.g. valorant.exe, eldenring.exe. Task Manager > Details shows them.": "ชื่อไฟล์โปรแกรม คั่นด้วยจุลภาค เช่น valorant.exe, eldenring.exe ดูได้ใน Task Manager > Details",
+ "Keep awake": "ไม่ให้คอมหลับ",
+ "Stop the computer from going to sleep (like PowerToys Awake), for a while or until you turn it off. The screen can stay on too.": "กันคอมเข้าโหมด Sleep (แบบ PowerToys Awake) ชั่วคราวหรือจนกว่าจะปิดเอง ให้จอเปิดค้างด้วยก็ได้",
+ "Off: the computer sleeps as set in Windows": "ปิดอยู่: คอมหลับตามที่ตั้งไว้ใน Windows",
+ "On: the computer will not sleep": "เปิดอยู่: คอมจะไม่หลับ",
+ "until {t}": "จนถึง {t}",
+ "Keep the computer awake": "ไม่ให้คอมหลับ",
+ "Until I turn it off": "จนกว่าจะปิดเอง",
+ "1 hour": "1 ชั่วโมง",
+ "2 hours": "2 ชั่วโมง",
+ "4 hours": "4 ชั่วโมง",
+ "8 hours": "8 ชั่วโมง",
+ "Turn off (sleep as normal)": "ปิด (หลับตามปกติ)",
+ "Keep the screen on too": "ให้จอเปิดค้างด้วย",
+ "Quitting Oh!Key also ends it. The lid, the power button and Start > Sleep still work as normal.": "ปิด Oh!Key ก็หยุดด้วย ส่วนการพับจอ ปุ่ม Power และ Start > Sleep ยังใช้ได้ตามปกติ",
+ "Keep awake has ended: the computer sleeps as normal again": "หมดเวลาไม่ให้คอมหลับแล้ว คอมกลับมาหลับตามปกติ"
 }

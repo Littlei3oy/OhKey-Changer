@@ -103,6 +103,9 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 v3.90 (23 Dec 2026)
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
     The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
+  - New tool: Keep awake (like PowerToys Awake). Stops the computer from sleeping until you turn it off or for
+    1/2/4/8 hours, and can keep the screen on. Ends by itself when the time is up or Oh!Key quits.
+    WHY: one less program to run next to Oh!Key.
   - New tool: Mouse buttons (Settings > Tools). Make the side buttons or middle button work as a key or keys
     together, or do nothing - only while the tool is on, and if you like only while chosen programs (a game)
     are in front. WHY: you asked for side buttons for games; a separate tool so it is off the rest of the time.

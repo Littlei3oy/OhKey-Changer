@@ -28,6 +28,7 @@ TOOLS = [
     ("workdays", "Dates", "Count working days", "web", "Count working days between two dates, without weekends."),
     ("battery", "Devices", "Device batteries", "local", "See the battery of your Bluetooth and Logitech mice, keyboards and headphones, and get a warning when one runs low."),
     ("mouse", "Devices", "Mouse buttons", "local", "Make the side buttons and middle button of your mouse do something else, e.g. only while a game is open. Turn this tool off and the mouse works as normal."),
+    ("awake", "Devices", "Keep awake", "local", "Stop the computer from going to sleep (like PowerToys Awake), for a while or until you turn it off. The screen can stay on too."),
     ("macropad", "Devices", "Macropad keys", "local", "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in."),
 ]
 
@@ -137,3 +138,4 @@ except Exception:
     pass
 if __import__("sys").platform == "win32":
     register("mouse", lambda: None)                    # OhKey.pyw replaces it: opens Settings > Mouse buttons
+    register("awake", lambda: None)                    # ... and Settings > Keep awake

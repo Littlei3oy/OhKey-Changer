@@ -1083,7 +1083,10 @@ def main():
     import ohkey_battery                             # Tools > Device batteries: levels in the menu, low warning
     ohkey_tools.register("battery", lambda: show_settings("battery"))   # its window lives in Settings
     if IS_WIN:
-        ohkey_tools.register("mouse", lambda: show_settings("mouse"))   # Tools > Mouse buttons, also in Settings
+        ohkey_tools.register("mouse", lambda: show_settings("mouse"))
+        ohkey_tools.register("awake", lambda: show_settings("awake"))   # Tools > Keep awake
+        import ohkey_awake
+        ohkey_awake.start(lambda text: tray_msg(tr(text), 3))   # Tools > Mouse buttons, also in Settings
     def battery_warning(t, urgent):
         text = tr(t[0], **t[1])
         if urgent and BUBBLE_ON["ok"]:              # almost empty: a box that stays until clicked, no focus taken
