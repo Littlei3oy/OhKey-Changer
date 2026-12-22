@@ -14,7 +14,8 @@ import time
 PANEL = queue.Queue()           # "toggle" from the tray icon
 BG, CARD, INK, GREY, BLUE, LINE = "#F3F4F6", "#FFFFFF", "#111827", "#6B7280", "#1D4ED8", "#E5E7EB"
 TOOL_COLORS = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("IMG", "#0D9488"),
-               "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151")}
+               "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151"),
+             "Computer": ("PC", "#B45309")}
 LIVE = ("battery", "macropad")  # tools that show live information get a card
 
 

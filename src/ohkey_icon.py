@@ -66,6 +66,8 @@ def save_ico(path):
 
 def tool_icon(tk, parent, tool_id, size, bg_outer):
     """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
+    if tool_id == "network":
+        return _network_icon(tk, parent, size, bg_outer)
     if tool_id == "awake":
         return _awake_icon(tk, parent, size, bg_outer)
     if tool_id == "mouse":
@@ -130,4 +132,22 @@ def _awake_icon(tk, parent, size, bg_outer):
     c.create_arc(20 * s, 17.5 * s, 28 * s, 25.5 * s, start=-90, extent=180, style="arc", outline=W, width=w)
     for x in (13, 19):
         c.create_line(x * s, 12 * s, (x - 1.5) * s, 9.5 * s, x * s, 7 * s, fill=W, width=max(1, round(1.6 * s)), smooth=True)
+    return c
+
+
+def _network_icon(tk, parent, size, bg_outer):
+    """Wi-Fi waves on the left, a network cable plug on the right, an up/down arrow between: which goes first"""
+    s = size / 36.0
+    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
+    c.create_rectangle(0, 0, size, size, fill="#0369A1", outline="")
+    W = "#FFFFFF"
+    w = max(2, round(1.8 * s))
+    for r in (3.5, 7, 10.5):                           # Wi-Fi: dot and arcs
+        c.create_arc((10 - r) * s, (24 - r) * s, (10 + r) * s, (24 + r) * s, start=45, extent=90, style="arc", outline=W, width=w)
+    c.create_oval(8.8 * s, 22.8 * s, 11.2 * s, 25.2 * s, fill=W, outline="")
+    c.create_rectangle(23 * s, 14 * s, 31 * s, 22 * s, outline=W, width=w)   # LAN plug
+    c.create_line(27 * s, 22 * s, 27 * s, 29 * s, fill=W, width=w)
+    for x in (25, 27, 29):
+        c.create_line(x * s, 16 * s, x * s, 18.5 * s, fill=W, width=max(1, round(1.2 * s)))
+    c.create_line(18 * s, 7 * s, 18 * s, 29 * s, fill="#FCD34D", width=w, arrow="both", arrowshape=(5 * s, 6 * s, 2.5 * s))
     return c

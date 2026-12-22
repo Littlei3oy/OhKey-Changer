@@ -19,7 +19,7 @@ os.chdir(HERE)
 V = re.search(r'VERSION = "([\d.]+)"', open("src/ohkey_core.py", encoding="utf-8").read()).group(1)
 MAC = sys.platform == "darwin"
 ARCH = "mac" if MAC else ("x64" if struct.calcsize("P") == 8 else "x86")   # bitness of the Python that builds
-SOURCE = ["OhKey.pyw", "src/ohkey_core.py", "src/ohkey_engine.py", "src/ohkey_keys.py", "src/ohkey_win.py", "src/ohkey_mac.py", "src/ohkey_settings.py", "src/ohkey_icon.py", "src/ohkey_lang.py", "src/ohkey_tray.py", "src/ohkey_update.py", "src/ohkey_tools.py", "src/ohkey_macropad.py", "src/ohkey_battery.py", "src/battery_windows.py", "src/battery_logitech.py", "src/battery_galaxy.py", "src/battery_razer.py", "src/ohkey_awake.py", "src/ohkey_panel.py",
+SOURCE = ["OhKey.pyw", "src/ohkey_core.py", "src/ohkey_engine.py", "src/ohkey_keys.py", "src/ohkey_win.py", "src/ohkey_mac.py", "src/ohkey_settings.py", "src/ohkey_icon.py", "src/ohkey_lang.py", "src/ohkey_tray.py", "src/ohkey_update.py", "src/ohkey_tools.py", "src/ohkey_macropad.py", "src/ohkey_battery.py", "src/battery_windows.py", "src/battery_logitech.py", "src/battery_galaxy.py", "src/battery_razer.py", "src/ohkey_awake.py", "src/ohkey_network.py", "src/ohkey_panel.py",
           "README.txt", "OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
           "ignore_words.txt.default", "build_exe.bat", "build_mac.sh", "build.py", "make_build_files.py", "version_info.txt",
           "installer/OhKey.iss", "PRINCIPLES.md", "tests/sim.py", "tests/eval.py"]
@@ -34,7 +34,7 @@ def pyinstaller():
     step(f"Oh!Key v{V} for {ARCH}")
     subprocess.check_call([sys.executable, "make_build_files.py"])
     sep = ":" if MAC else ";"
-    mods = ["ohkey_core", "ohkey_engine", "ohkey_keys", "ohkey_settings", "ohkey_icon", "ohkey_lang", "ohkey_tray", "ohkey_update", "ohkey_tools", "ohkey_macropad", "ohkey_battery", "battery_windows", "battery_logitech", "battery_galaxy", "battery_razer", "ohkey_awake", "ohkey_panel"]
+    mods = ["ohkey_core", "ohkey_engine", "ohkey_keys", "ohkey_settings", "ohkey_icon", "ohkey_lang", "ohkey_tray", "ohkey_update", "ohkey_tools", "ohkey_macropad", "ohkey_battery", "battery_windows", "battery_logitech", "battery_galaxy", "battery_razer", "ohkey_awake", "ohkey_network", "ohkey_panel"]
     if MAC:
         args = ["--noconfirm", "--windowed", "--name", "Oh!Key", "--icon", "OhKey.icns",
                 "--osx-bundle-identifier", "com.ohkey.changer", "--exclude-module", "ohkey_win"]

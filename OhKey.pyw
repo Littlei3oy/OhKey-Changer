@@ -1085,6 +1085,7 @@ def main():
     if IS_WIN:
         ohkey_tools.register("mouse", lambda: show_settings("mouse"))
         ohkey_tools.register("awake", lambda: show_settings("awake"))   # Tools > Keep awake
+        ohkey_tools.register("network", lambda: show_settings("network"))   # Tools > Network order
         import ohkey_awake
         ohkey_awake.start(lambda text: tray_msg(tr(text), 3))   # Tools > Mouse buttons, also in Settings
     def battery_warning(t, urgent):
