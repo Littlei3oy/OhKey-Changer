@@ -98,7 +98,7 @@ def log(text):
 def readers():
     """the brand readers that load on this PC; one that fails to load is left out"""
     out = []
-    for mod in ("battery_windows", "battery_logitech", "battery_galaxy"):
+    for mod in ("battery_windows", "battery_logitech", "battery_galaxy", "battery_razer"):
         try:
             out.append(__import__(mod))
         except Exception as e:
@@ -149,9 +149,12 @@ def kind_of(name):
     """what the device is, from its name: mouse / keyboard / headphones / other (icon and group)"""
     n = name.lower()
     for k, words in (("headphones", ("bud", "head", "ear", "pods", "wh-", "wf-", "jbl", "audio", "speaker",
-                                     "pill", "play2d", "moondrop")),
-                     ("mouse", ("mouse", "mx master", "mx anywhere", "trackball", "pebble")),
-                     ("keyboard", ("keyboard", "keys", "kb"))):
+                                     "pill", "play2d", "moondrop", "kraken", "barracuda", "blackshark", "nari",
+                                     "hammerhead", "arctis")),
+                     ("mouse", ("mouse", "mx master", "mx anywhere", "trackball", "pebble", "viper", "deathadder",
+                                "basilisk", "naga", "orochi", "cobra", "mamba", "atheris", "lancehead", "pro click")),
+                     ("keyboard", ("keyboard", "keys", "kb", "blackwidow", "huntsman", "ornata", "deathstalker",
+                                   "cynosa"))):
         if any(w in n for w in words):
             return k
     return "other"
@@ -221,6 +224,10 @@ def check(notify, busy=lambda: False):
         if set(e["parts"]) - {"main"}:
             d["parts"].pop("main", None)             # split parts known now: drop the single value
         d["seen"] = now
+        if e.get("via"):
+            d["via"] = e["via"]               # bluetooth / usb (receiver or cable)
+        if e.get("charging"):
+            d["seen_charging"] = True             # a reader that knows (Razer) said it is charging
         for part, pct in e["parts"].items():
             p = d["parts"].setdefault(part, {})
             old = p.get("pct")

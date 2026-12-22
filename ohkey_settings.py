@@ -439,6 +439,9 @@ def battery_view(app, f, root, font, back):
                                   ((tr("Charge now") if ch else tr("Charge or change batteries")), "#FEE2E2", "#991B1B")
                                   if low else (tr("Connected"), "#DCFCE7", "#166534"))
                 tk.Label(top, text=chip, bg=cbg, fg=cfg, font=(fam, size - 2, "bold"), padx=8).pack(side="left", padx=(8, 0))
+                via = {"bluetooth": tr("Bluetooth"), "usb": tr("USB receiver")}.get(d.get("via"))
+                if via:
+                    tk.Label(top, text=via, bg="#EEF2FF", fg="#3730A3", font=(fam, size - 2), padx=8).pack(side="left", padx=(6, 0))
                 order = [k for k in ("main", "left", "right", "case") if k in parts]
                 for part in order:
                     pv = parts[part]

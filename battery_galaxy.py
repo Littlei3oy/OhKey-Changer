@@ -172,5 +172,5 @@ def start(connected):
 def read():
     """only while the connection is open: closed = the buds are away, Windows' value takes over"""
     with _LOCK:
-        return [{"device": n, "parts": dict(st["parts"]), "part_seen": dict(st["part_seen"])}
+        return [{"device": n, "parts": dict(st["parts"]), "part_seen": dict(st["part_seen"]), "via": "bluetooth"}
                 for n, st in STATE.items() if st.get("live") and st.get("parts")]

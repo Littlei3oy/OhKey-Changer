@@ -8,7 +8,7 @@ def read():
     """[{"device": name, "parts": {"main": pct}, "connected": bool}]
     Windows keeps the last level of a device that went away, so "connected" says whether it is here now."""
     on = classic_connected()
-    return [{"device": n, "parts": {"main": p}, "connected": on.get(n, True)}
+    return [{"device": n, "parts": {"main": p}, "connected": on.get(n, True), "via": "bluetooth"}
             for n, p in read_bluetooth().items()]
 
 

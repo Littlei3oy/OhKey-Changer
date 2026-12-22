@@ -12,7 +12,7 @@ def log(text):
 
 
 def read():
-    return [{"device": n, "parts": {"main": p}} for n, p in read_logitech().items()]
+    return [{"device": n, "parts": {"main": p}, "via": "usb"} for n, p in read_logitech().items()]
 
 
 def _hidpp(dev, idx, feat_index, fn, params=b""):

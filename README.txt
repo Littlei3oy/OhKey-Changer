@@ -103,6 +103,10 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 v3.89 (22 Dec 2026)
   - A word whose first key(s) went out on the Thai layout and the rest on English (พemote, แสaude) is fixed to the
     English word (remote, claude). Why: Oh!Key treated the Thai key as its own word and left both parts as they were.
+  - Battery page shows how each device is connected: Bluetooth or USB receiver.
+    Why: a mouse on its USB receiver and the same mouse on Bluetooth report batteries differently (or not at all).
+  - New battery reader (test): Razer wireless mice, keyboards and headsets on their USB receiver, using the
+    protocol documented by the OpenRazer project. Read-only; not yet tried on a real Razer device.
   - QR code maker has a drawn QR icon in Settings > Tools and the panel (was a box with the letters QR).
 
 v3.88 (22 Dec 2026)
