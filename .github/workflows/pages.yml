@@ -21,12 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Put the site together
-        run: |
-          mkdir -p _site/macropad
-          cp -r web/. _site/
-          cp tools/macropad-config.html _site/macropad/index.html
-          mkdir -p _site/qr
-          cp tools/qr.html _site/qr/index.html
+        run: bash build_site.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

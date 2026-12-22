@@ -12,3 +12,4 @@ words/
 logs/
 previous/
 *.old
+_site/
