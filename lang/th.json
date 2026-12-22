@@ -362,5 +362,8 @@
  "Bluetooth": "Bluetooth",
  "USB receiver": "ตัวรับ USB",
  "Manual: fixes only when you press {key}": "แก้เอง: แก้เฉพาะตอนกด {key}",
- "Auto: fixes as you type. Wrong? Press {key}": "อัตโนมัติ: แก้ขณะพิมพ์ ถ้าผิดกด {key}"
+ "Auto: fixes as you type. Wrong? Press {key}": "อัตโนมัติ: แก้ขณะพิมพ์ ถ้าผิดกด {key}",
+ "Oh!Key: paused": "Oh!Key: พักอยู่",
+ "Oh!Key: Auto": "Oh!Key: อัตโนมัติ",
+ "Oh!Key: Manual": "Oh!Key: แก้เอง"
 }

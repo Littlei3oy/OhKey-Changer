@@ -760,9 +760,9 @@ def bubble_loop():
 def head_line(_=None):
     """what Oh!Key is doing right now (top of the tray menu and of the panel)"""
     if S.mode == "Off":
-        return tr("Oh!Key is paused")
-    return tr("Oh!Key is fixing (Auto)") if S.mode == "Auto" else tr("Oh!Key fixes when you press {key}",
-                                                                      key=hotkey_text(S.hot.get("FixKey")))
+        return tr("Oh!Key: paused")
+    return tr("Oh!Key: Auto") if S.mode == "Auto" else tr("Oh!Key: Manual")      # what each mode does: the line
+                                                                                  # under the panel's switch
 
 
 def panel_app():
