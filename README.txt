@@ -1,4 +1,4 @@
-Oh!Key v3.88 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.89 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,11 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.89 (22 Dec 2026)
+  - A word whose first key(s) went out on the Thai layout and the rest on English (พemote, แสaude) is fixed to the
+    English word (remote, claude). Why: Oh!Key treated the Thai key as its own word and left both parts as they were.
+  - QR code maker has a drawn QR icon in Settings > Tools and the panel (was a box with the letters QR).
 
 v3.88 (22 Dec 2026)
   - Tools: "QR code maker" (link, PromptPay, file from your Google Drive, Wi-Fi, contact...) opens the Oh!Key Tools

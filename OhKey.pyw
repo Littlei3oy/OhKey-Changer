@@ -153,6 +153,20 @@ def auto_on_space(end=" "):
     word = S.buf[p + 1:]
     if not word:
         return False
+    s = S.buf.rfind(" ")
+    run = S.buf[s + 1:]
+    m = re.fullmatch(r"([\u0e00-\u0e7f]{1,3})([A-Za-z][A-Za-z'-]+)", run)
+    if m and S.lay[s + 1:s + 1 + len(m.group(1))] == "t" * len(m.group(1)) and S.lay[-1:] == "e":
+        th, rest = m.groups()                    # พemote: the first key(s) went out on the Thai layout, the rest
+        fixed = convert(th) + rest               # on English -> "remote", when that is an English word and the
+        if fixed.isascii() and en_like(fixed) and not (th_zipf(th) >= 4 and en_like(rest)):   # Thai bit isn't a
+            log("AUTO", run, fixed, "thai-first-keys")                                      # common word glued on
+            apply_fix(s, run, fixed + end)
+            S.last_auto = fixed + end
+            if not end:
+                send_enter()
+                S.buf, S.lay, S.last_auto = "", "", ""
+            return True
     head, tail, q = thai_continued()
     if tail:                                     # แค + jl'lypgCpq: Thai, then the layout went English mid-word
         conv = convert(tail)
