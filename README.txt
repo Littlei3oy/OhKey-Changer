@@ -107,8 +107,9 @@ v3.89 (22 Dec 2026)
     Why: a mouse on its USB receiver and the same mouse on Bluetooth report batteries differently (or not at all).
   - New battery reader (test): Razer wireless mice, keyboards and headsets on their USB receiver, using the
     protocol documented by the OpenRazer project. Read-only; not yet tried on a real Razer device.
-  - Panel: the switch reads "Auto | Manual", with one line under it saying what the mode does.
-    Why: "When I press Shift+Backspace" didn't say it was the Manual mode.
+  - Panel: one "Auto | Manual" switch - click anywhere on it to flip; the chosen mode is filled with its colour,
+    and one line under it says what the mode does. The top line reads "Oh!Key: Auto / Manual / paused".
+    Why: "When I press Shift+Backspace" didn't say it was the Manual mode, and two buttons looked like two settings.
   - Manual mode icon is amber/orange (was green/blue, too close to Auto's teal/violet).
   - QR code maker has a drawn QR icon in Settings > Tools and the panel (was a box with the letters QR).
 
