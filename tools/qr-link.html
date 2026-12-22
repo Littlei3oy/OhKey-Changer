@@ -70,6 +70,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       <button type="button" data-t="email" aria-pressed="false" data-en="Email" data-th="อีเมล">Email</button>
       <button type="button" data-t="tel" aria-pressed="false" data-en="Phone / SMS" data-th="โทร / SMS">Phone / SMS</button>
     </div>
+    <p id="tabHelp" style="font-size:13.5px;color:var(--ink-muted);margin:-6px 0 6px"></p>
 
     <!-- Link -->
     <div data-pane="link">
@@ -102,15 +103,19 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 
     <!-- File -->
     <div data-pane="file" class="hidden">
-      <div id="gdOff" class="note info" data-en="Upload a file to your own Google Drive and get a QR that opens it. This part is being set up and will switch on soon. Meanwhile: put the file in Drive yourself, copy its share link, and use the Link tab."
-           data-th="อัปโหลดไฟล์ขึ้น Google Drive ของคุณเองแล้วได้ QR ที่เปิดไฟล์นั้น ส่วนนี้กำลังตั้งค่า จะเปิดใช้เร็วๆ นี้ ระหว่างนี้: ใส่ไฟล์ใน Drive เอง คัดลอกลิงก์แชร์ แล้วใช้แท็บลิงก์">This part is being set up.</div>
+      <div class="note info" style="margin:0 0 12px"><b data-en="File already in Google Drive?" data-th="ไฟล์อยู่ใน Google Drive แล้ว?">File already in Google Drive?</b><br>
+        <span data-en="In Drive: right-click the file, Share, set 'Anyone with the link', Copy link. Paste it here:" data-th="ใน Drive: คลิกขวาที่ไฟล์ > แชร์ > ตั้งเป็น 'ทุกคนที่มีลิงก์' > คัดลอกลิงก์ แล้ววางตรงนี้:">In Drive: Share, Anyone with the link, Copy link. Paste it here:</span>
+        <input type="url" id="fileUrl" placeholder="https://drive.google.com/file/d/..." style="margin-top:8px"></div>
+      <b style="font-size:14px" data-en="File on your computer?" data-th="ไฟล์อยู่ในเครื่อง?">File on your computer?</b>
+      <div id="gdOff" class="note warn" data-en="Uploading straight from here is coming soon. For now, upload it to Google Drive yourself, then use the box above." data-th="การอัปโหลดจากหน้านี้ตรงๆ จะเปิดเร็วๆ นี้ ระหว่างนี้อัปไฟล์ขึ้น Google Drive เองก่อน แล้วใช้ช่องด้านบน">Uploading straight from here is coming soon.</div>
       <div id="gdOn" class="hidden">
-        <p style="font-size:14px;margin:0 0 10px" data-en="The file goes to your own Google Drive, not to us. Oh!Key Tools can only see the files it puts there."
-           data-th="ไฟล์ไปอยู่ใน Google Drive ของคุณเอง ไม่ได้ส่งมาที่เรา และ Oh!Key Tools เห็นได้เฉพาะไฟล์ที่ตัวเองอัปโหลดเท่านั้น">The file goes to your own Google Drive.</p>
-        <div class="btns" style="margin:0 0 10px"><button type="button" class="btn alt" id="gdSign" data-en="Connect Google Drive" data-th="เชื่อม Google Drive">Connect Google Drive</button>
-          <span id="gdWho" style="font-size:13px;align-self:center;color:var(--ink-muted)"></span></div>
-        <div class="drop" id="drop"><span data-en="Drop a file here, or" data-th="ลากไฟล์มาวาง หรือ">Drop a file here, or</span> <label style="color:var(--teal-ink);font-weight:700;cursor:pointer"><input type="file" id="gdFile" class="hidden"><span data-en="choose a file" data-th="เลือกไฟล์">choose a file</span></label></div>
-        <label class="chk"><input type="checkbox" id="gdPublic" checked> <span data-en="Anyone with the link can open it (needed for strangers to scan it)" data-th="ใครมีลิงก์ก็เปิดได้ (ต้องเปิดไว้ คนอื่นถึงสแกนแล้วเปิดได้)">Anyone with the link can open it</span></label>
+        <ol style="font-size:14px;margin:6px 0 10px;padding-left:20px">
+          <li data-en="Connect your Google Drive (once)." data-th="เชื่อม Google Drive ของคุณ (ครั้งแรกครั้งเดียว)">Connect your Google Drive (once).</li>
+          <li data-en="Drop the file below. It goes to your own Drive, not to us." data-th="ลากไฟล์มาวางข้างล่าง ไฟล์ไปอยู่ใน Drive ของคุณเอง ไม่ได้มาที่เรา">Drop the file below.</li>
+          <li data-en="The QR appears on the right, ready to download." data-th="QR ขึ้นด้านขวา พร้อมดาวน์โหลด">The QR appears on the right.</li></ol>
+        <div class="btns" style="margin:0 0 10px"><button type="button" class="btn alt" id="gdSign" data-en="1. Connect Google Drive" data-th="1. เชื่อม Google Drive">1. Connect Google Drive</button></div>
+        <div class="drop" id="drop"><span data-en="2. Drop a file here, or" data-th="2. ลากไฟล์มาวาง หรือ">2. Drop a file here, or</span> <label style="color:var(--teal-ink);font-weight:700;cursor:pointer"><input type="file" id="gdFile" class="hidden"><span data-en="choose a file" data-th="เลือกไฟล์">choose a file</span></label></div>
+        <label class="chk"><input type="checkbox" id="gdPublic" checked> <span data-en="Anyone with the link can open it (needed for others to scan it)" data-th="ใครมีลิงก์ก็เปิดได้ (ต้องเปิดไว้ คนอื่นถึงสแกนแล้วเปิดได้)">Anyone with the link can open it</span></label>
         <div class="bar hidden" id="gdBar"><i></i></div>
         <div id="gdMsg"></div>
       </div>
@@ -152,13 +157,12 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 
   <div class="panel">
     <h2 data-en="Look" data-th="หน้าตา">Look</h2>
-    <div class="row3">
+    <div class="tabs" id="presets"></div>
+    <div class="row">
       <div><label class="f" for="style" data-en="Dots" data-th="ลายจุด">Dots</label><select id="style">
         <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="dots" data-en="Round dots" data-th="จุดกลม">Round dots</option></select></div>
       <div><label class="f" for="eye" data-en="Corner squares" data-th="ตากลมสามมุม">Corner squares</label><select id="eye">
         <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option></select></div>
-      <div><label class="f" for="ec" data-en="Damage tolerance" data-th="ทนรอยเสียหาย">Damage tolerance</label><select id="ec">
-        <option value="L">L 7%</option><option value="M" selected>M 15%</option><option value="Q">Q 25%</option><option value="H">H 30%</option></select></div>
     </div>
     <div class="row3">
       <div><label class="f" data-en="Dot colour" data-th="สีจุด">Dot colour</label><div class="color"><input type="color" id="fg" value="#0f172a"><input type="text" id="fgT" value="#0f172a"></div></div>
@@ -166,8 +170,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       <div><label class="f" data-en="Background" data-th="พื้นหลัง">Background</label><div class="color"><input type="color" id="bg" value="#ffffff"><input type="text" id="bgT" value="#ffffff"></div></div>
     </div>
     <label class="chk"><input type="checkbox" id="transp"> <span data-en="Transparent background (PNG)" data-th="พื้นหลังโปร่งใส (PNG)">Transparent background</span></label>
-    <div class="row">
-      <div><label class="f" for="size" data-en="Size (pixels)" data-th="ขนาด (พิกเซล)">Size (pixels)</label><select id="size"><option>512</option><option selected>1024</option><option>2048</option></select></div>
+    <div>
       <div><label class="f" for="radius" data-en="Rounded image corners" data-th="มุมภาพมน">Rounded image corners</label><input type="range" id="radius" min="0" max="20" value="0" style="width:100%"></div>
     </div>
     <label class="f" data-en="Logo in the middle" data-th="โลโก้ตรงกลาง">Logo in the middle</label>
@@ -184,8 +187,14 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 <aside class="qr-side">
   <div class="panel">
     <div class="preview"><canvas id="cv" width="1024" height="1024" aria-label="QR code preview"></canvas></div>
+    <div style="font-size:13px;color:var(--ink-muted);margin-top:12px"><span data-en="People who scan it get:" data-th="คนที่สแกนจะได้:">People who scan it get:</span> <b id="gets" style="color:var(--ink);word-break:break-all"></b></div>
     <div class="scan" id="scan"></div>
     <div class="btns">
+      <select id="size" aria-label="Size" style="width:100%">
+        <option value="512" data-en="Small 512px - chat, web" data-th="เล็ก 512px · แชท เว็บ">Small 512px</option>
+        <option value="1024" selected data-en="Medium 1024px - slides, documents" data-th="กลาง 1024px · สไลด์ เอกสาร">Medium 1024px</option>
+        <option value="2048" data-en="Large 2048px - posters" data-th="ใหญ่ 2048px · โปสเตอร์">Large 2048px</option>
+        <option value="4096" data-en="Extra large 4096px - banners" data-th="ใหญ่มาก 4096px · ป้ายไวนิล">Extra large 4096px</option></select>
       <button type="button" class="btn" id="dlPng" data-en="Download PNG" data-th="ดาวน์โหลด PNG">Download PNG</button>
       <button type="button" class="btn alt" id="dlSvg" data-en="Download SVG" data-th="ดาวน์โหลด SVG">Download SVG</button>
       <button type="button" class="btn alt" id="copy" data-en="Copy image" data-th="คัดลอกรูป">Copy image</button>
@@ -257,7 +266,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   function content() {
     switch (type) {
       case "link": return linkContent();
-      case "file": return fileLink;
+      case "file": if (fileLink) return fileLink; var fp = normUrl($("fileUrl").value), fid = driveId(fp); return fid ? "https://drive.google.com/file/d/" + fid + "/view" : (fp ? fp.toString() : "");
       case "text": return $("txt").value;
       case "wifi": if (!$("ssid").value) return "";
         var sec = $("wsec").value;
@@ -286,7 +295,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
     return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   function opts() {
-    return { style: $("style").value, eye: $("eye").value, ec: logoImg && $("ec").value !== "H" ? "H" : $("ec").value,
+    return { style: $("style").value, eye: $("eye").value, ec: logoImg ? "H" : "M",
       fg: hex($("fgT").value, "#0f172a"), eyeC: hex($("eyeT").value, "#0f172a"), bg: hex($("bgT").value, "#ffffff"),
       transp: $("transp").checked, size: +$("size").value, radius: +$("radius").value / 100,
       logoS: +$("logoS").value / 100, cap: $("cap").value.trim(), capPos: $("capPos").value, capC: $("capC").value };
@@ -370,6 +379,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   var last = { data: "", q: null };
   function render() {
     var data = content(), o = opts(), cv = $("cv");
+    $("gets").textContent = gets(data);
     $("final").textContent = data || L("Fill in the details on the left to make a code.", "กรอกข้อมูลด้านซ้ายเพื่อสร้าง QR");
     ["dlPng", "dlSvg", "copy"].forEach(function (id) { $(id).disabled = !data; });
     if (!data) { cv.width = cv.height = 10; $("scan").textContent = ""; last.data = ""; return; }
@@ -500,7 +510,31 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("on"); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); };
 
   /* ---------- wiring ---------- */
-  function setTab(t) { type = t;
+  var HELP = {
+    link: L("Scanning opens a web page.", "สแกนแล้วเปิดหน้าเว็บ"),
+    file: L("Scanning opens a file (PDF, picture, menu...) from Google Drive.", "สแกนแล้วเปิดไฟล์ (PDF รูป เมนู...) จาก Google Drive"),
+    text: L("Scanning shows this text. No internet needed.", "สแกนแล้วเห็นข้อความนี้ ไม่ต้องใช้เน็ต"),
+    wifi: L("Guests scan to join your Wi-Fi without typing the password.", "แขกสแกนแล้วต่อ Wi-Fi ได้เลย ไม่ต้องพิมพ์รหัส"),
+    vcard: L("Scanning saves your contact to their phone.", "สแกนแล้วบันทึกเบอร์ติดต่อคุณลงโทรศัพท์"),
+    email: L("Scanning opens an email to you, already filled in.", "สแกนแล้วเปิดหน้าเขียนอีเมลถึงคุณ กรอกไว้ให้แล้ว"),
+    tel: L("Scanning calls you, or opens a text message.", "สแกนแล้วโทรหาคุณ หรือเปิดหน้าส่ง SMS")
+  };
+  var GETS = { link: L("Opens ", "เปิด "), file: L("Opens the file ", "เปิดไฟล์ "), text: L("Sees the text", "เห็นข้อความ"),
+    wifi: L("Joins the Wi-Fi ", "ต่อ Wi-Fi "), vcard: L("Saves the contact ", "บันทึกรายชื่อ "), email: L("Writes an email to ", "เขียนอีเมลถึง "), tel: "" };
+  function gets(d) {
+    if (!d) return "";
+    if (type === "wifi") return GETS.wifi + $("ssid").value; if (type === "vcard") return GETS.vcard + $("vn").value;
+    if (type === "email") return GETS.email + $("em").value; if (type === "text") return GETS.text;
+    if (type === "tel") return ($("psms").checked ? L("A text message to ", "ส่ง SMS ถึง ") : L("A call to ", "โทรหา ")) + $("pn").value;
+    return (type === "file" ? GETS.file : GETS.link) + d;
+  }
+  var PRESETS = [[L("Classic", "คลาสสิก"), "#0f172a", "square", "square"], [L("Soft", "มุมมน"), "#0f172a", "rounded", "rounded"],
+    [L("Dots", "จุดกลม"), "#0f172a", "dots", "circle"], [L("Purple", "ม่วง"), "#5b3d8f", "rounded", "rounded"], [L("Teal", "เขียว"), "#0f9488", "dots", "circle"]];
+  PRESETS.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = p[0]; b.setAttribute("aria-pressed", i === 0);
+    b.onclick = function () { $("fg").value = $("fgT").value = $("eyeC").value = $("eyeT").value = p[1]; $("style").value = p[2]; $("eye").value = p[3];
+      [].forEach.call($("presets").children, function (x) { x.setAttribute("aria-pressed", x === b); }); render(); };
+    $("presets").append(b); });
+  function setTab(t) { type = t; $("tabHelp").textContent = HELP[t];
     [].forEach.call($("tabs").children, function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
     document.querySelectorAll("[data-pane]").forEach(function (p) { p.classList.toggle("hidden", p.dataset.pane !== t); }); render(); }
   $("tabs").onclick = function (e) { if (e.target.dataset.t) setTab(e.target.dataset.t); };
