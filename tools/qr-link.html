@@ -110,7 +110,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       <div id="gdOff" class="note warn" data-en="Uploading straight from here is coming soon. For now, upload it to Google Drive yourself, then use the box above." data-th="การอัปโหลดจากหน้านี้ตรงๆ จะเปิดเร็วๆ นี้ ระหว่างนี้อัปไฟล์ขึ้น Google Drive เองก่อน แล้วใช้ช่องด้านบน">Uploading straight from here is coming soon.</div>
       <div id="gdOn" class="hidden">
         <div class="drop" id="drop" style="padding:28px 18px"><span data-en="Drop a file here, or" data-th="ลากไฟล์มาวางตรงนี้ หรือ">Drop a file here, or</span> <label style="color:var(--teal-ink);font-weight:700;cursor:pointer"><input type="file" id="gdFile" class="hidden"><span data-en="choose a file" data-th="เลือกไฟล์">choose a file</span></label></div>
-        <p style="font-size:13px;color:var(--ink-muted);margin:6px 0 0" data-en="It goes into your own Google Drive (you'll be asked to sign in the first time). We never see it." data-th="ไฟล์จะเข้า Google Drive ของคุณเอง (ครั้งแรกจะให้เข้าสู่ระบบ Google) เราไม่เห็นไฟล์">It goes into your own Google Drive.</p>
+        <p style="font-size:13px;color:var(--ink-muted);margin:6px 0 0" data-en="It goes into an Oh!Key QR folder in your own Google Drive (you'll be asked to sign in the first time). We never see it." data-th="ไฟล์จะเข้าโฟลเดอร์ Oh!Key QR ใน Google Drive ของคุณเอง (ครั้งแรกจะให้เข้าสู่ระบบ Google) เราไม่เห็นไฟล์">It goes into your own Google Drive.</p>
         <div class="btns hidden" id="gdGo"><button type="button" class="btn" id="gdGoBtn"></button><button type="button" class="btn alt" id="gdCancel" data-en="Cancel" data-th="ยกเลิก">Cancel</button></div>
         <label class="chk"><input type="checkbox" id="gdPublic" checked> <span data-en="Anyone with the link can open it (needed for others to scan it)" data-th="ใครมีลิงก์ก็เปิดได้ (ต้องเปิดไว้ คนอื่นถึงสแกนแล้วเปิดได้)">Anyone with the link can open it</span></label>
         <div class="bar hidden" id="gdBar"><i></i></div>
@@ -485,9 +485,23 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   }
   $("gdGoBtn").onclick = function () { var f = pending; $("gdGo").classList.add("hidden"); pending = null; signIn(function () { upload(f); }); };
   $("gdCancel").onclick = function () { pending = null; $("gdGo").classList.add("hidden"); };
+  // Files go into one folder, "Oh!Key QR", made the first time. drive.file only lets us see folders we made, so this finds ours.
+  var folderId = null;
+  function folder(then) {
+    if (folderId) return then(folderId);
+    var H = { Authorization: "Bearer " + gToken }, q = encodeURIComponent("name='Oh!Key QR' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id)", { headers: H }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.files && j.files.length) { folderId = j.files[0].id; return then(folderId); }
+      return fetch("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, H),
+        body: JSON.stringify({ name: "Oh!Key QR", mimeType: "application/vnd.google-apps.folder" }) }).then(function (r) { return r.json(); })
+        .then(function (f) { folderId = f.id || null; then(folderId); });
+    }).catch(function () { then(null); });
+  }
   function upload(file) {
     if (!gToken) return signIn(function () { upload(file); });
+    if (folderId === null && !upload.f) { upload.f = 1; return folder(function () { upload(file); }); }
     var meta = { name: file.name }, form = new FormData();
+    if (folderId) meta.parents = [folderId];
     form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
     form.append("file", file);
     var x = new XMLHttpRequest(); $("gdBar").classList.remove("hidden"); gdMsg("info", L("Uploading ", "กำลังอัป ") + file.name + "...");
@@ -499,7 +513,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
       if (x.status >= 300) return gdMsg("bad", L("Upload failed (" + x.status + ").", "อัปโหลดไม่สำเร็จ (" + x.status + ")"));
       var f = JSON.parse(x.responseText);
       var finish = function () { fileLink = "https://drive.google.com/file/d/" + f.id + "/view"; render();
-        gdMsg("info", L("Uploaded to your Drive: ", "อัปโหลดเข้า Drive ของคุณแล้ว: ") + file.name); };
+        gdMsg("info", L("Saved in your Google Drive, folder \"Oh!Key QR\": ", "เก็บไว้ใน Google Drive ของคุณ โฟลเดอร์ \"Oh!Key QR\": ") + file.name); };
       if (!$("gdPublic").checked) { finish(); gdMsg("warn", L("Only you can open it. Others who scan will be asked for access.", "เปิดได้แค่คุณ คนอื่นสแกนแล้วจะต้องขอสิทธิ์")); return; }
       fetch("https://www.googleapis.com/drive/v3/files/" + f.id + "/permissions", { method: "POST",
         headers: { Authorization: "Bearer " + gToken, "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) })
