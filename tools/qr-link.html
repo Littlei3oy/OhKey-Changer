@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="site-root" content="../">
+<title>QR code maker - links, Wi-Fi, contacts, files | Oh!Key Tools</title>
+<meta name="description" content="Make a QR code for a link, Wi-Fi, contact card, email, phone or a file from your Google Drive. Clean and shorten links, add a logo and caption, check it scans, download PNG or SVG. Runs in your browser.">
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/page.css">
+<style>
+.qr-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:860px){.qr-wrap{grid-template-columns:1fr}.qr-side{position:static!important}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px 20px;margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:6px 13px;font:600 13.5px/1.2 inherit;cursor:pointer;color:var(--ink-secondary)}
+.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-secondary);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=email],input[type=tel],input[type=password],textarea,select{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:9px 11px;font:15px/1.4 inherit;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:520px){.row,.row3{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:var(--radius-sm);padding:9px 15px;font:700 14px/1.2 inherit;cursor:pointer;background:var(--teal);color:#fff}
+.btn.alt{background:var(--surface-muted);color:var(--ink);border:1px solid var(--border-strong)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tabs button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:13.5px;border-radius:var(--radius-sm);padding:8px 11px;margin:8px 0 0}
+.note.info{background:var(--teal-soft);color:var(--teal-ink)}
+.note.warn{background:var(--orange-soft);color:var(--orange-ink)}
+.note.bad{background:#FEE2E2;color:#991B1B}
+.final{font:500 13px/1.45 'JetBrains Mono',monospace;background:var(--surface-muted);border-radius:var(--radius-sm);padding:8px 10px;word-break:break-all;margin-top:10px}
+.qr-side{position:sticky;top:16px}
+.preview{background:repeating-conic-gradient(#eef2f6 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px solid var(--border);border-radius:var(--radius-md);display:flex;justify-content:center;padding:16px}
+.preview canvas{max-width:100%;height:auto;display:block}
+.scan{font-size:13.5px;font-weight:600;margin-top:10px;text-align:center}
+.scan.ok{color:var(--teal-ink)}.scan.no{color:#B91C1C}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--border);padding:7px 0;font-size:13.5px}
+.hist li span{flex:1;word-break:break-all}
+.hist button{border:0;background:none;color:var(--teal-ink);font-weight:700;cursor:pointer}
+details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
+.color{display:flex;gap:6px}.color input[type=color]{width:42px;height:38px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:2px;background:#fff}
+.drop{border:2px dashed var(--border-strong);border-radius:var(--radius-md);padding:18px;text-align:center;color:var(--ink-muted);font-size:14px}
+.drop.on{border-color:var(--teal);background:var(--teal-soft)}
+.bar{height:6px;background:var(--surface-muted);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--teal);width:0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" style="padding-bottom:8px">
+  <h1 data-en="QR code maker" data-th="สร้าง QR code">QR code maker</h1>
+  <p class="lead" data-en="Links, Wi-Fi, contact cards and files. Cleans and shortens links, adds your logo and a caption, and checks the code still scans before you download it."
+     data-th="ทำ QR จากลิงก์ Wi-Fi นามบัตร หรือไฟล์ ล้างและย่อลิงก์ ใส่โลโก้และข้อความ แล้วตรวจให้ว่ายังสแกนได้ก่อนดาวน์โหลด">Links, Wi-Fi, contact cards and files.</p>
+</section>
+
+<div class="qr-wrap">
+<div>
+  <div class="panel">
+    <div class="tabs" role="group" aria-label="QR type" id="tabs">
+      <button type="button" data-t="link" aria-pressed="true" data-en="Link" data-th="ลิงก์">Link</button>
+      <button type="button" data-t="file" aria-pressed="false" data-en="File" data-th="ไฟล์">File</button>
+      <button type="button" data-t="text" aria-pressed="false" data-en="Text" data-th="ข้อความ">Text</button>
+      <button type="button" data-t="wifi" aria-pressed="false" data-en="Wi-Fi" data-th="Wi-Fi">Wi-Fi</button>
+      <button type="button" data-t="vcard" aria-pressed="false" data-en="Contact" data-th="นามบัตร">Contact</button>
+      <button type="button" data-t="email" aria-pressed="false" data-en="Email" data-th="อีเมล">Email</button>
+      <button type="button" data-t="tel" aria-pressed="false" data-en="Phone / SMS" data-th="โทร / SMS">Phone / SMS</button>
+    </div>
+
+    <!-- Link -->
+    <div data-pane="link">
+      <label class="f" for="url" data-en="Link" data-th="ลิงก์">Link</label>
+      <input type="url" id="url" placeholder="https://" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="clean" checked> <span data-en="Remove tracking parts (utm_, fbclid, ?usp=sharing...)" data-th="ตัดส่วนติดตามออก (utm_, fbclid, ?usp=sharing...)">Remove tracking parts</span></label>
+      <div id="driveModes" class="hidden">
+        <label class="f" data-en="Google Drive file: what should a scan do?" data-th="ไฟล์ Google Drive: สแกนแล้วให้ทำอะไร">Google Drive file</label>
+        <div class="tabs" id="dmode">
+          <button type="button" data-m="view" aria-pressed="true" data-en="Open to view" data-th="เปิดดู">Open to view</button>
+          <button type="button" data-m="preview" aria-pressed="false" data-en="Preview, no toolbar" data-th="พรีวิวไม่มีแถบ">Preview</button>
+          <button type="button" data-m="download" aria-pressed="false" data-en="Download the file" data-th="ดาวน์โหลดไฟล์ทันที">Download</button>
+        </div>
+      </div>
+      <div id="notes"></div>
+      <details class="adv" style="margin-top:12px">
+        <summary data-en="Shorten the link (makes a simpler, easier-to-scan code)" data-th="ย่อลิงก์ (QR จะโปร่งและสแกนง่ายขึ้น)">Shorten the link</summary>
+        <div class="row" style="margin-top:6px">
+          <div><label class="f" for="svc" data-en="Service" data-th="บริการ">Service</label>
+            <select id="svc"><option value="https://is.gd">is.gd</option><option value="https://v.gd">v.gd</option></select></div>
+          <div><label class="f" for="alias" data-en="Your own ending (optional)" data-th="ตั้งชื่อท้ายลิงก์เอง (ไม่บังคับ)">Your own ending</label>
+            <input type="text" id="alias" placeholder="my-menu-2026" maxlength="30"></div>
+        </div>
+        <p class="note warn" data-en="Shortening sends the link to the shortening service. Don't shorten private links or links with passwords or tokens in them." data-th="การย่อลิงก์ต้องส่งลิงก์ไปให้บริการย่อลิงก์ อย่าย่อลิงก์ลับ หรือลิงก์ที่มีรหัสหรือ token อยู่ในนั้น">Shortening sends the link to the shortening service.</p>
+        <div class="btns"><button type="button" class="btn" id="shortBtn" data-en="Shorten" data-th="ย่อลิงก์">Shorten</button>
+          <button type="button" class="btn alt hidden" id="unshort" data-en="Use the full link" data-th="กลับไปใช้ลิงก์เต็ม">Use the full link</button></div>
+        <div id="shortMsg"></div>
+      </details>
+    </div>
+
+    <!-- File -->
+    <div data-pane="file" class="hidden">
+      <div id="gdOff" class="note info" data-en="Upload a file to your own Google Drive and get a QR that opens it. This part is being set up and will switch on soon. Meanwhile: put the file in Drive yourself, copy its share link, and use the Link tab."
+           data-th="อัปโหลดไฟล์ขึ้น Google Drive ของคุณเองแล้วได้ QR ที่เปิดไฟล์นั้น ส่วนนี้กำลังตั้งค่า จะเปิดใช้เร็วๆ นี้ ระหว่างนี้: ใส่ไฟล์ใน Drive เอง คัดลอกลิงก์แชร์ แล้วใช้แท็บลิงก์">This part is being set up.</div>
+      <div id="gdOn" class="hidden">
+        <p style="font-size:14px;margin:0 0 10px" data-en="The file goes to your own Google Drive, not to us. Oh!Key Tools can only see the files it puts there."
+           data-th="ไฟล์ไปอยู่ใน Google Drive ของคุณเอง ไม่ได้ส่งมาที่เรา และ Oh!Key Tools เห็นได้เฉพาะไฟล์ที่ตัวเองอัปโหลดเท่านั้น">The file goes to your own Google Drive.</p>
+        <div class="btns" style="margin:0 0 10px"><button type="button" class="btn alt" id="gdSign" data-en="Connect Google Drive" data-th="เชื่อม Google Drive">Connect Google Drive</button>
+          <span id="gdWho" style="font-size:13px;align-self:center;color:var(--ink-muted)"></span></div>
+        <div class="drop" id="drop"><span data-en="Drop a file here, or" data-th="ลากไฟล์มาวาง หรือ">Drop a file here, or</span> <label style="color:var(--teal-ink);font-weight:700;cursor:pointer"><input type="file" id="gdFile" class="hidden"><span data-en="choose a file" data-th="เลือกไฟล์">choose a file</span></label></div>
+        <label class="chk"><input type="checkbox" id="gdPublic" checked> <span data-en="Anyone with the link can open it (needed for strangers to scan it)" data-th="ใครมีลิงก์ก็เปิดได้ (ต้องเปิดไว้ คนอื่นถึงสแกนแล้วเปิดได้)">Anyone with the link can open it</span></label>
+        <div class="bar hidden" id="gdBar"><i></i></div>
+        <div id="gdMsg"></div>
+      </div>
+    </div>
+
+    <div data-pane="text" class="hidden"><label class="f" for="txt" data-en="Text" data-th="ข้อความ">Text</label><textarea id="txt"></textarea></div>
+
+    <div data-pane="wifi" class="hidden">
+      <div class="row"><div><label class="f" for="ssid" data-en="Network name" data-th="ชื่อ Wi-Fi">Network name</label><input type="text" id="ssid"></div>
+      <div><label class="f" for="wpass" data-en="Password" data-th="รหัสผ่าน">Password</label><input type="text" id="wpass" autocomplete="off"></div></div>
+      <div class="row"><div><label class="f" for="wsec" data-en="Security" data-th="ความปลอดภัย">Security</label><select id="wsec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass" data-en="None" data-th="ไม่มี">None</option></select></div>
+      <div><label class="chk" style="margin-top:32px"><input type="checkbox" id="whid"> <span data-en="Hidden network" data-th="เครือข่ายซ่อน">Hidden network</span></label></div></div>
+      <p class="note info" data-en="The password stays in this page. It is never sent anywhere." data-th="รหัสผ่านอยู่ในหน้านี้เท่านั้น ไม่ถูกส่งไปที่ไหน">The password stays in this page.</p>
+    </div>
+
+    <div data-pane="vcard" class="hidden">
+      <div class="row"><div><label class="f" for="vn" data-en="Name" data-th="ชื่อ">Name</label><input type="text" id="vn"></div>
+      <div><label class="f" for="vo" data-en="Organisation" data-th="หน่วยงาน">Organisation</label><input type="text" id="vo"></div></div>
+      <div class="row"><div><label class="f" for="vt" data-en="Job title" data-th="ตำแหน่ง">Job title</label><input type="text" id="vt"></div>
+      <div><label class="f" for="vp" data-en="Phone" data-th="โทรศัพท์">Phone</label><input type="tel" id="vp"></div></div>
+      <div class="row"><div><label class="f" for="ve" data-en="Email" data-th="อีเมล">Email</label><input type="email" id="ve"></div>
+      <div><label class="f" for="vw" data-en="Website" data-th="เว็บไซต์">Website</label><input type="url" id="vw"></div></div>
+      <label class="f" for="va" data-en="Address" data-th="ที่อยู่">Address</label><input type="text" id="va">
+    </div>
+
+    <div data-pane="email" class="hidden">
+      <label class="f" for="em" data-en="To" data-th="ถึง">To</label><input type="email" id="em">
+      <label class="f" for="es" data-en="Subject" data-th="หัวเรื่อง">Subject</label><input type="text" id="es">
+      <label class="f" for="eb" data-en="Message" data-th="ข้อความ">Message</label><textarea id="eb"></textarea>
+    </div>
+
+    <div data-pane="tel" class="hidden">
+      <label class="f" for="pn" data-en="Phone number" data-th="เบอร์โทร">Phone number</label><input type="tel" id="pn" placeholder="+66 81 234 5678">
+      <label class="chk"><input type="checkbox" id="psms"> <span data-en="Open a text message instead of a call" data-th="เปิดหน้าส่ง SMS แทนการโทร">Open a text message instead of a call</span></label>
+      <div id="smsBox" class="hidden"><label class="f" for="pb" data-en="Message" data-th="ข้อความ">Message</label><textarea id="pb"></textarea></div>
+    </div>
+    <div class="final" id="final" title="What the QR contains"></div>
+  </div>
+
+  <div class="panel">
+    <h2 data-en="Look" data-th="หน้าตา">Look</h2>
+    <div class="row3">
+      <div><label class="f" for="style" data-en="Dots" data-th="ลายจุด">Dots</label><select id="style">
+        <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="dots" data-en="Round dots" data-th="จุดกลม">Round dots</option></select></div>
+      <div><label class="f" for="eye" data-en="Corner squares" data-th="ตากลมสามมุม">Corner squares</label><select id="eye">
+        <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option></select></div>
+      <div><label class="f" for="ec" data-en="Damage tolerance" data-th="ทนรอยเสียหาย">Damage tolerance</label><select id="ec">
+        <option value="L">L 7%</option><option value="M" selected>M 15%</option><option value="Q">Q 25%</option><option value="H">H 30%</option></select></div>
+    </div>
+    <div class="row3">
+      <div><label class="f" data-en="Dot colour" data-th="สีจุด">Dot colour</label><div class="color"><input type="color" id="fg" value="#0f172a"><input type="text" id="fgT" value="#0f172a"></div></div>
+      <div><label class="f" data-en="Corner colour" data-th="สีตาสามมุม">Corner colour</label><div class="color"><input type="color" id="eyeC" value="#0f172a"><input type="text" id="eyeT" value="#0f172a"></div></div>
+      <div><label class="f" data-en="Background" data-th="พื้นหลัง">Background</label><div class="color"><input type="color" id="bg" value="#ffffff"><input type="text" id="bgT" value="#ffffff"></div></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="transp"> <span data-en="Transparent background (PNG)" data-th="พื้นหลังโปร่งใส (PNG)">Transparent background</span></label>
+    <div class="row">
+      <div><label class="f" for="size" data-en="Size (pixels)" data-th="ขนาด (พิกเซล)">Size (pixels)</label><select id="size"><option>512</option><option selected>1024</option><option>2048</option></select></div>
+      <div><label class="f" for="radius" data-en="Rounded image corners" data-th="มุมภาพมน">Rounded image corners</label><input type="range" id="radius" min="0" max="20" value="0" style="width:100%"></div>
+    </div>
+    <label class="f" data-en="Logo in the middle" data-th="โลโก้ตรงกลาง">Logo in the middle</label>
+    <div class="row"><input type="file" id="logo" accept="image/*"><div><input type="range" id="logoS" min="10" max="24" value="20" style="width:100%" aria-label="Logo size"></div></div>
+    <button type="button" class="btn alt hidden" id="logoX" style="margin-top:6px" data-en="Remove logo" data-th="เอาโลโก้ออก">Remove logo</button>
+    <div class="row">
+      <div><label class="f" for="cap" data-en="Caption" data-th="ข้อความประกอบ">Caption</label><input type="text" id="cap" placeholder="Scan me"></div>
+      <div class="row"><div><label class="f" for="capPos" data-en="Where" data-th="ตำแหน่ง">Where</label><select id="capPos"><option value="bottom" data-en="Below" data-th="ด้านล่าง">Below</option><option value="top" data-en="Above" data-th="ด้านบน">Above</option></select></div>
+      <div><label class="f" data-en="Colour" data-th="สี">Colour</label><input type="color" id="capC" value="#0f172a" style="width:100%;height:38px"></div></div>
+    </div>
+  </div>
+</div>
+
+<aside class="qr-side">
+  <div class="panel">
+    <div class="preview"><canvas id="cv" width="1024" height="1024" aria-label="QR code preview"></canvas></div>
+    <div class="scan" id="scan"></div>
+    <div class="btns">
+      <button type="button" class="btn" id="dlPng" data-en="Download PNG" data-th="ดาวน์โหลด PNG">Download PNG</button>
+      <button type="button" class="btn alt" id="dlSvg" data-en="Download SVG" data-th="ดาวน์โหลด SVG">Download SVG</button>
+      <button type="button" class="btn alt" id="copy" data-en="Copy image" data-th="คัดลอกรูป">Copy image</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-muted);margin:10px 0 0" data-en="SVG is for print: it stays sharp at any size." data-th="SVG เหมาะกับงานพิมพ์ ขยายเท่าไรก็คม">SVG is for print.</p>
+  </div>
+  <div class="panel">
+    <h2 data-en="Made on this computer" data-th="ที่เคยทำในเครื่องนี้">Made on this computer</h2>
+    <ul class="hist" id="hist"></ul>
+    <p id="histEmpty" style="font-size:13px;color:var(--ink-muted);margin:0" data-en="Codes you download show here. Kept in this browser only." data-th="QR ที่ดาวน์โหลดจะขึ้นตรงนี้ เก็บไว้ในเบราว์เซอร์นี้เท่านั้น">Codes you download show here.</p>
+  </div>
+</aside>
+</div>
+</main>
+<script src="../assets/vendor/qrcode.js"></script>
+<script src="../assets/vendor/jsQR.js"></script>
+<script>
+/* Oh!Key Tools - QR code maker. Everything is drawn in this page. Network use: only when the person presses
+   Shorten (is.gd / v.gd) or connects their own Google Drive. */
+(function () {
+  // Google Drive: OAuth client id from the owner's Google Cloud project (type Web, scope drive.file). Empty = File tab shows "coming soon".
+  var GOOGLE_CLIENT_ID = "";
+
+  var TH = (function () { try { var v = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || navigator.language || "en"; return v.toLowerCase().indexOf("th") === 0; } catch (e) { return false; } })();
+  function L(en, th) { return TH ? th : en; }
+  function $(id) { return document.getElementById(id); }
+  var type = "link", driveMode = "view", shortUrl = "", logoImg = null, fileLink = "";
+
+  var TRACK = ["usp","usp_dm","pli","authuser","utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id",
+    "fbclid","gclid","gbraid","wbraid","msclkid","igshid","mc_cid","mc_eid","ref_src","si","spm","_ga","_gl","yclid"];
+
+  /* ---------- content ---------- */
+  function normUrl(raw) {
+    var u = (raw || "").trim().replace(/^[<"'\u201c]+|[>"'\u201d]+$/g, "");
+    if (!u) return null;
+    u = u.split(/\s+/)[0];
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = "https://" + u;
+    try { var p = new URL(u); if (!/^https?:$/.test(p.protocol) || p.hostname.indexOf(".") < 0) return null; return p; }
+    catch (e) { return null; }
+  }
+  function driveId(p) {
+    if (!p || p.hostname !== "drive.google.com") return null;
+    var m = p.pathname.match(/\/file\/d\/([\w-]+)/); if (m) return m[1];
+    return p.searchParams.get("id");
+  }
+  function linkContent() {
+    var notes = [], p = normUrl($("url").value);
+    $("driveModes").classList.add("hidden");
+    if (!p) { if ($("url").value.trim()) notes.push(["bad", L("This doesn't look like a link. Check the address.", "ดูไม่เหมือนลิงก์ ตรวจที่อยู่อีกครั้ง")]); showNotes(notes); return ""; }
+    var removed = [];
+    if ($("clean").checked) TRACK.forEach(function (k) { if (p.searchParams.has(k)) { removed.push(k); p.searchParams.delete(k); } });
+    var id = driveId(p), out = p.toString();
+    if (id) {
+      $("driveModes").classList.remove("hidden");
+      out = driveMode === "download" ? "https://drive.google.com/uc?export=download&id=" + id
+          : "https://drive.google.com/file/d/" + id + "/" + driveMode;
+      notes.push(["info", L("Google Drive file: make sure its sharing lets the people who scan it open it.", "ไฟล์ Google Drive: ตั้งสิทธิ์แชร์ให้คนที่สแกนเปิดได้ด้วย")]);
+    }
+    if (removed.length) notes.push(["info", L("Removed: ", "ตัดออก: ") + removed.join(", ")]);
+    if (/X-Amz-(Signature|Expires)|[?&](Expires|Signature|sig|se)=/.test(out)) notes.push(["warn", L("This link expires. Once it does, the QR stops working.", "ลิงก์นี้มีวันหมดอายุ พอหมดแล้ว QR จะใช้ไม่ได้")]);
+    if (p.protocol === "http:") notes.push(["warn", L("This link is http, not https. Use https if the site has it.", "ลิงก์นี้เป็น http ไม่ใช่ https ถ้าเว็บมี https ให้ใช้ https")]);
+    if (out.length > 300) notes.push(["warn", L("Long link: the code gets dense. Shortening it makes it easier to scan.", "ลิงก์ยาว QR จะแน่น ย่อลิงก์จะสแกนง่ายขึ้น")]);
+    showNotes(notes);
+    return shortUrl || out;
+  }
+  function showNotes(n) { $("notes").innerHTML = n.map(function (x) { return '<p class="note ' + x[0] + '"></p>'; }).join("");
+    [].forEach.call($("notes").children, function (el, i) { el.textContent = n[i][1]; }); }
+  function esc(s, chars) { return String(s || "").replace(new RegExp("([" + chars + "])", "g"), "\\$1"); }
+  function content() {
+    switch (type) {
+      case "link": return linkContent();
+      case "file": return fileLink;
+      case "text": return $("txt").value;
+      case "wifi": if (!$("ssid").value) return "";
+        var sec = $("wsec").value;
+        return "WIFI:T:" + sec + ";S:" + esc($("ssid").value, "\\\\;,:\"") + ";" + (sec !== "nopass" ? "P:" + esc($("wpass").value, "\\\\;,:\"") + ";" : "") + ($("whid").checked ? "H:true;" : "") + ";";
+      case "vcard": if (!$("vn").value && !$("vp").value && !$("ve").value) return "";
+        var v = ["BEGIN:VCARD", "VERSION:3.0", "N:" + esc($("vn").value, ";,"), "FN:" + esc($("vn").value, ";,")];
+        if ($("vo").value) v.push("ORG:" + esc($("vo").value, ";,")); if ($("vt").value) v.push("TITLE:" + esc($("vt").value, ";,"));
+        if ($("vp").value) v.push("TEL:" + $("vp").value); if ($("ve").value) v.push("EMAIL:" + $("ve").value);
+        if ($("vw").value) v.push("URL:" + $("vw").value); if ($("va").value) v.push("ADR:;;" + esc($("va").value, ";,") + ";;;;");
+        v.push("END:VCARD"); return v.join("\n");
+      case "email": if (!$("em").value) return "";
+        var q = []; if ($("es").value) q.push("subject=" + encodeURIComponent($("es").value)); if ($("eb").value) q.push("body=" + encodeURIComponent($("eb").value));
+        return "mailto:" + $("em").value.trim() + (q.length ? "?" + q.join("&") : "");
+      case "tel": var n = $("pn").value.replace(/[^\d+]/g, ""); if (!n) return "";
+        return $("psms").checked ? "SMSTO:" + n + ":" + $("pb").value : "tel:" + n;
+    }
+    return "";
+  }
+
+  /* ---------- drawing ---------- */
+  function hex(s, d) { s = (s || "").trim(); var m = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) { var h = m[1]; if (h.length === 3) h = h.replace(/./g, "$&$&"); return "#" + h.toLowerCase(); }
+    m = s.match(/^(?:rgba?\()?\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/i);
+    if (m && +m[1] < 256 && +m[2] < 256 && +m[3] < 256) return "#" + [m[1], m[2], m[3]].map(function (x) { return (+x).toString(16).padStart(2, "0"); }).join("");
+    return d; }
+  function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function opts() {
+    return { style: $("style").value, eye: $("eye").value, ec: logoImg && $("ec").value !== "H" ? "H" : $("ec").value,
+      fg: hex($("fgT").value, "#0f172a"), eyeC: hex($("eyeT").value, "#0f172a"), bg: hex($("bgT").value, "#ffffff"),
+      transp: $("transp").checked, size: +$("size").value, radius: +$("radius").value / 100,
+      logoS: +$("logoS").value / 100, cap: $("cap").value.trim(), capPos: $("capPos").value, capC: $("capC").value };
+  }
+  function matrix(data, ec) {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    var q = qrcode(0, ec); q.addData(data, "Byte"); q.make(); return q;
+  }
+  function isEye(r, c, n) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); }
+  // Draws through a tiny "pen" so canvas and SVG share one layout.
+  function layout(q, o, pen, measure) {
+    var n = q.getModuleCount(), quiet = 4, S = o.size, cell = S / (n + quiet * 2);
+    var lines = [], fs = Math.round(S * .055), lh = Math.round(fs * 1.3), capH = 0;
+    if (o.cap) { lines = wrap(o.cap, S * .86, fs, measure); capH = Math.max(0, lines.length * lh + Math.round(fs * .3) - Math.round(cell * quiet * .5)); }
+    var H = S + capH, top = o.capPos === "top" ? capH : 0;
+    pen.begin(S, H, o);
+    function sq(x, y, w, h, color, r) { pen.rect(x, y, w, h, color, r); }
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (!q.isDark(r, c) || isEye(r, c, n)) continue;
+      var x = (c + quiet) * cell, y = top + (r + quiet) * cell;
+      if (o.style === "dots") pen.circle(x + cell / 2, y + cell / 2, cell * .46, o.fg);
+      else if (o.style === "rounded") sq(x, y, cell, cell, o.fg, cell * .38);
+      else sq(x, y, cell + .5, cell + .5, o.fg, 0);
+    }
+    [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (e) {
+      var x = (e[1] + quiet) * cell, y = top + (e[0] + quiet) * cell;
+      if (o.eye === "circle") { pen.ring(x + 3.5 * cell, y + 3.5 * cell, 3 * cell, cell, o.eyeC); pen.circle(x + 3.5 * cell, y + 3.5 * cell, 1.5 * cell, o.eyeC); }
+      else { var rr = o.eye === "rounded" ? cell * 1.6 : 0;
+        pen.frame(x, y, 7 * cell, cell, o.eyeC, rr); sq(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, o.eyeC, o.eye === "rounded" ? cell * .8 : 0); }
+    });
+    if (logoImg) { var ls = S * o.logoS, pad = ls * .16, cx = S / 2, cy = top + S / 2;
+      pen.circle(cx, cy, ls / 2 + pad, o.transp ? "#ffffff" : o.bg); pen.image(logoImg, cx - ls / 2, cy - ls / 2, ls); }
+    var ty = o.capPos === "top" ? Math.round(fs * .3) : S - Math.round(cell * quiet * .5);
+    lines.forEach(function (l, i) { pen.text(l, S / 2, ty + i * lh + fs, fs, o.capC); });
+    return { W: S, H: H };
+  }
+  function wrap(t, max, fs, measure) {
+    var out = [], cur = "";
+    (t.match(/\S+\s*/g) || []).forEach(function (w) {
+      var tryS = cur + w;
+      if (measure(tryS.trim(), fs) <= max || !cur) cur = tryS; else { out.push(cur.trim()); cur = w; }
+    });
+    if (cur.trim()) out.push(cur.trim());
+    return out.slice(0, 3);
+  }
+  var FONT = "700 SIZEpx 'IBM Plex Sans Thai','Plus Jakarta Sans',sans-serif";
+  var mctx = document.createElement("canvas").getContext("2d");
+  function measure(s, fs) { mctx.font = FONT.replace("SIZE", fs); return mctx.measureText(s).width; }
+
+  function canvasPen(cv) {
+    var g;
+    function rr(x, y, w, h, r) { g.beginPath(); if (g.roundRect && r) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+    return {
+      begin: function (W, H, o) { cv.width = W; cv.height = H; g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+        if (o.radius) { rr(0, 0, W, H, W * o.radius); g.clip(); }
+        if (!o.transp) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); } },
+      rect: function (x, y, w, h, c, r) { g.fillStyle = c; rr(x, y, w, h, r); g.fill(); },
+      circle: function (x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); },
+      ring: function (x, y, r, t, c) { g.strokeStyle = c; g.lineWidth = t; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); },
+      frame: function (x, y, s, t, c, r) { g.strokeStyle = c; g.lineWidth = t; rr(x + t / 2, y + t / 2, s - t, s - t, r); g.stroke(); },
+      image: function (im, x, y, s) { var k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, x + (s - w) / 2, y + (s - h) / 2, w, h); },
+      text: function (t, x, y, fs, c) { g.fillStyle = c; g.font = FONT.replace("SIZE", fs); g.textAlign = "center"; g.fillText(t, x, y); }
+    };
+  }
+  function svgPen() {
+    var parts = [], W, H;
+    function a(s) { parts.push(s); }
+    function e(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+    return {
+      begin: function (w, h, o) { W = w; H = h; if (!o.transp) a('<rect width="' + w + '" height="' + h + '" rx="' + (w * o.radius) + '" fill="' + o.bg + '"/>'); },
+      rect: function (x, y, w, h, c, r) { a('<rect x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '"' + (r ? ' rx="' + r.toFixed(2) + '"' : "") + ' fill="' + c + '"/>'); },
+      circle: function (x, y, r, c) { a('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="' + c + '"/>'); },
+      ring: function (x, y, r, t, c) { a('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="' + t.toFixed(2) + '"/>'); },
+      frame: function (x, y, s, t, c, r) { a('<rect x="' + (x + t / 2).toFixed(2) + '" y="' + (y + t / 2).toFixed(2) + '" width="' + (s - t).toFixed(2) + '" height="' + (s - t).toFixed(2) + '"' + (r ? ' rx="' + r.toFixed(2) + '"' : "") + ' fill="none" stroke="' + c + '" stroke-width="' + t.toFixed(2) + '"/>'); },
+      image: function (im, x, y, s) { a('<image href="' + im.src + '" x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" preserveAspectRatio="xMidYMid meet"/>'); },
+      text: function (t, x, y, fs, c) { a('<text x="' + x + '" y="' + y + '" font-size="' + fs + '" font-weight="700" font-family="IBM Plex Sans Thai, Plus Jakarta Sans, sans-serif" text-anchor="middle" fill="' + c + '">' + e(t) + '</text>'); },
+      done: function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + parts.join("") + '</svg>'; }
+    };
+  }
+
+  var last = { data: "", q: null };
+  function render() {
+    var data = content(), o = opts(), cv = $("cv");
+    $("final").textContent = data || L("Fill in the details on the left to make a code.", "กรอกข้อมูลด้านซ้ายเพื่อสร้าง QR");
+    ["dlPng", "dlSvg", "copy"].forEach(function (id) { $(id).disabled = !data; });
+    if (!data) { cv.width = cv.height = 10; $("scan").textContent = ""; last.data = ""; return; }
+    try { last.q = matrix(data, o.ec); }
+    catch (e) { $("scan").className = "scan no"; $("scan").textContent = L("Too much for one QR code. Shorten it.", "ข้อมูลยาวเกินกว่าจะใส่ใน QR เดียว ลองย่อให้สั้นลง"); return; }
+    last.data = data;
+    layout(last.q, o, canvasPen(cv), measure);
+    check(o);
+  }
+  var checkT;
+  function check(o) {
+    clearTimeout(checkT);
+    checkT = setTimeout(function () {
+      // Read it back like a phone would: a little blurred, at a few sizes. Any read counts.
+      var cv = $("cv"), res = null, n = last.q.getModuleCount() + 8;
+      [3, 4, 6].some(function (px) {
+        var k = Math.min(1, n * px / cv.width), t = document.createElement("canvas");
+        t.width = Math.round(cv.width * k); t.height = Math.round(cv.height * k);
+        var g = t.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, t.width, t.height);
+        g.filter = "blur(" + (px * .35) + "px)"; g.drawImage(cv, 0, 0, t.width, t.height);
+        var img = g.getImageData(0, 0, t.width, t.height);
+        res = jsQR(img.data, t.width, t.height, { inversionAttempts: "attemptBoth" });
+        return res && res.data === last.data;
+      });
+      var s = $("scan"), contrast = (Math.max(lum(o.bg), lum(o.fg)) + .05) / (Math.min(lum(o.bg), lum(o.fg)) + .05);
+      if (res && res.data === last.data) {
+        s.className = "scan ok";
+        s.textContent = contrast < 4 ? L("Scans here, but the colours are close. Some phones may struggle; use darker dots.", "สแกนได้ แต่สีใกล้กันไป บางเครื่องอาจอ่านยาก ลองใช้จุดสีเข้มขึ้น")
+          : lum(o.fg) > lum(o.bg) ? L("Scans OK. Light dots on dark: some older scanners can't read this.", "สแกนได้ แต่จุดสีอ่อนบนพื้นเข้ม เครื่องสแกนรุ่นเก่าบางตัวอ่านไม่ได้")
+          : L("✓ Checked: this code scans", "✓ ตรวจแล้ว: สแกนได้");
+      } else { s.className = "scan no"; s.textContent = L("This design may not scan. Try a smaller logo, more contrast, or higher damage tolerance.", "แบบนี้อาจสแกนไม่ได้ ลองลดขนาดโลโก้ เพิ่มความต่างของสี หรือเพิ่มค่าทนรอยเสียหาย"); }
+    }, 150);
+  }
+
+  /* ---------- downloads and history ---------- */
+  function fname(ext) { var b = last.data.replace(/^https?:\/\/(www\.)?/, "").replace(/[^\w\u0E00-\u0E7F-]+/g, "-").slice(0, 40).replace(/^-|-$/g, ""); return "qr-" + (b || type) + "." + ext; }
+  function save(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); remember(); }
+  $("dlPng").onclick = function () { $("cv").toBlob(function (b) { save(b, fname("png")); }); };
+  $("dlSvg").onclick = function () { var p = svgPen(); layout(last.q, opts(), p, measure); save(new Blob([p.done()], { type: "image/svg+xml" }), fname("svg")); };
+  $("copy").onclick = function () {
+    $("cv").toBlob(function (b) {
+      if (!navigator.clipboard || !window.ClipboardItem) { $("copy").textContent = L("Not supported here", "เบราว์เซอร์นี้ไม่รองรับ"); return; }
+      navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).then(function () {
+        $("copy").textContent = L("Copied", "คัดลอกแล้ว"); setTimeout(function () { $("copy").textContent = L("Copy image", "คัดลอกรูป"); }, 1500); remember();
+      }, function () { $("copy").textContent = L("Copy was blocked", "คัดลอกไม่ได้"); });
+    });
+  };
+  function getHist() { try { return JSON.parse(localStorage.getItem("qr-history") || "[]"); } catch (e) { return []; } }
+  function remember() {
+    if (type === "wifi") return; // never keep Wi-Fi passwords
+    var h = getHist().filter(function (x) { return x.d !== last.data; }); h.unshift({ d: last.data, t: Date.now() });
+    try { localStorage.setItem("qr-history", JSON.stringify(h.slice(0, 15))); } catch (e) {} drawHist();
+  }
+  function drawHist() {
+    var h = getHist(), ul = $("hist"); ul.innerHTML = ""; $("histEmpty").classList.toggle("hidden", h.length > 0);
+    h.forEach(function (x, i) {
+      var li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button"), d = document.createElement("button");
+      s.textContent = x.d.length > 70 ? x.d.slice(0, 70) + "…" : x.d;
+      b.textContent = L("Use", "ใช้"); b.onclick = function () { setTab("text"); $("txt").value = x.d; render(); };
+      d.textContent = "✕"; d.setAttribute("aria-label", L("Remove", "ลบ")); d.onclick = function () { var a = getHist(); a.splice(i, 1); localStorage.setItem("qr-history", JSON.stringify(a)); drawHist(); };
+      li.append(s, b, d); ul.append(li);
+    });
+  }
+
+  /* ---------- shortening (is.gd / v.gd JSONP: their API allows callback=) ---------- */
+  $("shortBtn").onclick = function () {
+    shortUrl = ""; var long = linkContent(), msg = $("shortMsg"), alias = $("alias").value.trim();
+    if (!long) return;
+    if (alias && !/^[A-Za-z0-9_]{5,30}$/.test(alias)) { msg.innerHTML = '<p class="note bad"></p>'; msg.firstChild.textContent = L("Ending: 5 to 30 letters, numbers or _ .", "ชื่อท้ายลิงก์: 5-30 ตัว ใช้ได้แค่ตัวอักษร ตัวเลข หรือ _"); return; }
+    var cb = "okqr" + Date.now(), s = document.createElement("script"), base = $("svc").value;
+    var timer = setTimeout(function () { fail(L("No answer from " + base.slice(8) + ". A network may be blocking it; try the other service.", base.slice(8) + " ไม่ตอบ เครือข่ายอาจบล็อกไว้ ลองอีกบริการ")); }, 12000);
+    function done() { clearTimeout(timer); delete window[cb]; s.remove(); $("shortBtn").disabled = false; }
+    function fail(t) { done(); msg.innerHTML = '<p class="note bad"></p>'; msg.firstChild.textContent = t; }
+    window[cb] = function (r) {
+      if (r && r.shorturl) { done(); shortUrl = r.shorturl; msg.innerHTML = '<p class="note info"></p>'; msg.firstChild.textContent = L("Short link: ", "ลิงก์สั้น: ") + r.shorturl; $("unshort").classList.remove("hidden"); render(); }
+      else fail(r && r.errorcode === 2 ? L("That ending is taken or not allowed. Try another.", "ชื่อท้ายลิงก์นี้มีคนใช้แล้วหรือใช้ไม่ได้ ลองชื่ออื่น")
+        : r && r.errorcode === 3 ? L("Too many in a short time. Wait a minute and try again.", "ย่อถี่เกินไป รอสักนาทีแล้วลองใหม่")
+        : L("The service refused: ", "บริการปฏิเสธ: ") + ((r && r.errormessage) || "?"));
+    };
+    s.onerror = function () { fail(L("Couldn't reach " + base.slice(8) + ". Try the other service.", "ต่อ " + base.slice(8) + " ไม่ได้ ลองอีกบริการ")); };
+    s.src = base + "/create.php?format=json&callback=" + cb + "&url=" + encodeURIComponent(long) + (alias ? "&shorturl=" + encodeURIComponent(alias) : "");
+    $("shortBtn").disabled = true; document.body.appendChild(s);
+  };
+  $("unshort").onclick = function () { shortUrl = ""; $("shortMsg").innerHTML = ""; this.classList.add("hidden"); render(); };
+
+  /* ---------- Google Drive (the person's own Drive, scope drive.file) ---------- */
+  var gToken = null, gClient = null;
+  if (GOOGLE_CLIENT_ID) {
+    $("gdOff").classList.add("hidden"); $("gdOn").classList.remove("hidden");
+    var gs = document.createElement("script"); gs.src = "https://accounts.google.com/gsi/client"; gs.async = true; document.head.appendChild(gs);
+  }
+  function gdMsg(cls, t) { $("gdMsg").innerHTML = '<p class="note ' + cls + '"></p>'; $("gdMsg").firstChild.textContent = t; }
+  function signIn(then) {
+    if (!window.google || !google.accounts) { gdMsg("bad", L("Google sign-in didn't load. Check the connection and reload.", "โหลดระบบเข้าสู่ระบบ Google ไม่ได้ ตรวจเน็ตแล้วโหลดหน้าใหม่")); return; }
+    gClient = gClient || google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: "https://www.googleapis.com/auth/drive.file", callback: function () {} });
+    gClient.callback = function (r) { if (r.error) { gdMsg("bad", L("Not connected: ", "ยังไม่ได้เชื่อม: ") + r.error); return; }
+      gToken = r.access_token; $("gdSign").textContent = L("Connected", "เชื่อมแล้ว"); if (then) then(); };
+    gClient.requestAccessToken();
+  }
+  $("gdSign").onclick = function () { signIn(); };
+  function upload(file) {
+    if (!gToken) return signIn(function () { upload(file); });
+    var meta = { name: file.name }, form = new FormData();
+    form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+    form.append("file", file);
+    var x = new XMLHttpRequest(); $("gdBar").classList.remove("hidden");
+    x.open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink");
+    x.setRequestHeader("Authorization", "Bearer " + gToken);
+    x.upload.onprogress = function (e) { if (e.lengthComputable) $("gdBar").firstChild.style.width = (e.loaded / e.total * 100) + "%"; };
+    x.onload = function () {
+      if (x.status === 401) { gToken = null; return upload(file); }
+      if (x.status >= 300) return gdMsg("bad", L("Upload failed (" + x.status + ").", "อัปโหลดไม่สำเร็จ (" + x.status + ")"));
+      var f = JSON.parse(x.responseText);
+      var finish = function () { fileLink = "https://drive.google.com/file/d/" + f.id + "/view"; render();
+        gdMsg("info", L("Uploaded to your Drive: ", "อัปโหลดเข้า Drive ของคุณแล้ว: ") + file.name); };
+      if (!$("gdPublic").checked) { finish(); gdMsg("warn", L("Only you can open it. Others who scan will be asked for access.", "เปิดได้แค่คุณ คนอื่นสแกนแล้วจะต้องขอสิทธิ์")); return; }
+      fetch("https://www.googleapis.com/drive/v3/files/" + f.id + "/permissions", { method: "POST",
+        headers: { Authorization: "Bearer " + gToken, "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) })
+        .then(function (r) { finish(); if (!r.ok) gdMsg("warn", L("Uploaded, but sharing was refused (your organisation may block it). Set sharing in Drive.", "อัปโหลดแล้ว แต่ตั้งแชร์ไม่ได้ (หน่วยงานอาจปิดไว้) ไปตั้งสิทธิ์ใน Drive เอง")); });
+    };
+    x.onerror = function () { gdMsg("bad", L("Upload failed. Check the connection.", "อัปโหลดไม่สำเร็จ ตรวจเน็ต")); };
+    x.send(form);
+  }
+  $("gdFile").onchange = function () { if (this.files[0]) upload(this.files[0]); };
+  var drop = $("drop");
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("on"); };
+  drop.ondragleave = function () { drop.classList.remove("on"); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("on"); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); };
+
+  /* ---------- wiring ---------- */
+  function setTab(t) { type = t;
+    [].forEach.call($("tabs").children, function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
+    document.querySelectorAll("[data-pane]").forEach(function (p) { p.classList.toggle("hidden", p.dataset.pane !== t); }); render(); }
+  $("tabs").onclick = function (e) { if (e.target.dataset.t) setTab(e.target.dataset.t); };
+  $("dmode").onclick = function (e) { if (!e.target.dataset.m) return; driveMode = e.target.dataset.m;
+    [].forEach.call(this.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === driveMode); }); shortUrl = ""; render(); };
+  $("url").addEventListener("input", function () { shortUrl = ""; $("shortMsg").innerHTML = ""; $("unshort").classList.add("hidden"); });
+  $("psms").onchange = function () { $("smsBox").classList.toggle("hidden", !this.checked); render(); };
+  [["fg", "fgT"], ["eyeC", "eyeT"], ["bg", "bgT"]].forEach(function (p) {
+    $(p[0]).oninput = function () { $(p[1]).value = this.value; if (p[0] === "fg") { $("eyeC").value = $("eyeT").value = this.value; } render(); };
+    $(p[1]).oninput = function () { var h = hex(this.value, null); if (h) { $(p[0]).value = h; if (p[0] === "fg") { $("eyeC").value = $("eyeT").value = h; } } render(); };
+  });
+  $("logo").onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader();
+    r.onload = function () { var im = new Image(); im.onload = function () { logoImg = im; $("logoX").classList.remove("hidden"); render(); }; im.src = r.result; }; r.readAsDataURL(f); };
+  $("logoX").onclick = function () { logoImg = null; $("logo").value = ""; this.classList.add("hidden"); render(); };
+  document.querySelector("main").addEventListener("input", function (e) { if (!/^(fg|eyeC|bg|fgT|eyeT|bgT|logo)$/.test(e.target.id)) render(); });
+  document.querySelector("main").addEventListener("change", function (e) { if (e.target.tagName === "SELECT" || e.target.type === "checkbox") render(); });
+  var q0 = new URLSearchParams(location.search).get("url"); if (q0) $("url").value = q0;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(render);
+  drawHist(); render();
+})();
+</script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
