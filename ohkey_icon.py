@@ -62,3 +62,21 @@ def draw_icon(size=64, mode="Auto"):
 def save_ico(path):
     imgs = [draw_icon(s, "Auto") for s in (16, 24, 32, 48, 64, 128, 256)]
     imgs[-1].save(path, sizes=[(i.width, i.height) for i in imgs], append_images=imgs[:-1])
+
+
+def tool_icon(tk, parent, tool_id, size, bg_outer):
+    """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
+    if tool_id != "qr":
+        return None
+    s = size / 36.0
+    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
+    c.create_rectangle(0, 0, size, size, fill="#7C3AED", outline="")
+    W = "#FFFFFF"
+
+    def eye(x, y):                                   # a corner square of a QR code: ring + middle
+        c.create_rectangle(x * s, y * s, (x + 10) * s, (y + 10) * s, outline=W, width=max(2, round(2 * s)))
+        c.create_rectangle((x + 3.5) * s, (y + 3.5) * s, (x + 6.5) * s, (y + 6.5) * s, fill=W, outline="")
+    eye(6, 6); eye(20, 6); eye(6, 20)
+    for x, y in ((21, 21), (26, 21), (21, 26), (26, 26), (23.5, 23.5), (28, 28)):
+        c.create_rectangle(x * s, y * s, (x + 2.5) * s, (y + 2.5) * s, fill=W, outline="")
+    return c

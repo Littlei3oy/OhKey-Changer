@@ -157,7 +157,8 @@ class Panel:
                 cell = tk.Frame(grid, bg=CARD, cursor="hand2", width=66, height=70)
                 cell.grid(row=i // 5, column=i % 5, padx=1, pady=2)
                 cell.pack_propagate(False)
-                ic = tk.Label(cell, text=glyph, bg=color, fg="#FFFFFF", font=(fam, 8, "bold"), width=5, pady=7)
+                ic = __import__("ohkey_icon").tool_icon(tk, cell, tid, 34, CARD) or \
+                    tk.Label(cell, text=glyph, bg=color, fg="#FFFFFF", font=(fam, 8, "bold"), width=5, pady=7)
                 ic.pack(pady=(2, 3))
                 nm = tk.Label(cell, text=tr(name), bg=CARD, fg="#374151", font=(fam, 7), wraplength=62, justify="center")
                 nm.pack()

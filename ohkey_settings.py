@@ -676,6 +676,8 @@ def tools_page(app, f, root, font):
             ic.create_rectangle(28, 15, 30, 21, fill="#FFFFFF", outline="#FFFFFF")
             ic.create_rectangle(10, 14, 20, 22, fill="#FFFFFF", outline="")
             ic.pack(side="left", padx=(0, 10))
+        elif __import__("ohkey_icon").tool_icon(tk, head, tool_id, 36, CARD) is not None:
+            head.winfo_children()[-1].pack(side="left", padx=(0, 10))
         else:
             tk.Label(head, text=glyph, bg=color, fg="#FFFFFF", width=4, height=2,
                      font=(fam, size - 1, "bold")).pack(side="left", padx=(0, 10))
