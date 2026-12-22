@@ -191,7 +191,11 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     <div class="row"><input type="file" id="logo" accept="image/*"><div><input type="range" id="logoS" min="10" max="24" value="20" style="width:100%" aria-label="Logo size"></div></div>
     <div class="row"><div><label class="f" for="logoShape" data-en="Background behind the logo" data-th="พื้นหลังโลโก้">Background behind the logo</label>
       <select id="logoShape"><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option><option value="rounded" data-en="Rounded square" data-th="สี่เหลี่ยมขอบมน">Rounded square</option><option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="none" data-en="None (logo only)" data-th="ไม่มี (โลโก้อย่างเดียว)">None</option></select></div>
-      <div><label class="chk" style="margin-top:32px"><input type="checkbox" id="logoClip"> <span data-en="Round the logo's own corners" data-th="ทำมุมโลโก้ให้มนด้วย">Round the logo's own corners</span></label></div></div>
+      <div><label class="f" data-en="Its colour" data-th="สีพื้นหลังโลโก้">Its colour</label>
+        <div class="color"><input type="color" id="plateC" value="#ffffff" disabled><label class="chk" style="margin:0"><input type="checkbox" id="plateSame" checked> <span data-en="Same as QR background" data-th="ใช้สีเดียวกับพื้นหลัง QR">Same as QR background</span></label></div></div>
+    </div>
+    <div class="row"><div></div>
+      <div><label class="chk" style="margin-top:8px"><input type="checkbox" id="logoClip"> <span data-en="Round the logo's own corners" data-th="ทำมุมโลโก้ให้มนด้วย">Round the logo's own corners</span></label></div></div>
     <button type="button" class="btn alt hidden" id="logoX" style="margin-top:6px" data-en="Remove logo" data-th="เอาโลโก้ออก">Remove logo</button>
     <div class="row">
       <div><label class="f" for="cap" data-en="Caption" data-th="ข้อความประกอบ">Caption</label><input type="text" id="cap" placeholder="Scan me"></div>
@@ -387,7 +391,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
         pen.frame(x, y, 7 * cell, cell, o.eyeC, rr); sq(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, o.eyeC, o.eye === "rounded" ? cell * .8 : 0); }
     });
     if (logoImg) { var ls = S * o.logoS, pad = ls * .16, cx = S / 2, cy = top + S / 2;
-      var plate = o.transp ? "#ffffff" : o.bg, ps = ls + pad * 2, sh = $("logoShape").value;
+      var plate = $("plateSame").checked ? (o.transp ? "#ffffff" : o.bg) : $("plateC").value, ps = ls + pad * 2, sh = $("logoShape").value;
       if (sh === "circle") pen.circle(cx, cy, ls / 2 + pad, plate);
       else if (sh !== "none") pen.path(rrPath(cx - ps / 2, cy - ps / 2, ps, ps, sh === "rounded" ? ps * .22 : 0), plate);
       pen.image(logoImg, cx - ls / 2, cy - ls / 2, ls, $("logoClip").checked ? ls * .2 : 0); }
@@ -658,6 +662,8 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   });
   $("logo").onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader();
     r.onload = function () { var im = new Image(); im.onload = function () { logoImg = im; $("logoX").classList.remove("hidden"); render(); }; im.src = r.result; }; r.readAsDataURL(f); };
+  $("plateSame").onchange = function () { $("plateC").disabled = this.checked; if (this.checked) $("plateC").value = hex($("bgT").value, "#ffffff"); render(); };
+  $("plateC").oninput = render;
   $("logoX").onclick = function () { logoImg = null; $("logo").value = ""; this.classList.add("hidden"); render(); };
   document.querySelector("main").addEventListener("input", function (e) { if (!/^(fg|eyeC|bg|fgT|eyeT|bgT|logo)$/.test(e.target.id)) render(); });
   document.querySelector("main").addEventListener("change", function (e) { if (e.target.tagName === "SELECT" || e.target.type === "checkbox") render(); });
