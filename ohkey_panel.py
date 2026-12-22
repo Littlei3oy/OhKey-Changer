@@ -129,7 +129,8 @@ class Panel:
         manual = a["manual"]()
         for label, is_manual in ((tr("Auto"), False), (tr("Manual"), True)):
             on = manual == is_manual
-            b = tk.Label(seg, text=label, bg=CARD if on else BG, fg=INK if on else GREY, cursor="hand2",
+            pill = "#0F9488" if not is_manual else "#D97706"          # the mode's colour, as on the icon
+            b = tk.Label(seg, text=label, bg=pill if on else BG, fg="#FFFFFF" if on else GREY, cursor="hand2",
                          font=(fam, 9, "bold"), pady=5)
             b.pack(side="left", fill="x", expand=True)
             b.bind("<Button-1>", lambda _e: self._do(lambda: a["set_manual"](not manual)))   # one switch: any click flips it
