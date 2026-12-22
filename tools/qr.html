@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="site-root" content="../">
-<title>QR code maker - links, Wi-Fi, contacts, files | Oh!Key Tools</title>
-<meta name="description" content="Make a QR code for a link, Wi-Fi, contact card, email, phone or a file from your Google Drive. Clean and shorten links, add a logo and caption, check it scans, download PNG or SVG. Runs in your browser.">
+<title>QR code maker: link, PromptPay, Wi-Fi, file | สร้าง QR code พร้อมเพย์ ฟรี | Oh!Key Tools</title>
+<link rel="canonical" href="https://littlei3oy.github.io/OhKey-Changer/qr/">
+<meta name="description" content="Make a QR code for a link, PromptPay payment, Wi-Fi, contact card, email, phone or a file from your Google Drive. Clean and shorten links, add a logo and caption, check it scans, download PNG or SVG. Runs in your browser.">
 <link rel="icon" type="image/png" href="../assets/icon.png">
 <link rel="stylesheet" href="../assets/page.css">
 <style>
@@ -613,8 +614,8 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   $("tabs").onclick = $("more").onclick = function (e) { if (e.target.dataset.t) setTab(e.target.dataset.t); };
   $("moreBtn").onclick = function () { var closed = $("more").classList.toggle("hidden"); this.setAttribute("aria-expanded", !closed); };
   [20, 50, 100, 500].forEach(function (n) { var b = document.createElement("button"); b.type = "button"; b.textContent = n + " ฿"; b.onclick = function () { $("ppAmt").value = n; render(); }; $("ppChips").append(b); });
-  // Opened as /qr-promptpay/ or ?type=pp: start on PromptPay.
-  if (/promptpay/.test(location.pathname) || new URLSearchParams(location.search).get("type") === "pp") setTimeout(function () { setTab("pp"); }, 0);
+  // ?type=pp (or any tab id) opens on that tab, e.g. links from the app.
+  var t0 = new URLSearchParams(location.search).get("type"); if (t0 && document.querySelector('[data-t="' + t0.replace(/\W/g, "") + '"]')) setTimeout(function () { setTab(t0); }, 0);
   $("dmode").onclick = function (e) { if (!e.target.dataset.m) return; driveMode = e.target.dataset.m;
     [].forEach.call(this.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === driveMode); }); shortUrl = ""; render(); };
   $("url").addEventListener("input", function () { shortUrl = ""; $("shortMsg").innerHTML = ""; $("unshort").classList.add("hidden"); });

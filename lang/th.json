@@ -221,8 +221,6 @@
  "Compress PDF": "บีบอัด PDF",
  "Resize image": "ย่อขนาดรูป",
  "Convert image (JPG, PNG, WEBP)": "แปลงไฟล์รูป (JPG, PNG, WEBP)",
- "PromptPay QR": "QR พร้อมเพย์",
- "QR for a link": "QR ลิงก์",
  "Thai year <-> Western year": "แปลง พ.ศ. <-> ค.ศ.",
  "Count working days": "นับวันทำงาน",
  "All tools (opens in your browser)": "เครื่องมือทั้งหมด (เปิดในเบราว์เซอร์)",
@@ -251,8 +249,6 @@
  "Make a PDF smaller so it is easy to send.": "ลดขนาดไฟล์ PDF ให้ส่งง่าย",
  "Make pictures smaller for chat, e-mail or the web.": "ย่อรูปให้เล็กลงสำหรับแชท อีเมล หรือเว็บ",
  "Change a picture to another file type.": "เปลี่ยนชนิดไฟล์รูป",
- "Make a PromptPay QR code to get paid, with or without an amount.": "สร้าง QR พร้อมเพย์สำหรับรับเงิน ใส่หรือไม่ใส่จำนวนเงินก็ได้",
- "Make a QR code for any web address.": "สร้าง QR จากลิงก์เว็บ",
  "Switch between the Buddhist year and the Western year.": "แปลงปี พ.ศ. กับ ค.ศ.",
  "Count working days between two dates, without weekends.": "นับวันทำงานระหว่างสองวัน ไม่นับเสาร์อาทิตย์",
  "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in.": "เลือกว่าแต่ละปุ่มและลูกบิดของ macropad ทำอะไร Oh!Key จะตั้งค่าให้ใหม่ทุกครั้งที่เสียบ",
@@ -354,5 +350,7 @@
  "Not plugged in": "ไม่ได้เสียบอยู่",
  "Check the macropad": "ตรวจดู Macropad",
  "Turn on only the tools you want. Pin the ones you use often: they show when you click the Oh!Key icon. Web tools open in your browser; Oh!Key sends nothing to them.": "เปิดใช้เฉพาะเครื่องมือที่ต้องการ ตัวที่ใช้บ่อยให้ปักหมุดไว้ จะขึ้นเมื่อคลิกไอคอน Oh!Key เครื่องมือบนเว็บจะเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งข้อมูลใดๆ ไปให้",
- "Nothing yet. Turn on a tool below.": "ยังไม่มี เปิดใช้เครื่องมือด้านล่างได้เลย"
+ "Nothing yet. Turn on a tool below.": "ยังไม่มี เปิดใช้เครื่องมือด้านล่างได้เลย",
+ "QR code maker": "สร้าง QR code",
+ "Make a QR code for a link, PromptPay, a file, Wi-Fi or a contact card.": "ทำ QR จากลิงก์ พร้อมเพย์ ไฟล์ Wi-Fi หรือนามบัตร"
 }

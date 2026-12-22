@@ -25,10 +25,8 @@ jobs:
           mkdir -p _site/macropad
           cp -r web/. _site/
           cp tools/macropad-config.html _site/macropad/index.html
-          mkdir -p _site/qr-link
-          cp tools/qr-link.html _site/qr-link/index.html
-          mkdir -p _site/qr-promptpay
-          cp tools/qr-link.html _site/qr-promptpay/index.html
+          mkdir -p _site/qr
+          cp tools/qr.html _site/qr/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
