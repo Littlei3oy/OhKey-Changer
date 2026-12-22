@@ -1,4 +1,4 @@
-Oh!Key v3.82 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.83 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,15 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.83 (22 Dec 2026)
+  - Tray menu, cleaner: the top line says what Oh!Key is doing, one switch for "fix only when I press
+    Shift+Backspace", battery levels right in the menu, Update shows only when there is one. Startup,
+    popups, Caps Lock and update source were already in Settings; Go back and Uninstall moved there too.
+  - Device batteries: opens in place inside Settings (back link to Tools), one card per device with its
+    own icon, a bar that fills, a big number and what to do next. Choose rechargeable or replaceable per
+    device. Warnings at your level (20%), 10% and 5%; the 5% one stays until you click it; none during
+    a full-screen game (they wait until you leave it).
 
 v3.82 (22 Dec 2026)
   - Tray menu > Tools... now always opens Settings > Tools, where you manage and open every tool.

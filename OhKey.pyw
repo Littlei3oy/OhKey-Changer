@@ -451,6 +451,15 @@ def watch_thread():
                     S.update_seen = upd                   # Settings > Updates > "Update now"
                     ini_set("UpdateNow", "")
                     threading.Thread(target=do_update, args=(S.icon, None), daemon=True).start()
+                act = ini_get("SettingsAction", "")
+                if act and act != getattr(S, "action_seen", "") and S.icon:
+                    S.action_seen = act                   # Settings > Updates "Go back" / Help "Uninstall"
+                    ini_set("SettingsAction", "")
+                    what = act.split("@")[0]
+                    if what == "goback":
+                        threading.Thread(target=go_back, args=(S.icon, None), daemon=True).start()
+                    elif what == "uninstall":
+                        threading.Thread(target=uninstall, args=(S.icon, None), daemon=True).start()
                 test = ini_get("TestPopup", "")
                 if test and test != S.test_seen:          # Settings > Popup style > "Show it for real"
                     S.test_seen = test
@@ -651,9 +660,11 @@ def bubble_loop():
     def restart_timer(ms):
         if st["job"]:
             root.after_cancel(st["job"])
+            st["job"] = None
         st["alpha"] = REST
         win.attributes("-alpha", REST)
-        st["job"] = root.after(ms, fade)
+        if ms > 0:                                   # 0 = stays until clicked (battery almost empty)
+            st["job"] = root.after(ms, fade)
 
     def enter(_):
         st["hover"] = True
@@ -1004,8 +1015,13 @@ def main():
     ohkey_macropad.start(lambda: ohkey_tools.is_on("macropad"), lambda text: tray_msg(tr(text), 3))
     import ohkey_battery                             # Tools > Device batteries: levels in the menu, low warning
     ohkey_tools.register("battery", lambda: show_settings("battery"))   # its window lives in Settings
-    ohkey_battery.SHOW[0] = lambda t: tray_msg(tr(t[0], **t[1]) if t[1] else (tr(t[0]) if "\n" not in t[0] else t[0]), 8)
-    ohkey_battery.start(lambda: ohkey_tools.is_on("battery"), lambda t: tray_msg(tr(t[0], **t[1]), 10))
+    def battery_warning(t, urgent):
+        text = tr(t[0], **t[1])
+        if urgent and BUBBLE_ON["ok"]:              # almost empty: a box that stays until clicked, no focus taken
+            BUBBLE.put({"title": "Oh!Key  -  " + tr("Device batteries"), "body": text,
+                        "foot": tr("Click to close"), "pos": "tray", "ms": 0})
+        tray_msg(text, 10)                           # also in Windows notifications, to find later
+    ohkey_battery.start(lambda: ohkey_tools.is_on("battery"), battery_warning, lambda: S.in_game)
 
     def T(text):
         """menu text in the chosen language (looked up each time the menu opens)"""
@@ -1044,42 +1060,45 @@ def main():
         return pystray.MenuItem(lambda _: "   \u2605 " + tr(tool()[2]) if tool() else "", run,
                                 visible=lambda _: tool() is not None)
 
+    def head_line(_):
+        """top of the menu: what Oh!Key is doing right now"""
+        if S.mode == "Off":
+            return tr("Oh!Key is paused")
+        return tr("Oh!Key is fixing (Auto)") if S.mode == "Auto" else tr("Oh!Key fixes when you press {key}",
+                                                                          key=hotkey_text(S.hot.get("FixKey")))
+
+    def toggle_manual(icon, _):
+        set_mode("Auto" if (S.last_mode if S.mode == "Off" else S.mode) == "Manual" else "Manual")
+
+    def battery_slot(i):
+        """up to 4 battery levels right in the menu while Device batteries is on (read each time the menu opens)"""
+        def row():
+            if not ohkey_tools.is_on("battery"):
+                return None
+            rows = ohkey_battery.summary()
+            return rows[i] if i < len(rows) else None
+        return pystray.MenuItem(lambda _: "   " + ohkey_battery.line(row()) if row() else "", None, enabled=False,
+                                visible=lambda _: row() is not None)
+
+    # v3.83: what is used most on top, no submenus; Options / update source / uninstall live in Settings
     menu = pystray.Menu(
-        pystray.MenuItem(APP, about),
+        pystray.MenuItem(head_line, about),
+        pystray.MenuItem(status_line, None, enabled=False),
         pystray.MenuItem(lambda _: (tr("Paused - click to resume") if S.mode == "Off" else tr("Pause")) + f"\t{pause_text()}",
                          lambda i, _: Q.put(("toggle",)), checked=lambda _: S.mode == "Off"),
-        pystray.MenuItem(status_line, None, enabled=False),
-        pystray.Menu.SEPARATOR,
-        mode_item("Auto", "Auto mode"),
-        mode_item("Manual", "Manual mode"),
+        pystray.MenuItem(lambda _: tr("Fix only when I press {key}", key=hotkey_text(S.hot.get("FixKey"))), toggle_manual,
+                         checked=lambda _: (S.last_mode if S.mode == "Off" else S.mode) == "Manual"),
         pystray.MenuItem(T("Settings"), open_settings, default=True, visible=False),   # left click = Settings (harmless if clicked by mistake)
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem(T("Options"), pystray.Menu(
-            pystray.MenuItem(T(AUTOSTART_LABEL), toggle_autostart, checked=lambda _: autostart_on()),
-            pystray.MenuItem(T("Show fix popups"), toggle_show_fixes, checked=lambda _: S.show_fixes),
-            pystray.MenuItem(T("Popups not showing? (help)"), popup_help, visible=IS_WIN),
-            pystray.MenuItem(T("Disable Caps Lock\tAlt+CapsLock"), toggle_block_caps,
-                             checked=lambda _: S.block_caps, visible=IS_WIN),
-        )),
-        # "Tools..." always opens Settings > Tools (manage + open each tool); pinned tools follow it
         pystray.MenuItem(T("Tools..."), open_tools_page),
         *[pinned_slot(i) for i in range(5)],
+        *[battery_slot(i) for i in range(4)],
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem(update_label, do_update, visible=lambda _: bool(S.update) or UPDATE["busy"]),
         pystray.MenuItem(T("Settings..."), open_settings),
-        pystray.MenuItem(T("Update"), pystray.Menu(
-            pystray.MenuItem(update_label, do_update),
-            pystray.MenuItem(source_label, None, enabled=False),
-            pystray.Menu.SEPARATOR,
-            pystray.MenuItem(T("Get updates from GitHub"), use_github,
-                             checked=lambda _: S.update_src == "github", radio=True, enabled=lambda _: bool(S.update_repo)),
-            pystray.MenuItem(T("Get updates from a folder..."), change_update_folder,
-                             checked=lambda _: S.update_src != "github", radio=True),
-            pystray.Menu.SEPARATOR,
-            pystray.MenuItem(T("Go back to previous version"), go_back, enabled=lambda _: os.path.isdir(PREV_DIR)),
-        )),
         pystray.MenuItem(T("Report a wrong fix..."), report_wrong_fix),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(T("Exit Oh!Key"), on_quit),
-        pystray.MenuItem(T("Uninstall Oh!Key..."), uninstall, visible=FROZEN and IS_WIN),
     )
     S.icon = pystray.Icon("OhKey", make_icon(S.mode), tooltip(), menu)
 

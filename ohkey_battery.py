@@ -195,7 +195,55 @@ def _save(st):
         pass
 
 
-def check(notify):
+def kind_of(name):
+    """what the device is, from its name: mouse / keyboard / headphones / other (for its icon)"""
+    n = name.lower()
+    for k, words in (("headphones", ("bud", "head", "ear", "pods", "wh-", "wf-", "jbl", "audio", "speaker")),
+                     ("mouse", ("mouse", "mx master", "mx anywhere", "trackball", "pebble")),
+                     ("keyboard", ("keyboard", "keys", "kb", "mx keys"))):
+        if any(w in n for w in words):
+            return k
+    return "other"
+
+
+def rechargeable(name):
+    """the person's choice in Device batteries; headphones charge, the rest guess AA until told"""
+    try:
+        kinds = json.loads(ini_get("BatteryKinds", "{}") or "{}")
+    except ValueError:
+        kinds = {}
+    if name in kinds:
+        return kinds[name] == "rc"
+    return kind_of(name) == "headphones"
+
+
+def set_rechargeable(name, on):
+    try:
+        kinds = json.loads(ini_get("BatteryKinds", "{}") or "{}")
+    except ValueError:
+        kinds = {}
+    kinds[name] = "rc" if on else "aa"
+    ini_set("BatteryKinds", json.dumps(kinds, ensure_ascii=False))
+
+
+def steps():
+    """warning levels, high to low: the person's level, then 10% and 5%"""
+    return sorted({low_at(), 10, 5}, reverse=True)
+
+
+def days_left(d, now=None):
+    """rough days until empty from how fast this set went down; None until there are 2 days of data"""
+    now = now or time.time()
+    start, at = d.get("start_pct"), d.get("changed")
+    if start is None or not at or now - at < 2 * 86400 or start <= d["pct"]:
+        return None
+    per_day = (start - d["pct"]) / ((now - at) / 86400)
+    return max(0, int(d["pct"] / per_day)) if per_day > 0 else None
+
+
+def check(notify, busy=lambda: False):
+    """notify((text, kwargs), urgent) -- urgent = the last step, stays on screen.
+    busy() true (a full-screen game): warnings wait until it is false."""
     st = _load()
     now = time.time()
     found = {}
@@ -205,23 +253,40 @@ def check(notify):
                 found[n] = (p, src)
         except Exception as e:
             log("%s: %r" % (src, e))
-    limit = low_at()
     for name, (pct, src) in found.items():
         d = st.setdefault(name, {})
         old = d.get("pct")
         if old is not None and pct >= old + 30:                   # 10% -> 100%: new or charged battery
+            if not rechargeable(name):
+                d["last_set_days"] = int((now - d.get("changed", now)) // 86400)
             d["changed"] = now
+            d["start_pct"] = pct
             d.pop("warned", None)
             log("%s: %s%% -> %s%% (new or charged battery)" % (name, old, pct))
         d.setdefault("changed", now)
+        d.setdefault("start_pct", pct)
         if pct != old:
             log("%s: %s%%" % (name, pct))
         d.update(pct=pct, seen=now, src=src)
-        if pct <= limit:
-            step = 5 if pct <= 5 else limit                        # warn at the limit, then again at 5%
-            if d.get("warned", 101) > step:
-                d["warned"] = step
-                notify(("{name}: battery {pct}% - time to charge or change the battery", {"name": name, "pct": pct}))
+        hit = [s for s in steps() if pct <= s]
+        if hit and d.get("warned", 101) > hit[-1]:                # a step not warned yet; jumps give one warning
+            d["due"] = hit[-1]
+    if not busy():
+        for name, d in st.items():
+            step = d.pop("due", None)
+            if step is None or d.get("seen", 0) < now - EVERY * 3:   # gone since: no warning from an old level
+                continue
+            d["warned"] = step
+            urgent = step == min(steps())
+            if rechargeable(name):
+                text = ("{name}: {pct}% left. Plug it in to charge.", {"name": name, "pct": d["pct"]})
+            else:
+                left = days_left(d, now)
+                text = (("{name}: {pct}% left. About {n} days to go - have new batteries ready.",
+                         {"name": name, "pct": d["pct"], "n": left}) if left is not None and not urgent else
+                        ("{name}: {pct}% left. Change the batteries soon." if urgent else
+                         "{name}: {pct}% left. Have new batteries ready.", {"name": name, "pct": d["pct"]}))
+            notify(text, urgent)
     LEVELS.clear()
     for name, d in st.items():
         if "pct" in d:
@@ -230,50 +295,40 @@ def check(notify):
 
 
 def summary():
-    """lines for the tray menu: (name, pct, fresh, days on this battery)"""
+    """(name, pct, fresh, days on this battery, seconds since seen) per device"""
     now = time.time()
     rows = []
-    for name, d in sorted(LEVELS.items()):
+    for name, d in sorted(LEVELS.items(), key=lambda kv: (now - kv[1].get("seen", 0) > EVERY * 3, kv[1]["pct"])):
         fresh = now - d.get("seen", 0) < EVERY * 3
         days = int((now - d.get("changed", now)) // 86400)
         rows.append((name, d["pct"], fresh, days, now - d.get("seen", now)))
     return rows
 
 
-SHOW = [None]                  # set by OhKey: shows a message (Tools > Device batteries > Open)
-
-
-def show():
-    rows = summary()
-    if not rows:
-        text = ("No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, "
-                "and wait a minute.", {})
-    else:
-        text = ("\n".join(line(r) for r in rows), {})
-    if SHOW[0]:
-        SHOW[0](text)
-
-
 def line(r):
     name, pct, fresh, days, ago = r
-    when = "" if fresh else (" (%d h ago)" % (ago // 3600) if ago >= 3600 else " (%d min ago)" % max(1, ago // 60))
-    return "%s  %d%%%s" % (name, pct, when)
+    warn = "\u26a0 " if fresh and pct <= low_at() else ""
+    when = "" if fresh else ("  (%d h ago)" % (ago // 3600) if ago >= 3600 else "  (%d min ago)" % max(1, ago // 60))
+    return "%s%s  %d%%%s" % (warn, name, pct, when)
 
 
-def watch(enabled, notify):
+def reload():
+    LEVELS.clear()
+    LEVELS.update({k: v for k, v in _load().items() if "pct" in v})
+
+
+def watch(enabled, notify, busy):
     while True:
         try:
             if enabled():
-                check(notify)
+                check(notify, busy)
         except Exception as e:
             log("check: %r" % e)
-        time.sleep(EVERY)
+        time.sleep(EVERY if not any(d.get("due") is not None for d in _load().values()) else 15)
 
 
-def start(enabled, notify):
+def start(enabled, notify, busy=lambda: False):
     if READY:
         if not LEVELS:
-            for name, d in _load().items():
-                if "pct" in d:
-                    LEVELS[name] = d
-        threading.Thread(target=watch, args=(enabled, notify), daemon=True).start()
+            reload()
+        threading.Thread(target=watch, args=(enabled, notify, busy), daemon=True).start()

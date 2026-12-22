@@ -301,71 +301,151 @@ TOOL_LOOK = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("I
              "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151")}
 
 
-def battery_window(app, root, font):
-    """Tools > Device batteries: one row per device with a bar, live while the window is open"""
+def _device_icon(parent, kind, on, bg):
+    """a drawn icon per device type (a font glyph looks different on every PC)"""
+    c = tk.Canvas(parent, width=44, height=44, bg=bg, highlightthickness=0)
+    tint, ink = ("#EEF2FF", "#1D4ED8") if on else ("#F3F4F6", "#6B7280")
+    c.create_rectangle(0, 0, 44, 44, fill=tint, outline="")
+    if kind == "mouse":
+        c.create_oval(14, 9, 30, 35, outline=ink, width=2)
+        c.create_line(22, 13, 22, 19, fill=ink, width=2)
+    elif kind == "keyboard":
+        c.create_rectangle(8, 14, 36, 30, outline=ink, width=2)
+        for x in (13, 19, 25, 31):
+            c.create_rectangle(x - 1, 18, x + 1, 20, fill=ink, outline="")
+        c.create_line(15, 25, 29, 25, fill=ink, width=2)
+    elif kind == "headphones":
+        c.create_arc(10, 9, 34, 33, start=0, extent=180, style="arc", outline=ink, width=2)
+        c.create_rectangle(9, 22, 15, 33, outline=ink, width=2)
+        c.create_rectangle(29, 22, 35, 33, outline=ink, width=2)
+    else:
+        c.create_rectangle(9, 16, 32, 28, outline=ink, width=2)
+        c.create_rectangle(33, 19, 35, 25, fill=ink, outline="")
+    return c
+
+
+def battery_view(app, f, root, font, back):
+    """Tools > Device batteries, shown in place of the tools list (back link returns).
+    One card per device: icon, name, state, a bar that fills, what to do next, big %, rechargeable or not."""
     import ohkey_battery as bt
     fam, size = font
-    BG, INK, GREY = "#FFFFFF", "#111827", "#6B7280"
-    old = getattr(root, "_battery_win", None)
-    if old is not None and old.winfo_exists():
-        old.deiconify(); old.lift(); old.focus_force()
-        return
-    w = tk.Toplevel(root, bg=BG, padx=18, pady=14)
-    root._battery_win = w
-    w.title(tr("Device batteries"))
-    w.resizable(False, False)
-    tk.Label(w, text=tr("Device batteries"), bg=BG, fg=INK, font=(fam, size + 4, "bold")).pack(anchor="w")
-    tk.Label(w, text=tr("Oh!Key checks every minute. Grey = not connected now, last level shown."),
-             bg=BG, fg=GREY, font=(fam, size - 1)).pack(anchor="w", pady=(0, 10))
-    box = tk.Frame(w, bg=BG)
-    box.pack(fill="x")
-    foot = tk.Frame(w, bg=BG)
-    foot.pack(fill="x", pady=(12, 0))
-    tk.Label(foot, text=tr("Warn me at"), bg=BG, fg=INK, font=(fam, size)).pack(side="left")
-    lv = tk.StringVar(value=app.ini_get("BatteryLowAt", "20"))
-    sp = tk.Spinbox(foot, from_=5, to=50, increment=5, width=4, textvariable=lv, font=(fam, size),
-                    command=lambda: app.ini_set("BatteryLowAt", lv.get()))
-    sp.pack(side="left", padx=4)
-    sp.bind("<FocusOut>", lambda _e: app.ini_set("BatteryLowAt", lv.get()))
-    tk.Label(foot, text="%", bg=BG, fg=INK, font=(fam, size)).pack(side="left")
-    ttk.Button(foot, text=tr("Close"), command=w.destroy).pack(side="right")
+    BG, CARD, INK, GREY, BLUE = "#F3F4F6", "#FFFFFF", "#111827", "#4B5563", "#1D4ED8"
+    page = tk.Frame(f, bg=BG)
+    page.pack(fill="both", expand=True)
+    link = tk.Label(page, text="\u2039  " + tr("Tools"), bg=BG, fg=BLUE, cursor="hand2", font=(fam, size, "bold"))
+    link.pack(anchor="w")
+    link.bind("<Button-1>", lambda _e: back())
+    head = tk.Frame(page, bg=BG)
+    head.pack(fill="x", pady=(10, 12))
+    ic = tk.Canvas(head, width=52, height=52, bg="#16A34A", highlightthickness=0)
+    ic.create_rectangle(9, 17, 38, 35, outline="#FFFFFF", width=3)
+    ic.create_rectangle(40, 22, 44, 30, fill="#FFFFFF", outline="")
+    ic.create_rectangle(14, 22, 27, 30, fill="#FFFFFF", outline="")
+    ic.pack(side="left", padx=(0, 14))
+    names = tk.Frame(head, bg=BG)
+    names.pack(side="left", fill="x", expand=True)
+    tk.Label(names, text=tr("Device batteries"), bg=BG, fg=INK, font=(fam, size + 8, "bold")).pack(anchor="w")
+    summary = tk.Label(names, text="", bg=BG, fg=GREY, font=(fam, size))
+    summary.pack(anchor="w")
+    wrow = tk.Frame(head, bg=BG)
+    wrow.pack(side="right")
+    tk.Label(wrow, text=tr("Warn me at"), bg=BG, fg=INK, font=(fam, size)).pack(side="left", padx=(0, 6))
+    lv = tk.StringVar(value="%d%%" % bt.low_at())
+    pick = ttk.Combobox(wrow, values=["15%", "20%", "25%", "30%"], width=5, state="readonly", textvariable=lv)
+    pick.pack(side="left")
+    pick.bind("<<ComboboxSelected>>", lambda _e: (app.ini_set("BatteryLowAt", lv.get().rstrip("%")), draw(False)))
+    box = tk.Frame(page, bg=BG)
+    box.pack(fill="both", expand=True)
+    tk.Label(page, text=tr("Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, 10% and 5%, "
+                           "and wait until you leave a full-screen game.", a=bt.low_at()),
+             bg=BG, fg="#6B7280", font=(fam, size - 1), wraplength=600, justify="left").pack(anchor="w", pady=(8, 0))
+    anim = {"job": None}
 
-    def draw():
-        if not w.winfo_exists():
+    def draw(animate=True):
+        if not page.winfo_exists():
             return
-        for x in box.winfo_children():
-            x.destroy()
-        bt.LEVELS.clear()
-        bt.LEVELS.update({k: v for k, v in bt._load().items() if "pct" in v})
+        for w in box.winfo_children():
+            w.destroy()
+        bt.reload()
         rows = bt.summary()
-        try:
-            limit = int(lv.get())
-        except ValueError:
-            limit = 20
+        limit = bt.low_at()
+        fresh = [r for r in rows if r[2]]
+        need = [r for r in fresh if r[1] <= limit]
+        summary.config(text=(tr("{n} need attention", n=len(need)) + "  \u00b7  " if need else "") +
+                       tr("{n} connected", n=len(fresh)) if rows else tr("Nothing found yet"))
         if not rows:
-            tk.Label(box, text=tr("No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, "
-                                  "and wait a minute."), bg=BG, fg=GREY, font=(fam, size), wraplength=380,
-                     justify="left").pack(anchor="w", pady=8)
-        for name, pct, fresh, days, ago in rows:
-            r = tk.Frame(box, bg=BG)
-            r.pack(fill="x", pady=5)
-            top = tk.Frame(r, bg=BG)
+            empty = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=18, pady=18)
+            empty.pack(fill="x")
+            tk.Label(empty, text=tr("No battery levels yet"), bg=CARD, fg=INK, font=(fam, size + 2, "bold")).pack(anchor="w")
+            tk.Label(empty, text=tr("Turn on a Bluetooth mouse, keyboard or headphones, or a Logitech one on its USB receiver. "
+                                    "It shows up here within a minute."),
+                     bg=CARD, fg=GREY, font=(fam, size), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
+        bars = []
+        for name, pct, on, days, ago in rows:
+            d = bt.LEVELS.get(name, {})
+            rc = bt.rechargeable(name)
+            low, mid = pct <= limit, pct <= limit + 15
+            color = "#9CA3AF" if not on else "#DC2626" if low else "#D97706" if mid else "#16A34A"
+            card = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=12)
+            card.pack(fill="x", pady=(0, 8))
+            _device_icon(card, bt.kind_of(name), on, CARD).pack(side="left", padx=(0, 14))
+            right = tk.Frame(card, bg=CARD, width=150, height=62)
+            right.pack(side="right", padx=(12, 0))
+            right.pack_propagate(False)                  # same width on every card, so the bars line up
+            big = tk.Frame(right, bg=CARD)
+            big.pack(anchor="e")
+            tk.Label(big, text=str(pct), bg=CARD, fg="#B91C1C" if low and on else INK if on else GREY,
+                     font=(fam, size + 14, "bold")).pack(side="left")
+            tk.Label(big, text="%", bg=CARD, fg=GREY, font=(fam, size + 2, "bold")).pack(side="left", anchor="s", pady=(0, 6))
+            kind_btn = tk.Label(right, text=(tr("Rechargeable") if rc else tr("Replaceable batteries")) + " \u25be",
+                                bg=CARD, fg=BLUE, cursor="hand2", font=(fam, size - 1))
+            kind_btn.pack(anchor="e")
+            kind_btn.bind("<Button-1>", lambda _e, n=name, r=rc: (bt.set_rechargeable(n, not r), draw(False)))
+            mid_col = tk.Frame(card, bg=CARD)
+            mid_col.pack(side="left", fill="x", expand=True)
+            top = tk.Frame(mid_col, bg=CARD)
             top.pack(fill="x")
-            tk.Label(top, text=name, bg=BG, fg=INK if fresh else GREY, font=(fam, size, "bold")).pack(side="left")
-            tk.Label(top, text="%d%%" % pct, bg=BG, fg=INK if fresh else GREY,
-                     font=(fam, size, "bold")).pack(side="right")
-            c = tk.Canvas(r, width=380, height=10, bg="#E5E7EB", highlightthickness=0)
-            c.pack(anchor="w", pady=(3, 2))
-            col = "#9CA3AF" if not fresh else "#DC2626" if pct <= limit else "#D97706" if pct <= limit + 15 else "#16A34A"
-            c.create_rectangle(0, 0, int(380 * pct / 100), 10, fill=col, outline="")
-            if fresh:
-                note = tr("Connected") + ("  -  " + tr("on this battery {n} days", n=days) if days else "")
-            else:
+            tk.Label(top, text=name, bg=CARD, fg=INK if on else GREY, font=(fam, size + 1, "bold")).pack(side="left")
+            chip, cbg, cfg = ((tr("Not connected"), "#F3F4F6", "#4B5563") if not on else
+                              ((tr("Charge now") if rc else tr("Change soon")), "#FEE2E2", "#991B1B") if low else
+                              (tr("Connected"), "#DCFCE7", "#166534"))
+            tk.Label(top, text=chip, bg=cbg, fg=cfg, font=(fam, size - 2, "bold"), padx=8).pack(side="left", padx=(8, 0))
+            bar = tk.Canvas(mid_col, height=10, bg="#EEF0F3", highlightthickness=0)
+            bar.pack(fill="x", pady=(6, 5))
+            bars.append((bar, pct, color))
+            if not on:
                 h = int(ago // 3600)
-                note = tr("Not connected - last seen {h} h ago", h=h) if h else tr("Not connected - last seen a moment ago")
-            tk.Label(r, text=note, bg=BG, fg=GREY, font=(fam, size - 1)).pack(anchor="w")
-        w.after(30000, draw)
+                note = tr("Last seen {h} h ago", h=h) if h else tr("Last seen a moment ago")
+            elif rc:
+                note = tr("Plug it in to charge.") if low else tr("Rechargeable")
+            else:
+                left = bt.days_left(d)
+                note = tr("On these batteries for {n} days", n=days)
+                if d.get("last_set_days"):
+                    note += "  (" + tr("the last set lasted {n} days", n=d["last_set_days"]) + ")"
+                if left is not None and low:
+                    note = tr("About {n} days left. Have new batteries ready.", n=left) + "\n" + note
+            tk.Label(mid_col, text=note, bg=CARD, fg=GREY, font=(fam, size - 1), anchor="w", justify="left",
+                     wraplength=400).pack(fill="x")
+        page.update_idletasks()
+        step = {"i": 0 if animate else 10}
+
+        def grow():                                  # the bars fill once when the page opens
+            step["i"] += 1
+            k = min(1.0, step["i"] / 10)
+            for c, pct, color in bars:
+                if c.winfo_exists():
+                    c.delete("all")
+                    w = c.winfo_width()
+                    c.create_rectangle(0, 0, int(w * pct / 100 * (1 - (1 - k) ** 3)), 10, fill=color, outline="")
+            if k < 1:
+                root.after(25, grow)
+        grow()
+        if anim["job"]:
+            root.after_cancel(anim["job"])
+        anim["job"] = root.after(30000, lambda: draw(False))
     draw()
+    return page
 
 
 def tools_page(app, f, root, font):
@@ -437,9 +517,27 @@ def tools_page(app, f, root, font):
             b.bind("<Leave>", lambda _e: b.configure(bg=bg))
         return b
 
+    def open_battery():
+        """the tool's own page takes the place of the tools list (no extra window)"""
+        if getattr(root, "_battery_open", None) is not None and root._battery_open.winfo_exists():
+            return
+        kids = [(w, w.pack_info()) for w in f.winfo_children() if w.winfo_manager() == "pack"]
+        for w, _ in kids:
+            w.pack_forget()
+
+        def back():
+            view.destroy()
+            for w, info in kids:
+                info.pop("in", None)
+                w.pack(**info)
+            draw()
+        view = battery_view(app, f, root, font, back)
+        root._battery_open = view
+    root._open_battery = open_battery
+
     def open_tool(tool_id):
-        if tool_id == "battery":                     # Settings is its own program: it reads what Oh!Key saved
-            battery_window(app, root, font)
+        if tool_id == "battery":                     # opens in place of the list; the back link returns
+            open_battery()
             return
         if not ohkey_tools.open_tool(tool_id):
             messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
@@ -979,7 +1077,8 @@ def run(app):
                 up = app.find_update()
                 root.after(0, lambda: show_result(up))
             except Exception as e:
-                root.after(0, lambda: show_result(None, e))
+                err = e
+                root.after(0, lambda: show_result(None, err))
         threading.Thread(target=work, daemon=True).start()
 
     def update_now():
@@ -1013,6 +1112,12 @@ def run(app):
             app.ini_set("UpdateSource", "folder")
             check_now()
     ttk.Button(frow, text="Change...", command=browse).pack(side="left")
+    prev = os.path.join(app.BASE, "previous")
+    if os.path.isdir(prev):                          # moved here from the tray menu (v3.83)
+        def go_back():
+            if messagebox.askyesno(app.APP, tr("Go back to the version you had before the last update?"), parent=root):
+                app.ini_set("SettingsAction", "goback@%d" % time.time())
+        ttk.Button(adv, text=tr("Go back to previous version"), command=go_back).pack(anchor="w", pady=(8, 0))
 
     # ---------------- Tools (optional extras, off until turned on) ----------------
     tools_page(app, page("Tools"), root, font)
@@ -1030,6 +1135,9 @@ def run(app):
             _ttk.Button(crow, text=name, command=lambda u=url: __import__("webbrowser").open(u)).pack(side="left", padx=(0, 8))
     else:
         hint(cbox, "Links to the Oh!Key GitHub page and Discord will be here.")
+    if getattr(app, "FROZEN", False) and app.IS_WIN:     # moved here from the tray menu (v3.83)
+        _ttk.Button(l, text=tr("Uninstall Oh!Key..."),
+                    command=lambda: app.ini_set("SettingsAction", "uninstall@%d" % time.time())).pack(anchor="w", pady=(0, PAD))
     ttk.Label(l, text="Log (for testing)").pack(anchor="w")
     levels = [tr("Off"), tr("Conversions only"), tr("Every word (testing only - includes passwords)")]
     lv = ttk.Combobox(l, values=levels, state="readonly", width=44)
@@ -1067,7 +1175,7 @@ def run(app):
     want = seen["v"].split("@")[0].lower()
     show_page(by_name.get("tools" if want == "battery" else want, 0))
     if want == "battery":
-        root.after(300, lambda: battery_window(app, root, font))
+        root.after(300, lambda: getattr(root, "_open_battery", lambda: None)())
 
     def watch_goto():
         v = app.ini_get("SettingsGoTo", "")
@@ -1077,7 +1185,7 @@ def run(app):
             if want == "battery":
                 show_page(by_name.get("tools", 0))
                 root.deiconify()
-                root.after(200, lambda: battery_window(app, root, font))
+                root.after(200, lambda: getattr(root, "_open_battery", lambda: None)())
             elif want in by_name:
                 show_page(by_name[want])
                 root.deiconify()
