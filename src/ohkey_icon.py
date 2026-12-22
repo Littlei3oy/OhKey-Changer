@@ -122,37 +122,32 @@ def _mouse_icon(tk, parent, size, bg_outer):
 
 
 def _awake_icon(tk, parent, size, bg_outer):
-    """a hot cup of coffee on a saucer (as PowerToys Awake): the computer stays awake"""
-    import math
+    """a monitor showing "Zz" crossed out: the computer does not sleep"""
     s = size / 36.0
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
     c.create_rectangle(0, 0, size, size, fill="#B45309", outline="")
-    W = "#FFFFFF"
-    c.create_rectangle(8 * s, 16 * s, 24 * s, 29 * s, fill=W, outline="")
-    c.create_arc(20.5 * s, 17.5 * s, 29.5 * s, 26.5 * s, start=-90, extent=180, style="arc", outline=W, width=max(2, round(2.4 * s)))
-    c.create_rectangle(6 * s, 30 * s, 28 * s, 31.6 * s, fill=W, outline="")
-    for x in (12.5, 19.5):                                 # wavy steam
-        pts = []
-        for t in range(11):
-            pts += [(x + 1.3 * math.sin(t / 10 * math.pi * 2)) * s, (13 - t * 0.7) * s]
-        c.create_line(*pts, fill=W, width=max(1, round(1.8 * s)), smooth=True)
+    W, w = "#FFFFFF", max(2, round(2.2 * s))
+    c.create_rectangle(5 * s, 7 * s, 31 * s, 25 * s, outline=W, width=w)
+    c.create_line(18 * s, 25 * s, 18 * s, 29 * s, fill=W, width=w)
+    c.create_line(12 * s, 30 * s, 24 * s, 30 * s, fill=W, width=w)
+    c.create_text(18 * s, 16 * s, text="Zz", fill=W, font=("Segoe UI", -max(8, round(11 * s)), "bold"))
+    c.create_line(9 * s, 22 * s, 27 * s, 10 * s, fill="#FCD34D", width=max(2, round(2.6 * s)))
     return c
 
 def _network_icon(tk, parent, size, bg_outer):
-    """Wi-Fi signal on the left, a network cable plug on the right, an up/down arrow between: which goes first"""
+    """a ranked list: 1 = network cable socket, 2 = Wi-Fi (which connection is used first)"""
     s = size / 36.0
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    BG = "#0369A1"
-    c.create_rectangle(0, 0, size, size, fill=BG, outline="")
-    W, Y = "#FFFFFF", "#FCD34D"
-    for r in (4, 8):
-        c.create_arc((10 - r) * s, (25 - r) * s, (10 + r) * s, (25 + r) * s, start=45, extent=90, style="arc", outline=W, width=max(2, round(2.4 * s)))
-    c.create_oval(8.3 * s, 23.3 * s, 11.7 * s, 26.7 * s, fill=W, outline="")
-    c.create_rectangle(21.5 * s, 10 * s, 32 * s, 21 * s, fill=W, outline="")
-    for x in (24.5, 26.75, 29):
-        c.create_rectangle(x * s, 12 * s, (x + 1.2) * s, 15.5 * s, fill=BG, outline="")
-    c.create_rectangle(25.5 * s, 21 * s, 28 * s, 30 * s, fill=W, outline="")
-    c.create_line(17 * s, 9 * s, 17 * s, 27 * s, fill=Y, width=max(2, round(1.8 * s)))
-    c.create_polygon(17 * s, 5 * s, 14 * s, 10 * s, 20 * s, 10 * s, fill=Y, outline="")
-    c.create_polygon(17 * s, 31 * s, 14 * s, 26 * s, 20 * s, 26 * s, fill=Y, outline="")
+    c.create_rectangle(0, 0, size, size, fill="#0369A1", outline="")
+    W, w = "#FFFFFF", max(2, round(2.2 * s))
+    f = ("Segoe UI", -max(7, round(8 * s)), "bold")
+    c.create_text(8 * s, 11.5 * s, text="1", fill="#FCD34D", font=f)
+    c.create_text(8 * s, 25 * s, text="2", fill=W, font=f)
+    x, y = 14, 6                                        # RJ45 socket
+    pts = [(x, y), (x + 15, y), (x + 15, y + 8), (x + 11, y + 8), (x + 11, y + 11), (x + 4, y + 11), (x + 4, y + 8), (x, y + 8)]
+    c.create_polygon(*[v * s for p in pts for v in p], outline=W, fill="", width=w)
+    cx, cy = 21.5, 30                                   # Wi-Fi fan
+    for r in (4, 7.5, 11):
+        c.create_arc((cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s, start=45, extent=90, style="arc", outline=W, width=w)
+    c.create_oval((cx - 1.4) * s, (cy - 1.4) * s, (cx + 1.4) * s, (cy + 1.4) * s, fill=W, outline="")
     return c
