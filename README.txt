@@ -100,7 +100,8 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.92 (test version, not released yet)
+v3.92 (23 Dec 2026)
+  - Replaces v3.91, which was withdrawn: it went out to everyone before it was tried.
   - Keep awake: one On / Off switch. When it is on you choose when it goes off by itself; the chosen time is
     filled and ticked, and the top line says "On until 15:20". When the time is up only the switch goes off; the
     tool stays in Quick access. If it was on in v3.91, turn it on once more.
@@ -117,6 +118,7 @@ v3.92 (test version, not released yet)
     WHY: v3.91 went out to everyone before it was tried.
 
   ภาษาไทย
+  - มาแทน v3.91 ที่ถอนออก เพราะออกไปถึงทุกคนก่อนได้ลอง
   - ไม่ให้คอมหลับ: เหลือสวิตช์เปิด/ปิดอันเดียว พอเปิดแล้วเลือกได้ว่าจะให้ปิดเองเมื่อไร เวลาที่เลือกมีสีและเครื่องหมายถูก
     บรรทัดบนบอกว่า "เปิดอยู่ถึง 15:20" ครบเวลาแล้วปิดแค่สวิตช์ เครื่องมือยังอยู่ในเข้าถึงด่วน ถ้าเปิดไว้ใน v3.91 ให้เปิดใหม่หนึ่งครั้ง
     ทำไม: ปุ่ม 6 ปุ่มหน้าตาเหมือนกัน ไม่รู้ว่าเลือกอันไหนอยู่
@@ -130,7 +132,7 @@ v3.92 (test version, not released yet)
   - เวอร์ชันใหม่ออกเป็นรุ่นทดสอบก่อนเสมอ ระบบสร้างไฟล์ตั้งเป็นรุ่นล่าสุดเองไม่ได้แล้ว
     ทำไม: v3.91 ออกไปถึงทุกคนก่อนได้ลอง
 
-v3.91 (23 Dec 2026)
+v3.91 (23 Dec 2026, withdrawn - all of this is in v3.92)
   - Same as v3.90, which was never built: the build step could not find the moved files (fixed).
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
     The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
