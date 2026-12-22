@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 STYLES = {   # mode -> (left top, left bottom, right top, right bottom, special key)
     "Auto":   ("#2DD4BF", "#0D9488", "#A78BFA", "#7C3AED", "#F97316"),    # teal / violet: the Oh!Key colours
-    "Manual": ("#34D399", "#059669", "#60A5FA", "#2563EB", "#F97316"),    # green / blue
+    "Manual": ("#FCD34D", "#D97706", "#FDBA74", "#C2410C", "#1E3A8A"),    # amber / orange, dark key: clearly not Auto
     "Off":    ("#D1D5DB", "#9CA3AF", "#E5E7EB", "#9CA3AF", "#6B7280"),
 }
 

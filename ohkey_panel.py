@@ -125,14 +125,17 @@ class Panel:
         self._button(top, tr("Resume") if paused else tr("Pause"), lambda: self._do(a["pause"]),
                      dark=paused).pack(side="right")
         seg = tk.Frame(body, bg=BG, padx=3, pady=3)
-        seg.pack(fill="x", padx=16, pady=(0, 12))
+        seg.pack(fill="x", padx=16, pady=(0, 4))
         manual = a["manual"]()
-        for label, is_manual in ((tr("Auto"), False), (tr("When I press {key}", key=a["fixkey"]()), True)):
+        for label, is_manual in ((tr("Auto"), False), (tr("Manual"), True)):
             on = manual == is_manual
             b = tk.Label(seg, text=label, bg=CARD if on else BG, fg=INK if on else GREY, cursor="hand2",
                          font=(fam, 9, "bold"), pady=5)
             b.pack(side="left", fill="x", expand=True)
             b.bind("<Button-1>", lambda _e, m=is_manual: self._do(lambda: a["set_manual"](m)))
+        tk.Label(body, text=tr("Manual: fixes only when you press {key}", key=a["fixkey"]()) if manual else
+                 tr("Auto: fixes as you type. Wrong? Press {key}", key=a["fixkey"]()), bg=CARD, fg=GREY,
+                 font=(fam, 8), anchor="w").pack(fill="x", padx=18, pady=(0, 10))
 
         # ---- pinned tools
         mid_wrap = tk.Frame(body, bg=BG)

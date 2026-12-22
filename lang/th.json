@@ -360,5 +360,7 @@
  "Also get test versions (to try a version before everyone gets it)": "รับเวอร์ชันทดสอบด้วย (ไว้ลองก่อนปล่อยให้ทุกคน)",
  "General ({n}%)": "ค่ารวม ({n}%)",
  "Bluetooth": "Bluetooth",
- "USB receiver": "ตัวรับ USB"
+ "USB receiver": "ตัวรับ USB",
+ "Manual: fixes only when you press {key}": "แก้เอง: แก้เฉพาะตอนกด {key}",
+ "Auto: fixes as you type. Wrong? Press {key}": "อัตโนมัติ: แก้ขณะพิมพ์ ถ้าผิดกด {key}"
 }
