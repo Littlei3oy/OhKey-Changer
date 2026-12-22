@@ -35,6 +35,28 @@ for m in re.finditer(r"(refresh_tray\(\)|update_menu\(\))", w):
     if not any("menu_sig" in line or "sig !=" in line for line in before):
         bad.append("OhKey.pyw watch_thread: tray menu rebuilt without checking that it changed")
 
+# 3. every name the tray menu uses exists (v3.84 shipped a menu action that was never defined:
+#    Oh!Key would not start). Names inside main() must be defined in main() or at module level.
+import builtins
+sys.path[:0] = [os.path.join(ROOT, "tests"), ROOT]
+try:
+    import sim                                       # loads OhKey.pyw with Windows parts stubbed
+    mod = sim.ok
+    tree = ast.parse(src["OhKey.pyw"])
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    local = {n.name for n in ast.walk(main) if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    local |= {t.id for n in ast.walk(main) if isinstance(n, (ast.Assign, ast.For, ast.With, ast.comprehension))
+              for t in ast.walk(n) if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store)}
+    local |= {a.arg for n in ast.walk(main) if isinstance(n, (ast.FunctionDef, ast.Lambda)) for a in n.args.args}
+    local |= {a.asname or a.name.split(".")[0] for n in ast.walk(main) if isinstance(n, (ast.Import, ast.ImportFrom))
+              for a in n.names}
+    for n in ast.walk(main):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in local \
+                and not hasattr(mod, n.id) and not hasattr(builtins, n.id):
+            bad.append(f"OhKey.pyw main(): '{n.id}' is used but never defined (line {n.lineno})")
+except Exception as e:
+    bad.append(f"could not load OhKey.pyw to check names: {e!r}")
+
 for b in bad:
     print("FAIL:", b)
 print("RESULT:", "FAIL" if bad else "PASS")

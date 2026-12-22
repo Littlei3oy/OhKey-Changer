@@ -1,4 +1,4 @@
-Oh!Key v3.84 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.85 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.84 (22 Dec 2026)
+v3.85 (22 Dec 2026)  (v3.84 was never released: it did not start)
   - Device batteries reads each brand its own way: Galaxy Buds show left, right and case, and each one
     warns on its own. Devices are grouped (mouse and keyboard / headphones). A device that is not
     connected keeps its last level instead of looking connected.
@@ -114,6 +114,8 @@ v3.84 (22 Dec 2026)
     Auto / only when I press Shift+Backspace, and your pinned tools - a card for tools with live
     information (batteries, macropad), small icons for the rest, so many pinned tools still fit.
     The right-click menu is short again and no longer grows with your tools.
+  - Safer: battery history is written in one step (a half-written file can't wipe it), the panel never
+    stays stuck on screen, Galaxy Buds retries slow down when another app holds them.
 
 v3.83 (22 Dec 2026)
   - Tray menu, cleaner: the top line says what Oh!Key is doing, one switch for "fix only when I press

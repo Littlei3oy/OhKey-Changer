@@ -504,8 +504,8 @@ def tools_page(app, f, root, font):
             w.configure(bg=BG)
         except tk.TclError:
             pass
-    tk.Label(f, text=tr("Turn on only the tools you want. They appear in the tray menu > Tools. "
-                        "Web tools open in your browser; Oh!Key sends nothing to them."),
+    tk.Label(f, text=tr("Turn on only the tools you want. Pin the ones you use often: they show when you click "
+                        "the Oh!Key icon. Web tools open in your browser; Oh!Key sends nothing to them."),
              bg=BG, fg=GREY, wraplength=600, justify="left", font=(fam, size)).pack(anchor="w", pady=(0, 10))
 
     top = tk.Frame(f, bg=BG)
@@ -705,7 +705,7 @@ def tools_page(app, f, root, font):
                      font=(fam, size - 1, "bold")).pack(anchor="w", pady=(4, 6))
             if not tools:
                 tk.Label(inner, text=tr("No tool found.") if q else
-                         tr("Nothing yet. Turn on a tool below and it shows here and in the tray menu.") if on else "-",
+                         tr("Nothing yet. Turn on a tool below.") if on else "-",
                          bg=BG, fg=GREY, font=(fam, size)).pack(anchor="w", pady=(0, 14))
                 continue
             grid = tk.Frame(inner, bg=BG)

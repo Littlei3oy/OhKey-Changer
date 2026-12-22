@@ -352,5 +352,7 @@
  "All tools...": "เครื่องมือทั้งหมด...",
  "Keys are set": "ตั้งปุ่มแล้ว",
  "Not plugged in": "ไม่ได้เสียบอยู่",
- "Check the macropad": "ตรวจดู Macropad"
+ "Check the macropad": "ตรวจดู Macropad",
+ "Turn on only the tools you want. Pin the ones you use often: they show when you click the Oh!Key icon. Web tools open in your browser; Oh!Key sends nothing to them.": "เปิดใช้เฉพาะเครื่องมือที่ต้องการ ตัวที่ใช้บ่อยให้ปักหมุดไว้ จะขึ้นเมื่อคลิกไอคอน Oh!Key เครื่องมือบนเว็บจะเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งข้อมูลใดๆ ไปให้",
+ "Nothing yet. Turn on a tool below.": "ยังไม่มี เปิดใช้เครื่องมือด้านล่างได้เลย"
 }

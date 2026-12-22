@@ -84,11 +84,12 @@ def levels(mid, p):
 
 def _listen(name, addr, connected):
     """one thread per pair of buds: connect while Windows says they are connected, then listen"""
-    wait = 0
+    wait, fails = 0, 0
     while True:
         time.sleep(wait)
         wait = 30
         if not connected(name):
+            fails = 0
             continue
         s = None
         try:
@@ -96,11 +97,15 @@ def _listen(name, addr, connected):
             s.settimeout(8)
             s.connect((addr, CHANNEL))
         except OSError as e:
-            log("%s: could not connect (%s) - another app may have it, trying again later" % (name, e))
-            wait = 120
+            fails += 1                               # another app may hold the channel: wait longer each time
+            wait = min(3600, 120 * 2 ** min(fails - 1, 5))      # 2, 4, 8, 16, 32, 60 minutes
+            if fails == 1 or fails % 10 == 0:
+                log("%s: could not connect (%s) - another app may have it; next try in %d min"
+                    % (name, e, wait // 60))
             if s:
                 s.close()
             continue
+        fails = 0
         log("%s: listening" % name)
         buf = b""
         s.settimeout(90)

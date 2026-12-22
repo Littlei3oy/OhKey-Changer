@@ -379,7 +379,7 @@ def en_zipf(w):
     return _freq("en").get(w.lower(), 0.0)
 
 
-MODEL_CODE = re.compile(r"[a-z]{1,4}\d{2,5}")       # a model or code: m751, mx103, gt7100
+MODEL_CODE = re.compile(r"[a-z]\d{3,5}|[a-z]{2,4}\d{2,5}")   # a model or code: m751, mx103, gt7100 (not ทุจ = m60)
 
 
 def decide(w):

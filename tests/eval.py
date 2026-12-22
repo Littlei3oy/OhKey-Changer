@@ -112,6 +112,8 @@ CASES = [
     ("(shv'l,6f) ", False, "(ห้องสมุด)"),   # brackets typed on the English layout stay brackets (owner 1 Dec 2026)
     ("(hello) ", False, "(hello)"), ("print(len) ", False, "print(len)"), ("f(x) ", False, "f(x)"),
     ("(df) ", False, "(df)"), ("pdmo ", False, "pdmo"), ("pdmo", False, "pdmo"),   # ยกทน = PDMO typed on the Thai layout (owner bug 30 Nov 2026)
+    ("m751 ", True, "m751"),   # model code typed on the Thai layout (ทึถๅ, owner 22 Dec 2026)
+    (keys_of("ทุจ "), True, "ทุจ"),   # a Thai-looking syllable stays Thai (m60 is too short to be a model code)
 ]
 MIXED = ["ไปเปิดexcel", "ส่งemail", "ใช้google", "เปิดyoutube", "ลองcooldown", "เข้าfacebook", "กดlogin",
          "ลองdownload", "กดupload", "ตั้งpassword", "เล่นgameplay"]

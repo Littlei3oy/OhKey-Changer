@@ -51,24 +51,37 @@ READERS = []
 CONNECTED = set()               # devices Windows reported in the last check (push readers only try those)
 
 
+_LAST = {}                      # last good copy: a half-written file never wipes the history
+
+
 def _load():
+    global _LAST
     try:
         with open(_STATE, encoding="utf-8") as f:
             st = json.load(f)
-    except (OSError, ValueError):
-        return {}
+    except OSError:
+        return json.loads(json.dumps(_LAST))
+    except ValueError:
+        log("battery.json could not be read; using the last good copy")
+        return json.loads(json.dumps(_LAST))
     for name, d in st.items():                   # v3.79-v3.83 kept one level per device: make it the "main" part
         if "parts" not in d and "pct" in d:
             st[name] = {"seen": d.get("seen", 0), "parts": {"main": {
                 "pct": d["pct"], "seen": d.get("seen", 0), "full_at": d.get("changed"),
                 "warned": d.get("warned")}}}
-    return st
+    _LAST = st
+    return json.loads(json.dumps(st))
 
 
 def _save(st):
+    """write a new file, then swap it in: Settings (another program) never reads half a file"""
+    global _LAST
+    tmp = _STATE + ".tmp"
     try:
-        with open(_STATE, "w", encoding="utf-8") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, _STATE)
+        _LAST = st
     except OSError:
         pass
 
@@ -186,8 +199,7 @@ def check(notify, busy=lambda: False):
                              {"name": who, "pct": p["pct"], "n": left}) if left is not None and not urgent else
                             ("{name}: {pct}% left. Charge it or change the batteries.", {"name": who, "pct": p["pct"]}))
                 notify(text, urgent)
-    LEVELS.clear()
-    LEVELS.update({k: v for k, v in st.items() if v.get("parts")})
+    _set_levels(st)
     _save(st)
 
 
@@ -195,7 +207,7 @@ def summary():
     """[(name, parts {part: (pct, seen)}, fresh, seconds since seen)], connected first, lowest first"""
     now = time.time()
     rows = []
-    for name, d in LEVELS.items():
+    for name, d in list(LEVELS.items()):
         fresh = now - d.get("seen", 0) < EVERY * 3
         parts = {k: v for k, v in d["parts"].items() if "pct" in v}
         if parts:
@@ -217,9 +229,14 @@ def short(r):
     return "%s%s   %s%s" % ("\u26a0 " if low else "", name, val, when)
 
 
+def _set_levels(st):
+    """replace LEVELS in one step (the panel and the menu read it from other threads)"""
+    global LEVELS
+    LEVELS = {k: v for k, v in st.items() if v.get("parts")}
+
+
 def reload():
-    LEVELS.clear()
-    LEVELS.update({k: v for k, v in _load().items() if v.get("parts")})
+    _set_levels(_load())
 
 
 def watch(enabled, notify, busy):
@@ -228,9 +245,9 @@ def watch(enabled, notify, busy):
             if enabled():
                 if not READERS:
                     READERS.extend(readers())
-                    for r in READERS:
-                        if getattr(r, "PUSH", False):
-                            r.start(lambda n: n in CONNECTED)
+                for r in READERS:                        # every check: buds paired since are picked up too
+                    if getattr(r, "PUSH", False):
+                        r.start(lambda n: n in CONNECTED)
                 check(notify, busy)
         except Exception as e:
             log("check: %r" % e)

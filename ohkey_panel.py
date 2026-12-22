@@ -19,13 +19,46 @@ LIVE = ("battery", "macropad")  # tools that show live information get a card
 
 
 def work_area():
-    """the screen without the taskbar (Windows); falls back to the whole screen"""
+    """the work area (screen minus taskbar) of the monitor the mouse is on - the tray icon just clicked;
+    None when it can't be read"""
     try:
         import ctypes
         from ctypes import wintypes as wt
-        r = wt.RECT()
-        ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)   # SPI_GETWORKAREA
-        return r.left, r.top, r.right, r.bottom
+
+        class MI(ctypes.Structure):
+            _fields_ = [("cb", wt.DWORD), ("mon", wt.RECT), ("work", wt.RECT), ("flags", wt.DWORD)]
+        u = ctypes.windll.user32
+        pt = wt.POINT()
+        u.GetCursorPos(ctypes.byref(pt))
+        u.MonitorFromPoint.restype = ctypes.c_void_p
+        u.MonitorFromPoint.argtypes = [wt.POINT, wt.DWORD]
+        u.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        mi = MI()
+        mi.cb = ctypes.sizeof(MI)
+        if not u.GetMonitorInfoW(u.MonitorFromPoint(pt, 2), ctypes.byref(mi)):
+            return None
+        w = mi.work
+        return w.left, w.top, w.right, w.bottom
+    except Exception:
+        return None
+
+
+def to_front(win):
+    """a tray program may not take the foreground by itself: ask Windows directly"""
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        hwnd = u.GetParent(win.winfo_id()) or win.winfo_id()
+        u.SetForegroundWindow(hwnd)
+        return hwnd
+    except Exception:
+        return None
+
+
+def foreground():
+    try:
+        import ctypes
+        return ctypes.windll.user32.GetForegroundWindow()
     except Exception:
         return None
 
@@ -33,7 +66,8 @@ def work_area():
 class Panel:
     def __init__(self, root, app):
         """app: dict of callbacks and getters from OhKey.pyw (see OhKey.pyw, panel_app)"""
-        self.root, self.app, self.win, self.opened = root, app, None, 0.0
+        self.root, self.app, self.win, self.opened, self.closed = root, app, None, 0.0, 0.0
+        self.hwnd = None
         import tkinter.font as tkfont
         fams = tkfont.families(root)
         self.fam = next((f for f in ("Segoe UI", "Leelawadee UI", "Tahoma") if f in fams), "TkDefaultFont")
@@ -41,12 +75,23 @@ class Panel:
     def toggle(self):
         if self.win is not None and self.win.winfo_exists():
             self.close()
-        else:
-            self.open()
+        elif time.time() - self.closed > 0.4:        # the click on the icon that just closed it: stay closed
+            try:
+                self.open()
+            except Exception:
+                if self.win is not None and self.win.winfo_exists():
+                    self.win.destroy()           # never leave a half-built window on screen
+                self.win = None
+                raise
 
     def close(self):
         if self.win is not None and self.win.winfo_exists():
+            try:
+                self.win.unbind_all("<MouseWheel>")
+            except tk.TclError:
+                pass
             self.win.destroy()
+            self.closed = time.time()
         self.win = None
 
     def open(self):
@@ -133,16 +178,37 @@ class Panel:
         room = int((b - t_) * 0.8) - (top.winfo_reqheight() + seg.winfo_reqheight() + foot.winfo_reqheight())
         cv.configure(height=min(midh, max(120, room)), scrollregion=(0, 0, 380, midh))
         if midh > room:
-            cv.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
+            w.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
                         if cv.winfo_exists() else None)
         w.update_idletasks()
         ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
-        w.geometry(f"+{r - ww - 12}+{b - wh - 12}")
+        x = r - ww - 12 if r - ww - 12 >= l else l + 12
+        y = b - wh - 12 if b - wh - 12 >= t_ else t_ + 12  # taskbar on top: just under it
+        w.geometry(f"+{x}+{y}")
         w.deiconify()
+        w.update_idletasks()
+        self.hwnd = to_front(w)
         w.focus_force()
         self.opened = time.time()
         w.bind("<FocusOut>", lambda _e: self.root.after(150, self._maybe_close))
         w.bind("<Escape>", lambda _e: self.close())
+        self.root.after(400, self._watch)
+
+    def _watch(self):
+        """safety net: if Windows gave the panel no focus, FocusOut never comes; close it as soon as
+        another window is in front (the person clicked somewhere else)"""
+        if self.win is None or not self.win.winfo_exists():
+            return
+        fg = foreground()
+        if fg and self.hwnd and fg != self.hwnd and time.time() - self.opened > 0.6:
+            try:
+                if self.win.focus_get() is None:
+                    self.close()
+                    return
+            except (KeyError, tk.TclError):
+                self.close()
+                return
+        self.root.after(300, self._watch)
 
     def _maybe_close(self):
         """a click anywhere else closes it (not the click that just opened it)"""

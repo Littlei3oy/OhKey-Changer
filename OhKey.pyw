@@ -1095,6 +1095,16 @@ def main():
                 tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(path)), 6)
         return run
 
+    def left_click(icon, _):
+        """the home panel (pinned tools, batteries); Settings when the panel can't run (no Tk, Mac)"""
+        if BUBBLE_ON["ok"]:
+            __import__("ohkey_panel").PANEL.put("toggle")
+        else:
+            open_settings(icon, _)
+
+    def toggle_manual(icon, _):
+        set_mode("Auto" if (S.last_mode if S.mode == "Off" else S.mode) == "Manual" else "Manual")
+
     # v3.83+: what is used most on top, no submenus; Options / update source / uninstall live in Settings
     menu = pystray.Menu(
         pystray.MenuItem(head_line, about),
