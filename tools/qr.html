@@ -174,9 +174,9 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     <div class="tabs" id="presets"></div>
     <div class="row">
       <div><label class="f" for="style" data-en="Dots" data-th="ลายจุด">Dots</label><select id="style">
-        <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="dots" data-en="Round dots" data-th="จุดกลม">Round dots</option></select></div>
+        <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="dots" data-en="Round dots" data-th="จุดกลม">Round dots</option><option value="smooth" data-en="Joined, smooth" data-th="ต่อกันแบบนุ่ม">Joined, smooth</option><option value="small" data-en="Small squares" data-th="สี่เหลี่ยมเล็ก">Small squares</option><option value="diamond" data-en="Diamonds" data-th="ข้าวหลามตัด">Diamonds</option><option value="vbars" data-en="Vertical lines" data-th="เส้นแนวตั้ง">Vertical lines</option><option value="hbars" data-en="Horizontal lines" data-th="เส้นแนวนอน">Horizontal lines</option></select></div>
       <div><label class="f" for="eye" data-en="Corner squares" data-th="ตากลมสามมุม">Corner squares</label><select id="eye">
-        <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option></select></div>
+        <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option><option value="leaf" data-en="Leaf" data-th="ใบไม้">Leaf</option><option value="dot" data-en="Square with round middle" data-th="กรอบเหลี่ยม ตรงกลางกลม">Square, round middle</option></select></div>
     </div>
     <div class="row3">
       <div><label class="f" data-en="Dot colour" data-th="สีจุด">Dot colour</label><div class="color"><input type="color" id="fg" value="#0f172a"><input type="text" id="fgT" value="#0f172a"></div></div>
@@ -362,13 +362,24 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
       if (!q.isDark(r, c) || isEye(r, c, n)) continue;
       var x = (c + quiet) * cell, y = top + (r + quiet) * cell;
-      if (o.style === "dots") pen.circle(x + cell / 2, y + cell / 2, cell * .46, o.fg);
+      var D = function (rr, cc) { return rr >= 0 && cc >= 0 && rr < n && cc < n && q.isDark(rr, cc) && !isEye(rr, cc, n); };
+      if (o.style === "smooth") { var k = cell * .5, u = D(r - 1, c), dn = D(r + 1, c), lf = D(r, c - 1), rt = D(r, c + 1);
+        pen.path(rrPath(x, y, cell + .4, cell + .4, [u || lf ? 0 : k, u || rt ? 0 : k, dn || rt ? 0 : k, dn || lf ? 0 : k]), o.fg); }
+      else if (o.style === "small") sq(x + cell * .14, y + cell * .14, cell * .72, cell * .72, o.fg, 0);
+      else if (o.style === "diamond") pen.path("M" + (x + cell / 2) + " " + y + "L" + (x + cell) + " " + (y + cell / 2) + "L" + (x + cell / 2) + " " + (y + cell) + "L" + x + " " + (y + cell / 2) + "Z", o.fg);
+      else if (o.style === "vbars") { if (!D(r - 1, c)) { var e = r; while (D(e + 1, c)) e++; pen.path(rrPath(x + cell * .1, y + cell * .05, cell * .8, (e - r + 1) * cell - cell * .1, cell * .4), o.fg); } }
+      else if (o.style === "hbars") { if (!D(r, c - 1)) { var e2 = c; while (D(r, e2 + 1)) e2++; pen.path(rrPath(x + cell * .05, y + cell * .1, (e2 - c + 1) * cell - cell * .1, cell * .8, cell * .4), o.fg); } }
+      else if (o.style === "dots") pen.circle(x + cell / 2, y + cell / 2, cell * .46, o.fg);
       else if (o.style === "rounded") sq(x, y, cell, cell, o.fg, cell * .38);
       else sq(x, y, cell + .5, cell + .5, o.fg, 0);
     }
     [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (e) {
       var x = (e[1] + quiet) * cell, y = top + (e[0] + quiet) * cell;
       if (o.eye === "circle") { pen.ring(x + 3.5 * cell, y + 3.5 * cell, 3 * cell, cell, o.eyeC); pen.circle(x + 3.5 * cell, y + 3.5 * cell, 1.5 * cell, o.eyeC); }
+      else if (o.eye === "leaf") { var big = cell * 2.6, sm = cell * 1.2;
+        pen.path(rrPath(x, y, 7 * cell, 7 * cell, [big, 0, big, 0]) + rrPath(x + cell, y + cell, 5 * cell, 5 * cell, [big - cell, 0, big - cell, 0]), o.eyeC, true);
+        pen.path(rrPath(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, [sm, 0, sm, 0]), o.eyeC); }
+      else if (o.eye === "dot") { pen.frame(x, y, 7 * cell, cell, o.eyeC, 0); pen.circle(x + 3.5 * cell, y + 3.5 * cell, 1.6 * cell, o.eyeC); }
       else { var rr = o.eye === "rounded" ? cell * 1.6 : 0;
         pen.frame(x, y, 7 * cell, cell, o.eyeC, rr); sq(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, o.eyeC, o.eye === "rounded" ? cell * .8 : 0); }
     });
@@ -377,6 +388,16 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     var ty = o.capPos === "top" ? Math.round(fs * .3) : S - Math.round(cell * quiet * .5);
     lines.forEach(function (l, i) { pen.text(l, S / 2, ty + i * lh + fs, fs, o.capC); });
     return { W: S, H: H };
+  }
+  // Rounded rectangle as an SVG path; r is one radius or [top-left, top-right, bottom-right, bottom-left]. Used by canvas (Path2D) and SVG.
+  function rrPath(x, y, w, h, r) {
+    if (!Array.isArray(r)) r = [r, r, r, r];
+    var m = Math.min(w, h) / 2; r = r.map(function (v) { return Math.min(v, m); });
+    function n(v) { return v.toFixed(2); }
+    return "M" + n(x + r[0]) + " " + n(y) + "H" + n(x + w - r[1]) + (r[1] ? "A" + n(r[1]) + " " + n(r[1]) + " 0 0 1 " + n(x + w) + " " + n(y + r[1]) : "") +
+      "V" + n(y + h - r[2]) + (r[2] ? "A" + n(r[2]) + " " + n(r[2]) + " 0 0 1 " + n(x + w - r[2]) + " " + n(y + h) : "") +
+      "H" + n(x + r[3]) + (r[3] ? "A" + n(r[3]) + " " + n(r[3]) + " 0 0 1 " + n(x) + " " + n(y + h - r[3]) : "") +
+      "V" + n(y + r[0]) + (r[0] ? "A" + n(r[0]) + " " + n(r[0]) + " 0 0 1 " + n(x + r[0]) + " " + n(y) : "") + "Z";
   }
   function wrap(t, max, fs, measure) {
     var out = [], cur = "";
@@ -399,6 +420,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
         if (o.radius) { rr(0, 0, W, H, W * o.radius); g.clip(); }
         if (!o.transp) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); } },
       rect: function (x, y, w, h, c, r) { g.fillStyle = c; rr(x, y, w, h, r); g.fill(); },
+      path: function (d, c, hole) { g.fillStyle = c; g.fill(new Path2D(d), hole ? "evenodd" : "nonzero"); },
       circle: function (x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); },
       ring: function (x, y, r, t, c) { g.strokeStyle = c; g.lineWidth = t; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); },
       frame: function (x, y, s, t, c, r) { g.strokeStyle = c; g.lineWidth = t; rr(x + t / 2, y + t / 2, s - t, s - t, r); g.stroke(); },
@@ -412,6 +434,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     function e(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
     return {
       begin: function (w, h, o) { W = w; H = h; if (!o.transp) a('<rect width="' + w + '" height="' + h + '" rx="' + (w * o.radius) + '" fill="' + o.bg + '"/>'); },
+      path: function (d, c, hole) { a('<path d="' + d + '" fill="' + c + '"' + (hole ? ' fill-rule="evenodd"' : "") + '/>'); },
       rect: function (x, y, w, h, c, r) { a('<rect x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '"' + (r ? ' rx="' + r.toFixed(2) + '"' : "") + ' fill="' + c + '"/>'); },
       circle: function (x, y, r, c) { a('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="' + c + '"/>'); },
       ring: function (x, y, r, t, c) { a('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="' + t.toFixed(2) + '"/>'); },
