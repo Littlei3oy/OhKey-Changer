@@ -49,6 +49,15 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 .drop.on{border-color:var(--teal);background:var(--teal-soft)}
 .bar{height:6px;background:var(--surface-muted);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--teal);width:0}
 .hidden{display:none!important}
+.presets{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:6px}
+@media (max-width:620px){.presets{grid-template-columns:repeat(3,1fr)}}
+.presets button{border:2px solid var(--border);background:#fff;border-radius:var(--radius-sm);padding:6px 4px 5px;cursor:pointer;font:600 12px/1.2 inherit;color:var(--ink-secondary)}
+.presets button canvas{width:100%;aspect-ratio:1;display:block;margin-bottom:4px}
+.presets button[aria-pressed=true]{border-color:var(--teal);color:var(--teal-ink)}
+.grp{border-top:1px solid var(--border);padding:10px 0 4px}
+.grp summary{cursor:pointer;font-weight:700;font-size:15px;list-style-position:inside}
+.grp summary small{font-weight:500;color:var(--ink-muted);margin-left:6px}
+.grp[open] summary{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -171,37 +180,42 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 
   <div class="panel">
     <h2 data-en="Look" data-th="หน้าตา">Look</h2>
-    <div class="tabs" id="presets"></div>
-    <div class="row">
+    <p style="font-size:13.5px;color:var(--ink-muted);margin:-6px 0 10px" data-en="Pick a ready style, or open a group below to change one thing." data-th="เลือกแบบสำเร็จรูป หรือเปิดหัวข้อด้านล่างเพื่อปรับทีละอย่าง">Pick a ready style.</p>
+    <div class="presets" id="presets"></div>
+    <details class="grp"><summary><span data-en="Pattern" data-th="ลาย">Pattern</span> <small id="sumPat"></small></summary>
+      <div class="row">
       <div><label class="f" for="style" data-en="Dots" data-th="ลายจุด">Dots</label><select id="style">
         <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="dots" data-en="Round dots" data-th="จุดกลม">Round dots</option><option value="smooth" data-en="Joined, smooth" data-th="ต่อกันแบบนุ่ม">Joined, smooth</option><option value="small" data-en="Small squares" data-th="สี่เหลี่ยมเล็ก">Small squares</option><option value="diamond" data-en="Diamonds" data-th="ข้าวหลามตัด">Diamonds</option><option value="vbars" data-en="Vertical lines" data-th="เส้นแนวตั้ง">Vertical lines</option><option value="hbars" data-en="Horizontal lines" data-th="เส้นแนวนอน">Horizontal lines</option></select></div>
       <div><label class="f" for="eye" data-en="Corner squares" data-th="ตากลมสามมุม">Corner squares</label><select id="eye">
         <option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="rounded" data-en="Rounded" data-th="มุมมน">Rounded</option><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option><option value="leaf" data-en="Leaf" data-th="ใบไม้">Leaf</option><option value="dot" data-en="Square with round middle" data-th="กรอบเหลี่ยม ตรงกลางกลม">Square, round middle</option></select></div>
-    </div>
+      </div></details>
+    <details class="grp"><summary><span data-en="Colours" data-th="สี">Colours</span> <small id="sumCol"></small></summary>
     <div class="row3">
       <div><label class="f" data-en="Dot colour" data-th="สีจุด">Dot colour</label><div class="color"><input type="color" id="fg" value="#0f172a"><input type="text" id="fgT" value="#0f172a"></div></div>
       <div><label class="f" data-en="Corner colour" data-th="สีตาสามมุม">Corner colour</label><div class="color"><input type="color" id="eyeC" value="#0f172a"><input type="text" id="eyeT" value="#0f172a"></div></div>
       <div><label class="f" data-en="Background" data-th="พื้นหลัง">Background</label><div class="color"><input type="color" id="bg" value="#ffffff"><input type="text" id="bgT" value="#ffffff"></div></div>
     </div>
     <label class="chk"><input type="checkbox" id="transp"> <span data-en="Transparent background (PNG)" data-th="พื้นหลังโปร่งใส (PNG)">Transparent background</span></label>
-    <div>
-      <div><label class="f" for="radius" data-en="Rounded image corners" data-th="มุมภาพมน">Rounded image corners</label><input type="range" id="radius" min="0" max="20" value="0" style="width:100%"></div>
-    </div>
-    <label class="f" data-en="Logo in the middle" data-th="โลโก้ตรงกลาง">Logo in the middle</label>
+    <div><label class="f" for="radius" data-en="Rounded image corners" data-th="มุมภาพมน">Rounded image corners</label><input type="range" id="radius" min="0" max="20" value="0" style="width:100%"></div>
+    </details>
+    <details class="grp" id="grpLogo"><summary><span data-en="Logo" data-th="โลโก้">Logo</span> <small id="sumLogo"></small></summary>
+    <label class="f" data-en="Picture, and its size" data-th="รูป และขนาด">Picture, and its size</label>
     <div class="row"><input type="file" id="logo" accept="image/*"><div><input type="range" id="logoS" min="10" max="24" value="20" style="width:100%" aria-label="Logo size"></div></div>
     <div class="row"><div><label class="f" for="logoShape" data-en="Background behind the logo" data-th="พื้นหลังโลโก้">Background behind the logo</label>
       <select id="logoShape"><option value="circle" data-en="Circle" data-th="วงกลม">Circle</option><option value="rounded" data-en="Rounded square" data-th="สี่เหลี่ยมขอบมน">Rounded square</option><option value="square" data-en="Square" data-th="สี่เหลี่ยม">Square</option><option value="none" data-en="None (logo only)" data-th="ไม่มี (โลโก้อย่างเดียว)">None</option></select></div>
       <div><label class="f" data-en="Its colour" data-th="สีพื้นหลังโลโก้">Its colour</label>
         <div class="color"><input type="color" id="plateC" value="#ffffff" disabled><label class="chk" style="margin:0"><input type="checkbox" id="plateSame" checked> <span data-en="Same as QR background" data-th="ใช้สีเดียวกับพื้นหลัง QR">Same as QR background</span></label></div></div>
     </div>
-    <div class="row"><div></div>
-      <div><label class="chk" style="margin-top:8px"><input type="checkbox" id="logoClip"> <span data-en="Round the logo's own corners" data-th="ทำมุมโลโก้ให้มนด้วย">Round the logo's own corners</span></label></div></div>
-    <button type="button" class="btn alt hidden" id="logoX" style="margin-top:6px" data-en="Remove logo" data-th="เอาโลโก้ออก">Remove logo</button>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="logoClip"> <span data-en="Round the logo's own corners" data-th="ทำมุมโลโก้ให้มนด้วย">Round the logo's own corners</span></label>
+    <div><button type="button" class="btn alt hidden" id="logoX" style="margin-top:6px" data-en="Remove logo" data-th="เอาโลโก้ออก">Remove logo</button></div>
+    </details>
+    <details class="grp"><summary><span data-en="Caption" data-th="ข้อความ">Caption</span> <small id="sumCap"></small></summary>
     <div class="row">
       <div><label class="f" for="cap" data-en="Caption" data-th="ข้อความประกอบ">Caption</label><input type="text" id="cap" placeholder="Scan me"></div>
       <div class="row"><div><label class="f" for="capPos" data-en="Where" data-th="ตำแหน่ง">Where</label><select id="capPos"><option value="bottom" data-en="Below" data-th="ด้านล่าง">Below</option><option value="top" data-en="Above" data-th="ด้านบน">Above</option></select></div>
       <div><label class="f" data-en="Colour" data-th="สี">Colour</label><input type="color" id="capC" value="#0f172a" style="width:100%;height:38px"></div></div>
     </div>
+    </details>
   </div>
 </div>
 
@@ -460,6 +474,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
 
   var last = { data: "", q: null };
   function render() {
+    if (window.__sum) summaries();
     var data = content(), o = opts(), cv = $("cv");
     $("gets").textContent = gets(data);
     $("final").classList.toggle("hidden", type === "pp" && !!data);
@@ -635,12 +650,25 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
     if (type === "pp") return L("Pays you by PromptPay", "โอนเงินพร้อมเพย์ให้คุณ") + (ppInfo && ppInfo.amt ? " " + ppInfo.amt + " ฿" : L(" (they type the amount)", " (คนจ่ายกรอกยอด)"));
     return (type === "file" ? GETS.file : GETS.link) + d;
   }
-  var PRESETS = [[L("Classic", "คลาสสิก"), "#0f172a", "square", "square"], [L("Soft", "มุมมน"), "#0f172a", "rounded", "rounded"],
-    [L("Dots", "จุดกลม"), "#0f172a", "dots", "circle"], [L("Purple", "ม่วง"), "#5b3d8f", "rounded", "rounded"], [L("Teal", "เขียว"), "#0f9488", "dots", "circle"]];
-  PRESETS.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = p[0]; b.setAttribute("aria-pressed", i === 0);
-    b.onclick = function () { $("fg").value = $("fgT").value = $("eyeC").value = $("eyeT").value = p[1]; $("style").value = p[2]; $("eye").value = p[3];
+  // [name, dots colour, dots, corners, corner colour]
+  var PRESETS = [[L("Classic", "คลาสสิก"), "#0f172a", "square", "square", "#0f172a"], [L("Smooth", "นุ่ม"), "#0f172a", "smooth", "rounded", "#0f172a"],
+    [L("Dots", "จุดกลม"), "#0f172a", "dots", "circle", "#0f172a"], [L("Lines", "เส้น"), "#1e3a8a", "vbars", "circle", "#1e3a8a"],
+    [L("Leaf", "ใบไม้"), "#5b3d8f", "diamond", "leaf", "#5b3d8f"], [L("Fresh", "สดใส"), "#0f766e", "small", "dot", "#f97316"]];
+  var thumbQ = matrix("Oh!Key", "M");
+  PRESETS.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", i === 0);
+    var c = document.createElement("canvas"); c.width = c.height = 160; b.append(c, document.createTextNode(p[0]));
+    var o = { style: p[2], eye: p[3], fg: p[1], eyeC: p[4], bg: "#ffffff", transp: false, size: 160, radius: 0, logoS: 0, cap: "", capPos: "bottom", capC: "#000" };
+    var keep = logoImg; logoImg = null; layout(thumbQ, o, canvasPen(c), measure); logoImg = keep;
+    b.onclick = function () { $("fg").value = $("fgT").value = p[1]; $("eyeC").value = $("eyeT").value = p[4]; $("style").value = p[2]; $("eye").value = p[3];
       [].forEach.call($("presets").children, function (x) { x.setAttribute("aria-pressed", x === b); }); render(); };
     $("presets").append(b); });
+  function opt(id) { var e = $(id); return e.options[e.selectedIndex].textContent; }
+  function summaries() {
+    $("sumPat").textContent = opt("style") + " · " + opt("eye");
+    $("sumCol").textContent = $("fgT").value + (($("transp").checked) ? " · " + L("transparent", "โปร่งใส") : " · " + $("bgT").value);
+    $("sumLogo").textContent = logoImg ? L("on", "ใส่แล้ว") + " · " + opt("logoShape") : L("none", "ไม่มี");
+    $("sumCap").textContent = $("cap").value.trim() || L("none", "ไม่มี");
+  }
   function setTab(t) { type = t; $("tabHelp").textContent = HELP[t];
     document.querySelectorAll("#tabs [data-t],#more [data-t]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
     var inMore = !!document.querySelector('#more [data-t="' + t + '"]');
@@ -669,7 +697,7 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
   document.querySelector("main").addEventListener("change", function (e) { if (e.target.tagName === "SELECT" || e.target.type === "checkbox") render(); });
   var q0 = new URLSearchParams(location.search).get("url"); if (q0) $("url").value = q0;
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(render);
-  drawHist(); render();
+  window.__sum = 1; drawHist(); render();
 })();
 </script>
 <script src="../assets/site.js" defer></script>
