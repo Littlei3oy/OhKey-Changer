@@ -133,19 +133,25 @@ def apply_fix(p, old, conv, keep_layout=False):
 
 
 def thai_continued():
-    """(thai, english keys, position) when the word being typed is Thai that went on with English-layout
-    keys and the whole thing reads as Thai (แค + jl'lypgCpq = แค่สงสัยเฉยๆ); else ("", "", -1).
+    """(thai, english keys, position, thai after) when the word being typed is Thai that went on with
+    English-layout keys and the whole thing reads as Thai (แค + jl'lypgCpq = แค่สงสัยเฉยๆ); else ("", "", -1, "").
+    Also English keys between two Thai parts (ดีกว่าน + uh + มั้ย = ดีกว่านี้มั้ย): with Thai on both sides
+    and no space, the keys are Thai even when they spell an English word ("uh").
     Looks at everything since the last space, because ' and other keys can split it into "words"."""
     r = S.buf.rfind(" ")
-    m = re.fullmatch(r"([\u0e00-\u0e7f]+)([\x21-\x7e]+)", S.buf[r + 1:])
-    if not m or en_like(m.group(2)):
-        return "", "", -1
-    head, tail = m.groups()
+    m = re.fullmatch(r"([\u0e00-\u0e7f]+)([\x21-\x7e]+)([\u0e00-\u0e7f]*)", S.buf[r + 1:])
+    if not m:
+        return "", "", -1, ""
+    head, tail, after = m.groups()
+    cut = convert(tail)[:1] in "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e30\u0e32\u0e33"
+    if en_like(tail) and not cut:                    # ไปtest, ไปok, ใช้okได้: an English word next to Thai stays.
+        return "", "", -1, ""                        # But keys whose Thai begins with a vowel or tone mark (uh = ี้)
+                                                     # can only finish the Thai letter before them: ดีกว่าน|uh = ดีกว่านี้
     conv = convert(tail)
-    whole = head + conv
+    whole = head + conv + after
     if has_thai(conv) and thai_valid(whole):        # Thai with no space before it: Thai is far more likely
-        return head, tail, r + len(head)
-    return "", "", -1
+        return head, tail, r + len(head), after
+    return "", "", -1, ""
 
 
 def auto_on_space(end=" "):
@@ -169,12 +175,12 @@ def auto_on_space(end=" "):
                 send_enter()
                 S.buf, S.lay, S.last_auto = "", "", ""
             return True
-    head, tail, q = thai_continued()
+    head, tail, q, after = thai_continued()
     if tail:                                     # แค + jl'lypgCpq: Thai, then the layout went English mid-word
         conv = convert(tail)
-        log("AUTO", head + tail, head + conv, "thai-continued")
-        apply_fix(q, tail, conv + end)
-        S.last_auto = conv + end
+        log("AUTO", head + tail + after, head + conv + after, "thai-continued")
+        apply_fix(q, tail + after, conv + after + end)
+        S.last_auto = conv + after + end
         return True
     if len(word) > 1 and word.endswith(")") and not has_thai(word):     # (shv'l,6f) : the ")" stays ")"
         ok, why = should_convert(word[:-1])

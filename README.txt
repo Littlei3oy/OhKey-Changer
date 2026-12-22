@@ -103,6 +103,9 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 v3.90 (23 Dec 2026)
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
     The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
+  - Fix: ดีกว่าน + uh (keys typed on the English layout) + มั้ย stayed "ดีกว่านuhมั้ย". Keys whose Thai starts
+    with a vowel or tone mark (uh = ี้) can only finish the Thai letter before them, so they are now fixed to
+    "ดีกว่านี้มั้ย" even though "uh" is English. An English word next to Thai (ไปok, ใช้okได้) still stays.
   - New tool group "Computer": Keep awake and Network order sit together (Devices stays for mouse, macropad, batteries).
   - New tool: Network order (replaces network_priority.bat). Cable (LAN) first, Wi-Fi first, or let Windows decide;
     shows the order now. Windows asks for administrator once per change.

@@ -27,5 +27,15 @@ for w in ("remote", "hello", "claude", "meeting", "excel"):
 got = mixed([(True, "xy"), (False, "excel ")])
 if got.endswith("excel ") is False or got.isascii():
     bad.append(("thai+excel", 0, got))
+# keys between Thai that only finish a Thai letter (uh = ี้) are Thai; an English word next to Thai stays (23 Dec 2026)
+T2E = {v: k for k, v in ok.E2T.items()}
+th = lambda t: "".join(T2E[c] for c in t)
+for parts, want in (([(True, th("ดีกว่าน")), (False, "uh"), (True, th("มั้ย") + " ")], "ดีกว่านี้มั้ย "),
+                    ([(True, th("ดีกว่าน")), (False, "uh ")], "ดีกว่านี้ "),
+                    ([(True, th("ไป")), (False, "ok ")], "ไปok "),
+                    ([(True, th("ใช้")), (False, "ok"), (True, th("ได้") + " ")], "ใช้okได้ ")):
+    got = mixed(parts)
+    if got != want:
+        bad.append((want, 0, got))
 print("FAIL", bad) if bad else print("RESULT: PASS")
 sys.exit(1 if bad else 0)
