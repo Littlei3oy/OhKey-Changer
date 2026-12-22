@@ -13,3 +13,5 @@ logs/
 previous/
 *.old
 _site/
+battery.json
+battery_warn.json

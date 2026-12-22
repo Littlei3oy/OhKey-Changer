@@ -104,5 +104,5 @@ Oh!Key is MIT licensed ([LICENSE](LICENSE)). Word lists: Thai from
 ## Support / สนับสนุน
 
 Oh!Key is free, with no ads and nothing sent from your computer.
-If you like it, see [DONATE.md](DONATE.md). ใช้ฟรีตลอด ถ้าชอบ สนับสนุนได้ที่ [DONATE.md](DONATE.md)
+If you like it, see [DONATE.md](docs/DONATE.md). ใช้ฟรีตลอด ถ้าชอบ สนับสนุนได้ที่ [DONATE.md](docs/DONATE.md)
 -->
