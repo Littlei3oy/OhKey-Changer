@@ -87,6 +87,16 @@ def set_pinned(tool_id, on):
         _set("ToolsOn", tool_id, True)
 
 
+def move_pinned(tool_id, step):
+    """Quick access order: move one tool earlier (step -1) or later (+1)"""
+    ids = _ids("ToolsPinned")
+    if tool_id in ids:
+        i = ids.index(tool_id)
+        j = max(0, min(len(ids) - 1, i + step))
+        ids.insert(j, ids.pop(i))
+        ini_set("ToolsPinned", ",".join(ids))
+
+
 def shown():
     """tools that are on and work now (the tray menu shows these)"""
     return [t for t in all_tools() if is_on(t[0])]

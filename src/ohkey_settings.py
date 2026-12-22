@@ -738,8 +738,8 @@ def tools_page(app, f, root, font):
             w.configure(bg=BG)
         except tk.TclError:
             pass
-    tk.Label(f, text=tr("Turn on only the tools you want. Pin the ones you use often: they show when you click "
-                        "the Oh!Key icon. Web tools open in your browser; Oh!Key sends nothing to them."),
+    tk.Label(f, text=tr("Turn on only the tools you want. Add the ones you use often to Quick access (\u2605): they show "
+                        "when you click the Oh!Key icon, in the order set here. Web tools open in your browser; Oh!Key sends nothing to them."),
              bg=BG, fg=GREY, wraplength=600, justify="left", font=(fam, size)).pack(anchor="w", pady=(0, 10))
 
     top = tk.Frame(f, bg=BG)
@@ -838,8 +838,14 @@ def tools_page(app, f, root, font):
 
     def more_menu(btn, tool_id):
         m = tk.Menu(root, tearoff=0)
-        m.add_command(label=tr("Unpin") if ohkey_tools.is_pinned(tool_id) else tr("Pin to top of the menu"),
+        m.add_command(label=tr("Remove from Quick access") if ohkey_tools.is_pinned(tool_id) else tr("Add to Quick access"),
                       command=lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
+        if ohkey_tools.is_pinned(tool_id):
+            ids = [t[0] for t in ohkey_tools.pinned()]
+            m.add_command(label=tr("Move earlier in Quick access"), state="normal" if ids[:1] != [tool_id] else "disabled",
+                          command=lambda: change(ohkey_tools.move_pinned, tool_id, -1))
+            m.add_command(label=tr("Move later in Quick access"), state="normal" if ids[-1:] != [tool_id] else "disabled",
+                          command=lambda: change(ohkey_tools.move_pinned, tool_id, 1))
         m.add_separator()
         m.add_command(label=tr("Turn off"), command=lambda: change(ohkey_tools.set_on, tool_id, False))
         m.tk_popup(btn.winfo_rootx(), btn.winfo_rooty() + btn.winfo_height())
@@ -944,8 +950,27 @@ def tools_page(app, f, root, font):
             (tr(t[1]), tr(t[2]), tr(t[4]), t[1], t[2], t[4])).lower()]
         # tools that work come first, so the useful ones are at the top
         used = [t for t in hits if ohkey_tools.is_on(t[0]) and ohkey_tools.works(t)]
-        used.sort(key=lambda t: not ohkey_tools.is_pinned(t[0]))
+        order = [t[0] for t in ohkey_tools.pinned()]
+        used.sort(key=lambda t: order.index(t[0]) if t[0] in order else len(order))
         rest = [t for t in hits if t not in used]
+        if order and not q:                          # Quick access: the order shown when the Oh!Key icon is clicked
+            tk.Label(inner, text=tr("Quick access").upper() + "  " + tr("(order when you click the Oh!Key icon)"),
+                     bg=BG, fg=GREY, font=(fam, size - 1, "bold")).pack(anchor="w", pady=(4, 6))
+            qa = tk.Frame(inner, bg=CARD, highlightthickness=1, highlightbackground=LINE)
+            qa.pack(fill="x", pady=(0, 16))
+            for i, tid in enumerate(order):
+                t = next(x for x in ohkey_tools.TOOLS if x[0] == tid)
+                r = tk.Frame(qa, bg=CARD)
+                r.pack(fill="x", padx=10, pady=(8 if i == 0 else 2, 8 if i == len(order) - 1 else 2))
+                tk.Label(r, text=f"{i + 1}.", bg=CARD, fg=GREY, width=3, anchor="w", font=(fam, size)).pack(side="left")
+                ic = __import__("ohkey_icon").tool_icon(tk, r, tid, 24, CARD)
+                if ic is not None:
+                    ic.pack(side="left", padx=(0, 8))
+                tk.Label(r, text=tr(t[2]), bg=CARD, fg=INK, font=(fam, size)).pack(side="left")
+                flat_button(r, "\u25bc", lambda x=tid: change(ohkey_tools.move_pinned, x, 1),
+                            enabled=i < len(order) - 1).pack(side="right", padx=(4, 0))
+                flat_button(r, "\u25b2", lambda x=tid: change(ohkey_tools.move_pinned, x, -1),
+                            enabled=i > 0).pack(side="right")
         rest.sort(key=lambda t: not ohkey_tools.works(t))
         cols = 2 if cv.winfo_width() < 900 else 3
         for title, tools, on in (("In use", used, True), ("Not in use", rest, False)):

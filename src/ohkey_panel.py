@@ -149,7 +149,7 @@ class Panel:
         cv.pack(side="left", fill="both", expand=True)
         pinned = a["pinned"]()                        # [(id, group, name)]
         if pinned:
-            tk.Label(mid, text=tr("Pinned"), bg=BG, fg=GREY, font=(fam, 8, "bold")).pack(anchor="w", padx=4, pady=(0, 6))
+            tk.Label(mid, text=tr("Quick access"), bg=BG, fg=GREY, font=(fam, 8, "bold")).pack(anchor="w", padx=4, pady=(0, 6))
         cards = [t for t in pinned if t[0] in LIVE]
         cards.sort(key=lambda t: not a["needs_care"](t[0]))      # one that needs care goes first
         for t in cards:
@@ -171,7 +171,7 @@ class Panel:
                 for wdg in (cell, ic, nm):
                     wdg.bind("<Button-1>", lambda _e, x=tid: self._do(lambda: a["open_tool"](x)))
         if not pinned:
-            tk.Label(mid, text=tr("No pinned tools yet. Pin the ones you use in All tools."), bg=BG, fg=GREY,
+            tk.Label(mid, text=tr("Nothing in Quick access yet. Add tools with \u2605 in All tools."), bg=BG, fg=GREY,
                      font=(fam, 9), wraplength=320, justify="left").pack(anchor="w", padx=4, pady=6)
 
         # ---- bottom links

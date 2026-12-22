@@ -119,6 +119,8 @@ v3.90 (23 Dec 2026)
   - New tool: Mouse buttons (Settings > Tools). Make the side buttons or middle button work as a key or keys
     together, or do nothing - only while the tool is on, and if you like only while chosen programs (a game)
     are in front. WHY: you asked for side buttons for games; a separate tool so it is off the rest of the time.
+  - "Pinned" tools are now called Quick access (as in PowerToys), and you choose their order: Settings > Tools
+    shows Quick access at the top with ▲ ▼ to move a tool; the panel shows them in that order.
   - Macropad keys is now called Macropad Setup (app and Tools site), the name people search for.
   - Tools: Macropad Setup has its own drawn icon (keys and knobs), like QR code maker.
   - Tidier source: every program file except OhKey.pyw is in src/ (no change for OhKey.exe users).

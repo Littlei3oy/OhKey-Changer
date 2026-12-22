@@ -412,5 +412,13 @@
  "Let Windows decide": "ให้ Windows เลือกเอง",
  "Windows asks for permission (administrator) each time you change it. Lower order number = used first.": "Windows จะขออนุญาต (สิทธิ์ผู้ดูแล) ทุกครั้งที่เปลี่ยน เลขลำดับน้อยกว่า = ใช้ก่อน",
  "Cable or Wi-Fi": "ใช้สายแลนหรือ Wi-Fi",
- "Macropad Setup": "ตั้งค่า Macropad"
+ "Macropad Setup": "ตั้งค่า Macropad",
+ "Quick access": "เข้าถึงด่วน",
+ "Add to Quick access": "เพิ่มไปที่เข้าถึงด่วน",
+ "Remove from Quick access": "เอาออกจากเข้าถึงด่วน",
+ "Move earlier in Quick access": "เลื่อนขึ้นในเข้าถึงด่วน",
+ "Move later in Quick access": "เลื่อนลงในเข้าถึงด่วน",
+ "(order when you click the Oh!Key icon)": "(ลำดับที่เห็นเมื่อคลิกไอคอน Oh!Key)",
+ "Nothing in Quick access yet. Add tools with ★ in All tools.": "ยังไม่มีเครื่องมือในเข้าถึงด่วน กด ★ ที่เครื่องมือในหน้าเครื่องมือทั้งหมด",
+ "Turn on only the tools you want. Add the ones you use often to Quick access (★): they show when you click the Oh!Key icon, in the order set here. Web tools open in your browser; Oh!Key sends nothing to them.": "เปิดเฉพาะเครื่องมือที่ต้องการ อันที่ใช้บ่อยกด ★ เพิ่มไปที่เข้าถึงด่วน จะขึ้นเมื่อคลิกไอคอน Oh!Key ตามลำดับที่ตั้งไว้ที่นี่ เครื่องมือเว็บเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งอะไรไปให้"
 }
