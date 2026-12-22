@@ -286,9 +286,14 @@
  "Rest while a game is full screen": "พักเมื่อเล่นเกมเต็มจอ",
  "Oh!Key stops fixing while a full-screen game is in front, and works again when you leave it": "Oh!Key หยุดแก้ตอนเกมเต็มจออยู่ด้านหน้า และกลับมาทำงานเองเมื่อออกจากเกม",
  "Device batteries": "แบตอุปกรณ์",
- "See the battery of your Bluetooth and Logitech mice, keyboards and headphones in the tray menu, and get a warning when one runs low.": "ดูแบตเมาส์ คีย์บอร์ด หูฟัง บลูทูธและ Logitech ในเมนูถาด และเตือนเมื่อแบตใกล้หมด",
  "{name}: battery {pct}% - time to charge or change the battery": "{name}: แบตเหลือ {pct}% ได้เวลาชาร์จหรือเปลี่ยนแบตแล้ว",
  "No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, and wait a minute.": "ยังไม่มีข้อมูลแบต เชื่อมอุปกรณ์บลูทูธ หรือเมาส์/คีย์บอร์ด Logitech แล้วรอสักนาที",
  "Warn me at": "เตือนเมื่อเหลือ",
- "Show levels": "ดูแบต"
+ "Show levels": "ดูแบต",
+ "See the battery of your Bluetooth and Logitech mice, keyboards and headphones, and get a warning when one runs low.": "ดูแบตเมาส์ คีย์บอร์ด หูฟัง บลูทูธและ Logitech และเตือนเมื่อแบตใกล้หมด",
+ "Oh!Key checks every minute. Grey = not connected now, last level shown.": "Oh!Key ตรวจทุกนาที สีเทา = ไม่ได้เชื่อมอยู่ แสดงค่าล่าสุด",
+ "Connected": "เชื่อมอยู่",
+ "on this battery {n} days": "ใช้แบตก้อนนี้มา {n} วัน",
+ "Not connected - last seen {h} h ago": "ไม่ได้เชื่อม - เห็นล่าสุด {h} ชม.ก่อน",
+ "Not connected - last seen a moment ago": "ไม่ได้เชื่อม - เห็นล่าสุดเมื่อครู่"
 }

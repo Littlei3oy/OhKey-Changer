@@ -301,6 +301,73 @@ TOOL_LOOK = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("I
              "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151")}
 
 
+def battery_window(app, root, font):
+    """Tools > Device batteries: one row per device with a bar, live while the window is open"""
+    import ohkey_battery as bt
+    fam, size = font
+    BG, INK, GREY = "#FFFFFF", "#111827", "#6B7280"
+    old = getattr(root, "_battery_win", None)
+    if old is not None and old.winfo_exists():
+        old.deiconify(); old.lift(); old.focus_force()
+        return
+    w = tk.Toplevel(root, bg=BG, padx=18, pady=14)
+    root._battery_win = w
+    w.title(tr("Device batteries"))
+    w.resizable(False, False)
+    tk.Label(w, text=tr("Device batteries"), bg=BG, fg=INK, font=(fam, size + 4, "bold")).pack(anchor="w")
+    tk.Label(w, text=tr("Oh!Key checks every minute. Grey = not connected now, last level shown."),
+             bg=BG, fg=GREY, font=(fam, size - 1)).pack(anchor="w", pady=(0, 10))
+    box = tk.Frame(w, bg=BG)
+    box.pack(fill="x")
+    foot = tk.Frame(w, bg=BG)
+    foot.pack(fill="x", pady=(12, 0))
+    tk.Label(foot, text=tr("Warn me at"), bg=BG, fg=INK, font=(fam, size)).pack(side="left")
+    lv = tk.StringVar(value=app.ini_get("BatteryLowAt", "20"))
+    sp = tk.Spinbox(foot, from_=5, to=50, increment=5, width=4, textvariable=lv, font=(fam, size),
+                    command=lambda: app.ini_set("BatteryLowAt", lv.get()))
+    sp.pack(side="left", padx=4)
+    sp.bind("<FocusOut>", lambda _e: app.ini_set("BatteryLowAt", lv.get()))
+    tk.Label(foot, text="%", bg=BG, fg=INK, font=(fam, size)).pack(side="left")
+    ttk.Button(foot, text=tr("Close"), command=w.destroy).pack(side="right")
+
+    def draw():
+        if not w.winfo_exists():
+            return
+        for x in box.winfo_children():
+            x.destroy()
+        bt.LEVELS.clear()
+        bt.LEVELS.update({k: v for k, v in bt._load().items() if "pct" in v})
+        rows = bt.summary()
+        try:
+            limit = int(lv.get())
+        except ValueError:
+            limit = 20
+        if not rows:
+            tk.Label(box, text=tr("No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, "
+                                  "and wait a minute."), bg=BG, fg=GREY, font=(fam, size), wraplength=380,
+                     justify="left").pack(anchor="w", pady=8)
+        for name, pct, fresh, days, ago in rows:
+            r = tk.Frame(box, bg=BG)
+            r.pack(fill="x", pady=5)
+            top = tk.Frame(r, bg=BG)
+            top.pack(fill="x")
+            tk.Label(top, text=name, bg=BG, fg=INK if fresh else GREY, font=(fam, size, "bold")).pack(side="left")
+            tk.Label(top, text="%d%%" % pct, bg=BG, fg=INK if fresh else GREY,
+                     font=(fam, size, "bold")).pack(side="right")
+            c = tk.Canvas(r, width=380, height=10, bg="#E5E7EB", highlightthickness=0)
+            c.pack(anchor="w", pady=(3, 2))
+            col = "#9CA3AF" if not fresh else "#DC2626" if pct <= limit else "#D97706" if pct <= limit + 15 else "#16A34A"
+            c.create_rectangle(0, 0, int(380 * pct / 100), 10, fill=col, outline="")
+            if fresh:
+                note = tr("Connected") + ("  -  " + tr("on this battery {n} days", n=days) if days else "")
+            else:
+                h = int(ago // 3600)
+                note = tr("Not connected - last seen {h} h ago", h=h) if h else tr("Not connected - last seen a moment ago")
+            tk.Label(r, text=note, bg=BG, fg=GREY, font=(fam, size - 1)).pack(anchor="w")
+        w.after(30000, draw)
+    draw()
+
+
 def tools_page(app, f, root, font):
     """Settings > Tools, like an app store: cards in two lists, In use (Open / pin / ...) and
     Not in use (Turn on). Every tool is off until the person turns it on; one that can't work yet says Coming soon."""
@@ -371,14 +438,8 @@ def tools_page(app, f, root, font):
         return b
 
     def open_tool(tool_id):
-        if tool_id == "battery":                     # Settings is its own program: read the levels Oh!Key saved
-            import ohkey_battery as bt
-            bt.LEVELS.clear()
-            bt.LEVELS.update({k: v for k, v in bt._load().items() if "pct" in v})
-            rows = bt.summary()
-            messagebox.showinfo(tr("Device batteries"), "\n".join(bt.line(r) for r in rows) if rows else
-                                tr("No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, "
-                                   "and wait a minute."), parent=root)
+        if tool_id == "battery":                     # Settings is its own program: it reads what Oh!Key saved
+            battery_window(app, root, font)
             return
         if not ohkey_tools.open_tool(tool_id):
             messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
@@ -466,20 +527,10 @@ def tools_page(app, f, root, font):
                  wraplength=270).pack(anchor="w", fill="x")
         if on and ok and tool_id == "macropad":
             macropad_extra(c)
-        if on and ok and tool_id == "battery":
-            brow = tk.Frame(c, bg=CARD)
-            brow.pack(anchor="w", pady=(8, 0))
-            tk.Label(brow, text=tr("Warn me at"), bg=CARD, fg="#374151", font=(fam, size)).pack(side="left")
-            lv = tk.StringVar(value=app.ini_get("BatteryLowAt", "20"))
-            sp = tk.Spinbox(brow, from_=5, to=50, increment=5, width=4, textvariable=lv, font=(fam, size),
-                            command=lambda: app.ini_set("BatteryLowAt", lv.get()))
-            sp.pack(side="left", padx=4)
-            sp.bind("<FocusOut>", lambda _e: app.ini_set("BatteryLowAt", lv.get()))
-            tk.Label(brow, text="%", bg=CARD, fg="#374151", font=(fam, size)).pack(side="left")
         row = tk.Frame(c, bg=CARD)
         row.pack(side="bottom", fill="x", pady=(12, 0))           # buttons line up at the bottom of every card
         if on:
-            flat_button(row, (tr("Set up keys") if tool_id == "macropad" else tr("Show levels") if tool_id == "battery" else tr("Open")).upper(),
+            flat_button(row, (tr("Set up keys") if tool_id == "macropad" else tr("Open") if tool_id == "battery" else tr("Open")).upper(),
                         lambda: open_tool(tool_id), primary=True, enabled=ok).pack(
                 side="left", fill="x", expand=True)
             pinned = ohkey_tools.is_pinned(tool_id)
@@ -1014,14 +1065,20 @@ def run(app):
     # While open, the window keeps an eye on that line, so tray > Tools also works when Settings is already open.
     seen = {"v": app.ini_get("SettingsGoTo", "")}
     want = seen["v"].split("@")[0].lower()
-    show_page(by_name.get(want, 0))
+    show_page(by_name.get("tools" if want == "battery" else want, 0))
+    if want == "battery":
+        root.after(300, lambda: battery_window(app, root, font))
 
     def watch_goto():
         v = app.ini_get("SettingsGoTo", "")
         if v != seen["v"]:
             seen["v"] = v
             want = v.split("@")[0].lower()
-            if want in by_name:
+            if want == "battery":
+                show_page(by_name.get("tools", 0))
+                root.deiconify()
+                root.after(200, lambda: battery_window(app, root, font))
+            elif want in by_name:
                 show_page(by_name[want])
                 root.deiconify()
                 root.lift()

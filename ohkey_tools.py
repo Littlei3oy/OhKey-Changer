@@ -26,7 +26,7 @@ TOOLS = [
     ("qr-link", "QR", "QR for a link", "web", "Make a QR code for any web address."),
     ("year-convert", "Dates", "Thai year <-> Western year", "web", "Switch between the Buddhist year and the Western year."),
     ("workdays", "Dates", "Count working days", "web", "Count working days between two dates, without weekends."),
-    ("battery", "Devices", "Device batteries", "local", "See the battery of your Bluetooth and Logitech mice, keyboards and headphones in the tray menu, and get a warning when one runs low."),
+    ("battery", "Devices", "Device batteries", "local", "See the battery of your Bluetooth and Logitech mice, keyboards and headphones, and get a warning when one runs low."),
     ("macropad", "Devices", "Macropad keys", "local", "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in."),
 ]
 

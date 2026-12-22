@@ -1003,6 +1003,7 @@ def main():
     import ohkey_macropad                            # Tools > Macropad keys: writes the keys on every plug-in
     ohkey_macropad.start(lambda: ohkey_tools.is_on("macropad"), lambda text: tray_msg(tr(text), 3))
     import ohkey_battery                             # Tools > Device batteries: levels in the menu, low warning
+    ohkey_tools.register("battery", lambda: show_settings("battery"))   # its window lives in Settings
     ohkey_battery.SHOW[0] = lambda t: tray_msg(tr(t[0], **t[1]) if t[1] else (tr(t[0]) if "\n" not in t[0] else t[0]), 8)
     ohkey_battery.start(lambda: ohkey_tools.is_on("battery"), lambda t: tray_msg(tr(t[0], **t[1]), 10))
 
@@ -1030,23 +1031,18 @@ def main():
                 tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(path)), 6)
         return run
 
-    def tools_items():
-        """Tools menu, built each time it opens: pinned tools first, then one submenu per group"""
-        items = []
-        if ohkey_tools.is_on("battery"):                 # battery levels right in the menu, fresh each time it opens
-            for r in ohkey_battery.summary():
-                items.append(pystray.MenuItem("\U0001F50B " + ohkey_battery.line(r), None, enabled=False))
-            if items:
-                items.append(pystray.Menu.SEPARATOR)
-        items += [pystray.MenuItem("\u2605 " + tr(t[2]), open_tool(t[0])) for t in ohkey_tools.pinned()]
-        if items:
-            items.append(pystray.Menu.SEPARATOR)
-        items += [pystray.MenuItem(tr(g), pystray.Menu(*[pystray.MenuItem(tr(t[2]), open_tool(t[0])) for t in tools]))
-                  for g, tools in ohkey_tools.groups()]
-        if ohkey_tools.TOOLS_URL.strip():
-            items.append(pystray.MenuItem(tr("All tools (opens in your browser)"), open_tool("")))
-        items += [pystray.Menu.SEPARATOR, pystray.MenuItem(tr("Manage tools..."), open_tools_page)]
-        return items
+    def pinned_slot(i):
+        """up to 5 pinned tools sit right in the menu, under Tools... (fixed slots: the menu itself never changes)"""
+        def tool():
+            p = ohkey_tools.pinned()
+            return p[i] if i < len(p) else None
+
+        def run(icon, _):
+            t = tool()
+            if t:
+                open_tool(t[0])(icon, _)
+        return pystray.MenuItem(lambda _: "   \u2605 " + tr(tool()[2]) if tool() else "", run,
+                                visible=lambda _: tool() is not None)
 
     menu = pystray.Menu(
         pystray.MenuItem(APP, about),
@@ -1065,9 +1061,9 @@ def main():
             pystray.MenuItem(T("Disable Caps Lock\tAlt+CapsLock"), toggle_block_caps,
                              checked=lambda _: S.block_caps, visible=IS_WIN),
         )),
-        # no tool turned on yet: "Tools..." opens Settings > Tools in one click; else a submenu of your tools
-        pystray.MenuItem(T("Tools..."), open_tools_page, visible=lambda _: not ohkey_tools.any_on()),
-        pystray.MenuItem(T("Tools"), pystray.Menu(tools_items), visible=lambda _: ohkey_tools.any_on()),
+        # "Tools..." always opens Settings > Tools (manage + open each tool); pinned tools follow it
+        pystray.MenuItem(T("Tools..."), open_tools_page),
+        *[pinned_slot(i) for i in range(5)],
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Update"), pystray.Menu(
             pystray.MenuItem(update_label, do_update),
