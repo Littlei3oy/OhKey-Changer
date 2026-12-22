@@ -1,9 +1,10 @@
-name: Tools web site
-# Builds the Oh!Key Tools site from web/ plus the tool pages in tools/, and publishes it on GitHub Pages.
+name: Tools web site (old address)
+# The site now lives on Cloudflare Pages: https://ohkey-tools.pages.dev (built there by build_site.sh).
+# The old GitHub Pages address only forwards every page to the same page there, so old links keep working.
 on:
   push:
     branches: [main]
-    paths: ["web/**", "tools/**", ".github/workflows/pages.yml"]
+    paths: [".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,9 +20,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Put the site together
-        run: bash build_site.sh
+      - name: Forward every page to ohkey-tools.pages.dev
+        run: |
+          mkdir -p _site
+          cat > _site/404.html <<'HTML'
+          <!doctype html><html><head><meta charset="utf-8"><title>Oh!Key Tools has moved</title>
+          <script>
+          var p = location.pathname.replace(/^\/OhKey-Changer/, "").replace(/^\/qr-(link|promptpay)\/?/, "/qr/");
+          var q = location.search; if (/qr-promptpay/.test(location.pathname)) q = q ? q + "&type=pp" : "?type=pp";
+          location.replace("https://ohkey-tools.pages.dev" + (p || "/") + q + location.hash);
+          </script></head>
+          <body><p>Oh!Key Tools has moved to <a href="https://ohkey-tools.pages.dev/">ohkey-tools.pages.dev</a>.</p></body></html>
+          HTML
+          cp _site/404.html _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
