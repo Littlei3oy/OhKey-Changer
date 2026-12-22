@@ -1,4 +1,4 @@
-Oh!Key v3.89 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.90 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -100,6 +100,10 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
+v3.90 (23 Dec 2026)
+  - Trying a test version can be undone: untick "Also get test versions" and the Update button offers
+    "Go back to vX", the latest finished version (no pop-up about it; it waits in Settings > Updates and the menu).
+
 v3.89 (22 Dec 2026)
   - A word whose first key(s) went out on the Thai layout and the rest on English (พemote, แสaude) is fixed to the
     English word (remote, claude). Why: Oh!Key treated the Thai key as its own word and left both parts as they were.
@@ -111,8 +115,6 @@ v3.89 (22 Dec 2026)
     and one line under it says what the mode does. The top line reads "Oh!Key: Auto / Manual / paused".
     Why: "When I press Shift+Backspace" didn't say it was the Manual mode, and two buttons looked like two settings.
   - Manual mode icon is amber/orange (was green/blue, too close to Auto's teal/violet).
-  - Trying a test version can be undone: untick "Also get test versions" and the Update button offers
-    "Go back to vX", the latest finished version (no pop-up about it; it waits in Settings > Updates and the menu).
   - QR code maker has a drawn QR icon in Settings > Tools and the panel (was a box with the letters QR).
 
 v3.88 (22 Dec 2026)
