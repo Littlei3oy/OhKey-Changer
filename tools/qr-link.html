@@ -250,6 +250,10 @@ details.adv summary{cursor:pointer;font-weight:700;font-size:14px}
           : "https://drive.google.com/file/d/" + id + "/" + driveMode;
       notes.push(["info", L("Google Drive file: make sure its sharing lets the people who scan it open it.", "ไฟล์ Google Drive: ตั้งสิทธิ์แชร์ให้คนที่สแกนเปิดได้ด้วย")]);
     }
+    var h = p.hostname.replace(/^www\./, "");
+    if (/^(maps\.app\.goo\.gl|goo\.gl)$/.test(h) && /^\/(maps|[A-Za-z0-9]+$)/.test(p.pathname) || /^google\.[a-z.]+$/.test(h) && /^\/maps/.test(p.pathname) || h === "maps.google.com")
+      notes.push(["info", L("Map: scanning opens directions to this place.", "แผนที่: สแกนแล้วเปิดนำทางไปที่นี่")]);
+    if (/^(line\.me|lin\.ee|page\.line\.me)$/.test(h)) notes.push(["info", L("LINE: scanning adds you as a friend in LINE.", "LINE: สแกนแล้วเพิ่มเพื่อนใน LINE")]);
     if (removed.length) notes.push(["info", L("Removed: ", "ตัดออก: ") + removed.join(", ")]);
     if (/X-Amz-(Signature|Expires)|[?&](Expires|Signature|sig|se)=/.test(out)) notes.push(["warn", L("This link expires. Once it does, the QR stops working.", "ลิงก์นี้มีวันหมดอายุ พอหมดแล้ว QR จะใช้ไม่ได้")]);
     if (p.protocol === "http:") notes.push(["warn", L("This link is http, not https. Use https if the site has it.", "ลิงก์นี้เป็น http ไม่ใช่ https ถ้าเว็บมี https ให้ใช้ https")]);

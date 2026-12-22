@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="site-root" content="../">
+<title>สร้าง QR พร้อมเพย์ ฟรี ระบุยอดได้ | PromptPay QR | Oh!Key Tools</title>
+<meta name="description" content="สร้าง QR พร้อมเพย์รับเงินจากเบอร์โทร เลขบัตรประชาชน หรือ e-Wallet ระบุยอดเงินได้ ดาวน์โหลดไปพิมพ์ติดร้าน ทำในเบราว์เซอร์ ไม่ส่งข้อมูลไปไหน">
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/page.css">
+<style>
+.pp{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media (max-width:860px){.pp{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;margin-bottom:16px}
+label.f{display:block;font-size:13.5px;font-weight:600;color:var(--ink-secondary);margin:12px 0 4px}
+input[type=text],input[type=tel],select{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:11px 12px;font:17px/1.3 inherit;background:#fff;color:var(--ink)}
+.hint{font-size:13.5px;margin:6px 2px 0;min-height:20px}.hint.ok{color:var(--teal-ink)}.hint.bad{color:#B91C1C}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:5px 12px;font:600 13.5px inherit;cursor:pointer}
+.btn{border:0;border-radius:var(--radius-sm);padding:11px 16px;font:700 15px inherit;cursor:pointer;background:var(--teal);color:#fff}
+.btn.alt{background:var(--surface-muted);color:var(--ink);border:1px solid var(--border-strong)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.prev{display:flex;justify-content:center;background:var(--surface-muted);border-radius:var(--radius-md);padding:14px}
+.prev canvas{width:100%;max-width:320px;height:auto;border-radius:12px;box-shadow:var(--shadow-card)}
+.scan{font-size:13.5px;font-weight:600;text-align:center;margin-top:10px}.scan.ok{color:var(--teal-ink)}.scan.no{color:#B91C1C}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.faq summary{cursor:pointer;font-weight:600;padding:6px 0}.faq p{margin:2px 0 10px;color:var(--ink-secondary);font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" style="padding-bottom:8px">
+  <h1 data-en="PromptPay QR" data-th="สร้าง QR พร้อมเพย์">PromptPay QR</h1>
+  <p class="lead" data-en="Make a QR to get paid by PromptPay, with or without a set amount. Print it for your shop. Your number stays in this page."
+     data-th="ทำ QR รับเงินพร้อมเพย์ จะระบุยอดหรือไม่ก็ได้ พิมพ์ไปติดร้านได้เลย เบอร์และเลขของคุณอยู่ในหน้านี้เท่านั้น ไม่ถูกส่งไปไหน">Make a QR to get paid by PromptPay.</p>
+</section>
+<div class="pp">
+<div>
+  <div class="panel">
+    <label class="f" for="id" data-en="PromptPay phone number, ID card number or e-Wallet ID" data-th="เบอร์โทร เลขบัตรประชาชน หรือเลข e-Wallet ที่ผูกพร้อมเพย์">PromptPay number</label>
+    <input type="tel" id="id" inputmode="numeric" placeholder="081-234-5678" autocomplete="off">
+    <p class="hint" id="idHint"></p>
+    <label class="f" for="amt" data-en="Amount (leave empty to let the payer type it)" data-th="ยอดเงิน (เว้นว่างไว้ให้คนจ่ายกรอกเอง)">Amount</label>
+    <input type="text" id="amt" inputmode="decimal" placeholder="0.00">
+    <div class="chips" id="chips"></div>
+    <label class="f" for="name" data-en="Name shown on the card (optional)" data-th="ชื่อที่แสดงบนการ์ด (ไม่บังคับ)">Name on the card</label>
+    <input type="text" id="name" placeholder="ร้านกาแฟบ้านสวน" maxlength="40">
+    <label class="chk"><input type="checkbox" id="mask" checked> <span data-en="Hide the middle of the number on the card" data-th="ซ่อนเลขตรงกลางบนการ์ด">Hide the middle of the number</span></label>
+  </div>
+  <div class="panel faq">
+    <details><summary data-en="Is this safe? Can someone take money with it?" data-th="ปลอดภัยไหม มีคนเอาไปดึงเงินได้หรือเปล่า">Is this safe?</summary>
+      <p data-en="A PromptPay QR can only receive money. It holds your PromptPay number and the amount, nothing else. Nothing you type here leaves this page." data-th="QR พร้อมเพย์ใช้รับเงินได้อย่างเดียว ข้างในมีแค่เลขพร้อมเพย์กับยอดเงิน ไม่มีอย่างอื่น และสิ่งที่กรอกในหน้านี้ไม่ถูกส่งออกไปไหน">A PromptPay QR can only receive money.</p></details>
+    <details><summary data-en="Fixed amount or open amount?" data-th="ระบุยอด หรือไม่ระบุยอด ดีกว่ากัน">Fixed or open amount?</summary>
+      <p data-en="Open amount: one QR for every sale, the payer types the price. Fixed amount: good for a set price (a ticket, a fee), the payer can't type a wrong number." data-th="ไม่ระบุยอด: ใช้ QR เดียวได้ทุกบิล คนจ่ายพิมพ์ยอดเอง ระบุยอด: เหมาะกับราคาตายตัว (ค่าบัตร ค่าสมัคร) คนจ่ายพิมพ์ผิดไม่ได้">Open amount: one QR for every sale.</p></details>
+    <details><summary data-en="Always check the name before paying" data-th="ก่อนโอน ให้ดูชื่อผู้รับเสมอ">Always check the name</summary>
+      <p data-en="The banking app shows the account name after scanning. Ask payers to check it matches you." data-th="หลังสแกน แอปธนาคารจะขึ้นชื่อบัญชีผู้รับ บอกคนจ่ายให้ดูว่าตรงกับชื่อคุณ">The banking app shows the account name.</p></details>
+  </div>
+</div>
+<aside>
+  <div class="panel">
+    <div class="prev"><canvas id="cv" width="900" height="1200" aria-label="PromptPay QR card"></canvas></div>
+    <div class="scan" id="scan"></div>
+    <div class="btns">
+      <button type="button" class="btn" id="dl" data-en="Download the card" data-th="ดาวน์โหลดการ์ด">Download the card</button>
+      <button type="button" class="btn alt" id="dlq" data-en="QR only" data-th="เฉพาะ QR">QR only</button>
+    </div>
+  </div>
+</aside>
+</div>
+</main>
+<script src="../assets/vendor/qrcode.js"></script>
+<script src="../assets/vendor/jsQR.js"></script>
+<script>
+/* PromptPay QR (EMVCo merchant-presented, Thai QR Payment tag 29). Everything is computed in this page. */
+(function () {
+  var TH = (function () { try { var v = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || navigator.language || "th"; return v.toLowerCase().indexOf("en") !== 0; } catch (e) { return true; } })();
+  function L(en, th) { return TH ? th : en; }
+  function $(i) { return document.getElementById(i); }
+  function f(id, v) { return id + ("0" + v.length).slice(-2) + v; }
+  function crc16(s) { var c = 0xFFFF; for (var i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (var j = 0; j < 8; j++) c = c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1; c &= 0xFFFF; } return ("000" + c.toString(16).toUpperCase()).slice(-4); }
+  function idCheck(d) { var s = 0; for (var i = 0; i < 12; i++) s += +d[i] * (13 - i); return (11 - s % 11) % 10 === +d[12]; }
+  function target(raw) {
+    var d = raw.replace(/[^\d]/g, "");
+    if (/^0[689]\d{8}$/.test(d) || /^0[2-7]\d{7,8}$/.test(d) && d.length === 10) return { tag: "01", v: "0066" + d.slice(1), kind: L("Phone number", "เบอร์โทร"), shown: d };
+    if (/^66\d{9}$/.test(d)) return { tag: "01", v: "00" + d, kind: L("Phone number", "เบอร์โทร"), shown: "0" + d.slice(2) };
+    if (d.length === 13) return idCheck(d) ? { tag: "02", v: d, kind: L("ID card / tax number", "เลขบัตรประชาชน / เลขผู้เสียภาษี"), shown: d } : { err: L("This 13-digit number doesn't pass the ID check. Check it again.", "เลข 13 หลักนี้ไม่ผ่านการตรวจเลขบัตร ตรวจอีกครั้ง") };
+    if (d.length === 15) return { tag: "03", v: d, kind: "e-Wallet", shown: d };
+    return null;
+  }
+  function payload(t, amt) {
+    var s = f("00", "01") + f("01", amt ? "12" : "11") + f("29", f("00", "A000000677010111") + f(t.tag, t.v)) + f("58", "TH") + f("53", "764") + (amt ? f("54", amt) : "") + "6304";
+    return s + crc16(s);
+  }
+  function amount() { var a = $("amt").value.replace(/[,\s฿]/g, ""); if (!a) return ""; if (!/^\d+(\.\d{1,2})?$/.test(a) || +a <= 0) return null; return (+a).toFixed(2); }
+  function masked(s) { if (!$("mask").checked) return s; return s.length === 10 ? s.slice(0, 3) + "-xxx-" + s.slice(6) : s.slice(0, 1) + "-xxxx-xxxxx-" + s.slice(-3); }
+  function fmtPhone(s) { return s.length === 10 && !$("mask").checked ? s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6) : masked(s); }
+
+  [20, 50, 100, 500].forEach(function (n) { var b = document.createElement("button"); b.type = "button"; b.textContent = n + " ฿"; b.onclick = function () { $("amt").value = n; draw(); }; $("chips").append(b); });
+  var clr = document.createElement("button"); clr.type = "button"; clr.textContent = L("No amount", "ไม่ระบุยอด"); clr.onclick = function () { $("amt").value = ""; draw(); }; $("chips").append(clr);
+
+  var data = "", qr = null;
+  var FONT = "'IBM Plex Sans Thai','Plus Jakarta Sans',sans-serif";
+  function drawQR(g, x, y, size) {
+    var n = qr.getModuleCount(), c = size / n; g.fillStyle = "#0f172a";
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(x + k * c, y + r * c, c + .5, c + .5);
+  }
+  function draw() {
+    var t = target($("id").value), a = amount(), h = $("idHint"), cv = $("cv"), g = cv.getContext("2d");
+    h.className = "hint"; h.textContent = "";
+    if ($("id").value.trim() && !t) { h.className = "hint bad"; h.textContent = L("Use a 10-digit phone number, 13-digit ID, or 15-digit e-Wallet ID.", "ใช้เบอร์โทร 10 หลัก เลขบัตร 13 หลัก หรือเลข e-Wallet 15 หลัก"); }
+    else if (t && t.err) { h.className = "hint bad"; h.textContent = t.err; t = null; }
+    else if (t) { h.className = "hint ok"; h.textContent = "✓ " + t.kind; }
+    if (a === null) { h.className = "hint bad"; h.textContent = L("Amount: numbers only, e.g. 150 or 99.50", "ยอดเงิน: ใส่ตัวเลข เช่น 150 หรือ 99.50"); }
+    $("dl").disabled = $("dlq").disabled = !(t && a !== null);
+    // card
+    var W = 900, H = 1200; g.clearRect(0, 0, W, H);
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#113566"; g.fillRect(0, 0, W, 150);
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 64px " + FONT; g.fillText("PromptPay", W / 2, 98);
+    g.fillStyle = "#475569"; g.font = "500 30px " + FONT; g.fillText(L("Scan to pay with any banking app", "สแกนจ่ายได้ทุกแอปธนาคาร"), W / 2, 210);
+    if (!(t && a !== null)) { g.strokeStyle = "#cbd5e1"; g.setLineDash([16, 12]); g.lineWidth = 4; g.strokeRect(150, 250, 600, 600); g.setLineDash([]);
+      g.fillStyle = "#94a3b8"; g.font = "500 30px " + FONT; g.fillText(L("Type your PromptPay number", "กรอกเลขพร้อมเพย์"), W / 2, 560); data = ""; $("scan").textContent = ""; return; }
+    data = payload(t, a); qr = qrcode(0, "M"); qr.addData(data); qr.make();
+    drawQR(g, 150, 250, 600);
+    var y = 930;
+    if ($("name").value.trim()) { g.fillStyle = "#0f172a"; g.font = "700 46px " + FONT; g.fillText($("name").value.trim(), W / 2, y); y += 60; }
+    g.fillStyle = "#475569"; g.font = "500 32px " + FONT; g.fillText(t.kind + " " + (t.tag === "01" ? fmtPhone(t.shown) : masked(t.shown)), W / 2, y); y += 80;
+    g.fillStyle = a ? "#0f9488" : "#64748b"; g.font = (a ? "800 64px " : "500 32px ") + FONT;
+    g.fillText(a ? Number(a).toLocaleString("th-TH", { minimumFractionDigits: 2 }) + " ฿" : L("Payer enters the amount", "คนจ่ายกรอกยอดเอง"), W / 2, y);
+    // read it back
+    var tmp = document.createElement("canvas"); tmp.width = 450; tmp.height = 600; var tg = tmp.getContext("2d"); tg.drawImage(cv, 0, 0, 450, 600);
+    var res = jsQR(tg.getImageData(0, 0, 450, 600).data, 450, 600), ok = res && res.data === data && crc16(data.slice(0, -4)) === data.slice(-4);
+    $("scan").className = "scan " + (ok ? "ok" : "no");
+    $("scan").textContent = ok ? L("✓ Checked: scans, and the code's checksum is right", "✓ ตรวจแล้ว: สแกนได้ และรหัสตรวจสอบถูกต้อง") : L("Couldn't read it back. Don't use this one.", "อ่านกลับไม่ได้ อย่าเพิ่งใช้อันนี้");
+  }
+  function save(c, name) { c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); }); }
+  $("dl").onclick = function () { save($("cv"), "promptpay-card.png"); };
+  $("dlq").onclick = function () { var c = document.createElement("canvas"), n = qr.getModuleCount(), s = 1024, q = s / (n + 8); c.width = c.height = s; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, s, s); drawQR(g, q * 4, q * 4, q * n); save(c, "promptpay-qr.png"); };
+  ["id", "amt", "name"].forEach(function (i) { $(i).oninput = draw; }); $("mask").onchange = draw;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw); draw();
+})();
+</script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
