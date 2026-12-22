@@ -100,7 +100,8 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.90 (23 Dec 2026)
+v3.91 (23 Dec 2026)
+  - Same as v3.90, which was never built: the build step could not find the moved files (fixed).
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
     The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
   - Fix: typing only ี + ้ inside a word (after clicking into text) was turned into "uh" on Enter. Oh!Key
