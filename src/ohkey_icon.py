@@ -89,18 +89,19 @@ def tool_icon(tk, parent, tool_id, size, bg_outer):
 
 
 def _macropad_icon(tk, parent, size, bg_outer):
-    """a 12-key / 3-knob macropad seen from above: knobs on top, keys in a 4x3 grid"""
+    """a macropad: body with its cable, three knobs (with a pointer) over three big keys -
+    fewer, bigger parts so it does not read as a calendar"""
     s = size / 36.0
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
     c.create_rectangle(0, 0, size, size, fill="#0F9488", outline="")
     W = "#FFFFFF"
-    for i in range(3):
-        x = 13 + i * 6
-        c.create_oval((x - 2.2) * s, 6.8 * s, (x + 2.2) * s, 11.2 * s, outline=W, width=max(1, round(1.6 * s)))
-    for y in range(3):
-        for x in range(4):
-            x0, y0 = 7.5 + x * 5.6, 15 + y * 5.4
-            c.create_rectangle(x0 * s, y0 * s, (x0 + 3.8) * s, (y0 + 3.6) * s, fill=W, outline="")
+    w = max(2, round(1.8 * s))
+    c.create_rectangle(5 * s, 9 * s, 31 * s, 31 * s, outline=W, width=w)
+    c.create_line(18 * s, 9 * s, 18 * s, 4 * s, fill=W, width=w)
+    for i, cx in enumerate((11, 18, 25)):
+        c.create_oval((cx - 2.6) * s, 10.9 * s, (cx + 2.6) * s, 16.1 * s, outline=W, width=max(1, round(1.5 * s)))
+        c.create_line(cx * s, 13.5 * s, cx * s, 11.2 * s, fill=W, width=max(1, round(1.3 * s)))
+        c.create_rectangle((8.5 + i * 7) * s, 20 * s, (13.5 + i * 7) * s, 27 * s, fill=W, outline="")
     return c
 
 
