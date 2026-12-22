@@ -140,19 +140,21 @@ def _awake_icon(tk, parent, size, bg_outer):
     return c
 
 def _network_icon(tk, parent, size, bg_outer):
-    """a ranked list: 1 = network cable socket, 2 = Wi-Fi (which connection is used first)"""
+    """a big Wi-Fi sign with a network cable plug in front of it: cable or Wi-Fi, which goes first"""
     s = size / 36.0
+    BG, W, Y = "#0369A1", "#FFFFFF", "#FCD34D"
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#0369A1", outline="")
-    W, w = "#FFFFFF", max(2, round(2.2 * s))
-    f = ("Segoe UI", -max(7, round(8 * s)), "bold")
-    c.create_text(8 * s, 11.5 * s, text="1", fill="#FCD34D", font=f)
-    c.create_text(8 * s, 25 * s, text="2", fill=W, font=f)
-    x, y = 14, 6                                        # RJ45 socket
-    pts = [(x, y), (x + 15, y), (x + 15, y + 8), (x + 11, y + 8), (x + 11, y + 11), (x + 4, y + 11), (x + 4, y + 8), (x, y + 8)]
-    c.create_polygon(*[v * s for p in pts for v in p], outline=W, fill="", width=w)
-    cx, cy = 21.5, 30                                   # Wi-Fi fan
-    for r in (4, 7.5, 11):
-        c.create_arc((cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s, start=45, extent=90, style="arc", outline=W, width=w)
-    c.create_oval((cx - 1.4) * s, (cy - 1.4) * s, (cx + 1.4) * s, (cy + 1.4) * s, fill=W, outline="")
+    c.create_rectangle(0, 0, size, size, fill=BG, outline="")
+    cx, cy, k = 15, 24, 1.25                              # Wi-Fi: two filled bands and a dot
+    for r1, r2 in ((14, 10.2), (8.2, 4.6)):
+        c.create_arc((cx - r1 * k) * s, (cy - r1 * k) * s, (cx + r1 * k) * s, (cy + r1 * k) * s, start=45, extent=90, fill=W, outline="")
+        c.create_arc((cx - r2 * k) * s, (cy - r2 * k) * s, (cx + r2 * k) * s, (cy + r2 * k) * s, start=45, extent=90, fill=BG, outline="")
+    c.create_oval((cx - 2.4 * k) * s, (cy - 2.4 * k) * s, (cx + 2.4 * k) * s, (cy + 2.4 * k) * s, fill=W, outline="")
+    x, y, g = 18, 16, 1.4                                 # cable plug in front, with a gap round it
+    c.create_rectangle((x - g) * s, (y - g) * s, (x + 12 + g) * s, (y + 9 + g) * s, fill=BG, outline="")
+    c.create_rectangle((x + 3.5 - g) * s, (y + 9) * s, (x + 8.5 + g) * s, (y + 14) * s, fill=BG, outline="")
+    c.create_rectangle(x * s, y * s, (x + 12) * s, (y + 9) * s, fill=Y, outline="")
+    c.create_rectangle((x + 3.5) * s, (y + 9) * s, (x + 8.5) * s, (y + 14) * s, fill=Y, outline="")
+    for i in range(3):
+        c.create_rectangle((x + 2.5 + i * 2.8) * s, (y + 2) * s, (x + 4 + i * 2.8) * s, (y + 5) * s, fill=BG, outline="")
     return c
