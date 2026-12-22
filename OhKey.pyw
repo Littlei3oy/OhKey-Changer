@@ -1002,6 +1002,9 @@ def main():
     threading.Thread(target=worker, daemon=True).start()
     import ohkey_macropad                            # Tools > Macropad keys: writes the keys on every plug-in
     ohkey_macropad.start(lambda: ohkey_tools.is_on("macropad"), lambda text: tray_msg(tr(text), 3))
+    import ohkey_battery                             # Tools > Device batteries: levels in the menu, low warning
+    ohkey_battery.SHOW[0] = lambda t: tray_msg(tr(t[0], **t[1]) if t[1] else (tr(t[0]) if "\n" not in t[0] else t[0]), 8)
+    ohkey_battery.start(lambda: ohkey_tools.is_on("battery"), lambda t: tray_msg(tr(t[0], **t[1]), 10))
 
     def T(text):
         """menu text in the chosen language (looked up each time the menu opens)"""
@@ -1029,7 +1032,13 @@ def main():
 
     def tools_items():
         """Tools menu, built each time it opens: pinned tools first, then one submenu per group"""
-        items = [pystray.MenuItem("\u2605 " + tr(t[2]), open_tool(t[0])) for t in ohkey_tools.pinned()]
+        items = []
+        if ohkey_tools.is_on("battery"):                 # battery levels right in the menu, fresh each time it opens
+            for r in ohkey_battery.summary():
+                items.append(pystray.MenuItem("\U0001F50B " + ohkey_battery.line(r), None, enabled=False))
+            if items:
+                items.append(pystray.Menu.SEPARATOR)
+        items += [pystray.MenuItem("\u2605 " + tr(t[2]), open_tool(t[0])) for t in ohkey_tools.pinned()]
         if items:
             items.append(pystray.Menu.SEPARATOR)
         items += [pystray.MenuItem(tr(g), pystray.Menu(*[pystray.MenuItem(tr(t[2]), open_tool(t[0])) for t in tools]))

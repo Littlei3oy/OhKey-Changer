@@ -284,5 +284,11 @@
  "Test versions from a folder:": "เวอร์ชันทดสอบจากโฟลเดอร์:",
  "Learned: will fix \"{a}\" to \"{b}\" by itself from now on": "จำแล้ว: ต่อไปจะแก้ \"{a}\" เป็น \"{b}\" ให้เอง",
  "Rest while a game is full screen": "พักเมื่อเล่นเกมเต็มจอ",
- "Oh!Key stops fixing while a full-screen game is in front, and works again when you leave it": "Oh!Key หยุดแก้ตอนเกมเต็มจออยู่ด้านหน้า และกลับมาทำงานเองเมื่อออกจากเกม"
+ "Oh!Key stops fixing while a full-screen game is in front, and works again when you leave it": "Oh!Key หยุดแก้ตอนเกมเต็มจออยู่ด้านหน้า และกลับมาทำงานเองเมื่อออกจากเกม",
+ "Device batteries": "แบตอุปกรณ์",
+ "See the battery of your Bluetooth and Logitech mice, keyboards and headphones in the tray menu, and get a warning when one runs low.": "ดูแบตเมาส์ คีย์บอร์ด หูฟัง บลูทูธและ Logitech ในเมนูถาด และเตือนเมื่อแบตใกล้หมด",
+ "{name}: battery {pct}% - time to charge or change the battery": "{name}: แบตเหลือ {pct}% ได้เวลาชาร์จหรือเปลี่ยนแบตแล้ว",
+ "No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, and wait a minute.": "ยังไม่มีข้อมูลแบต เชื่อมอุปกรณ์บลูทูธ หรือเมาส์/คีย์บอร์ด Logitech แล้วรอสักนาที",
+ "Warn me at": "เตือนเมื่อเหลือ",
+ "Show levels": "ดูแบต"
 }

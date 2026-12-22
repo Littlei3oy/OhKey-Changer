@@ -1,4 +1,4 @@
-Oh!Key v3.78 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.79 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,11 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.79 (22 Dec 2026)
+  - New tool: Device batteries (Settings > Tools). Shows the battery of Bluetooth devices and Logitech
+    mice/keyboards on a USB receiver in the tray Tools menu, and warns once when one gets low (20% by
+    default, then again at 5%). Off until you turn it on.
 
 v3.78 (13 Dec 2026)
   - Games: a key held down (ไไไไไ / wwwww) is never changed - typing does not do that, games do.

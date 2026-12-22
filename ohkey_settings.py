@@ -371,6 +371,15 @@ def tools_page(app, f, root, font):
         return b
 
     def open_tool(tool_id):
+        if tool_id == "battery":                     # Settings is its own program: read the levels Oh!Key saved
+            import ohkey_battery as bt
+            bt.LEVELS.clear()
+            bt.LEVELS.update({k: v for k, v in bt._load().items() if "pct" in v})
+            rows = bt.summary()
+            messagebox.showinfo(tr("Device batteries"), "\n".join(bt.line(r) for r in rows) if rows else
+                                tr("No battery levels yet. Connect a Bluetooth device, or a Logitech mouse or keyboard, "
+                                   "and wait a minute."), parent=root)
+            return
         if not ohkey_tools.open_tool(tool_id):
             messagebox.showinfo(app.APP, tr("Could not open the web browser.\nAddress: {url}",
                                             url=ohkey_tools.tool_url(tool_id)), parent=root)
@@ -450,10 +459,20 @@ def tools_page(app, f, root, font):
                  wraplength=270).pack(anchor="w", fill="x")
         if on and ok and tool_id == "macropad":
             macropad_extra(c)
+        if on and ok and tool_id == "battery":
+            brow = tk.Frame(c, bg=CARD)
+            brow.pack(anchor="w", pady=(8, 0))
+            tk.Label(brow, text=tr("Warn me at"), bg=CARD, fg="#374151", font=(fam, size)).pack(side="left")
+            lv = tk.StringVar(value=app.ini_get("BatteryLowAt", "20"))
+            sp = tk.Spinbox(brow, from_=5, to=50, increment=5, width=4, textvariable=lv, font=(fam, size),
+                            command=lambda: app.ini_set("BatteryLowAt", lv.get()))
+            sp.pack(side="left", padx=4)
+            sp.bind("<FocusOut>", lambda _e: app.ini_set("BatteryLowAt", lv.get()))
+            tk.Label(brow, text="%", bg=CARD, fg="#374151", font=(fam, size)).pack(side="left")
         row = tk.Frame(c, bg=CARD)
         row.pack(side="bottom", fill="x", pady=(12, 0))           # buttons line up at the bottom of every card
         if on:
-            flat_button(row, (tr("Set up keys") if tool_id == "macropad" else tr("Open")).upper(),
+            flat_button(row, (tr("Set up keys") if tool_id == "macropad" else tr("Show levels") if tool_id == "battery" else tr("Open")).upper(),
                         lambda: open_tool(tool_id), primary=True, enabled=ok).pack(
                 side="left", fill="x", expand=True)
             pinned = ohkey_tools.is_pinned(tool_id)
