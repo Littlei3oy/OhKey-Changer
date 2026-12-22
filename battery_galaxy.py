@@ -84,12 +84,22 @@ def levels(mid, p):
 
 def _listen(name, addr, connected):
     """one thread per pair of buds: connect while Windows says they are connected, then listen"""
-    wait, fails = 0, 0
+    wait, fails, was_on = 0, 0, False
     while True:
-        time.sleep(wait)
+        slept = 0
+        while slept < wait:                          # wake early when the buds have just connected
+            time.sleep(5)
+            slept += 5
+            on = connected(name)
+            if on and not was_on:
+                fails, wait = 0, 0
+            was_on = on
         wait = 30
         if not connected(name):
             fails = 0
+            was_on = False
+            with _LOCK:
+                BLOCKED.discard(name)
             continue
         s = None
         try:
@@ -98,7 +108,9 @@ def _listen(name, addr, connected):
             s.connect((addr, CHANNEL))
         except OSError as e:
             fails += 1                               # another app may hold the channel: wait longer each time
-            wait = min(3600, 120 * 2 ** min(fails - 1, 5))      # 2, 4, 8, 16, 32, 60 minutes
+            wait = min(600, 120 * 2 ** min(fails - 1, 2))       # 2, 4, 8, then every 10 minutes
+            with _LOCK:
+                BLOCKED.add(name)
             if fails == 1 or fails % 10 == 0:
                 log("%s: could not connect (%s) - another app may have it; next try in %d min"
                     % (name, e, wait // 60))
@@ -106,6 +118,8 @@ def _listen(name, addr, connected):
                 s.close()
             continue
         fails = 0
+        with _LOCK:
+            BLOCKED.discard(name)
         log("%s: listening" % name)
         buf = b""
         s.settimeout(90)
@@ -133,6 +147,14 @@ def _listen(name, addr, connected):
             with _LOCK:
                 if name in STATE:
                     STATE[name]["live"] = False
+
+
+BLOCKED = set()          # buds we could not reach while Windows says they are connected
+
+
+def note(name):
+    with _LOCK:
+        return "busy" if name in BLOCKED else None
 
 
 def start(connected):

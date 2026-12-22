@@ -26,6 +26,32 @@ def low_at():
         return 20
 
 
+def critical_at():
+    """second warning level (the last one is always 5%)"""
+    try:
+        return max(5, min(low_at() - 1, int(ini_get("BatteryCriticalAt", "10"))))
+    except ValueError:
+        return 10
+
+
+def hide_away():
+    return ini_get("BatteryHideAway", "0") == "1"
+
+
+def note_for(name):
+    """a short reason when a reader could not get the full detail (e.g. Galaxy Buds held by another app)"""
+    for r in READERS:
+        f = getattr(r, "note", None)
+        if f:
+            try:
+                n = f(name)
+            except Exception:
+                n = None
+            if n:
+                return n
+    return None
+
+
 def log(text):
     try:
         os.makedirs(os.path.join(BASE, "logs"), exist_ok=True)
@@ -108,8 +134,8 @@ def charges(name, d):
 
 
 def steps():
-    """warning levels, high to low: the person's level, then 10% and 5%"""
-    return sorted({low_at(), 10, 5}, reverse=True)
+    """warning levels, high to low: the person's level, their urgent level, and 5%"""
+    return sorted({low_at(), critical_at(), 5}, reverse=True)
 
 
 def days_left(p, now=None):
@@ -210,7 +236,7 @@ def summary():
     for name, d in list(LEVELS.items()):
         fresh = now - d.get("seen", 0) < EVERY * 3
         parts = {k: v for k, v in d["parts"].items() if "pct" in v}
-        if parts:
+        if parts and (fresh or not hide_away()):
             rows.append((name, parts, fresh, now - d.get("seen", now)))
     rows.sort(key=lambda r: (not r[2], min(p["pct"] for p in r[1].values())))
     return rows

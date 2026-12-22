@@ -354,6 +354,14 @@ def battery_view(app, f, root, font, back):
     pick = ttk.Combobox(wrow, values=["15%", "20%", "25%", "30%"], width=5, state="readonly", textvariable=lv)
     pick.pack(side="left")
     pick.bind("<<ComboboxSelected>>", lambda _e: (app.ini_set("BatteryLowAt", lv.get().rstrip("%")), draw(False)))
+    tk.Label(wrow, text=tr("Urgent at"), bg=BG, fg=INK, font=(fam, size)).pack(side="left", padx=(12, 6))
+    cvv = tk.StringVar(value="%d%%" % bt.critical_at())
+    pick2 = ttk.Combobox(wrow, values=["5%", "10%", "15%"], width=5, state="readonly", textvariable=cvv)
+    pick2.pack(side="left")
+    pick2.bind("<<ComboboxSelected>>", lambda _e: (app.ini_set("BatteryCriticalAt", cvv.get().rstrip("%")), draw(False)))
+    hv = tk.BooleanVar(value=bt.hide_away())
+    ttk.Checkbutton(names, text=tr("Hide devices that are not connected"), variable=hv,
+                    command=lambda: (app.ini_set("BatteryHideAway", "1" if hv.get() else "0"), draw(False))).pack(anchor="w", pady=(2, 0))
     foot = tk.Label(page, text="", bg=BG)            # placeholder, packed at the bottom below
     wrap = tk.Frame(page, bg=BG)
     wrap.pack(fill="both", expand=True)
@@ -376,8 +384,8 @@ def battery_view(app, f, root, font, back):
     cv.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
                 if cv.winfo_exists() and box.winfo_reqheight() > cv.winfo_height() else None)
     foot.destroy()
-    tk.Label(page, text=tr("Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, 10% and 5%, "
-                           "and wait until you leave a full-screen game.", a=bt.low_at()),
+    tk.Label(page, text=tr("Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, {b}% and 5%, "
+                           "and wait until you leave a full-screen game.", a=bt.low_at(), b=bt.critical_at()),
              bg=BG, fg="#6B7280", font=(fam, size - 1), wraplength=600, justify="left").pack(anchor="w", pady=(8, 0))
     anim = {"job": None}
 
@@ -451,6 +459,10 @@ def battery_view(app, f, root, font, back):
                     if part == "case" and on and now - pv.get("seen", now) > 15 * 60:
                         tk.Label(col, text=tr("Case: last reported {t}", t=ago_text(now - pv["seen"])),
                                  bg=CARD, fg=GREY, font=(fam, size - 2)).pack(anchor="w")
+                if on and bt.note_for(name) == "busy":
+                    tk.Label(col, text=tr("Left/right not available: another app is using these earbuds. Close it, "
+                                          "and Oh!Key tries again within 10 minutes."),
+                             bg=CARD, fg="#B45309", font=(fam, size - 1), wraplength=440, justify="left").pack(anchor="w", pady=(4, 0))
                 main = parts.get("main") or parts.get(order[0])
                 if not on:
                     note = tr("Not connected - last seen {t}", t=ago_text(ago))

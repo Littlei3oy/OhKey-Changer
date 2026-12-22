@@ -155,10 +155,10 @@ tried on a real PC first, and finding what broke gets hard. So:
 
 1. **Batch the work.** Finish a set of changes, then make ONE version. Only a bug that stops Oh!Key from
    working may go out on its own, right away.
-2. **Try it before it goes out.** Publish the new version as a **pre-release** first (tick "Set as a
-   pre-release"): Oh!Key's updater only follows the latest full release, so users don't get it, but the
-   owner can install it from its page and try it. Only when it works, he edits the release and ticks
-   "Set as the latest release".
+2. **No pre-release step** (owner, 22 Dec 2026): a pre-release can't be reached from Oh!Key's own Update
+   button, so trying it was harder than the risk it saved. Each version is published as the latest release.
+   What keeps it safe instead: tests/eval.py and tests/menu_rules.py must pass, and the new screens are
+   checked on screen before the release page is prepared.
 3. **Every release says what changed AND why, in detail** (owner, 22 Dec 2026): one heading per change,
    a "why" line (the problem it solves) and a "now" line when it helps. English first, then the same in Thai
    below (owner: English is the main language, or both). The same goes into

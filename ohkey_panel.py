@@ -108,12 +108,15 @@ class Panel:
         top.pack(fill="x")
         mode = a["mode"]()
         paused = mode == "Off"
-        logo = tk.Canvas(top, width=34, height=34, bg=CARD, highlightthickness=0)
-        if paused:
-            logo.create_rectangle(0, 0, 34, 34, fill="#9CA3AF", outline="")
-        else:
-            logo.create_polygon(0, 0, 34, 0, 0, 34, fill="#1D4ED8", outline="")
-            logo.create_polygon(34, 0, 34, 34, 0, 34, fill="#F97316", outline="")
+        # the same icon as in the tray, so it reads as "this is Oh!Key" (grey while paused)
+        try:
+            from PIL import ImageTk
+            import ohkey_icon
+            self._logo = ImageTk.PhotoImage(ohkey_icon.draw_icon(64, "Off" if paused else ("Manual" if a["manual"]() else "Auto"))
+                                            .resize((34, 34)), master=w)
+            logo = tk.Label(top, image=self._logo, bg=CARD)
+        except Exception:
+            logo = tk.Label(top, text="Oh!", bg=CARD, fg=INK, font=(fam, 11, "bold"))
         logo.pack(side="left", padx=(0, 10))
         txt = tk.Frame(top, bg=CARD)
         txt.pack(side="left", fill="x", expand=True)
@@ -256,7 +259,7 @@ class Panel:
             line = tk.Frame(c, bg=CARD)
             line.pack(fill="x", pady=(6, 0))
             short = re.sub(r"\s*\([0-9A-Fa-f]{4}\)$", "", name)      # Galaxy Buds Live (D587) -> Galaxy Buds Live
-            tk.Label(line, text=short, bg=CARD, fg=INK if fresh else GREY, font=(fam, 9), width=15, anchor="w").pack(side="left")
+            tk.Label(line, text=short, bg=CARD, fg=INK if fresh else GREY, font=(fam, 9), width=14, anchor="w").pack(side="left")
             order = [k for k in ("main", "left", "right", "case") if k in parts]
             box = tk.Frame(line, bg=CARD)
             box.pack(side="left", fill="x", expand=True)
@@ -265,13 +268,19 @@ class Panel:
                 color = "#9CA3AF" if not fresh else "#DC2626" if pct <= limit else "#D97706" if pct <= limit + 15 else "#16A34A"
                 cell = tk.Frame(box, bg=CARD)
                 cell.pack(side="left", fill="x", expand=True, padx=(0, 4))
-                bar = tk.Canvas(cell, height=7, width=60 if k == "main" else 40, bg="#EEF0F3", highlightthickness=0)
-                bar.pack(fill="x")
+                if k != "main":
+                    tk.Label(cell, text=tr({"left": "L", "right": "R", "case": "Case"}[k]), bg=CARD, fg=GREY,
+                             font=(fam, 8)).pack(side="left", padx=(0, 3))
+                tk.Label(cell, text=("%d%%" % pct) if k == "main" else "%d" % pct, bg=CARD,
+                         fg="#B91C1C" if fresh and pct <= limit else INK if fresh else GREY,
+                         font=(fam, 9, "bold")).pack(side="right", padx=(4, 0))
+                bar = tk.Canvas(cell, height=6, width=30 if k == "main" else 14, bg="#EEF0F3", highlightthickness=0)
+                bar.pack(side="left", fill="x", expand=True, pady=6)
                 bar.bind("<Configure>", lambda e, p=pct, col=color: (e.widget.delete("all"),
-                         e.widget.create_rectangle(0, 0, int(e.width * p / 100), 7, fill=col, outline="")))
-                lab = ("%d%%" % pct) if k == "main" else "%s %d" % (tr({"left": "Left", "right": "Right", "case": "Case"}[k]), pct)
-                tk.Label(cell, text=lab, bg=CARD, fg="#B91C1C" if fresh and pct <= limit else GREY,
-                         font=(fam, 8, "bold" if k == "main" else "normal")).pack(anchor="w")
+                         e.widget.create_rectangle(0, 0, int(e.width * p / 100), 6, fill=col, outline="")))
+            if fresh and a.get("battery_note") and a["battery_note"](name) == "busy":
+                tk.Label(c, text=tr("Left/right not available: another app is using these earbuds"), bg=CARD, fg="#B45309",
+                         font=(fam, 8)).pack(anchor="w")
         self._clickable(c, lambda: self._do(a["battery_page"]))
 
     def _macropad_card(self, parent, t):

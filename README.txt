@@ -1,4 +1,4 @@
-Oh!Key v3.85 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.86 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,17 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.86 (22 Dec 2026)
+  - Battery panel: one line per device - name, a short bar and the number; earbuds show L, R and Case side by side.
+    Why: the bar filled the line and the number fell under it, which was hard to read.
+  - "Urgent at" level next to "Warn me at" (5, 10 or 15%). Warnings: your level, your urgent level, then 5%.
+    Why: 10% was fixed; some devices die fast and need an earlier urgent warning.
+  - "Hide devices that are not connected" (battery page). Why: old devices you no longer use kept filling the list.
+  - Galaxy Buds: when another app holds the earbuds (e.g. Bluetooth Battery Monitor, Galaxy Wearable), the panel and
+    the battery page now say so, and Oh!Key tries again within 10 minutes (was up to 60), right away when they reconnect.
+    Why: it showed one number with no reason, and after closing the other app it could take an hour to show L/R.
+  - The panel shows the real Oh!Key icon (grey while paused). Why: the old blue/orange square meant nothing.
 
 v3.85 (22 Dec 2026)  (v3.84 was never released: it did not start)
   - Device batteries reads each brand its own way: Galaxy Buds show left, right and case, and each one

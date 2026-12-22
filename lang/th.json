@@ -302,7 +302,6 @@
  "{name}: {pct}% left. About {n} days to go - have new batteries ready.": "{name}: เหลือ {pct}% ใช้ได้อีกประมาณ {n} วัน เตรียมถ่านใหม่ไว้",
  "{name}: {pct}% left. Change the batteries soon.": "{name}: เหลือ {pct}% ควรเปลี่ยนถ่านเร็วๆ นี้",
  "{name}: {pct}% left. Have new batteries ready.": "{name}: เหลือ {pct}% เตรียมถ่านใหม่ไว้",
- "Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, 10% and 5%, and wait until you leave a full-screen game.": "Oh!Key ตรวจทุกนาทีแม้ปิดหน้าต่างนี้ เตือนที่ {a}%, 10% และ 5% และถ้าเล่นเกมเต็มจออยู่จะรอเตือนตอนออกจากเกม",
  "{n} need attention": "{n} ตัวต้องดูแล",
  "{n} connected": "เชื่อมอยู่ {n} ตัว",
  "Nothing found yet": "ยังไม่พบอุปกรณ์",
@@ -352,5 +351,10 @@
  "Turn on only the tools you want. Pin the ones you use often: they show when you click the Oh!Key icon. Web tools open in your browser; Oh!Key sends nothing to them.": "เปิดใช้เฉพาะเครื่องมือที่ต้องการ ตัวที่ใช้บ่อยให้ปักหมุดไว้ จะขึ้นเมื่อคลิกไอคอน Oh!Key เครื่องมือบนเว็บจะเปิดในเบราว์เซอร์ Oh!Key ไม่ส่งข้อมูลใดๆ ไปให้",
  "Nothing yet. Turn on a tool below.": "ยังไม่มี เปิดใช้เครื่องมือด้านล่างได้เลย",
  "QR code maker": "สร้าง QR code",
- "Make a QR code for a link, PromptPay, a file, Wi-Fi or a contact card.": "ทำ QR จากลิงก์ พร้อมเพย์ ไฟล์ Wi-Fi หรือนามบัตร"
+ "Make a QR code for a link, PromptPay, a file, Wi-Fi or a contact card.": "ทำ QR จากลิงก์ พร้อมเพย์ ไฟล์ Wi-Fi หรือนามบัตร",
+ "Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, {b}% and 5%, and wait until you leave a full-screen game.": "Oh!Key ตรวจทุกนาทีแม้ปิดหน้าต่างนี้ เตือนที่ {a}%, {b}% และ 5% และถ้าเล่นเกมเต็มจออยู่จะรอเตือนตอนออกจากเกม",
+ "Urgent at": "เตือนด่วนที่",
+ "Hide devices that are not connected": "ซ่อนอุปกรณ์ที่ไม่ได้เชื่อมต่อ",
+ "Left/right not available: another app is using these earbuds": "แยกซ้าย/ขวาไม่ได้: มีโปรแกรมอื่นใช้หูฟังนี้อยู่",
+ "Left/right not available: another app is using these earbuds. Close it, and Oh!Key tries again within 10 minutes.": "แยกซ้าย/ขวาไม่ได้: มีโปรแกรมอื่นใช้หูฟังนี้อยู่ ปิดโปรแกรมนั้นแล้ว Oh!Key จะลองใหม่ภายใน 10 นาที"
 }
