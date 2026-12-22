@@ -112,9 +112,15 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
 - Nothing pops up to ask for anything (donations, ratings, accounts).
 - Every tool has a drawn icon (`ohkey_icon.tool_icon`) that says what it is at a glance, with no text:
   draw the thing itself as people know it (a QR code, a mouse with its side buttons, a coffee cup for
-  "keep awake" as in PowerToys). Test: show it small (36 px) to someone who has not read the name - if they
+  "keep awake"). Test: show it small (36 px) to someone who has not read the name - if they
   can't guess the tool, redraw it. Each tool has its own colour; no two icons may be mistaken for each other
   or for a common app icon (e.g. a grid of squares reads as a calendar). Owner's rule, 23 Dec 2026.
+- Every tool page answers three questions without a click, for someone who has never seen it (owner, 23 Dec 2026,
+  after Keep awake and the network page in v3.91): **what is going on now** (top line, kept true by itself),
+  **what is chosen** (marked; never a row of buttons that all look the same), and **who each choice is for**.
+  Nothing to choose = say so and show no buttons. No file names, numbers or terms that need explaining.
+  Use `tool_page`, `switch_row`, `choice_rows`, `choice_chips` in ohkey_settings.py.
+
 
 ## 8. Installing and updating
 

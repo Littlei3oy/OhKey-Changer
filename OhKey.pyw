@@ -788,8 +788,7 @@ def panel_app():
         "set_manual": lambda m: Q.put(("mode", "Manual" if m else "Auto")),
         "fixkey": lambda: hotkey_text(S.hot.get("FixKey")),
         "pinned": lambda: [t[:3] for t in ohkey_tools.pinned()],
-        "needs_care": lambda tid: tid == "battery" and any(
-            r[2] and any(p["pct"] <= ohkey_battery.low_for(r[0]) for p in r[1].values()) for r in ohkey_battery.summary()),
+        "active": lambda tid: tid == "awake" and __import__("ohkey_awake").is_active(),
         "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at, "battery_note": ohkey_battery.note_for, "battery_low_for": ohkey_battery.low_for,
         "battery_page": lambda: show_settings("battery"),
         "macropad_state": lambda: __import__("ohkey_macropad").state()[0],
@@ -1093,7 +1092,7 @@ def main():
     if IS_WIN:
         ohkey_tools.register("mouse", lambda: show_settings("mouse"))
         ohkey_tools.register("awake", lambda: show_settings("awake"))   # Tools > Keep awake
-        ohkey_tools.register("network", lambda: show_settings("network"))   # Tools > Cable or Wi-Fi
+        ohkey_tools.register("network", lambda: show_settings("network"))   # Tools > Network priority
         import ohkey_awake
         ohkey_awake.start(lambda text: tray_msg(tr(text), 3))   # Tools > Mouse buttons, also in Settings
     def battery_warning(t, urgent):

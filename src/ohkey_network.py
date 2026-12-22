@@ -1,5 +1,5 @@
-"""Oh!Key tool "Cable or Wi-Fi": choose whether the wired network (LAN) or Wi-Fi is used first when both are
-connected (replaces network_priority.bat). Windows uses the connection with the lower interface metric.
+"""Oh!Key tool "Network priority": choose whether the wired network (LAN) or Wi-Fi is used first when both are
+connected. Windows uses the connection with the lower interface metric.
 Reading needs nothing; changing needs administrator rights, so the change runs through one UAC prompt."""
 import os
 import re
@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 READY = sys.platform == "win32"
-FIRST, SECOND = 5, 50                                  # same numbers as network_priority.bat
+FIRST, SECOND = 5, 50                                  # the two numbers this tool writes
 _NO_WINDOW = 0x08000000
 
 
@@ -27,19 +27,27 @@ def interfaces():
     return rows
 
 
-def first():
-    """"lan", "wifi" or "" (not set / unknown): which kind has the lower metric"""
-    rows = interfaces()
-    lan = [m for n, m, _ in rows if n.lower().startswith("ethernet")]
-    wifi = [m for n, m, _ in rows if not n.lower().startswith("ethernet")]
-    if not lan or not wifi:
-        return ""
-    return "lan" if min(lan) < min(wifi) else ("wifi" if min(wifi) < min(lan) else "")
+def info(rows=None):
+    """what the page shows, in words people know:
+    lan / wifi: True connected, False not connected, None = this computer has none
+    using: "lan" / "wifi" / "" - the one Windows uses now
+    choice: "lan" / "wifi" / "auto" - what was chosen here (read back from Windows, so it is always true)"""
+    rows = interfaces() if rows is None else rows
+    kinds = {"lan": [], "wifi": []}
+    for name, metric, connected in rows:
+        kinds["lan" if name.lower().startswith("ethernet") else "wifi"].append((metric, connected))
+    have = {k: any(c for _m, c in v) if v else None for k, v in kinds.items()}
+    live = sorted((m, k) for k, v in kinds.items() for m, c in v if c)
+    choice = "auto"
+    for k, other in (("lan", "wifi"), ("wifi", "lan")):
+        if kinds[k] and kinds[other] and all(m == FIRST for m, _c in kinds[k]) and all(m == SECOND for m, _c in kinds[other]):
+            choice = k
+    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": choice}
 
 
 def set_first(kind):
     """kind "lan" / "wifi" / "auto" (Windows decides again). Asks for administrator once (UAC).
-    True when the request was started (the person may still say No)."""
+    False when the person said No, or it could not start."""
     rows = interfaces()
     if not rows:
         return False

@@ -2,6 +2,7 @@
 Every change is written to OhKey.ini / the word lists at once; the running Oh!Key sees the file
 change within a second and reloads - so there is no Save button."""
 import os
+import re
 import threading
 import time
 import tkinter as tk
@@ -408,126 +409,300 @@ def mouse_view(app, f, root, font, back):
             draw()
         mouse_dialog(page, app, tr(name), m.get(btn), done)
     draw()
-    tk.Label(page, text=tr("Only while these programs are in front (leave empty for everywhere)"), bg=BG, fg=INK,
-             font=(fam, size, "bold")).pack(anchor="w", pady=(16, 4))
-    apps = tk.StringVar(value=app.ini_get("MouseApps", ""))
-    row = tk.Frame(page, bg=BG)
-    row.pack(fill="x")
-    e = ttk.Entry(row, textvariable=apps, width=48)
-    e.pack(side="left")
+    tk.Label(page, text=tr("Where the changed buttons work"), bg=BG, fg=INK, font=(fam, size, "bold")).pack(anchor="w", pady=(16, 6))
+    where = tk.Frame(page, bg=BG)
+    where.pack(fill="x")
+    st = {"some": bool(app.ini_get("MouseApps", "").strip()), "running": None}
 
-    def save_apps(*_):
-        app.ini_set("MouseApps", ",".join(x.strip().lower() for x in apps.get().replace(";", ",").split(",") if x.strip()))
-    e.bind("<FocusOut>", save_apps)
-    e.bind("<Return>", save_apps)
-    tk.Label(page, text=tr("Program file names, separated by commas, e.g. valorant.exe, eldenring.exe. Task Manager > Details shows them."),
-             bg=BG, fg=GREY, font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
+    def apps():
+        return [x.strip().lower() for x in app.ini_get("MouseApps", "").split(",") if x.strip()]
+
+    def save(names):
+        app.ini_set("MouseApps", ",".join(names))
+        draw_where()
+
+    def pick_where(some):
+        st["some"] = some == "some"
+        save(apps() if st["some"] else [])
+
+    def draw_where():
+        for w in where.winfo_children():
+            w.destroy()
+        choice_rows(where, font, [("all", "In every program", ""),
+                                  ("some", "Only in programs I choose", "For example only while a game is open.")],
+                    "some" if st["some"] else "all", pick_where)
+        if not st["some"]:
+            return
+        for name in apps():
+            r = tk.Frame(where, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=12, pady=4)
+            r.pack(fill="x", pady=(0, 4))
+            tk.Label(r, text=re.sub(r"\.exe$", "", name), bg=CARD, fg=INK, font=(fam, size)).pack(side="left")
+            ttk.Button(r, text="Remove", command=lambda n=name: save([x for x in apps() if x != n])).pack(side="right")
+        if not apps():
+            tk.Label(where, text=tr("No program chosen yet, so the buttons work in every program."), bg=BG, fg="#B45309",
+                     font=(fam, size)).pack(anchor="w", pady=(0, 4))
+        r = tk.Frame(where, bg=BG)
+        r.pack(fill="x", pady=(2, 0))
+        box = _ttk.Combobox(r, state="readonly", width=34)
+        box.set(tr("Open the program first, then choose it here"))
+
+        def fill():                                  # asked again each time the list opens: the game may have just started
+            st["running"] = {re.sub(r"(?i)\.exe$", "", x): x.lower() for x in app.running_apps()}
+            box.configure(values=sorted((n for n, x in st["running"].items() if x not in apps()), key=str.lower))
+        box.configure(postcommand=fill)
+        box.bind("<<ComboboxSelected>>", lambda _e: save(apps() + [st["running"][box.get()]]))
+        box.pack(side="left")
+    draw_where()
     return page
 
 
-def network_view(app, f, root, font, back):
-    """Tools > Network order: LAN first / Wi-Fi first / let Windows decide (one UAC prompt per change)"""
-    import ohkey_network as nw
+def tool_page(f, font, tool_id, name, back):
+    """the top every tool page shares: back link, icon, name, and one line that says what is going on NOW.
+    -> (page, state label)"""
     fam, size = font
-    BG, CARD, INK, GREY, BLUE = "#F3F4F6", "#FFFFFF", "#111827", "#4B5563", "#1D4ED8"
+    BG = "#F3F4F6"
     page = tk.Frame(f, bg=BG)
     page.pack(fill="both", expand=True)
-    link = tk.Label(page, text="\u2039  " + tr("Tools"), bg=BG, fg=BLUE, cursor="hand2", font=(fam, size, "bold"))
+    link = tk.Label(page, text="\u2039  " + tr("Tools"), bg=BG, fg="#1D4ED8", cursor="hand2", font=(fam, size, "bold"))
     link.pack(anchor="w")
     link.bind("<Button-1>", lambda _e: back())
     head = tk.Frame(page, bg=BG)
     head.pack(fill="x", pady=(10, 12))
-    __import__("ohkey_icon").tool_icon(tk, head, "network", 52, BG).pack(side="left", padx=(0, 14))
+    __import__("ohkey_icon").tool_icon(tk, head, tool_id, 52, BG).pack(side="left", padx=(0, 14))
     t = tk.Frame(head, bg=BG)
     t.pack(side="left", fill="x", expand=True)
-    tk.Label(t, text=tr("Cable or Wi-Fi"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
-    state = tk.Label(t, bg=BG, fg=GREY, font=(fam, size), wraplength=520, justify="left")
+    tk.Label(t, text=tr(name), bg=BG, fg="#111827", font=(fam, size + 5, "bold")).pack(anchor="w")
+    state = tk.Label(t, bg=BG, fg="#4B5563", font=(fam, size + 1, "bold"), wraplength=520, justify="left")
     state.pack(anchor="w")
-    card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
-    card.pack(fill="x")
-    inner = tk.Frame(card, bg=CARD)
-    inner.pack(fill="x", padx=16, pady=14)
-    rows = tk.Label(inner, bg=CARD, fg=GREY, font=(fam, size - 1), justify="left")
+    return page, state
 
-    def show():
-        k = nw.first()
-        state.config(text={"lan": tr("Now: cable (LAN) first"), "wifi": tr("Now: Wi-Fi first")}.get(k, tr("Now: Windows decides")))
-        rows.config(text="\n".join("%s  -  %s%s" % (n, tr("order {m}", m=m), "" if c else "  (" + tr("not connected") + ")")
-                                    for n, m, c in nw.interfaces()))
+
+def on_click(w, cmd):
+    """the whole row works as one button, with the mouse and with Tab + Space / Enter"""
+    def bind(x):
+        x.bind("<Button-1>", lambda _e: cmd())
+        for k in x.winfo_children():
+            bind(k)
+    bind(w)
+    w.configure(cursor="hand2", takefocus=1)
+    w.bind("<space>", lambda _e: cmd())
+    w.bind("<Return>", lambda _e: cmd())
+
+
+def choice_rows(parent, font, options, current, pick):
+    """one choice out of a few, one per line: [(value, title, what it means)]. The chosen one is blue with a
+    filled circle, so nobody has to guess what is chosen now"""
+    fam, size = font
+    for value, title, note in options:
+        on = value == current
+        bg, edge = ("#EFF6FF", "#1D4ED8") if on else ("#FFFFFF", "#D1D5DB")
+        r = tk.Frame(parent, bg=bg, highlightthickness=2 if on else 1, highlightbackground=edge, highlightcolor="#1D4ED8",
+                     padx=12, pady=8)
+        r.pack(fill="x", pady=(0, 6))
+        c = tk.Canvas(r, width=20, height=20, bg=bg, highlightthickness=0)
+        c.create_oval(2, 2, 17, 17, outline="#1D4ED8" if on else "#6B7280", width=2)
+        if on:
+            c.create_oval(6, 6, 13, 13, fill="#1D4ED8", outline="#1D4ED8")
+        c.pack(side="left", padx=(0, 10))
+        t = tk.Frame(r, bg=bg)
+        t.pack(side="left", fill="x", expand=True)
+        tk.Label(t, text=tr(title), bg=bg, fg="#111827", font=(fam, size, "bold")).pack(anchor="w")
+        if note:
+            tk.Label(t, text=tr(note), bg=bg, fg="#4B5563", font=(fam, size - 1), wraplength=460, justify="left").pack(anchor="w")
+        on_click(r, lambda v=value: pick(v))
+
+
+def choice_chips(parent, font, options, current, pick):
+    """the same for short choices, side by side: [(value, label)]; the chosen one is filled and ticked"""
+    fam, size = font
+    row = tk.Frame(parent, bg=parent.cget("bg"))
+    row.pack(anchor="w")
+    for value, label in options:
+        on = value == current
+        b = tk.Label(row, text=("\u2713 " if on else "") + tr(label), bg="#1D4ED8" if on else "#FFFFFF",
+                     fg="#FFFFFF" if on else "#111827", font=(fam, size, "bold" if on else "normal"), padx=12, pady=6,
+                     highlightthickness=1, highlightbackground="#1D4ED8" if on else "#D1D5DB", highlightcolor="#111827")
+        b.pack(side="left", padx=(0, 6))
+        on_click(b, lambda v=value: pick(v))
+
+
+def switch_row(parent, font, title, note, on, flip):
+    """one big On / Off switch with its name; green and "On" when on"""
+    fam, size = font
+    CARD = parent.cget("bg")
+    r = tk.Frame(parent, bg=CARD, highlightthickness=1, highlightbackground=CARD, highlightcolor="#1D4ED8")
+    r.pack(fill="x")
+    c = tk.Canvas(r, width=52, height=28, bg=CARD, highlightthickness=0)
+    color = "#16A34A" if on else "#9CA3AF"
+    c.create_oval(1, 1, 27, 27, fill=color, outline=color)
+    c.create_oval(24, 1, 50, 27, fill=color, outline=color)
+    c.create_rectangle(14, 1, 37, 27, fill=color, outline=color)
+    x = 27 if on else 4
+    c.create_oval(x, 4, x + 20, 24, fill="#FFFFFF", outline="#FFFFFF")
+    c.pack(side="right")
+    tk.Label(r, text=tr("On") if on else tr("Off"), bg=CARD, fg="#15803D" if on else "#4B5563",
+             font=(fam, size + 1, "bold")).pack(side="right", padx=(12, 8))
+    t = tk.Frame(r, bg=CARD)
+    t.pack(side="left", fill="x", expand=True)
+    tk.Label(t, text=tr(title), bg=CARD, fg="#111827", font=(fam, size + 1, "bold")).pack(anchor="w")
+    tk.Label(t, text=tr(note), bg=CARD, fg="#4B5563", font=(fam, size - 1), wraplength=400, justify="left").pack(anchor="w")
+    on_click(r, flip)
+
+
+def network_view(app, f, root, font, back):
+    """Tools > Network priority: what is used now, then the choice (only when there is something to choose)"""
+    import ohkey_network as nw
+    fam, size = font
+    BG, CARD, GREY = "#F3F4F6", "#FFFFFF", "#4B5563"
+    page, state = tool_page(f, font, "network", "Network priority", back)
+    box = tk.Frame(page, bg=BG)
+    box.pack(fill="x")
+    NAMES = {"lan": "Cable (LAN)", "wifi": "Wi-Fi"}
+
+    def note(text):
+        c = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=16, pady=14)
+        c.pack(fill="x")
+        tk.Label(c, text=text, bg=CARD, fg="#111827", font=(fam, size), wraplength=540, justify="left").pack(anchor="w")
+
+    st = {"info": None, "busy": False}
+
+    def show(msg="", busy=False):
+        st["busy"] = busy
+        i = st["info"] = nw.info()
+        for w in box.winfo_children():
+            w.destroy()
+        if i["using"]:
+            state.config(text=tr("Using now: {name}", name=tr(NAMES[i["using"]])), fg="#15803D")
+        else:
+            state.config(text=tr("Not connected to a network"), fg="#B91C1C")
+        if i["lan"] is None or i["wifi"] is None:           # nothing to choose: say so, show no buttons
+            missing = "wifi" if i["wifi"] is None else "lan"
+            if i["lan"] is None and i["wifi"] is None:
+                note(tr("No cable or Wi-Fi connection was found on this computer."))
+            elif missing == "wifi":
+                note(tr("There is nothing to choose: this computer has no Wi-Fi, or its Wi-Fi is turned off in Windows. It uses the cable."))
+            else:
+                note(tr("There is nothing to choose: this computer has no cable (LAN) socket, or it is turned off in Windows. It uses Wi-Fi."))
+            return
+        tk.Label(box, text=tr("When both are connected, use:"), bg=BG, fg="#111827",
+                 font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        choice_rows(box, font, [
+            ("auto", "Let Windows choose", "The normal setting. Good for most people."),
+            ("lan", "Cable (LAN) first", "Usually steadier: games, video calls, big downloads."),
+            ("wifi", "Wi-Fi first", "When the cable goes to another network, e.g. an office network without internet."),
+        ], i["choice"], lambda k: None if busy or k == i["choice"] else pick(k))
+        if not (i["lan"] and i["wifi"]):
+            only = "lan" if i["lan"] else "wifi" if i["wifi"] else ""
+            if only:
+                tk.Label(box, text=tr("Only {name} is connected now, so it is used. Your choice counts when both are connected.",
+                                      name=tr(NAMES[only])), bg=BG, fg=GREY, font=(fam, size), wraplength=560,
+                         justify="left").pack(anchor="w", pady=(4, 0))
+        if msg:
+            tk.Label(box, text=msg, bg=BG, fg="#B45309", font=(fam, size, "bold"), wraplength=560,
+                     justify="left").pack(anchor="w", pady=(6, 0))
+        tk.Label(box, text=tr("When you change it, Windows asks for permission: press Yes."), bg=BG, fg=GREY,
+                 font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
     def pick(kind):
-        if nw.set_first(kind):
-            page.after(2500, show)
-    tk.Label(inner, text=tr("Use first"), bg=CARD, fg=INK, font=(fam, size, "bold")).pack(anchor="w")
-    row = tk.Frame(inner, bg=CARD)
-    row.pack(fill="x", pady=(8, 10))
-    ttk.Button(row, text=tr("Cable (LAN)"), command=lambda: pick("lan")).pack(side="left", padx=(0, 6))
-    ttk.Button(row, text=tr("Wi-Fi"), command=lambda: pick("wifi")).pack(side="left", padx=(0, 6))
-    ttk.Button(row, text=tr("Let Windows decide"), command=lambda: pick("auto")).pack(side="left")
-    rows.pack(anchor="w")
-    tk.Label(page, text=tr("Windows asks for permission (administrator) each time you change it. Lower order number = used first."),
-             bg=BG, fg=GREY, font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(10, 0))
+        show(tr("Changing... press Yes in the Windows box."), busy=True)
+        page.update_idletasks()
+        if not nw.set_first(kind):
+            show(tr("Not changed: Windows needs a Yes to change it."))
+            return
+        wait(kind, 8)
+
+    def wait(kind, left):
+        """Windows needs a moment: show the new choice only when Windows really has it"""
+        if not page.winfo_exists():
+            return
+        if nw.info()["choice"] == kind:
+            show()
+        elif left:
+            page.after(1000, lambda: wait(kind, left - 1))
+        else:
+            show(tr("Not changed. Please try again."))
+
+    def watch():
+        """keeps the page true by itself (cable plugged in or out, Wi-Fi on or off): no "check" button needed.
+        Windows is asked on another thread, so the window never stops"""
+        got = []
+        threading.Thread(target=lambda: got.append(nw.info()), daemon=True).start()
+
+        def look():
+            if not page.winfo_exists():
+                return
+            if not got:
+                page.after(200, look)
+                return
+            if got[0] != st["info"] and not st["busy"]:
+                show()
+            page.after(3000, watch)
+        page.after(200, look)
     show()
+    watch()
     return page
 
 
 def awake_view(app, f, root, font, back):
-    """Tools > Keep awake: how long, and whether the screen stays on. Turning it on here turns the tool on."""
-    import time
+    """Tools > Keep awake: one switch. Only when it is on: when it goes off by itself, and the screen"""
+    import ohkey_awake as aw
     import ohkey_tools
     fam, size = font
-    BG, CARD, INK, GREY, BLUE = "#F3F4F6", "#FFFFFF", "#111827", "#4B5563", "#1D4ED8"
-    page = tk.Frame(f, bg=BG)
-    page.pack(fill="both", expand=True)
-    link = tk.Label(page, text="\u2039  " + tr("Tools"), bg=BG, fg=BLUE, cursor="hand2", font=(fam, size, "bold"))
-    link.pack(anchor="w")
-    link.bind("<Button-1>", lambda _e: back())
-    head = tk.Frame(page, bg=BG)
-    head.pack(fill="x", pady=(10, 12))
-    __import__("ohkey_icon").tool_icon(tk, head, "awake", 52, BG).pack(side="left", padx=(0, 14))
-    t = tk.Frame(head, bg=BG)
-    t.pack(side="left", fill="x", expand=True)
-    tk.Label(t, text=tr("Keep awake"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
-    state = tk.Label(t, bg=BG, fg=GREY, font=(fam, size), wraplength=520, justify="left")
-    state.pack(anchor="w")
+    CARD = "#FFFFFF"
+    page, state = tool_page(f, font, "awake", "Keep awake", back)
     card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
     card.pack(fill="x")
-    inner = tk.Frame(card, bg=CARD)
-    inner.pack(fill="x", padx=16, pady=14)
+    seen = {}
 
-    def show():
-        on = ohkey_tools.is_on("awake")
-        try:
-            end = float(app.ini_get("AwakeUntil", "0") or 0)
-        except ValueError:
-            end = 0
+    def flip():
+        on = not aw.is_active()
+        if on:
+            ohkey_tools.set_on("awake", True)
+        aw.switch(on)
+        draw()
+
+    def hours(h):
+        aw.switch(True, h)
+        draw()
+
+    def draw():
+        on, end = aw.is_active(), aw.until()
+        seen["now"] = (on, end)
+        for w in card.winfo_children():
+            w.destroy()
+        inner = tk.Frame(card, bg=CARD)
+        inner.pack(fill="x", padx=16, pady=14)
         if not on:
-            state.config(text=tr("Off: the computer sleeps as set in Windows"), fg=GREY)
+            state.config(text=tr("Off: the computer sleeps as normal"), fg="#4B5563")
+        elif end:
+            state.config(text=tr("On until {t}, then it goes off by itself", t=time.strftime("%H:%M", time.localtime(end))), fg="#15803D")
         else:
-            state.config(fg="#15803D", text=tr("On: the computer will not sleep") +
-                         ("" if not end else " " + tr("until {t}", t=time.strftime("%H:%M", time.localtime(end)))))
+            state.config(text=tr("On: the computer will not sleep"), fg="#15803D")
+        switch_row(inner, font, "Keep the computer awake",
+                   "For long downloads, copying files or programs that must keep running.", on, flip)
+        if not on:
+            return
+        tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
+        tk.Label(inner, text=tr("Go off by itself after"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        choice_chips(inner, font, [(0, "Never"), (1, "1 hour"), (2, "2 hours"), (4, "4 hours"), (8, "8 hours")],
+                     aw.chosen_hours(), hours)
+        tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
+        scr = app.ini_get("AwakeScreen", "0") == "1"
 
-    def start(hours):
-        app.ini_set("AwakeUntil", "0" if not hours else str(int(time.time() + hours * 3600)))
-        ohkey_tools.set_on("awake", True)
-        show()
+        def screen():
+            app.ini_set("AwakeScreen", "0" if scr else "1")
+            draw()
+        switch_row(inner, font, "Keep the screen on too", "Off: the screen may go dark, but the computer keeps working.", scr, screen)
 
-    def stop():
-        ohkey_tools.set_on("awake", False)
-        app.ini_set("AwakeUntil", "0")
-        show()
-    tk.Label(inner, text=tr("Keep the computer awake"), bg=CARD, fg=INK, font=(fam, size, "bold")).pack(anchor="w")
-    row = tk.Frame(inner, bg=CARD)
-    row.pack(fill="x", pady=(8, 4))
-    for label, h in (("Until I turn it off", 0), ("1 hour", 1), ("2 hours", 2), ("4 hours", 4), ("8 hours", 8)):
-        ttk.Button(row, text=tr(label), command=lambda h=h: start(h)).pack(side="left", padx=(0, 6))
-    ttk.Button(inner, text=tr("Turn off (sleep as normal)"), command=stop).pack(anchor="w", pady=(6, 10))
-    scr = tk.BooleanVar(value=app.ini_get("AwakeScreen", "0") == "1")
-    ttk.Checkbutton(inner, text=tr("Keep the screen on too"), variable=scr,
-                    command=lambda: app.ini_set("AwakeScreen", "1" if scr.get() else "0")).pack(anchor="w")
+    def watch():                                     # the time ran out while this page is open
+        if page.winfo_exists():
+            if (aw.is_active(), aw.until()) != seen["now"]:
+                draw()
+            page.after(2000, watch)
+    draw()
+    watch()
     tk.Label(page, text=tr("Quitting Oh!Key also ends it. The lid, the power button and Start > Sleep still work as normal."),
-             bg=BG, fg=GREY, font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(10, 0))
-    show()
+             bg="#F3F4F6", fg="#4B5563", font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(10, 0))
     return page
 
 
@@ -544,10 +719,7 @@ def battery_view(app, f, root, font, back):
     link.bind("<Button-1>", lambda _e: back())
     head = tk.Frame(page, bg=BG)
     head.pack(fill="x", pady=(10, 12))
-    ic = tk.Canvas(head, width=52, height=52, bg="#16A34A", highlightthickness=0)
-    ic.create_rectangle(9, 17, 38, 35, outline="#FFFFFF", width=3)
-    ic.create_rectangle(40, 22, 44, 30, fill="#FFFFFF", outline="")
-    ic.create_rectangle(14, 22, 27, 30, fill="#FFFFFF", outline="")
+    ic = __import__("ohkey_icon").tool_icon(tk, head, "battery", 52, BG)
     ic.pack(side="left", padx=(0, 14))
     names = tk.Frame(head, bg=BG)
     names.pack(side="left", fill="x", expand=True)
@@ -898,13 +1070,7 @@ def tools_page(app, f, root, font):
         head = tk.Frame(c, bg=CARD)
         head.pack(fill="x")
         glyph, color = TOOL_LOOK.get(group, ("\u2022", "#374151"))
-        if tool_id == "battery":                     # a drawn battery: a font glyph looks different on every PC
-            ic = tk.Canvas(head, width=36, height=36, bg="#16A34A", highlightthickness=0)
-            ic.create_rectangle(7, 11, 27, 25, outline="#FFFFFF", width=2)
-            ic.create_rectangle(28, 15, 30, 21, fill="#FFFFFF", outline="#FFFFFF")
-            ic.create_rectangle(10, 14, 20, 22, fill="#FFFFFF", outline="")
-            ic.pack(side="left", padx=(0, 10))
-        elif __import__("ohkey_icon").tool_icon(tk, head, tool_id, 36, CARD) is not None:
+        if __import__("ohkey_icon").tool_icon(tk, head, tool_id, 36, CARD) is not None:
             head.winfo_children()[-1].pack(side="left", padx=(0, 10))
         else:
             tk.Label(head, text=glyph, bg=color, fg="#FFFFFF", width=4, height=2,

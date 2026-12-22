@@ -1,4 +1,4 @@
-Oh!Key v3.90 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.92 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -100,6 +100,36 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
+v3.92 (test version, not released yet)
+  - Keep awake: one On / Off switch. When it is on you choose when it goes off by itself; the chosen time is
+    filled and ticked, and the top line says "On until 15:20". When the time is up only the switch goes off; the
+    tool stays in Quick access. If it was on in v3.91, turn it on once more.
+    WHY: six buttons looked the same and nothing showed which one was chosen.
+  - Cable or Wi-Fi is now called Network priority. The top line says what is used now and follows by itself when a
+    cable is plugged in or out. The chosen setting is marked, and each choice says who it is for. A computer with
+    only one kind of connection is told there is nothing to choose.
+    WHY: it was impossible to see what was in use, and "order 25" means nothing to most people.
+  - Mouse buttons: choose the programs from a list of what is open, no file names to type.
+    WHY: most people do not know what valorant.exe is or where to find it.
+  - Quick access: cards (batteries, macropad) and icons share one order, exactly as set in Settings > Tools.
+    Keep awake shows a green dot while it is on. WHY: cards always went to the top, whatever order you chose.
+  - New versions always come out as a test version first; the build can no longer make one the latest by itself.
+    WHY: v3.91 went out to everyone before it was tried.
+
+  ภาษาไทย
+  - ไม่ให้คอมหลับ: เหลือสวิตช์เปิด/ปิดอันเดียว พอเปิดแล้วเลือกได้ว่าจะให้ปิดเองเมื่อไร เวลาที่เลือกมีสีและเครื่องหมายถูก
+    บรรทัดบนบอกว่า "เปิดอยู่ถึง 15:20" ครบเวลาแล้วปิดแค่สวิตช์ เครื่องมือยังอยู่ในเข้าถึงด่วน ถ้าเปิดไว้ใน v3.91 ให้เปิดใหม่หนึ่งครั้ง
+    ทำไม: ปุ่ม 6 ปุ่มหน้าตาเหมือนกัน ไม่รู้ว่าเลือกอันไหนอยู่
+  - "ใช้สายแลนหรือ Wi-Fi" เปลี่ยนชื่อเป็น ลำดับเน็ต (Network priority) บรรทัดบนบอกว่าตอนนี้ใช้อะไร และเปลี่ยนตามเองเมื่อเสียบหรือถอดสาย
+    ตัวเลือกที่ใช้อยู่มีเครื่องหมายชัด และบอกว่าแต่ละแบบเหมาะกับใคร เครื่องที่มีอย่างเดียวจะบอกว่าไม่มีอะไรต้องเลือก
+    ทำไม: ดูไม่ออกว่าใช้อันไหนอยู่ และ "order 25" ไม่มีความหมายกับคนทั่วไป
+  - ปุ่มเมาส์: เลือกโปรแกรมจากรายการที่เปิดอยู่ ไม่ต้องพิมพ์ชื่อไฟล์
+    ทำไม: คนส่วนใหญ่ไม่รู้ว่า valorant.exe คืออะไรหรือหาได้ที่ไหน
+  - เข้าถึงด่วน: การ์ด (แบต, macropad) กับไอคอนใช้ลำดับเดียวกัน ตรงตามที่ตั้งในหน้าเครื่องมือ และมีจุดเขียวตอนเปิดไม่ให้คอมหลับอยู่
+    ทำไม: เดิมการ์ดขึ้นบนสุดเสมอ ไม่ว่าจะเรียงไว้แบบไหน
+  - เวอร์ชันใหม่ออกเป็นรุ่นทดสอบก่อนเสมอ ระบบสร้างไฟล์ตั้งเป็นรุ่นล่าสุดเองไม่ได้แล้ว
+    ทำไม: v3.91 ออกไปถึงทุกคนก่อนได้ลอง
+
 v3.91 (23 Dec 2026)
   - Same as v3.90, which was never built: the build step could not find the moved files (fixed).
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
@@ -114,13 +144,13 @@ v3.91 (23 Dec 2026)
   - New tool group "Computer": Keep awake and Cable or Wi-Fi sit together (Devices stays for mouse, macropad, batteries).
   - New tool: Cable or Wi-Fi (replaces network_priority.bat). Cable (LAN) first, Wi-Fi first, or let Windows decide;
     shows the order now. Windows asks for administrator once per change.
-  - New tool: Keep awake (like PowerToys Awake). Stops the computer from sleeping until you turn it off or for
+  - New tool: Keep awake. Stops the computer from sleeping until you turn it off or for
     1/2/4/8 hours, and can keep the screen on. Ends by itself when the time is up or Oh!Key quits.
     WHY: one less program to run next to Oh!Key.
   - New tool: Mouse buttons (Settings > Tools). Make the side buttons or middle button work as a key or keys
     together, or do nothing - only while the tool is on, and if you like only while chosen programs (a game)
     are in front. WHY: you asked for side buttons for games; a separate tool so it is off the rest of the time.
-  - "Pinned" tools are now called Quick access (as in PowerToys), and you choose their order: Settings > Tools
+  - "Pinned" tools are now called Quick access, and you choose their order: Settings > Tools
     shows Quick access at the top with ▲ ▼ to move a tool; the panel shows them in that order.
   - Macropad keys is now called Macropad Setup (app and Tools site), the name people search for.
   - Tools: Macropad Setup has its own drawn icon (keys and knobs), like QR code maker.

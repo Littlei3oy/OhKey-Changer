@@ -74,6 +74,8 @@ def tool_icon(tk, parent, tool_id, size, bg_outer):
         return _mouse_icon(tk, parent, size, bg_outer)
     if tool_id == "macropad":
         return _macropad_icon(tk, parent, size, bg_outer)
+    if tool_id == "battery":
+        return _battery_icon(tk, parent, size, bg_outer)
     if tool_id != "qr":
         return None
     s = size / 36.0
@@ -87,6 +89,17 @@ def tool_icon(tk, parent, tool_id, size, bg_outer):
     eye(6, 6); eye(20, 6); eye(6, 20)
     for x, y in ((21, 21), (26, 21), (21, 26), (26, 26), (23.5, 23.5), (28, 28)):
         c.create_rectangle(x * s, y * s, (x + 2.5) * s, (y + 2.5) * s, fill=W, outline="")
+    return c
+
+
+def _battery_icon(tk, parent, size, bg_outer):
+    """a battery lying down, a bit over half full"""
+    s = size / 36.0
+    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
+    c.create_rectangle(0, 0, size, size, fill="#16A34A", outline="")
+    c.create_rectangle(7 * s, 11 * s, 27 * s, 25 * s, outline="#FFFFFF", width=max(2, round(2 * s)))
+    c.create_rectangle(28 * s, 15 * s, 30.5 * s, 21 * s, fill="#FFFFFF", outline="")
+    c.create_rectangle(10 * s, 14 * s, 20 * s, 22 * s, fill="#FFFFFF", outline="")
     return c
 
 

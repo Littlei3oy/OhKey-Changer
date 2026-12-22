@@ -1,8 +1,9 @@
 """Left click on the tray icon: Oh!Key's small home panel, next to the clock (like Windows' own panels).
 
 Top: what Oh!Key is doing, Pause, Auto / only when I press the fix key.
-Middle: pinned tools. Tools with live information (Device batteries, Macropad) get a card; the others
-are small icons in a grid, so 2 or 20 pinned tools both fit. Too many: the middle scrolls.
+Middle: Quick access, in exactly the order chosen in Settings > Tools (one order for everything, v3.92).
+Tools with live information (Device batteries, Macropad) are a card as wide as the panel; the others are
+small icons, side by side until the next card. Too many: the middle scrolls.
 Bottom: All tools... / Settings...
 Clicking anywhere else closes it. It runs in the Tk thread of the popup boxes (bubble_loop).
 """
@@ -17,6 +18,17 @@ TOOL_COLORS = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": (
                "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151"),
              "Computer": ("PC", "#B45309")}
 LIVE = ("battery", "macropad")  # tools that show live information get a card
+
+
+def runs(tools):
+    """Quick access in the chosen order: [(True, [live tool])] = a card, [(False, [tool, ...])] = icons side by side"""
+    out = []
+    for t in tools:
+        live = t[0] in LIVE
+        if live or not out or out[-1][0]:
+            out.append((live, []))
+        out[-1][1].append(t)
+    return out
 
 
 def work_area():
@@ -150,12 +162,10 @@ class Panel:
         pinned = a["pinned"]()                        # [(id, group, name)]
         if pinned:
             tk.Label(mid, text=tr("Quick access"), bg=BG, fg=GREY, font=(fam, 8, "bold")).pack(anchor="w", padx=4, pady=(0, 6))
-        cards = [t for t in pinned if t[0] in LIVE]
-        cards.sort(key=lambda t: not a["needs_care"](t[0]))      # one that needs care goes first
-        for t in cards:
-            (self._battery_card if t[0] == "battery" else self._macropad_card)(mid, t)
-        icons = [t for t in pinned if t[0] not in LIVE]
-        if icons:
+        for live, icons in runs(pinned):
+            if live:
+                (self._battery_card if icons[0][0] == "battery" else self._macropad_card)(mid, icons[0])
+                continue
             grid = tk.Frame(mid, bg=CARD, padx=6, pady=8)
             grid.pack(fill="x", pady=(0, 8))
             for i, (tid, group, name) in enumerate(icons):
@@ -168,6 +178,11 @@ class Panel:
                 ic.pack(pady=(2, 3))
                 nm = tk.Label(cell, text=tr(name), bg=CARD, fg="#374151", font=(fam, 7), wraplength=62, justify="center")
                 nm.pack()
+                if a["active"](tid):                  # a tool that is doing something now: a green dot on its icon
+                    dot = tk.Canvas(cell, width=14, height=14, bg=CARD, highlightthickness=0)
+                    dot.create_oval(1, 1, 12, 12, fill="#16A34A", outline="#FFFFFF", width=2)
+                    dot.place(x=44, y=0)
+                    dot.bind("<Button-1>", lambda _e, x=tid: self._do(lambda: a["open_tool"](x)))
                 for wdg in (cell, ic, nm):
                     wdg.bind("<Button-1>", lambda _e, x=tid: self._do(lambda: a["open_tool"](x)))
         if not pinned:

@@ -1,6 +1,8 @@
-"""Oh!Key tool "Keep awake" (like PowerToys Awake): while the tool is on, Windows does not go to sleep.
-OhKey.ini: ToolsOn has "awake"; AwakeScreen=1 keeps the screen on too; AwakeUntil=<unix time> ends it
-(0 = until the tool is turned off). When the time is up the tool turns itself off.
+"""Oh!Key tool "Keep awake": while its switch is on, Windows does not go to sleep.
+OhKey.ini: ToolsOn has "awake" = the tool is in use (shown in Tools); AwakeOn=1 = its switch is on;
+AwakeHours = the chosen length (0 = until switched off); AwakeUntil=<unix time> ends it (0 = never);
+AwakeScreen=1 keeps the screen on too. When the time is up only the switch goes off: the tool stays in
+Tools and Quick access (before v3.92 the whole tool turned off and vanished from Quick access).
 Works through SetThreadExecutionState from one thread that lives as long as Oh!Key, so quitting Oh!Key
 always gives Windows its normal sleep back."""
 import sys
@@ -11,11 +13,31 @@ from ohkey_core import ini_get, ini_set
 
 READY = sys.platform == "win32"
 ES_CONTINUOUS, ES_SYSTEM, ES_DISPLAY = 0x80000000, 0x00000001, 0x00000002
-STATE = {"on": False, "screen": False, "until": 0}
 
 
-def _on():
+def _tool_on():
     return "awake" in [x.strip() for x in ini_get("ToolsOn", "").split(",")]
+
+
+def is_active():
+    """the switch is on (and the tool is in use)"""
+    return ini_get("AwakeOn", "0") == "1" and _tool_on()
+
+
+def switch(on, hours=None):
+    """turn keeping awake on (hours: 0 = until switched off, None = as last chosen) or off"""
+    if hours is None:
+        hours = chosen_hours()
+    ini_set("AwakeHours", str(hours))
+    ini_set("AwakeUntil", str(int(time.time() + hours * 3600)) if on and hours else "0")
+    ini_set("AwakeOn", "1" if on else "0")
+
+
+def chosen_hours():
+    try:
+        return int(ini_get("AwakeHours", "0") or 0)
+    except ValueError:
+        return 0
 
 
 def until():
@@ -25,15 +47,6 @@ def until():
         return 0.0
 
 
-def status_text():
-    """one plain line for Settings and the panel"""
-    if not STATE["on"]:
-        return "Off: the computer sleeps as set in Windows"
-    t = STATE["until"]
-    end = "" if not t else " until " + time.strftime("%H:%M", time.localtime(t))
-    return ("Keeping the computer and screen awake" if STATE["screen"] else "Keeping the computer awake") + end
-
-
 def _loop(notify):
     import ctypes
     k = ctypes.windll.kernel32
@@ -41,10 +54,11 @@ def _loop(notify):
     last = None
     while True:
         try:
-            on, t = _on(), until()
-            if on and t and time.time() >= t:          # time is up: turn the tool off
-                ini_set("ToolsOn", ",".join(x for x in ini_get("ToolsOn", "").split(",") if x.strip() and x.strip() != "awake"))
-                ini_set("AwakeUntil", "0")
+            if ini_get("AwakeOn", "0") == "1" and not _tool_on():
+                switch(False)                           # the tool was taken out of use: do not start by itself later
+            on, t = is_active(), until()
+            if on and t and time.time() >= t:           # time is up: the switch goes off, the tool stays
+                switch(False)
                 on = False
                 notify("Keep awake has ended: the computer sleeps as normal again")
             screen = ini_get("AwakeScreen", "0") == "1"
@@ -53,7 +67,6 @@ def _loop(notify):
                 flags = ES_CONTINUOUS | ((ES_SYSTEM | (ES_DISPLAY if screen else 0)) if on else 0)
                 k.SetThreadExecutionState(flags)
                 last = want
-            STATE.update(on=on, screen=screen, until=t if on else 0)
         except Exception:
             pass
         time.sleep(5)
