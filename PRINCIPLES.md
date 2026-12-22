@@ -148,6 +148,19 @@ Read before touching the tray menu. `tests/menu_rules.py` checks 1 and 2 and run
    installs (`PrepareToInstall` in installer/OhKey.iss), so Update still works from a broken version.
 6. Before a release: open the tray menu, open every submenu, click Tools and Settings, with a tool on and off.
 
+## 10. Releasing (owner's decision, 22 Dec 2026)
+
+Five versions in one day (v3.79-v3.83) were too many: users get update notices over and over, nothing was
+tried on a real PC first, and finding what broke gets hard. So:
+
+1. **Batch the work.** Finish a set of changes, then make ONE version. Only a bug that stops Oh!Key from
+   working may go out on its own, right away.
+2. **Try it before it goes out.** Build a test copy (Actions > release.yml > Run workflow, no tag) and have
+   the owner try it on his PC first. If the files can't be brought to his PC, say so before releasing.
+3. **The owner presses Publish release, every time.** Claude prepares the release page and then says
+   plainly, in the chat, that it is ready and waiting for him to press it. Never leave him to find out that
+   something is waiting on him.
+
 ## Code map (v3.55)
 | File | Does | May use |
 |---|---|---|
