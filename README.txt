@@ -102,7 +102,8 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 
 v3.90 (23 Dec 2026)
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
-    The set-up page (Tools site) now has one-click sizes: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys.
+    The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
+  - Tools: Macropad keys has its own drawn icon (keys and knobs), like QR code maker.
   - Tidier source: every program file except OhKey.pyw is in src/ (no change for OhKey.exe users).
     Why: 40 files at the top of the repo made it hard to see what is what.
   - Trying a test version can be undone: untick "Also get test versions" and the Update button offers

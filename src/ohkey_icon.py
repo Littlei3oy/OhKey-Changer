@@ -66,6 +66,8 @@ def save_ico(path):
 
 def tool_icon(tk, parent, tool_id, size, bg_outer):
     """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
+    if tool_id == "macropad":
+        return _macropad_icon(tk, parent, size, bg_outer)
     if tool_id != "qr":
         return None
     s = size / 36.0
@@ -79,4 +81,20 @@ def tool_icon(tk, parent, tool_id, size, bg_outer):
     eye(6, 6); eye(20, 6); eye(6, 20)
     for x, y in ((21, 21), (26, 21), (21, 26), (26, 26), (23.5, 23.5), (28, 28)):
         c.create_rectangle(x * s, y * s, (x + 2.5) * s, (y + 2.5) * s, fill=W, outline="")
+    return c
+
+
+def _macropad_icon(tk, parent, size, bg_outer):
+    """a 12-key / 3-knob macropad seen from above: knobs on top, keys in a 4x3 grid"""
+    s = size / 36.0
+    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
+    c.create_rectangle(0, 0, size, size, fill="#0F9488", outline="")
+    W = "#FFFFFF"
+    for i in range(3):
+        x = 13 + i * 6
+        c.create_oval((x - 2.2) * s, 6.8 * s, (x + 2.2) * s, 11.2 * s, outline=W, width=max(1, round(1.6 * s)))
+    for y in range(3):
+        for x in range(4):
+            x0, y0 = 7.5 + x * 5.6, 15 + y * 5.4
+            c.create_rectangle(x0 * s, y0 * s, (x0 + 3.8) * s, (y0 + 3.6) * s, fill=W, outline="")
     return c

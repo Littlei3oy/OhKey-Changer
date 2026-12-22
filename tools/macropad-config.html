@@ -54,6 +54,7 @@ label{color:var(--mut);font-weight:500}
 .key.set{border-color:var(--acc);background:#F0FDFA}
 .key.sel{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.35)}
 .sizebtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 6px;width:136px;height:86px;white-space:nowrap;font-size:13px}
+.sizebtn .kk{opacity:.55}.sizebtn.primary .kk{opacity:1}
 .sizebtn svg{flex:1;max-height:48px}
 .knobs{display:flex;flex-direction:column;gap:12px}
 .knob{display:flex;align-items:center;gap:6px}
@@ -139,7 +140,7 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
       <label>ลูกบิด</label><input type="number" id="knobs" min="0" max="4" value="3">
     </div>
     </details>
-    <div class="nav"><span></span><button class="primary" id="go2" disabled>ถัดไป: หาตำแหน่งปุ่ม →</button></div>
+    <div class="nav"><span id="go2why" class="muted">เชื่อม macropad ก่อน (ปุ่มด้านบน) แล้วจึงไปต่อได้</span><button class="primary" id="go2" disabled>ถัดไป: หาตำแหน่งปุ่ม →</button></div>
   </div>
 
   <!-- PAD (ขั้น 2-4) -->
@@ -241,6 +242,8 @@ window.MP_EN = {
 "15 ปุ่ม · 3 ลูกบิด": "15 keys · 3 knobs",
 "16 ปุ่ม (4×4)": "16 keys (4×4)",
 "ขนาด macropad ของคุณ": "Your macropad's size",
+"ขนาดอื่น…": "Other size…",
+"เชื่อม macropad ก่อน (ปุ่มด้านบน) แล้วจึงไปต่อได้": "Connect your macropad first (button above), then go on",
 "Macropad Config (CH57x) — ตั้งค่าปุ่มผ่านเบราว์เซอร์": "Macropad Config (CH57x) — set up your keys in the browser",
 "ยังไม่เชื่อมต่อ": "Not connected",
 "เชื่อมต่ออุปกรณ์": "Connect device",
@@ -685,7 +688,8 @@ function renderEditor(){
 const clamp8=v=>Math.max(-127,Math.min(127,parseInt(v)||0));
 function renderAll(){
   $("rows").value=state.rows; $("cols").value=state.cols; $("knobs").value=state.knobs; $("model").value=state.model;
-  document.querySelectorAll("#sizes button").forEach(b=>b.classList.toggle("primary", b.dataset.size===`${state.rows}x${state.cols}+${state.knobs}`));
+  let hit=false; document.querySelectorAll("#sizes button[data-size]").forEach(b=>{ const on=b.dataset.size===`${state.rows}x${state.cols}+${state.knobs}`; hit=hit||on; b.classList.toggle("primary",on); });
+  $("sizeOther").classList.toggle("primary",!hit);
   renderTabs(); renderPad(); renderEditor();
 }
 
@@ -848,7 +852,7 @@ async function useDevice(d){
   }catch(e){ log("เชื่อมต่อไม่สำเร็จ: "+e.message,"e"); }
 }
 const hex=v=>v.toString(16).padStart(4,"0");
-function setButtons(on){ ["go2","btnQuick","btnDetect","btnLed","btnLed8890","btnDisconnect"].forEach(id=>$(id).disabled=!on); $("btnConnect").disabled=on; }
+function setButtons(on){ $("go2why").style.display=on?"none":""; ["go2","btnQuick","btnDetect","btnLed","btnLed8890","btnDisconnect"].forEach(id=>$(id).disabled=!on); $("btnConnect").disabled=on; }
 async function disconnect(){ if(typeof goStep==="function") setTimeout(()=>goStep(1)); try{ if(dev) await dev.close(); }catch(e){} dev=null; setButtons(false); $("status").textContent="ยังไม่เชื่อมต่อ"; $("status").className="status"; $("devInfo").textContent=""; log("ตัดการเชื่อมต่อแล้ว"); }
 navigator.hid?.addEventListener("disconnect",e=>{ if(dev&&e.device===dev){ log("อุปกรณ์ถูกถอดออก","w"); disconnect(); } });
 
@@ -933,14 +937,19 @@ $("btnClearLayer").onclick=()=>{ if(confirm(`ล้างค่าบนหน�
  [3,5,3,"15 ปุ่ม · 3 ลูกบิด"],[4,4,0,"16 ปุ่ม (4×4)"]].forEach(([r,c,k,t])=>{
   const b=document.createElement("button"); b.type="button"; b.className="ghost sizebtn"; b.dataset.size=`${r}x${c}+${k}`;
   // small picture of the pad: keys as squares, knobs as circles on the right
-  const u=9,g=3,w=c*(u+g)+(k?u+g+2:0),h=Math.max(r*(u+g),k*(u+g));
+  const u=9,g=3,top=k>=2, w=c*(u+g)+(k===1?u+g+2:0), oy=top?u+g+2:0, h=oy+r*(u+g);
   let svg=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">`;
-  for(let y=0;y<r;y++)for(let x=0;x<c;x++) svg+=`<rect x="${x*(u+g)}" y="${y*(u+g)}" width="${u}" height="${u}" rx="2" fill="currentColor" opacity=".55"/>`;
-  for(let i=0;i<k;i++) svg+=`<circle cx="${c*(u+g)+2+u/2}" cy="${i*(u+g)+u/2}" r="${u/2}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+  for(let y=0;y<r;y++)for(let x=0;x<c;x++) svg+=`<rect x="${x*(u+g)}" y="${oy+y*(u+g)}" width="${u}" height="${u}" rx="2" fill="currentColor" class="kk"/>`;
+  for(let i=0;i<k;i++){ const cx=top? w-(k-i)*(u+g)+u/2+g/2 : c*(u+g)+2+u/2, cy=top? u/2 : oy+u/2;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${u/2-.5}" fill="none" stroke="currentColor" stroke-width="1.6"/>`; }
   b.innerHTML=svg+`</svg><span></span>`; b.querySelector("span").textContent=t;
   b.onclick=()=>{ state.rows=r; state.cols=c; state.knobs=k; cur.slot=null; save(); renderAll(); };
   $("sizes").appendChild(b);
 });
+{ const b=document.createElement("button"); b.type="button"; b.className="ghost sizebtn"; b.id="sizeOther";
+  b.innerHTML=`<svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><text x="20" y="22" text-anchor="middle" font-size="22" fill="currentColor">?</text></svg><span>ขนาดอื่น…</span>`;
+  b.onclick=()=>{ const d=document.querySelector("details.adv"); d.open=true; d.scrollIntoView({block:"center",behavior:"smooth"}); $("rows").focus(); };
+  $("sizes").appendChild(b); }
 ["rows","cols","knobs"].forEach(id=>$(id).onchange=e=>{ state[id]=Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||1)); cur.slot=null; save(); renderAll(); });
 $("model").onchange=e=>{ state.model=e.target.value; save(); };
 
