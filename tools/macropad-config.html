@@ -53,7 +53,8 @@ label{color:var(--mut);font-weight:500}
 .key .v{font-size:11.5px;word-break:break-all;line-height:1.25;font-weight:600}
 .key.set{border-color:var(--acc);background:#F0FDFA}
 .key.sel{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.35)}
-.sizebtn{display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px}
+.sizebtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 6px;width:136px;height:86px;white-space:nowrap;font-size:13px}
+.sizebtn svg{flex:1;max-height:48px}
 .knobs{display:flex;flex-direction:column;gap:12px}
 .knob{display:flex;align-items:center;gap:6px}
 .knob .key.cap{width:76px;height:76px;border-radius:50%;border-bottom-width:1.5px;background:radial-gradient(circle at 35% 30%,#fff,#E2E8F0)}
@@ -120,7 +121,7 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
       <li class="noOhKey">ถ้ามีผังเดิมอยู่แล้ว กด <b>📂 เปิด config.yaml</b> ในขั้นที่ 3 เพื่อแก้ต่อจากของเดิม</li>
       <li class="onlyOhKey" style="display:none">ผังปุ่มที่บันทึกไว้จะโหลดขึ้นมาให้เอง แก้ต่อได้เลย</li>
     </ol>
-    <div class="row" style="flex-wrap:wrap;gap:6px;margin:8px 0" id="sizes"><label style="width:100%">ขนาด macropad ของคุณ</label></div>
+    <div id="sizes" style="display:grid;grid-template-columns:repeat(auto-fill,136px);gap:6px;margin:8px 0"><label style="grid-column:1/-1">ขนาด macropad ของคุณ</label></div>
     <details class="adv"><summary>ขั้นสูง: รุ่นชิป / จำนวนปุ่ม (ปกติไม่ต้องแก้)</summary>
     <div class="row">
       <label>รุ่นชิป</label>
