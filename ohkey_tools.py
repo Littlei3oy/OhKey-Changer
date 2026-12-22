@@ -10,7 +10,8 @@ from ohkey_lang import tr
 from ohkey_core import ini_get, ini_set
 
 # Address of the tools website, e.g. "https://littlei3oy.github.io/ohkey-tools/". Empty = web tools hidden.
-TOOLS_URL = ""
+TOOLS_URL = "https://ohkey-tools.pages.dev"   # Cloudflare Pages; a bought domain can later forward from here
+WEB_LIVE = {"qr"}                                 # web tools that exist on the site; the rest stay hidden
 
 # id, group, name, kind ("web" = page on TOOLS_URL, "local" = built in), one-line description
 # (English; translations in lang/*.json)
@@ -43,7 +44,7 @@ def _ids(key):
 
 
 def works(t):
-    return bool(TOOLS_URL.strip()) if t[3] == "web" else t[0] in LOCAL
+    return (bool(TOOLS_URL.strip()) and t[0] in WEB_LIVE) if t[3] == "web" else t[0] in LOCAL
 
 
 def all_tools():
@@ -105,7 +106,7 @@ def groups(tools=None):
 
 
 def tool_url(tool_id=""):
-    return TOOLS_URL.strip().rstrip("/") + "/" + tool_id
+    return TOOLS_URL.strip().rstrip("/") + "/" + tool_id + ("/" if tool_id else "")
 
 
 def open_tool(tool_id=""):

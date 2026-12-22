@@ -104,6 +104,8 @@ v3.87 (22 Dec 2026)
   - Each device can have its own "Warn me at" level (battery page, on its card); the rest use the general level.
     Why: a device with a worn battery dies faster and needs an earlier warning than the others.
   - Galaxy Buds levels show as soon as the earbuds send them (was: at the next check, up to a minute later).
+  - Tools: "QR code maker" (link, PromptPay, file from your Google Drive, Wi-Fi, contact...) opens the Oh!Key Tools
+    web site, https://ohkey-tools.pages.dev. Why: one place for small tools that run in the browser, nothing uploaded.
 
 v3.86 (22 Dec 2026)
   - Battery panel: one line per device - name, a short bar and the number; earbuds show L, R and Case side by side.
