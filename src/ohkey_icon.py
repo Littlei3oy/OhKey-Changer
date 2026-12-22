@@ -122,32 +122,37 @@ def _mouse_icon(tk, parent, size, bg_outer):
 
 
 def _awake_icon(tk, parent, size, bg_outer):
-    """a coffee cup with steam: the computer stays awake"""
+    """a hot cup of coffee on a saucer (as PowerToys Awake): the computer stays awake"""
+    import math
     s = size / 36.0
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
     c.create_rectangle(0, 0, size, size, fill="#B45309", outline="")
     W = "#FFFFFF"
-    w = max(2, round(2 * s))
-    c.create_rectangle(9 * s, 16 * s, 23 * s, 28 * s, outline=W, width=w)
-    c.create_arc(20 * s, 17.5 * s, 28 * s, 25.5 * s, start=-90, extent=180, style="arc", outline=W, width=w)
-    for x in (13, 19):
-        c.create_line(x * s, 12 * s, (x - 1.5) * s, 9.5 * s, x * s, 7 * s, fill=W, width=max(1, round(1.6 * s)), smooth=True)
+    c.create_rectangle(8 * s, 16 * s, 24 * s, 29 * s, fill=W, outline="")
+    c.create_arc(20.5 * s, 17.5 * s, 29.5 * s, 26.5 * s, start=-90, extent=180, style="arc", outline=W, width=max(2, round(2.4 * s)))
+    c.create_rectangle(6 * s, 30 * s, 28 * s, 31.6 * s, fill=W, outline="")
+    for x in (12.5, 19.5):                                 # wavy steam
+        pts = []
+        for t in range(11):
+            pts += [(x + 1.3 * math.sin(t / 10 * math.pi * 2)) * s, (13 - t * 0.7) * s]
+        c.create_line(*pts, fill=W, width=max(1, round(1.8 * s)), smooth=True)
     return c
 
-
 def _network_icon(tk, parent, size, bg_outer):
-    """Wi-Fi waves on the left, a network cable plug on the right, an up/down arrow between: which goes first"""
+    """Wi-Fi signal on the left, a network cable plug on the right, an up/down arrow between: which goes first"""
     s = size / 36.0
     c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#0369A1", outline="")
-    W = "#FFFFFF"
-    w = max(2, round(1.8 * s))
-    for r in (3.5, 7, 10.5):                           # Wi-Fi: dot and arcs
-        c.create_arc((10 - r) * s, (24 - r) * s, (10 + r) * s, (24 + r) * s, start=45, extent=90, style="arc", outline=W, width=w)
-    c.create_oval(8.8 * s, 22.8 * s, 11.2 * s, 25.2 * s, fill=W, outline="")
-    c.create_rectangle(23 * s, 14 * s, 31 * s, 22 * s, outline=W, width=w)   # LAN plug
-    c.create_line(27 * s, 22 * s, 27 * s, 29 * s, fill=W, width=w)
-    for x in (25, 27, 29):
-        c.create_line(x * s, 16 * s, x * s, 18.5 * s, fill=W, width=max(1, round(1.2 * s)))
-    c.create_line(18 * s, 7 * s, 18 * s, 29 * s, fill="#FCD34D", width=w, arrow="both", arrowshape=(5 * s, 6 * s, 2.5 * s))
+    BG = "#0369A1"
+    c.create_rectangle(0, 0, size, size, fill=BG, outline="")
+    W, Y = "#FFFFFF", "#FCD34D"
+    for r in (4, 8):
+        c.create_arc((10 - r) * s, (25 - r) * s, (10 + r) * s, (25 + r) * s, start=45, extent=90, style="arc", outline=W, width=max(2, round(2.4 * s)))
+    c.create_oval(8.3 * s, 23.3 * s, 11.7 * s, 26.7 * s, fill=W, outline="")
+    c.create_rectangle(21.5 * s, 10 * s, 32 * s, 21 * s, fill=W, outline="")
+    for x in (24.5, 26.75, 29):
+        c.create_rectangle(x * s, 12 * s, (x + 1.2) * s, 15.5 * s, fill=BG, outline="")
+    c.create_rectangle(25.5 * s, 21 * s, 28 * s, 30 * s, fill=W, outline="")
+    c.create_line(17 * s, 9 * s, 17 * s, 27 * s, fill=Y, width=max(2, round(1.8 * s)))
+    c.create_polygon(17 * s, 5 * s, 14 * s, 10 * s, 20 * s, 10 * s, fill=Y, outline="")
+    c.create_polygon(17 * s, 31 * s, 14 * s, 26 * s, 20 * s, 26 * s, fill=Y, outline="")
     return c
