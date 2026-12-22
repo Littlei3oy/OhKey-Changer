@@ -95,7 +95,7 @@
         '<a href="' + root + 'privacy/"' + (isPrivacy ? ' class="okt-active"' : '') + '>' + t("privacy") + '</a>' +
       '</nav>' +
       '<span class="okt-sp"></span>' +
-      '<a class="okt-dl" href="https://github.com/Littlei3oy/OhKey-Changer/releases/latest" target="_blank" rel="noopener">' +
+      '<a class="okt-dl" href="https://github.com/Littlei3oy/OhKey-Changer/releases" target="_blank" rel="noopener">' +
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>' +
         '<span class="okt-dl-long">' + t("dl") + '</span><span class="okt-dl-short">' + t("dlShort") + '</span>' +
       '</a>' +
@@ -137,7 +137,7 @@
         '<span>·</span>' +
         '<a href="' + root + 'privacy/">' + t("privacy") + '</a>' +
         '<span>·</span>' +
-        '<a href="https://github.com/Littlei3oy/OhKey-Changer/releases/latest" target="_blank" rel="noopener">' + t("get") + '</a>' +
+        '<a href="https://github.com/Littlei3oy/OhKey-Changer/releases" target="_blank" rel="noopener">' + t("get") + '</a>' +
       '</div>' +
     '</div>';
   document.body.appendChild(foot);
