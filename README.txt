@@ -111,6 +111,8 @@ v3.89 (22 Dec 2026)
     and one line under it says what the mode does. The top line reads "Oh!Key: Auto / Manual / paused".
     Why: "When I press Shift+Backspace" didn't say it was the Manual mode, and two buttons looked like two settings.
   - Manual mode icon is amber/orange (was green/blue, too close to Auto's teal/violet).
+  - Trying a test version can be undone: untick "Also get test versions" and the Update button offers
+    "Go back to vX", the latest finished version (no pop-up about it; it waits in Settings > Updates and the menu).
   - QR code maker has a drawn QR icon in Settings > Tools and the panel (was a box with the letters QR).
 
 v3.88 (22 Dec 2026)

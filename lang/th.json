@@ -365,5 +365,8 @@
  "Auto: fixes as you type. Wrong? Press {key}": "อัตโนมัติ: แก้ขณะพิมพ์ ถ้าผิดกด {key}",
  "Oh!Key: paused": "Oh!Key: พักอยู่",
  "Oh!Key: Auto": "Oh!Key: อัตโนมัติ",
- "Oh!Key: Manual": "Oh!Key: แก้เอง"
+ "Oh!Key: Manual": "Oh!Key: แก้เอง",
+ "Go back to v{v}, the finished version (restarts by itself)": "กลับไปใช้ v{v} เวอร์ชันเต็ม (เปิดใหม่เอง)",
+ "You have a test version. v{v} is the latest finished version: going back takes about half a minute; Oh!Key starts again by itself.": "ตอนนี้ใช้เวอร์ชันทดสอบอยู่ v{v} คือเวอร์ชันเต็มล่าสุด กลับไปใช้ได้ ใช้เวลาประมาณครึ่งนาที Oh!Key จะเปิดใหม่เอง",
+ "Go back to v{v}": "กลับไปใช้ v{v}"
 }

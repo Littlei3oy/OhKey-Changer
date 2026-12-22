@@ -1131,9 +1131,12 @@ def run(app):
             upd_btn.pack_forget()
         elif up:
             found["v"] = up
-            status.set(tr("v{v} is ready to install. It takes about half a minute; Oh!Key starts again by itself.",
+            back = up[0] < app.vtuple(app.VERSION)
+            status.set(tr("You have a test version. v{v} is the latest finished version: going back takes about half "
+                          "a minute; Oh!Key starts again by itself.", v=app.vstr(up[0])) if back else
+                       tr("v{v} is ready to install. It takes about half a minute; Oh!Key starts again by itself.",
                           v=app.vstr(up[0])))
-            upd_btn.configure(text=tr("Update to v{v}", v=app.vstr(up[0])))
+            upd_btn.configure(text=tr("Go back to v{v}", v=app.vstr(up[0])) if back else tr("Update to v{v}", v=app.vstr(up[0])))
             upd_btn.pack(side="left", padx=(0, 8), before=chk_btn)
         else:
             status.set(tr("You have the newest version."))

@@ -107,6 +107,10 @@ def find_update():
                 asset = next((a for a in assets if a["name"].lower().endswith(".exe")), None) or (assets[0] if assets else None)
                 if asset and ver > vtuple(VERSION) and (not best or ver > best[0]):
                     best = (ver, asset["browser_download_url"])
+                elif asset and not test and ver < vtuple(VERSION):
+                    # running a test version, and test versions are turned off again: offer the latest
+                    # finished version, so trying a test version can always be undone with the same button
+                    best = (ver, asset["browser_download_url"])
         elif S.update_dir:
             for f in os.listdir(S.update_dir):
                 m = zip_kind_ok(f)
@@ -123,7 +127,11 @@ def find_update():
 def update_label(_):
     if UPDATE["busy"]:
         return "Updating..."
-    return tr("Update to v{v} (restarts by itself)", v=vstr(S.update[0])) if S.update else tr("Check for updates")
+    if not S.update:
+        return tr("Check for updates")
+    if S.update[0] < vtuple(VERSION):
+        return tr("Go back to v{v}, the finished version (restarts by itself)", v=vstr(S.update[0]))
+    return tr("Update to v{v} (restarts by itself)", v=vstr(S.update[0]))
 
 
 def source_label(_):
@@ -300,7 +308,7 @@ def update_watch(notice=None):
             told = up[0]
             if S.icon:
                 S.icon.update_menu()                     # the menu now shows "Update to vX" (it changed)
-            if ini_get("UpdateAsked", "") != vstr(up[0]) and not UPDATE["busy"]:
+            if up[0] > vtuple(VERSION) and ini_get("UpdateAsked", "") != vstr(up[0]) and not UPDATE["busy"]:
                 ini_set("UpdateAsked", vstr(up[0]))        # once per version; the tray menu keeps offering it
                 text = tr("New version v{v} available\nTray menu > Update", v=vstr(up[0]))
                 (notice or tray_msg)(text)
