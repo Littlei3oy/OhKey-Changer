@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="site-root" content="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Set up the keys and knobs of CH57x macropads (12 keys, 3 knobs, 1189:8842) right in Chrome or Edge. No program to install.">
+<meta name="description" content="Set up the keys and knobs of CH57x macropads (3 to 16 keys, up to 4 knobs; USB 1189:8840/8842/8890, 514C) right in Chrome or Edge. No program to install.">
 <title>Macropad Config (CH57x) — ตั้งค่าปุ่มผ่านเบราว์เซอร์</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -119,6 +119,7 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
       <li class="noOhKey">ถ้ามีผังเดิมอยู่แล้ว กด <b>📂 เปิด config.yaml</b> ในขั้นที่ 3 เพื่อแก้ต่อจากของเดิม</li>
       <li class="onlyOhKey" style="display:none">ผังปุ่มที่บันทึกไว้จะโหลดขึ้นมาให้เอง แก้ต่อได้เลย</li>
     </ol>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin:8px 0" id="sizes"><label style="width:100%">ขนาด macropad ของคุณ</label></div>
     <details class="adv"><summary>ขั้นสูง: รุ่นชิป / จำนวนปุ่ม (ปกติไม่ต้องแก้)</summary>
     <div class="row">
       <label>รุ่นชิป</label>
@@ -230,6 +231,14 @@ details.adv{margin-top:10px}details.adv summary{cursor:pointer;color:var(--mut);
 
 <script>
 window.MP_EN = {
+"3 ปุ่ม · 1 ลูกบิด": "3 keys · 1 knob",
+"6 ปุ่ม · 1 ลูกบิด": "6 keys · 1 knob",
+"9 ปุ่ม": "9 keys",
+"12 ปุ่ม · 2 ลูกบิด": "12 keys · 2 knobs",
+"12 ปุ่ม · 3 ลูกบิด": "12 keys · 3 knobs",
+"15 ปุ่ม · 3 ลูกบิด": "15 keys · 3 knobs",
+"16 ปุ่ม (4×4)": "16 keys (4×4)",
+"ขนาด macropad ของคุณ": "Your macropad's size",
 "Macropad Config (CH57x) — ตั้งค่าปุ่มผ่านเบราว์เซอร์": "Macropad Config (CH57x) — set up your keys in the browser",
 "ยังไม่เชื่อมต่อ": "Not connected",
 "เชื่อมต่ออุปกรณ์": "Connect device",
@@ -674,6 +683,7 @@ function renderEditor(){
 const clamp8=v=>Math.max(-127,Math.min(127,parseInt(v)||0));
 function renderAll(){
   $("rows").value=state.rows; $("cols").value=state.cols; $("knobs").value=state.knobs; $("model").value=state.model;
+  document.querySelectorAll("#sizes button").forEach(b=>b.classList.toggle("primary", b.dataset.size===`${state.rows}x${state.cols}+${state.knobs}`));
   renderTabs(); renderPad(); renderEditor();
 }
 
@@ -916,6 +926,13 @@ async function showChipKeys(){
 $("btnConnect").onclick=connect;
 $("btnDisconnect").onclick=disconnect;
 $("btnClearLayer").onclick=()=>{ if(confirm(`ล้างค่าบนหน้านี้ของ Layer ${cur.layer+1}? (ไม่กระทบค่าในเครื่อง)`)){ state.layers[cur.layer]={}; save(); renderAll(); } };
+// common sizes of these macropads: one click sets rows, columns and knobs
+[[1,3,1,"3 ปุ่ม · 1 ลูกบิด"],[2,3,1,"6 ปุ่ม · 1 ลูกบิด"],[3,3,0,"9 ปุ่ม"],[3,4,2,"12 ปุ่ม · 2 ลูกบิด"],[3,4,3,"12 ปุ่ม · 3 ลูกบิด"],
+ [3,5,3,"15 ปุ่ม · 3 ลูกบิด"],[4,4,0,"16 ปุ่ม (4×4)"]].forEach(([r,c,k,t])=>{
+  const b=document.createElement("button"); b.type="button"; b.className="ghost"; b.textContent=t; b.dataset.size=`${r}x${c}+${k}`;
+  b.onclick=()=>{ state.rows=r; state.cols=c; state.knobs=k; cur.slot=null; save(); renderAll(); };
+  $("sizes").appendChild(b);
+});
 ["rows","cols","knobs"].forEach(id=>$(id).onchange=e=>{ state[id]=Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||1)); cur.slot=null; save(); renderAll(); });
 $("model").onchange=e=>{ state.model=e.target.value; save(); };
 

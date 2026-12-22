@@ -1,4 +1,4 @@
-"""Oh!Key tool "Macropad keys": 12-key / 3-knob CH57x macropads (USB 1189:8842, model ch57x-1).
+"""Oh!Key tool "Macropad keys": CH57x macropads with the "fd" setup messages (USB 1189:8842 and 1189:8840, any size).
 Some of these forget their keys when unplugged, so Oh!Key writes the keys again every time one is plugged in.
 - tools/macropad-config.html is where the person chooses the keys. Oh!Key serves it on http://127.0.0.1 only
   (Edge/Chrome, WebHID); its Save button hands the layout to Oh!Key, which keeps it in macropad/config.yaml
@@ -20,6 +20,7 @@ import webbrowser
 from ohkey_core import BASE, ini_get, ini_set
 
 VID, PID = 0x1189, 0x8842
+PIDS = (0x8842, 0x8840)        # same setup messages (the "fd" family); 8890 and 514c:* talk differently: page only
 PAGE = os.path.join(BASE, "tools", "macropad-config.html")
 DEFAULT_CFG = os.path.join(BASE, "macropad", "config.yaml")
 LOCK_PORT = 48842            # same port as the old stand-alone autoconfig.pyw: never two writers at once
@@ -162,11 +163,13 @@ _SEEN = {"v": None}
 
 
 def find_path():
-    found = [(i.get("usage_page"), i.get("interface_number"), i.get("path")) for i in hid.enumerate(VID, PID)]
+    devs = [i for pid in PIDS for i in hid.enumerate(VID, pid)]
+    found = [(i.get("product_id"), i.get("usage_page"), i.get("interface_number"), i.get("path")) for i in devs]
     if found != _SEEN["v"]:
         _SEEN["v"] = found
-        log("devices 1189:8842: " + (", ".join(f"page {u:#06x} if {n}" for u, n, _ in found) if found else "none"))
-    for i in hid.enumerate(VID, PID):
+        log("devices 1189:" + "/".join("%04x" % p for p in PIDS) + ": " +
+            (", ".join(f"{p:04x} page {u:#06x} if {n}" for p, u, n, _ in found) if found else "none"))
+    for i in devs:
         if i.get("usage_page") == 0xff00:           # the only interface that takes the setup messages
             return i["path"]
     return None
