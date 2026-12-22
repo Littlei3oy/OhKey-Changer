@@ -26,6 +26,39 @@ def low_at():
         return 20
 
 
+_WARN = os.path.join(BASE, "battery_warn.json")   # {device: level}; written only by Settings
+_WARN_CACHE = {"mtime": None, "data": {}}
+
+
+def own_levels():
+    """per-device "warn me at" levels the person set (a device without one uses the general level)"""
+    try:
+        m = os.path.getmtime(_WARN)
+        if m != _WARN_CACHE["mtime"]:
+            with open(_WARN, encoding="utf-8") as f:
+                _WARN_CACHE.update(mtime=m, data={k: int(v) for k, v in json.load(f).items()})
+    except (OSError, ValueError, AttributeError):
+        _WARN_CACHE.update(mtime=None, data={})
+    return _WARN_CACHE["data"]
+
+
+def low_for(name):
+    return own_levels().get(name) or low_at()
+
+
+def set_low_for(name, level):
+    """level None = back to the general level"""
+    d = dict(own_levels())
+    if level:
+        d[name] = int(level)
+    else:
+        d.pop(name, None)
+    tmp = _WARN + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, _WARN)
+
+
 def critical_at():
     """second warning level (the last one is always 5%)"""
     try:
@@ -133,9 +166,10 @@ def charges(name, d):
     return kind_of(name) == "headphones" or bool(d.get("seen_charging"))
 
 
-def steps():
-    """warning levels, high to low: the person's level, their urgent level, and 5%"""
-    return sorted({low_at(), critical_at(), 5}, reverse=True)
+def steps(name=None):
+    """warning levels, high to low: the device's level (or the general one), the urgent level, and 5%"""
+    low = low_for(name) if name else low_at()
+    return sorted({low, min(critical_at(), low - 1), 5}, reverse=True)
 
 
 def days_left(p, now=None):
@@ -203,10 +237,10 @@ def check(notify, busy=lambda: False):
             if pct != old:
                 log("%s: %s%%" % (label(name, part), pct))
             p.update(pct=pct, seen=seen)
-            hit = [s for s in steps() if pct <= s]
+            hit = [s for s in steps(name) if pct <= s]
             if hit and (p.get("warned") or 101) > hit[-1]:
                 p["due"] = hit[-1]
-            if pct > max(steps()):
+            if pct > max(steps(name)):
                 p.pop("warned", None)
     if not busy():
         for name, d in st.items():
@@ -215,7 +249,7 @@ def check(notify, busy=lambda: False):
                 if step is None or p.get("seen", 0) < now - 15 * 60:   # gone since: no warning from an old level
                     continue
                 p["warned"] = step
-                urgent = step == min(steps())
+                urgent = step == min(steps(name))
                 who = label(name, part)
                 if charges(name, d):
                     text = ("{name}: {pct}% left. Plug it in to charge.", {"name": who, "pct": p["pct"]})
@@ -245,7 +279,7 @@ def summary():
 def short(r):
     """one line for the tray menu: "Galaxy Buds Live  L 100 · R 99 · case 85" or "MX Master  15%"."""
     name, parts, fresh, ago = r
-    low = fresh and any(p["pct"] <= low_at() for p in parts.values())
+    low = fresh and any(p["pct"] <= low_for(name) for p in parts.values())
     if set(parts) == {"main"}:
         val = "%d%%" % parts["main"]["pct"]
     else:
@@ -273,11 +307,16 @@ def watch(enabled, notify, busy):
                     READERS.extend(readers())
                 for r in READERS:                        # every check: buds paired since are picked up too
                     if getattr(r, "PUSH", False):
+                        r.KICK = KICK.set
                         r.start(lambda n: n in CONNECTED)
                 check(notify, busy)
         except Exception as e:
             log("check: %r" % e)
-        time.sleep(EVERY)
+        KICK.wait(EVERY)                             # a push reader (Galaxy Buds) wakes us as soon as levels change
+        KICK.clear()
+
+
+KICK = threading.Event()
 
 
 def start(enabled, notify, busy=lambda: False):

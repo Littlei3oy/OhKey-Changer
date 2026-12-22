@@ -762,8 +762,8 @@ def panel_app():
         "fixkey": lambda: hotkey_text(S.hot.get("FixKey")),
         "pinned": lambda: [t[:3] for t in ohkey_tools.pinned()],
         "needs_care": lambda tid: tid == "battery" and any(
-            r[2] and any(p["pct"] <= ohkey_battery.low_at() for p in r[1].values()) for r in ohkey_battery.summary()),
-        "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at, "battery_note": ohkey_battery.note_for,
+            r[2] and any(p["pct"] <= ohkey_battery.low_for(r[0]) for p in r[1].values()) for r in ohkey_battery.summary()),
+        "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at, "battery_note": ohkey_battery.note_for, "battery_low_for": ohkey_battery.low_for,
         "battery_page": lambda: show_settings("battery"),
         "macropad_state": lambda: __import__("ohkey_macropad").state()[0],
         "open_tool": lambda tid: Q.put(("open_tool", tid)),

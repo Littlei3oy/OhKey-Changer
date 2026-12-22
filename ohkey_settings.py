@@ -398,7 +398,7 @@ def battery_view(app, f, root, font, back):
         rows = bt.summary()
         limit = bt.low_at()
         fresh = [r for r in rows if r[2]]
-        need = [r for r in fresh if any(p["pct"] <= limit for p in r[1].values())]
+        need = [r for r in fresh if any(p["pct"] <= bt.low_for(r[0]) for p in r[1].values())]
         summary.config(text=(tr("{n} need attention", n=len(need)) + "  \u00b7  " if need else "") +
                        tr("{n} connected", n=len(fresh)) if rows else tr("Nothing found yet"))
         if not rows:
@@ -423,6 +423,7 @@ def battery_view(app, f, root, font, back):
             for name, parts, on, ago in grows:
                 d = bt.LEVELS.get(name, {})
                 ch = bt.charges(name, d)
+                limit = bt.low_for(name)
                 lowest = min(p["pct"] for p in parts.values())
                 low = on and lowest <= limit
                 card = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#FCA5A5" if low else "#E5E7EB",
@@ -463,6 +464,17 @@ def battery_view(app, f, root, font, back):
                     tk.Label(col, text=tr("Left/right not available: another app is using these earbuds. Close it, "
                                           "and Oh!Key tries again within 10 minutes."),
                              bg=CARD, fg="#B45309", font=(fam, size - 1), wraplength=440, justify="left").pack(anchor="w", pady=(4, 0))
+                wr = tk.Frame(col, bg=CARD)
+                wr.pack(anchor="w", pady=(6, 0))
+                tk.Label(wr, text=tr("Warn me at"), bg=CARD, fg=GREY, font=(fam, size - 1)).pack(side="left", padx=(0, 6))
+                general = tr("General ({n}%)", n=bt.low_at())
+                own = bt.own_levels().get(name)
+                wv = tk.StringVar(value="%d%%" % own if own else general)
+                wpick = ttk.Combobox(wr, values=[general] + ["%d%%" % n for n in (15, 20, 25, 30, 40, 50)], width=14,
+                                     state="readonly", textvariable=wv)
+                wpick.pack(side="left")
+                wpick.bind("<<ComboboxSelected>>", lambda _e, n=name, v=wv, g=general: (
+                    bt.set_low_for(n, None if v.get() == g else int(v.get().rstrip("%"))), draw(False)))
                 main = parts.get("main") or parts.get(order[0])
                 if not on:
                     note = tr("Not connected - last seen {t}", t=ago_text(ago))

@@ -357,5 +357,6 @@
  "Hide devices that are not connected": "ซ่อนอุปกรณ์ที่ไม่ได้เชื่อมต่อ",
  "Left/right not available: another app is using these earbuds": "แยกซ้าย/ขวาไม่ได้: มีโปรแกรมอื่นใช้หูฟังนี้อยู่",
  "Left/right not available: another app is using these earbuds. Close it, and Oh!Key tries again within 10 minutes.": "แยกซ้าย/ขวาไม่ได้: มีโปรแกรมอื่นใช้หูฟังนี้อยู่ ปิดโปรแกรมนั้นแล้ว Oh!Key จะลองใหม่ภายใน 10 นาที",
- "Also get test versions (to try a version before everyone gets it)": "รับเวอร์ชันทดสอบด้วย (ไว้ลองก่อนปล่อยให้ทุกคน)"
+ "Also get test versions (to try a version before everyone gets it)": "รับเวอร์ชันทดสอบด้วย (ไว้ลองก่อนปล่อยให้ทุกคน)",
+ "General ({n}%)": "ค่ารวม ({n}%)"
 }

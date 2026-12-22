@@ -250,12 +250,13 @@ class Panel:
 
     def _battery_card(self, parent, t):
         a, tr, fam = self.app, self.app["tr"], self.fam
-        rows, limit = a["battery_rows"](), a["battery_low"]()
-        need = sum(1 for r in rows if r[2] and any(p["pct"] <= limit for p in r[1].values()))
+        rows, low_for = a["battery_rows"](), a.get("battery_low_for") or (lambda _n: a["battery_low"]())
+        need = sum(1 for r in rows if r[2] and any(p["pct"] <= low_for(r[0]) for p in r[1].values()))
         c = self._card(parent, tr(t[2]), tr("{n} need attention", n=need) if need else None)
         if not rows:
             tk.Label(c, text=tr("Nothing found yet"), bg=CARD, fg=GREY, font=(fam, 9)).pack(anchor="w", pady=(4, 0))
         for name, parts, fresh, _ago in rows[:6]:
+            limit = low_for(name)
             line = tk.Frame(c, bg=CARD)
             line.pack(fill="x", pady=(6, 0))
             short = re.sub(r"\s*\([0-9A-Fa-f]{4}\)$", "", name)      # Galaxy Buds Live (D587) -> Galaxy Buds Live

@@ -1,4 +1,4 @@
-Oh!Key v3.86 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.87 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,11 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.87 (22 Dec 2026)
+  - Each device can have its own "Warn me at" level (battery page, on its card); the rest use the general level.
+    Why: a device with a worn battery dies faster and needs an earlier warning than the others.
+  - Galaxy Buds levels show as soon as the earbuds send them (was: at the next check, up to a minute later).
 
 v3.86 (22 Dec 2026)
   - Battery panel: one line per device - name, a short bar and the number; earbuds show L, R and Case side by side.

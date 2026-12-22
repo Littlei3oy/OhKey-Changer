@@ -140,6 +140,8 @@ def _listen(name, addr, connected):
                             st["parts"].update(lv)
                             st["part_seen"].update({k: time.time() for k in lv})
                             st["live"] = True
+                        if KICK:
+                            KICK()
         except OSError as e:
             log("%s: connection ended (%s)" % (name, e))
         finally:
@@ -149,6 +151,7 @@ def _listen(name, addr, connected):
                     STATE[name]["live"] = False
 
 
+KICK = None              # set by the core: call it when levels change, so they show right away
 BLOCKED = set()          # buds we could not reach while Windows says they are connected
 
 
