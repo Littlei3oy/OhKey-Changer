@@ -53,6 +53,7 @@ label{color:var(--mut);font-weight:500}
 .key .v{font-size:11.5px;word-break:break-all;line-height:1.25;font-weight:600}
 .key.set{border-color:var(--acc);background:#F0FDFA}
 .key.sel{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.35)}
+.sizebtn{display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px}
 .knobs{display:flex;flex-direction:column;gap:12px}
 .knob{display:flex;align-items:center;gap:6px}
 .knob .key.cap{width:76px;height:76px;border-radius:50%;border-bottom-width:1.5px;background:radial-gradient(circle at 35% 30%,#fff,#E2E8F0)}
@@ -929,7 +930,13 @@ $("btnClearLayer").onclick=()=>{ if(confirm(`ล้างค่าบนหน�
 // common sizes of these macropads: one click sets rows, columns and knobs
 [[1,3,1,"3 ปุ่ม · 1 ลูกบิด"],[2,3,1,"6 ปุ่ม · 1 ลูกบิด"],[3,3,0,"9 ปุ่ม"],[3,4,2,"12 ปุ่ม · 2 ลูกบิด"],[3,4,3,"12 ปุ่ม · 3 ลูกบิด"],
  [3,5,3,"15 ปุ่ม · 3 ลูกบิด"],[4,4,0,"16 ปุ่ม (4×4)"]].forEach(([r,c,k,t])=>{
-  const b=document.createElement("button"); b.type="button"; b.className="ghost"; b.textContent=t; b.dataset.size=`${r}x${c}+${k}`;
+  const b=document.createElement("button"); b.type="button"; b.className="ghost sizebtn"; b.dataset.size=`${r}x${c}+${k}`;
+  // small picture of the pad: keys as squares, knobs as circles on the right
+  const u=9,g=3,w=c*(u+g)+(k?u+g+2:0),h=Math.max(r*(u+g),k*(u+g));
+  let svg=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">`;
+  for(let y=0;y<r;y++)for(let x=0;x<c;x++) svg+=`<rect x="${x*(u+g)}" y="${y*(u+g)}" width="${u}" height="${u}" rx="2" fill="currentColor" opacity=".55"/>`;
+  for(let i=0;i<k;i++) svg+=`<circle cx="${c*(u+g)+2+u/2}" cy="${i*(u+g)+u/2}" r="${u/2}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+  b.innerHTML=svg+`</svg><span></span>`; b.querySelector("span").textContent=t;
   b.onclick=()=>{ state.rows=r; state.cols=c; state.knobs=k; cur.slot=null; save(); renderAll(); };
   $("sizes").appendChild(b);
 });
