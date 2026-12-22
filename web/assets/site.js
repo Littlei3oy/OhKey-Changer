@@ -23,6 +23,8 @@
       en: "Free tools that run in your browser. Nothing you use here is uploaded.",
       th: "เครื่องมือฟรีที่ทำงานในเบราว์เซอร์ของคุณ ไม่มีการอัปโหลดข้อมูล"
     },
+    dl: { en: "Download Oh!Key (Windows, free)", th: "ดาวน์โหลด Oh!Key (Windows ฟรี)" },
+    dlShort: { en: "Download", th: "ดาวน์โหลด" },
     get: {
       en: "Get Oh!Key for Windows (free)",
       th: "โหลด Oh!Key สำหรับ Windows (ฟรี)"
@@ -65,6 +67,9 @@
     ".okt-nav a.okt-active{color:#fff;background:rgba(31,199,180,0.2);box-shadow:inset 0 0 0 1px rgba(31,199,180,0.45)}" +
     ".okt-sp{flex:1}" +
     ".okt-lang{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#fff;border-radius:8px;padding:5px 12px;font:600 13px/1.2 'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}" +
+    ".okt-dl{display:inline-flex;align-items:center;gap:6px;background:#F97316;color:#fff;border-radius:8px;padding:6px 12px;font:700 13px/1.2 'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif;text-decoration:none;margin-right:8px;white-space:nowrap}" +
+    ".okt-dl:hover{background:#EA580C}.okt-dl:focus-visible{outline:2px solid #fff;outline-offset:2px}.okt-dl-short{display:none}" +
+    "@media(max-width:640px){.okt-dl-long{display:none}.okt-dl-short{display:inline}}" +
     ".okt-lang:hover{background:rgba(249,115,22,0.22);border-color:#F97316}" +
     ".okt-lang:focus-visible,.okt-bar a:focus-visible{outline:2px solid #F97316;outline-offset:2px}" +
     ".okt-ad{max-width:1000px;margin:20px auto 6px;padding:0 20px;min-height:0;text-align:center}" +
@@ -90,6 +95,10 @@
         '<a href="' + root + 'privacy/"' + (isPrivacy ? ' class="okt-active"' : '') + '>' + t("privacy") + '</a>' +
       '</nav>' +
       '<span class="okt-sp"></span>' +
+      '<a class="okt-dl" href="https://github.com/Littlei3oy/OhKey-Changer/releases/latest" target="_blank" rel="noopener">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>' +
+        '<span class="okt-dl-long">' + t("dl") + '</span><span class="okt-dl-short">' + t("dlShort") + '</span>' +
+      '</a>' +
       '<button type="button" class="okt-lang" title="' + t("switchTitle") + '">' +
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' +
         '<span>' + (lang === "th" ? "English" : "ไทย") + '</span>' +
