@@ -91,6 +91,8 @@ def should_convert(w):
     if len(w) >= 2 and w.lower() not in S.ignore and password_field():
         Q.put(("hint", "password", tr("Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.", key=pause_text())))
         return False, "password-field"
+    if MARKS_TAIL.fullmatch(w):  # ี้ typed on its own: it finishes a Thai letter that is already
+        return False, "thai-marks-only"           # on screen (typing inside a word after a click) - never English
     return decide(w)
 
 

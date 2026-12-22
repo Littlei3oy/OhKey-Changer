@@ -180,6 +180,11 @@ def short_thai_then_english(w, at_space=False):
 HELD = re.compile(r"(.)\1{3,}")                     # the same key 4+ times in a row
 
 
+# what is left to type when finishing a letter already on screen: a vowel above/below, then maybe a tone mark
+# (ี้ ั่ ู้ ่) - never an English word typed on the Thai layout (by = ิั, he = ้ำ: not Thai orders)
+MARKS_TAIL = re.compile(r"[\u0e31\u0e34-\u0e39]?[\u0e48-\u0e4b]|[\u0e31\u0e34-\u0e39\u0e47\u0e4c]")
+
+
 def live_check(w):
     """fix while typing: True only when the word clearly cannot be the layout it is typed in"""
     if not S.live or HELD.search(w) or len(set(w)) == 1 or ignored(w) or any(c in w for c in "@:\\") or re.fullmatch(r"[\d.,/\-+%]+", w):
@@ -187,6 +192,9 @@ def live_check(w):
     conv = convert(w)
     if w.lower() in getattr(S, "always", ()):
         return True, conv
+    if MARKS_TAIL.fullmatch(w):
+        return False, ""                               # only vowel / tone marks (ี้): typed inside a word that is on
+                                                       # screen already (after a click) - they finish that letter
     if has_thai(w):
         typing = w.rstrip("".join(PRE))                        # เ แ โ ใ ไ at the end: the next letter is on its way
         if thai_run(w) or (len(typing) >= 3 and thai_valid(typing) and not en_known(conv)):

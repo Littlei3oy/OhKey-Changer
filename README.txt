@@ -103,6 +103,10 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 v3.90 (23 Dec 2026)
   - Macropad keys: Oh!Key also keeps the keys of 1189:8840 macropads (same family as 8842), any size.
     The set-up page (Tools site) now has one-click sizes with a small picture of each pad: 3, 6, 9, 12 (2 or 3 knobs), 15 and 16 keys, or Other size.
+  - Fix: typing only ี + ้ inside a word (after clicking into text) was turned into "uh" on Enter. Oh!Key
+    could not see the letter before them, so it read them as English. A vowel/tone mark on its own (ี้ ั่ ู้) now
+    always stays Thai: it finishes a letter already on screen. English like "by" or "he" typed on the Thai
+    layout is still fixed (checked: tests eval and mixed_layout pass).
   - Fix: ดีกว่าน + uh (keys typed on the English layout) + มั้ย stayed "ดีกว่านuhมั้ย". Keys whose Thai starts
     with a vowel or tone mark (uh = ี้) can only finish the Thai letter before them, so they are now fixed to
     "ดีกว่านี้มั้ย" even though "uh" is English. An English word next to Thai (ไปok, ใช้okได้) still stays.

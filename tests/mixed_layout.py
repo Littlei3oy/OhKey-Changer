@@ -33,7 +33,8 @@ th = lambda t: "".join(T2E[c] for c in t)
 for parts, want in (([(True, th("ดีกว่าน")), (False, "uh"), (True, th("มั้ย") + " ")], "ดีกว่านี้มั้ย "),
                     ([(True, th("ดีกว่าน")), (False, "uh ")], "ดีกว่านี้ "),
                     ([(True, th("ไป")), (False, "ok ")], "ไปok "),
-                    ([(True, th("ใช้")), (False, "ok"), (True, th("ได้") + " ")], "ใช้okได้ ")):
+                    ([(True, th("ใช้")), (False, "ok"), (True, th("ได้") + " ")], "ใช้okได้ "),
+                    ([(True, th("ี้") + " ")], "ี้ ")):      # only ี + ้ typed inside a word after a click
     got = mixed(parts)
     if got != want:
         bad.append((want, 0, got))
