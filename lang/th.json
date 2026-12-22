@@ -368,5 +368,8 @@
  "Oh!Key: Manual": "Oh!Key: แก้เอง",
  "Go back to v{v}, the finished version (restarts by itself)": "กลับไปใช้ v{v} เวอร์ชันเต็ม (เปิดใหม่เอง)",
  "You have a test version. v{v} is the latest finished version: going back takes about half a minute; Oh!Key starts again by itself.": "ตอนนี้ใช้เวอร์ชันทดสอบอยู่ v{v} คือเวอร์ชันเต็มล่าสุด กลับไปใช้ได้ ใช้เวลาประมาณครึ่งนาที Oh!Key จะเปิดใหม่เอง",
- "Go back to v{v}": "กลับไปใช้ v{v}"
+ "Go back to v{v}": "กลับไปใช้ v{v}",
+ "Update to v{v} - test version (restarts by itself)": "อัปเป็น v{v} - เวอร์ชันทดสอบ (เปิดใหม่เอง)",
+ "v{v} (test version) is ready to try. It takes about half a minute; Oh!Key starts again by itself. Not happy with it? Untick \"Also get test versions\" to go back.": "v{v} (เวอร์ชันทดสอบ) พร้อมให้ลอง ใช้เวลาประมาณครึ่งนาที Oh!Key จะเปิดใหม่เอง ถ้าไม่ชอบ เอาติ๊ก \"รับเวอร์ชันทดสอบด้วย\" ออกเพื่อกลับไปเวอร์ชันเต็ม",
+ "Try v{v} (test version)": "ลอง v{v} (เวอร์ชันทดสอบ)"
 }

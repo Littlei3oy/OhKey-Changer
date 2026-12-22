@@ -96,6 +96,7 @@ def find_update():
             # "Also get test versions" (Settings > Updates): pre-releases count too, so the owner can try a
             # version through this same Update button before it is set as the latest release for everyone.
             test = ini_get("UpdateTest", "0") == "1"
+            TEST_VERSION["v"] = None
             url = f"https://api.github.com/repos/{S.update_repo}/releases" + ("?per_page=10" if test else "/latest")
             with http_get(url) as r:
                 rels = json.load(r)
@@ -107,6 +108,7 @@ def find_update():
                 asset = next((a for a in assets if a["name"].lower().endswith(".exe")), None) or (assets[0] if assets else None)
                 if asset and ver > vtuple(VERSION) and (not best or ver > best[0]):
                     best = (ver, asset["browser_download_url"])
+                    TEST_VERSION["v"] = ver if rel.get("prerelease") else None
                 elif asset and not test and ver < vtuple(VERSION):
                     # running a test version, and test versions are turned off again: offer the latest
                     # finished version, so trying a test version can always be undone with the same button
@@ -124,6 +126,13 @@ def find_update():
     return best
 
 
+TEST_VERSION = {"v": None}     # the version offered is a pre-release (test version)
+
+
+def is_test(v):
+    return v is not None and TEST_VERSION["v"] == v
+
+
 def update_label(_):
     if UPDATE["busy"]:
         return "Updating..."
@@ -131,6 +140,8 @@ def update_label(_):
         return tr("Check for updates")
     if S.update[0] < vtuple(VERSION):
         return tr("Go back to v{v}, the finished version (restarts by itself)", v=vstr(S.update[0]))
+    if is_test(S.update[0]):
+        return tr("Update to v{v} - test version (restarts by itself)", v=vstr(S.update[0]))
     return tr("Update to v{v} (restarts by itself)", v=vstr(S.update[0]))
 
 
