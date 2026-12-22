@@ -1,5 +1,7 @@
 """Used by build_exe.bat: makes OhKey.ico and version_build.txt (exe icon + name/version in file details)."""
 import re
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "src"))   # modules live in src/ since v3.90
 import ohkey_icon
 
 import sys
