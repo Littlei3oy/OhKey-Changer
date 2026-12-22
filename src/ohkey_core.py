@@ -4,7 +4,7 @@ import os as _os
 import sys as _sys
 
 FROZEN = bool(getattr(_sys, "frozen", False))          # running as OhKey.exe (PyInstaller)
-BASE = _os.path.dirname(_sys.executable if FROZEN else _os.path.abspath(__file__))
+BASE = _os.path.dirname(_sys.executable if FROZEN else _os.path.dirname(_os.path.abspath(__file__)))   # app folder (src/ is inside it)
 if FROZEN and _sys.platform == "darwin":       # Oh!Key.app: keep settings outside the app bundle
     BASE = _os.path.expanduser("~/Library/Application Support/OhKey")
     _os.makedirs(BASE, exist_ok=True)
@@ -55,7 +55,9 @@ REINSTALL_HOOK_MIN = 10      # re-install the keyboard hook every N minutes (Win
 Q = queue.Queue()            # work for the worker thread (logs, clipboard, popups...)
 BUBBLE = queue.Queue()       # Oh!Key's own popup box (Windows)
 BUBBLE_ON = {"ok": False}
-_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_HERE = _os.path.dirname(_os.path.abspath(__file__))     # OhKey.exe: the unpacked bundle (data folders are there)
+if not FROZEN:
+    _HERE = _os.path.dirname(_HERE)                        # from source: the app folder, one up from src/
 PYW = _sys.executable.replace("python.exe", "pythonw.exe")
 SCRIPT = _sys.executable if FROZEN else os.path.join(_HERE, "OhKey.pyw")
 LAUNCH = [_sys.executable] if FROZEN else [PYW, SCRIPT]        # how to start this same copy again

@@ -101,6 +101,8 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v3.90 (23 Dec 2026)
+  - Tidier source: every program file except OhKey.pyw is in src/ (no change for OhKey.exe users).
+    Why: 40 files at the top of the repo made it hard to see what is what.
   - Trying a test version can be undone: untick "Also get test versions" and the Update button offers
     "Go back to vX", the latest finished version (no pop-up about it; it waits in Settings > Updates and the menu).
 

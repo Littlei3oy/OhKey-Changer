@@ -168,7 +168,7 @@ tried on a real PC first, and finding what broke gets hard. So:
    plainly, in the chat, that it is ready and waiting for him to press it. Never leave him to find out that
    something is waiting on him.
 
-## Code map (v3.55)
+## Code map (v3.55; since v3.90 every .py file except OhKey.pyw is in src/)
 | File | Does | May use |
 |---|---|---|
 | `ohkey_core.py` | version, folders, OhKey.ini, word lists, shared state `S` | `ohkey_lang` only |

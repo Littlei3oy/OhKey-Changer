@@ -8,7 +8,7 @@ pil = types.ModuleType("PIL")
 for n in ("Image","ImageDraw","ImageFont"): setattr(pil,n,types.SimpleNamespace()); sys.modules["PIL."+n]=getattr(pil,n)
 sys.modules["PIL"]=pil
 w = types.ModuleType("ohkey_win")
-src = open(os.path.join(APPDIR,"ohkey_win.py"),encoding="utf-8").read()
+src = open(os.path.join(APPDIR,"src","ohkey_win.py"),encoding="utf-8").read()
 import re
 ex = eval(re.search(r"EXPORTS = (\[.*?\])", src, re.S).group(1))
 state = {"thai": False}
@@ -39,6 +39,7 @@ RS = {v: k for k, v in SHIFTED.items()}
 w.vk_char = lambda vk, shift: RS.get(RV.get(vk), RV.get(vk)) if shift else RV.get(vk)
 sys.modules["ohkey_win"] = w
 sys.path.insert(0, APPDIR)
+sys.path.insert(0, os.path.join(APPDIR, "src"))
 spec = importlib.util.spec_from_file_location("ok", os.path.join(APPDIR,"OhKey.pyw"), loader=None)
 import importlib.machinery
 loader = importlib.machinery.SourceFileLoader("ok", os.path.join(APPDIR,"OhKey.pyw"))

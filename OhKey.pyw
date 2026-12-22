@@ -13,6 +13,8 @@ Auto mode: fixes while typing (as soon as a word clearly belongs to the other la
 """
 import os
 import sys as _sys
+if not getattr(_sys, "frozen", False):            # the program's modules live in src/ (OhKey.exe has them inside)
+    _sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 import queue
 import re
 import shutil

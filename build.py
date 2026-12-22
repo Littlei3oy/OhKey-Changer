@@ -16,10 +16,10 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
-V = re.search(r'VERSION = "([\d.]+)"', open("ohkey_core.py", encoding="utf-8").read()).group(1)
+V = re.search(r'VERSION = "([\d.]+)"', open("src/ohkey_core.py", encoding="utf-8").read()).group(1)
 MAC = sys.platform == "darwin"
 ARCH = "mac" if MAC else ("x64" if struct.calcsize("P") == 8 else "x86")   # bitness of the Python that builds
-SOURCE = ["OhKey.pyw", "ohkey_core.py", "ohkey_engine.py", "ohkey_keys.py", "ohkey_win.py", "ohkey_mac.py", "ohkey_settings.py", "ohkey_icon.py", "ohkey_lang.py", "ohkey_tray.py", "ohkey_update.py", "ohkey_tools.py", "ohkey_macropad.py", "ohkey_battery.py", "battery_windows.py", "battery_logitech.py", "battery_galaxy.py", "battery_razer.py", "ohkey_panel.py",
+SOURCE = ["OhKey.pyw", "src/ohkey_core.py", "src/ohkey_engine.py", "src/ohkey_keys.py", "src/ohkey_win.py", "src/ohkey_mac.py", "src/ohkey_settings.py", "src/ohkey_icon.py", "src/ohkey_lang.py", "src/ohkey_tray.py", "src/ohkey_update.py", "src/ohkey_tools.py", "src/ohkey_macropad.py", "src/ohkey_battery.py", "src/battery_windows.py", "src/battery_logitech.py", "src/battery_galaxy.py", "src/battery_razer.py", "src/ohkey_panel.py",
           "README.txt", "OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
           "ignore_words.txt.default", "build_exe.bat", "build_mac.sh", "build.py", "make_build_files.py", "version_info.txt",
           "installer/OhKey.iss", "PRINCIPLES.md", "tests/sim.py", "tests/eval.py"]
@@ -44,6 +44,7 @@ def pyinstaller():
                 "--version-file", "version_build.txt",
                 "--exclude-module", "ohkey_mac", "--exclude-module", "Quartz", "--exclude-module", "AppKit"]
         mods += ["ohkey_win", "hid", "yaml"]
+    args += ["--paths", "src"]                        # the program's modules live in src/
     for m in mods:
         args += ["--hidden-import", m]
     for d in DATA_DIRS:

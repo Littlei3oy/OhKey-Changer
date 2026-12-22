@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["OhKey.pyw", "ohkey_tray.py", "ohkey_update.py", "ohkey_tools.py"]
+FILES = ["OhKey.pyw", "src/ohkey_tray.py", "src/ohkey_update.py", "src/ohkey_tools.py"]
 src = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in FILES}
 bad = []
 

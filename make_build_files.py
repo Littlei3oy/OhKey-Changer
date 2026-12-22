@@ -7,7 +7,7 @@ if len(sys.argv) == 1:
     ohkey_icon.save_ico("OhKey.ico")
     if sys.platform == "darwin":                        # macOS app icon (Pillow writes .icns)
         ohkey_icon.draw_icon(1024, "Auto").save("OhKey.icns")
-v = re.search(r'VERSION = "([\d.]+)"', open("ohkey_core.py", encoding="utf-8").read()).group(1)
+v = re.search(r'VERSION = "([\d.]+)"', open("src/ohkey_core.py", encoding="utf-8").read()).group(1)
 nums = (v.split(".") + ["0", "0", "0"])[:4]
 t = open("version_info.txt", encoding="utf-8").read()
 t = re.sub(r"\(\d+, \d+, 0, 0\)", "(" + ", ".join(nums) + ")", t)

@@ -6,7 +6,9 @@ import json
 import os
 
 LANGUAGES = {"en": "English", "th": "ไทย", "zh": "中文 (简体)", "ja": "日本語", "vi": "Tiếng Việt"}
-_BASE = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(os.path.abspath(__file__))       # OhKey.exe: the unpacked bundle (lang/ is there)
+if not getattr(__import__("sys"), "frozen", False):
+    _BASE = os.path.dirname(_BASE)                         # from source: the app folder, one up from src/
 _STATE = {"code": "en", "table": {}}
 
 
