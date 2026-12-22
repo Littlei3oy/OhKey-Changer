@@ -1,4 +1,4 @@
-Oh!Key v3.83 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.84 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,17 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.84 (22 Dec 2026)
+  - Device batteries reads each brand its own way: Galaxy Buds show left, right and case, and each one
+    warns on its own. Devices are grouped (mouse and keyboard / headphones). A device that is not
+    connected keeps its last level instead of looking connected.
+  - No more "Rechargeable / Replaceable" button: warnings say "charge it or change the batteries", and
+    "plug it in to charge" only when Oh!Key knows it charges. Each device shows when it was last full
+    and how long it lasted last time.
+  - Tray menu: battery lines sit in their own group, in normal (not grey) text; a click opens the
+    batteries page. The 5% warning box opens it too.
+  - Model codes typed on the Thai layout are fixed (ทึถๅ -> m751).
 
 v3.83 (22 Dec 2026)
   - Tray menu, cleaner: the top line says what Oh!Key is doing, one switch for "fix only when I press

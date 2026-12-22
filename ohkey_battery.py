@@ -1,7 +1,9 @@
-"""Tools > Device batteries: battery levels of Bluetooth devices (what Windows knows) and Logitech
-mice/keyboards on a USB receiver, shown in the tray Tools menu, with a warning when one runs low.
+"""Tools > Device batteries: the core. It knows no brand: readers (battery_*.py) say which devices they can
+read and give parts ("main", or "left" / "right" / "case"); this file merges them, keeps the history,
+warns per part in 3 steps, and gives the Settings page and the tray menu what to show.
 
-Nothing here writes to a device. Everything runs in one background thread, once a minute.
+Add a brand = add one battery_<brand>.py with NAME, PUSH, read() (and start() if PUSH) and list it in READERS.
+Nothing here writes to a device.
 """
 import json
 import os
@@ -9,11 +11,11 @@ import sys
 import threading
 import time
 
-from ohkey_core import BASE, ini_get, ini_set
+from ohkey_core import BASE, ini_get
 
 READY = sys.platform == "win32"
 EVERY = 60                      # seconds between checks
-LEVELS = {}                     # name -> {"pct": int, "seen": time, "src": "bt"/"logi"}
+LEVELS = {}                     # device -> its saved state (see check)
 _STATE = os.path.join(BASE, "battery.json")     # last level, last warning, last change of battery per device
 
 
@@ -33,158 +35,34 @@ def log(text):
         pass
 
 
-# ---------------- Bluetooth: the level Windows shows in Settings > Bluetooth ----------------
-def read_bluetooth():
-    """{name: pct} for every device that tells Windows its battery level"""
-    import ctypes
-    from ctypes import wintypes as wt
 
-    class GUID(ctypes.Structure):
-        _fields_ = [("a", wt.DWORD), ("b", wt.WORD), ("c", wt.WORD), ("d", ctypes.c_ubyte * 8)]
-
-    class DEVPROPKEY(ctypes.Structure):
-        _fields_ = [("fmtid", GUID), ("pid", wt.ULONG)]
-
-    class SP_DEVINFO_DATA(ctypes.Structure):
-        _fields_ = [("cbSize", wt.DWORD), ("ClassGuid", GUID), ("DevInst", wt.DWORD), ("Reserved", ctypes.c_void_p)]
-
-    def key(a, b, c, d, pid):
-        g = GUID(a, b, c, (ctypes.c_ubyte * 8)(*d))
-        return DEVPROPKEY(g, pid)
-
-    BATTERY = key(0x104EA319, 0x6EE2, 0x4701, (0xBD, 0x47, 0x8D, 0xDB, 0xF4, 0x25, 0xBB, 0xE5), 2)
-    NAME = key(0xA45C254E, 0xDF1C, 0x4EFD, (0x80, 0x20, 0x67, 0xD1, 0x46, 0xA8, 0x50, 0xE0), 14)    # FriendlyName
-    DESC = key(0xA45C254E, 0xDF1C, 0x4EFD, (0x80, 0x20, 0x67, 0xD1, 0x46, 0xA8, 0x50, 0xE0), 2)     # DeviceDesc
-    sa = ctypes.WinDLL("setupapi", use_last_error=True)
-    sa.SetupDiGetClassDevsW.restype = ctypes.c_void_p
-    sa.SetupDiGetClassDevsW.argtypes = [ctypes.c_void_p, wt.LPCWSTR, wt.HWND, wt.DWORD]
-    sa.SetupDiEnumDeviceInfo.argtypes = [ctypes.c_void_p, wt.DWORD, ctypes.POINTER(SP_DEVINFO_DATA)]
-    sa.SetupDiGetDevicePropertyW.argtypes = [ctypes.c_void_p, ctypes.POINTER(SP_DEVINFO_DATA), ctypes.POINTER(DEVPROPKEY),
-                                             ctypes.POINTER(wt.ULONG), ctypes.c_void_p, wt.DWORD,
-                                             ctypes.POINTER(wt.DWORD), wt.DWORD]
-    sa.SetupDiDestroyDeviceInfoList.argtypes = [ctypes.c_void_p]
-    h = sa.SetupDiGetClassDevsW(None, None, None, 0x02 | 0x04)      # DIGCF_PRESENT | DIGCF_ALLCLASSES
-    if not h or h == ctypes.c_void_p(-1).value:
-        return {}
-    out = {}
-    try:
-        i = 0
-        while True:
-            d = SP_DEVINFO_DATA()
-            d.cbSize = ctypes.sizeof(SP_DEVINFO_DATA)
-            if not sa.SetupDiEnumDeviceInfo(h, i, ctypes.byref(d)):
-                break
-            i += 1
-            t = wt.ULONG()
-            b = ctypes.c_ubyte()
-            if not sa.SetupDiGetDevicePropertyW(h, ctypes.byref(d), ctypes.byref(BATTERY), ctypes.byref(t),
-                                                ctypes.byref(b), 1, None, 0):
-                continue
-            name = ""
-            for k in (NAME, DESC):
-                buf = ctypes.create_unicode_buffer(256)
-                if sa.SetupDiGetDevicePropertyW(h, ctypes.byref(d), ctypes.byref(k), ctypes.byref(t),
-                                                buf, ctypes.sizeof(buf), None, 0) and buf.value.strip():
-                    name = buf.value.strip()
-                    break
-            for junk in (" Hands-Free AG", " Hands-Free", " Avrcp Transport", " Stereo", " LE"):
-                if name.endswith(junk):
-                    name = name[:-len(junk)].strip()
-            if name and 0 <= b.value <= 100:
-                out[name] = max(out.get(name, 0), b.value)
-    finally:
-        sa.SetupDiDestroyDeviceInfoList(h)
-    return out
-
-
-# ---------------- Logitech receivers (Unifying, Bolt, Lightspeed): HID++ battery ----------------
-def _hidpp(dev, idx, feat_index, fn, params=b""):
-    """send one HID++ 2.0 long request, return the 16 bytes of the answer or None"""
-    msg = bytes([0x11, idx, feat_index, (fn << 4) | 0x0A]) + params
-    dev.write(list(msg + bytes(20 - len(msg))))
-    end = time.time() + 1.0
-    while time.time() < end:
-        r = dev.read(20, 200)
-        if not r:
-            continue
-        r = bytes(r)
-        if r[0] in (0x10, 0x11) and r[1] == idx:
-            if r[2] == 0xFF or (r[0] == 0x10 and r[2] == 0x8F):      # error: no such device / feature
-                return None
-            if r[2] == feat_index and (r[3] & 0x0F) == 0x0A:
-                return r[4:]
-    return None
-
-
-def _feature(dev, idx, fid):
-    r = _hidpp(dev, idx, 0x00, 0, bytes([fid >> 8, fid & 0xFF]))
-    return r[0] if r and r[0] else None
-
-
-def _name(dev, idx):
-    fi = _feature(dev, idx, 0x0005)
-    if not fi:
-        return ""
-    r = _hidpp(dev, idx, fi, 0)
-    if not r:
-        return ""
-    n, text = r[0], b""
-    while len(text) < n:
-        p = _hidpp(dev, idx, fi, 1, bytes([len(text)]))
-        if not p:
-            break
-        text += p[:n - len(text)]
-    return text.decode("utf-8", "ignore").strip()
-
-
-def read_logitech():
-    """{name: pct} for Logitech devices on a USB receiver (or wired) that answer HID++ 2.0"""
-    try:
-        import hid
-    except ImportError:
-        return {}
-    out = {}
-    paths = [i["path"] for i in hid.enumerate(0x046D)
-             if i.get("usage_page") == 0xFF00 and i.get("usage") == 0x0002]          # HID++ long reports
-    for path in paths:
-        dev = hid.device()
+def readers():
+    """the brand readers that load on this PC; one that fails to load is left out"""
+    out = []
+    for mod in ("battery_windows", "battery_logitech", "battery_galaxy"):
         try:
-            dev.open_path(path)
-        except Exception:
-            continue
-        try:
-            for idx in (1, 2, 3, 4, 5, 6, 0xFF):
-                pct = None
-                fi = _feature(dev, idx, 0x1004)                                    # unified battery
-                if fi:
-                    r = _hidpp(dev, idx, fi, 1)
-                    if r and r[0]:
-                        pct = r[0]
-                if pct is None:
-                    fi = _feature(dev, idx, 0x1000)                                # older battery status
-                    if fi:
-                        r = _hidpp(dev, idx, fi, 0)
-                        if r and r[0]:
-                            pct = r[0]
-                if pct is not None and 0 < pct <= 100:
-                    out[_name(dev, idx) or "Logitech device %d" % idx] = pct
+            out.append(__import__(mod))
         except Exception as e:
-            log("logitech: %r" % e)
-        finally:
-            try:
-                dev.close()
-            except Exception:
-                pass
+            log("reader %s not loaded: %r" % (mod, e))
     return out
 
 
-# ---------------- watching and warning ----------------
+READERS = []
+CONNECTED = set()               # devices Windows reported in the last check (push readers only try those)
+
+
 def _load():
     try:
         with open(_STATE, encoding="utf-8") as f:
-            return json.load(f)
+            st = json.load(f)
     except (OSError, ValueError):
         return {}
+    for name, d in st.items():                   # v3.79-v3.83 kept one level per device: make it the "main" part
+        if "parts" not in d and "pct" in d:
+            st[name] = {"seen": d.get("seen", 0), "parts": {"main": {
+                "pct": d["pct"], "seen": d.get("seen", 0), "full_at": d.get("changed"),
+                "warned": d.get("warned")}}}
+    return st
 
 
 def _save(st):
@@ -196,34 +74,24 @@ def _save(st):
 
 
 def kind_of(name):
-    """what the device is, from its name: mouse / keyboard / headphones / other (for its icon)"""
+    """what the device is, from its name: mouse / keyboard / headphones / other (icon and group)"""
     n = name.lower()
-    for k, words in (("headphones", ("bud", "head", "ear", "pods", "wh-", "wf-", "jbl", "audio", "speaker")),
+    for k, words in (("headphones", ("bud", "head", "ear", "pods", "wh-", "wf-", "jbl", "audio", "speaker",
+                                     "pill", "play2d", "moondrop")),
                      ("mouse", ("mouse", "mx master", "mx anywhere", "trackball", "pebble")),
-                     ("keyboard", ("keyboard", "keys", "kb", "mx keys"))):
+                     ("keyboard", ("keyboard", "keys", "kb"))):
         if any(w in n for w in words):
             return k
     return "other"
 
 
-def rechargeable(name):
-    """the person's choice in Device batteries; headphones charge, the rest guess AA until told"""
-    try:
-        kinds = json.loads(ini_get("BatteryKinds", "{}") or "{}")
-    except ValueError:
-        kinds = {}
-    if name in kinds:
-        return kinds[name] == "rc"
-    return kind_of(name) == "headphones"
+def group_of(name):
+    return "audio" if kind_of(name) == "headphones" else "input" if kind_of(name) in ("mouse", "keyboard") else "other"
 
 
-def set_rechargeable(name, on):
-    try:
-        kinds = json.loads(ini_get("BatteryKinds", "{}") or "{}")
-    except ValueError:
-        kinds = {}
-    kinds[name] = "rc" if on else "aa"
-    ini_set("BatteryKinds", json.dumps(kinds, ensure_ascii=False))
+def charges(name, d):
+    """True only when known: headphones always charge; or Oh!Key saw the level climb while connected"""
+    return kind_of(name) == "headphones" or bool(d.get("seen_charging"))
 
 
 def steps():
@@ -231,14 +99,31 @@ def steps():
     return sorted({low_at(), 10, 5}, reverse=True)
 
 
-def days_left(d, now=None):
-    """rough days until empty from how fast this set went down; None until there are 2 days of data"""
+def days_left(p, now=None):
+    """rough days until empty from how fast it went down since it was last full; None without 2 days of data"""
     now = now or time.time()
-    start, at = d.get("start_pct"), d.get("changed")
-    if start is None or not at or now - at < 2 * 86400 or start <= d["pct"]:
+    at = p.get("full_at")
+    if not at or now - at < 2 * 86400 or p["pct"] >= 100:
         return None
-    per_day = (start - d["pct"]) / ((now - at) / 86400)
-    return max(0, int(d["pct"] / per_day)) if per_day > 0 else None
+    per_day = (100 - p["pct"]) / ((now - at) / 86400)
+    return max(0, int(p["pct"] / per_day)) if per_day > 0 else None
+
+
+PART_NAMES = {"left": "left", "right": "right", "case": "case"}   # shown through tr()
+
+
+def label(name, part):
+    from ohkey_lang import tr
+    return name if part == "main" else "%s (%s)" % (name, tr(PART_NAMES.get(part, part)))
+
+
+def merge(found_lists):
+    """[[{device, parts, part_seen?}], ...] in reader order -> {device: entry}; a later (brand) reader wins"""
+    out = {}
+    for lst in found_lists:
+        for e in lst:
+            out[e["device"]] = e
+    return out
 
 
 def check(notify, busy=lambda: False):
@@ -246,85 +131,110 @@ def check(notify, busy=lambda: False):
     busy() true (a full-screen game): warnings wait until it is false."""
     st = _load()
     now = time.time()
-    found = {}
-    for src, fn in (("bt", read_bluetooth), ("logi", read_logitech)):
+    lists = []
+    for r in READERS:
         try:
-            for n, p in fn().items():
-                found[n] = (p, src)
+            got = r.read()
+            if r.NAME == "windows":
+                CONNECTED.clear()
+                CONNECTED.update(e["device"] for e in got if e.get("connected", True))
+            lists.append(got)
         except Exception as e:
-            log("%s: %r" % (src, e))
-    for name, (pct, src) in found.items():
-        d = st.setdefault(name, {})
-        old = d.get("pct")
-        if old is not None and pct >= old + 30:                   # 10% -> 100%: new or charged battery
-            if not rechargeable(name):
-                d["last_set_days"] = int((now - d.get("changed", now)) // 86400)
-            d["changed"] = now
-            d["start_pct"] = pct
-            d.pop("warned", None)
-            log("%s: %s%% -> %s%% (new or charged battery)" % (name, old, pct))
-        d.setdefault("changed", now)
-        d.setdefault("start_pct", pct)
-        if pct != old:
-            log("%s: %s%%" % (name, pct))
-        d.update(pct=pct, seen=now, src=src)
-        hit = [s for s in steps() if pct <= s]
-        if hit and d.get("warned", 101) > hit[-1]:                # a step not warned yet; jumps give one warning
-            d["due"] = hit[-1]
+            log("%s: %r" % (getattr(r, "NAME", r), e))
+    for name, e in merge(lists).items():
+        if not e.get("connected", True):
+            continue                                 # gone: Windows only repeats its last level, keep ours
+        d = st.setdefault(name, {"parts": {}})
+        if set(e["parts"]) - {"main"}:
+            d["parts"].pop("main", None)             # split parts known now: drop the single value
+        d["seen"] = now
+        for part, pct in e["parts"].items():
+            p = d["parts"].setdefault(part, {})
+            old = p.get("pct")
+            seen = e.get("part_seen", {}).get(part, now)
+            if old is not None and pct > old and now - p.get("seen", 0) < EVERY * 3 and pct - old < 30:
+                d["seen_charging"] = True            # climbing while connected = it charges
+            if old is not None and pct >= 95 and old <= pct - 30:
+                if p.get("full_at"):
+                    p["last_lasted_days"] = int((now - p["full_at"]) // 86400)
+                p["full_at"] = now
+                p.pop("warned", None)
+                log("%s: %s%% -> %s%% (full again)" % (label(name, part), old, pct))
+            p.setdefault("full_at", now if pct >= 95 else None)
+            if pct != old:
+                log("%s: %s%%" % (label(name, part), pct))
+            p.update(pct=pct, seen=seen)
+            hit = [s for s in steps() if pct <= s]
+            if hit and (p.get("warned") or 101) > hit[-1]:
+                p["due"] = hit[-1]
+            if pct > max(steps()):
+                p.pop("warned", None)
     if not busy():
         for name, d in st.items():
-            step = d.pop("due", None)
-            if step is None or d.get("seen", 0) < now - EVERY * 3:   # gone since: no warning from an old level
-                continue
-            d["warned"] = step
-            urgent = step == min(steps())
-            if rechargeable(name):
-                text = ("{name}: {pct}% left. Plug it in to charge.", {"name": name, "pct": d["pct"]})
-            else:
-                left = days_left(d, now)
-                text = (("{name}: {pct}% left. About {n} days to go - have new batteries ready.",
-                         {"name": name, "pct": d["pct"], "n": left}) if left is not None and not urgent else
-                        ("{name}: {pct}% left. Change the batteries soon." if urgent else
-                         "{name}: {pct}% left. Have new batteries ready.", {"name": name, "pct": d["pct"]}))
-            notify(text, urgent)
+            for part, p in d.get("parts", {}).items():
+                step = p.pop("due", None)
+                if step is None or p.get("seen", 0) < now - 15 * 60:   # gone since: no warning from an old level
+                    continue
+                p["warned"] = step
+                urgent = step == min(steps())
+                who = label(name, part)
+                if charges(name, d):
+                    text = ("{name}: {pct}% left. Plug it in to charge.", {"name": who, "pct": p["pct"]})
+                else:
+                    left = days_left(p, now)
+                    text = (("{name}: {pct}% left. About {n} days to go - charge it or change the batteries.",
+                             {"name": who, "pct": p["pct"], "n": left}) if left is not None and not urgent else
+                            ("{name}: {pct}% left. Charge it or change the batteries.", {"name": who, "pct": p["pct"]}))
+                notify(text, urgent)
     LEVELS.clear()
-    for name, d in st.items():
-        if "pct" in d:
-            LEVELS[name] = d
+    LEVELS.update({k: v for k, v in st.items() if v.get("parts")})
     _save(st)
 
 
 def summary():
-    """(name, pct, fresh, days on this battery, seconds since seen) per device"""
+    """[(name, parts {part: (pct, seen)}, fresh, seconds since seen)], connected first, lowest first"""
     now = time.time()
     rows = []
-    for name, d in sorted(LEVELS.items(), key=lambda kv: (now - kv[1].get("seen", 0) > EVERY * 3, kv[1]["pct"])):
+    for name, d in LEVELS.items():
         fresh = now - d.get("seen", 0) < EVERY * 3
-        days = int((now - d.get("changed", now)) // 86400)
-        rows.append((name, d["pct"], fresh, days, now - d.get("seen", now)))
+        parts = {k: v for k, v in d["parts"].items() if "pct" in v}
+        if parts:
+            rows.append((name, parts, fresh, now - d.get("seen", now)))
+    rows.sort(key=lambda r: (not r[2], min(p["pct"] for p in r[1].values())))
     return rows
 
 
-def line(r):
-    name, pct, fresh, days, ago = r
-    warn = "\u26a0 " if fresh and pct <= low_at() else ""
-    when = "" if fresh else ("  (%d h ago)" % (ago // 3600) if ago >= 3600 else "  (%d min ago)" % max(1, ago // 60))
-    return "%s%s  %d%%%s" % (warn, name, pct, when)
+def short(r):
+    """one line for the tray menu: "Galaxy Buds Live  L 100 · R 99 · case 85" or "MX Master  15%"."""
+    name, parts, fresh, ago = r
+    low = fresh and any(p["pct"] <= low_at() for p in parts.values())
+    if set(parts) == {"main"}:
+        val = "%d%%" % parts["main"]["pct"]
+    else:
+        val = "  ".join("%s %d" % ({"left": "L", "right": "R", "case": "case"}.get(k, k), parts[k]["pct"])
+                        for k in ("left", "right", "case") if k in parts)
+    when = "" if fresh else ("  (%dh ago)" % (ago // 3600) if ago >= 3600 else "  (%dm ago)" % max(1, ago // 60))
+    return "%s%s   %s%s" % ("\u26a0 " if low else "", name, val, when)
 
 
 def reload():
     LEVELS.clear()
-    LEVELS.update({k: v for k, v in _load().items() if "pct" in v})
+    LEVELS.update({k: v for k, v in _load().items() if v.get("parts")})
 
 
 def watch(enabled, notify, busy):
     while True:
         try:
             if enabled():
+                if not READERS:
+                    READERS.extend(readers())
+                    for r in READERS:
+                        if getattr(r, "PUSH", False):
+                            r.start(lambda n: n in CONNECTED)
                 check(notify, busy)
         except Exception as e:
             log("check: %r" % e)
-        time.sleep(EVERY if not any(d.get("due") is not None for d in _load().values()) else 15)
+        time.sleep(EVERY)
 
 
 def start(enabled, notify, busy=lambda: False):

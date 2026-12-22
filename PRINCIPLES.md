@@ -155,8 +155,10 @@ tried on a real PC first, and finding what broke gets hard. So:
 
 1. **Batch the work.** Finish a set of changes, then make ONE version. Only a bug that stops Oh!Key from
    working may go out on its own, right away.
-2. **Try it before it goes out.** Build a test copy (Actions > release.yml > Run workflow, no tag) and have
-   the owner try it on his PC first. If the files can't be brought to his PC, say so before releasing.
+2. **Try it before it goes out.** Publish the new version as a **pre-release** first (tick "Set as a
+   pre-release"): Oh!Key's updater only follows the latest full release, so users don't get it, but the
+   owner can install it from its page and try it. Only when it works, he edits the release and ticks
+   "Set as the latest release".
 3. **The owner presses Publish release, every time.** Claude prepares the release page and then says
    plainly, in the chat, that it is ready and waiting for him to press it. Never leave him to find out that
    something is waiting on him.

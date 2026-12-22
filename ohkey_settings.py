@@ -354,8 +354,28 @@ def battery_view(app, f, root, font, back):
     pick = ttk.Combobox(wrow, values=["15%", "20%", "25%", "30%"], width=5, state="readonly", textvariable=lv)
     pick.pack(side="left")
     pick.bind("<<ComboboxSelected>>", lambda _e: (app.ini_set("BatteryLowAt", lv.get().rstrip("%")), draw(False)))
-    box = tk.Frame(page, bg=BG)
-    box.pack(fill="both", expand=True)
+    foot = tk.Label(page, text="", bg=BG)            # placeholder, packed at the bottom below
+    wrap = tk.Frame(page, bg=BG)
+    wrap.pack(fill="both", expand=True)
+    cv = tk.Canvas(wrap, bg=BG, highlightthickness=0)
+    sb = ttk.Scrollbar(wrap, orient="vertical", command=cv.yview)
+    box = tk.Frame(cv, bg=BG)
+    win_id = cv.create_window(0, 0, window=box, anchor="nw")
+    cv.configure(yscrollcommand=sb.set)
+    cv.pack(side="left", fill="both", expand=True)
+
+    def fit(_e=None):                                # the list scrolls when there are more devices than room
+        cv.configure(scrollregion=cv.bbox("all"))
+        cv.itemconfigure(win_id, width=cv.winfo_width())
+        if box.winfo_reqheight() > cv.winfo_height():
+            sb.pack(side="right", fill="y")
+        else:
+            sb.pack_forget()
+    box.bind("<Configure>", fit)
+    cv.bind("<Configure>", fit)
+    cv.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
+                if cv.winfo_exists() and box.winfo_reqheight() > cv.winfo_height() else None)
+    foot.destroy()
     tk.Label(page, text=tr("Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, 10% and 5%, "
                            "and wait until you leave a full-screen game.", a=bt.low_at()),
              bg=BG, fg="#6B7280", font=(fam, size - 1), wraplength=600, justify="left").pack(anchor="w", pady=(8, 0))
@@ -370,7 +390,7 @@ def battery_view(app, f, root, font, back):
         rows = bt.summary()
         limit = bt.low_at()
         fresh = [r for r in rows if r[2]]
-        need = [r for r in fresh if r[1] <= limit]
+        need = [r for r in fresh if any(p["pct"] <= limit for p in r[1].values())]
         summary.config(text=(tr("{n} need attention", n=len(need)) + "  \u00b7  " if need else "") +
                        tr("{n} connected", n=len(fresh)) if rows else tr("Nothing found yet"))
         if not rows:
@@ -381,52 +401,75 @@ def battery_view(app, f, root, font, back):
                                     "It shows up here within a minute."),
                      bg=CARD, fg=GREY, font=(fam, size), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
         bars = []
-        for name, pct, on, days, ago in rows:
-            d = bt.LEVELS.get(name, {})
-            rc = bt.rechargeable(name)
-            low, mid = pct <= limit, pct <= limit + 15
-            color = "#9CA3AF" if not on else "#DC2626" if low else "#D97706" if mid else "#16A34A"
-            card = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=12)
-            card.pack(fill="x", pady=(0, 8))
-            _device_icon(card, bt.kind_of(name), on, CARD).pack(side="left", padx=(0, 14))
-            right = tk.Frame(card, bg=CARD, width=150, height=62)
-            right.pack(side="right", padx=(12, 0))
-            right.pack_propagate(False)                  # same width on every card, so the bars line up
-            big = tk.Frame(right, bg=CARD)
-            big.pack(anchor="e")
-            tk.Label(big, text=str(pct), bg=CARD, fg="#B91C1C" if low and on else INK if on else GREY,
-                     font=(fam, size + 14, "bold")).pack(side="left")
-            tk.Label(big, text="%", bg=CARD, fg=GREY, font=(fam, size + 2, "bold")).pack(side="left", anchor="s", pady=(0, 6))
-            kind_btn = tk.Label(right, text=(tr("Rechargeable") if rc else tr("Replaceable batteries")) + " \u25be",
-                                bg=CARD, fg=BLUE, cursor="hand2", font=(fam, size - 1))
-            kind_btn.pack(anchor="e")
-            kind_btn.bind("<Button-1>", lambda _e, n=name, r=rc: (bt.set_rechargeable(n, not r), draw(False)))
-            mid_col = tk.Frame(card, bg=CARD)
-            mid_col.pack(side="left", fill="x", expand=True)
-            top = tk.Frame(mid_col, bg=CARD)
-            top.pack(fill="x")
-            tk.Label(top, text=name, bg=CARD, fg=INK if on else GREY, font=(fam, size + 1, "bold")).pack(side="left")
-            chip, cbg, cfg = ((tr("Not connected"), "#F3F4F6", "#4B5563") if not on else
-                              ((tr("Charge now") if rc else tr("Change soon")), "#FEE2E2", "#991B1B") if low else
-                              (tr("Connected"), "#DCFCE7", "#166534"))
-            tk.Label(top, text=chip, bg=cbg, fg=cfg, font=(fam, size - 2, "bold"), padx=8).pack(side="left", padx=(8, 0))
-            bar = tk.Canvas(mid_col, height=10, bg="#EEF0F3", highlightthickness=0)
-            bar.pack(fill="x", pady=(6, 5))
-            bars.append((bar, pct, color))
-            if not on:
-                h = int(ago // 3600)
-                note = tr("Last seen {h} h ago", h=h) if h else tr("Last seen a moment ago")
-            elif rc:
-                note = tr("Plug it in to charge.") if low else tr("Rechargeable")
-            else:
-                left = bt.days_left(d)
-                note = tr("On these batteries for {n} days", n=days)
-                if d.get("last_set_days"):
-                    note += "  (" + tr("the last set lasted {n} days", n=d["last_set_days"]) + ")"
-                if left is not None and low:
-                    note = tr("About {n} days left. Have new batteries ready.", n=left) + "\n" + note
-            tk.Label(mid_col, text=note, bg=CARD, fg=GREY, font=(fam, size - 1), anchor="w", justify="left",
-                     wraplength=400).pack(fill="x")
+        now = time.time()
+
+        def ago_text(sec):
+            h = int(sec // 3600)
+            return tr("{h} h ago", h=h) if h >= 1 else tr("{m} min ago", m=max(1, int(sec // 60)))
+        groups = [("input", tr("Mouse and keyboard")), ("audio", tr("Headphones")), ("other", tr("Other"))]
+        for gkey, gname in groups:
+            grows = [r for r in rows if bt.group_of(r[0]) == gkey]
+            if not grows:
+                continue
+            tk.Label(box, text=gname, bg=BG, fg=GREY, font=(fam, size - 1, "bold")).pack(anchor="w", pady=(4, 4))
+            for name, parts, on, ago in grows:
+                d = bt.LEVELS.get(name, {})
+                ch = bt.charges(name, d)
+                lowest = min(p["pct"] for p in parts.values())
+                low = on and lowest <= limit
+                card = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#FCA5A5" if low else "#E5E7EB",
+                                padx=14, pady=12)
+                card.pack(fill="x", pady=(0, 8))
+                _device_icon(card, bt.kind_of(name), on, CARD).pack(side="left", padx=(0, 14), anchor="n")
+                col = tk.Frame(card, bg=CARD)
+                col.pack(side="left", fill="x", expand=True)
+                top = tk.Frame(col, bg=CARD)
+                top.pack(fill="x")
+                tk.Label(top, text=name, bg=CARD, fg=INK if on else GREY, font=(fam, size + 1, "bold")).pack(side="left")
+                chip, cbg, cfg = ((tr("Not connected"), "#F3F4F6", "#4B5563") if not on else
+                                  ((tr("Charge now") if ch else tr("Charge or change batteries")), "#FEE2E2", "#991B1B")
+                                  if low else (tr("Connected"), "#DCFCE7", "#166534"))
+                tk.Label(top, text=chip, bg=cbg, fg=cfg, font=(fam, size - 2, "bold"), padx=8).pack(side="left", padx=(8, 0))
+                order = [k for k in ("main", "left", "right", "case") if k in parts]
+                for part in order:
+                    pv = parts[part]
+                    plow = on and pv["pct"] <= limit
+                    color = ("#9CA3AF" if not on else "#DC2626" if plow else
+                             "#D97706" if pv["pct"] <= limit + 15 else "#16A34A")
+                    row = tk.Frame(col, bg=CARD)
+                    row.pack(fill="x", pady=(6, 0))
+                    if part != "main":
+                        tk.Label(row, text=tr({"left": "Left", "right": "Right", "case": "Case"}[part]), width=6,
+                                 anchor="w", bg=CARD, fg=GREY, font=(fam, size - 1)).pack(side="left")
+                    num = tk.Label(row, text="%d%%" % pv["pct"], bg=CARD, width=5, anchor="e",
+                                   fg="#B91C1C" if plow else INK if on else GREY,
+                                   font=(fam, size + (12 if part == "main" else 3), "bold"))
+                    num.pack(side="right", padx=(10, 0))
+                    bar = tk.Canvas(row, height=10 if part == "main" else 8, bg="#EEF0F3", highlightthickness=0)
+                    bar.pack(side="left", fill="x", expand=True, pady=4)
+                    bars.append((bar, pv["pct"], color))
+                    if part == "case" and on and now - pv.get("seen", now) > 15 * 60:
+                        tk.Label(col, text=tr("Case: last reported {t}", t=ago_text(now - pv["seen"])),
+                                 bg=CARD, fg=GREY, font=(fam, size - 2)).pack(anchor="w")
+                main = parts.get("main") or parts.get(order[0])
+                if not on:
+                    note = tr("Not connected - last seen {t}", t=ago_text(ago))
+                else:
+                    bits = []
+                    if main.get("full_at"):
+                        days = int((now - main["full_at"]) // 86400)
+                        bits.append(tr("Full {n} days ago", n=days) if days else tr("Full today"))
+                    if main.get("last_lasted_days"):
+                        bits.append(tr("last time it lasted {n} days", n=main["last_lasted_days"]))
+                    left = bt.days_left(main, now)
+                    if low:
+                        bits.insert(0, tr("Plug it in to charge.") if ch else tr("Charge it or change the batteries."))
+                    elif left is not None and left <= 14:
+                        bits.insert(0, tr("About {n} days left", n=left))
+                    note = "  \u00b7  ".join(bits)
+                if note:
+                    tk.Label(col, text=note, bg=CARD, fg=GREY, font=(fam, size - 1), anchor="w", justify="left",
+                             wraplength=480).pack(fill="x", pady=(6, 0))
         page.update_idletasks()
         step = {"i": 0 if animate else 10}
 

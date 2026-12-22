@@ -678,6 +678,8 @@ def bubble_loop():
     def click(_):
         if st["undo"]:
             Q.put(("undo_click",))
+        elif st.get("action"):
+            Q.put((st["action"],))                   # e.g. a battery warning: open Device batteries
         hide()
     for w in (win, box, title, body, foot):
         w.bind("<Enter>", enter)
@@ -700,6 +702,7 @@ def bubble_loop():
                     elif not on:
                         w.pack_forget()
                 st["undo"] = bool(m.get("undo"))
+                st["action"] = m.get("action")
                 win.update_idletasks()
                 sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
                 ww, wh = win.winfo_reqwidth(), win.winfo_reqheight()
@@ -805,6 +808,8 @@ def worker():
             elif job[0] == "undo_click":
                 if S.last_auto:
                     manual_convert()
+            elif job[0] == "open_battery":
+                show_settings("battery")
             elif job[0] == "test_popup":
                 show_fixed("l;ylfu", "สวัสดี")
             elif job[0] == "note":
@@ -1019,7 +1024,7 @@ def main():
         text = tr(t[0], **t[1])
         if urgent and BUBBLE_ON["ok"]:              # almost empty: a box that stays until clicked, no focus taken
             BUBBLE.put({"title": "Oh!Key  -  " + tr("Device batteries"), "body": text,
-                        "foot": tr("Click to close"), "pos": "tray", "ms": 0})
+                        "foot": tr("Click to see all batteries"), "pos": "tray", "ms": 0, "action": "open_battery"})
         tray_msg(text, 10)                           # also in Windows notifications, to find later
     ohkey_battery.start(lambda: ohkey_tools.is_on("battery"), battery_warning, lambda: S.in_game)
 
@@ -1071,16 +1076,17 @@ def main():
         set_mode("Auto" if (S.last_mode if S.mode == "Off" else S.mode) == "Manual" else "Manual")
 
     def battery_slot(i):
-        """up to 4 battery levels right in the menu while Device batteries is on (read each time the menu opens)"""
+        """up to 4 battery lines while Device batteries is on (read each time the menu opens);
+        clickable, so they are not greyed out, and a click opens the batteries page"""
         def row():
             if not ohkey_tools.is_on("battery"):
                 return None
             rows = ohkey_battery.summary()
             return rows[i] if i < len(rows) else None
-        return pystray.MenuItem(lambda _: "   " + ohkey_battery.line(row()) if row() else "", None, enabled=False,
-                                visible=lambda _: row() is not None)
+        return pystray.MenuItem(lambda _: "\U0001F50B  " + ohkey_battery.short(row()) if row() else "",
+                                lambda icon, _: show_settings("battery"), visible=lambda _: row() is not None)
 
-    # v3.83: what is used most on top, no submenus; Options / update source / uninstall live in Settings
+    # v3.83+: what is used most on top, no submenus; Options / update source / uninstall live in Settings
     menu = pystray.Menu(
         pystray.MenuItem(head_line, about),
         pystray.MenuItem(status_line, None, enabled=False),
@@ -1092,6 +1098,7 @@ def main():
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(T("Tools..."), open_tools_page),
         *[pinned_slot(i) for i in range(5)],
+        pystray.Menu.SEPARATOR,                      # pystray drops a separator that would be doubled
         *[battery_slot(i) for i in range(4)],
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(update_label, do_update, visible=lambda _: bool(S.update) or UPDATE["busy"]),

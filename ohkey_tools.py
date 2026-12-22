@@ -131,6 +131,6 @@ except Exception:
 try:
     import ohkey_battery
     if ohkey_battery.READY:
-        register("battery", lambda: ohkey_battery.show())
+        register("battery", lambda: None)              # OhKey.pyw replaces it: opens Settings > Device batteries
 except Exception:
     pass

@@ -379,6 +379,9 @@ def en_zipf(w):
     return _freq("en").get(w.lower(), 0.0)
 
 
+MODEL_CODE = re.compile(r"[a-z]{1,4}\d{2,5}")       # a model or code: m751, mx103, gt7100
+
+
 def decide(w):
     """(convert?, reason) for a finished word - checked when Space is pressed in Auto mode.
     Pure: looks only at the text and the word lists (the password check is done by the caller)."""
@@ -402,6 +405,8 @@ def decide(w):
                 return True, "freq: english more common"
         if w in S.th_dict:
             return False, "th-dict"
+        if MODEL_CODE.fullmatch(conv) and not th_covered(w):   # ทึถๅ = m751: letters + digits, no Thai word
+            return True, "model-code"
         if thai_run(w):
             return False, "thai-run"
         en_ok = re.fullmatch(r"[A-Za-z]+(?:'[A-Za-z]+)?", conv) and en_like(conv)
