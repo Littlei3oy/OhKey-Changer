@@ -444,8 +444,15 @@ def tools_page(app, f, root, font):
         head = tk.Frame(c, bg=CARD)
         head.pack(fill="x")
         glyph, color = TOOL_LOOK.get(group, ("\u2022", "#374151"))
-        tk.Label(head, text=glyph, bg=color, fg="#FFFFFF", width=4, height=2,
-                 font=(fam, size - 1, "bold")).pack(side="left", padx=(0, 10))
+        if tool_id == "battery":                     # a drawn battery: a font glyph looks different on every PC
+            ic = tk.Canvas(head, width=36, height=36, bg="#16A34A", highlightthickness=0)
+            ic.create_rectangle(7, 11, 27, 25, outline="#FFFFFF", width=2)
+            ic.create_rectangle(28, 15, 30, 21, fill="#FFFFFF", outline="#FFFFFF")
+            ic.create_rectangle(10, 14, 20, 22, fill="#FFFFFF", outline="")
+            ic.pack(side="left", padx=(0, 10))
+        else:
+            tk.Label(head, text=glyph, bg=color, fg="#FFFFFF", width=4, height=2,
+                     font=(fam, size - 1, "bold")).pack(side="left", padx=(0, 10))
         names = tk.Frame(head, bg=CARD)
         names.pack(side="left", fill="x", expand=True)
         tk.Label(names, text=tr(name), bg=CARD, fg=INK, font=(fam, size + 2, "bold"),
