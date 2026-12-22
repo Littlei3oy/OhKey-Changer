@@ -687,8 +687,18 @@ def bubble_loop():
         w.bind("<Button-1>", click)
 
     m_seen = [False]
+    import ohkey_panel                               # left click on the tray icon: the home panel
+    panel = ohkey_panel.Panel(root, panel_app())
 
     def poll():
+        try:
+            while True:
+                ohkey_panel.PANEL.get_nowait()
+                panel.toggle()
+        except queue.Empty:
+            pass
+        except Exception:
+            traceback.print_exc()
         try:
             while True:
                 m = BUBBLE.get_nowait()
@@ -731,6 +741,34 @@ def bubble_loop():
         root.after(50 if time.time() - st.get("busy", 0) < 5 else 250, poll)
     poll()
     root.mainloop()
+
+
+def head_line(_=None):
+    """what Oh!Key is doing right now (top of the tray menu and of the panel)"""
+    if S.mode == "Off":
+        return tr("Oh!Key is paused")
+    return tr("Oh!Key is fixing (Auto)") if S.mode == "Auto" else tr("Oh!Key fixes when you press {key}",
+                                                                      key=hotkey_text(S.hot.get("FixKey")))
+
+
+def panel_app():
+    """what the left-click panel (ohkey_panel) may read and do; actions go through the worker queue"""
+    import ohkey_battery
+    return {
+        "tr": tr, "mode": lambda: S.mode, "head": head_line, "count": lambda: status_line(None),
+        "pause": lambda: Q.put(("toggle",)),
+        "manual": lambda: (S.last_mode if S.mode == "Off" else S.mode) == "Manual",
+        "set_manual": lambda m: Q.put(("mode", "Manual" if m else "Auto")),
+        "fixkey": lambda: hotkey_text(S.hot.get("FixKey")),
+        "pinned": lambda: [t[:3] for t in ohkey_tools.pinned()],
+        "needs_care": lambda tid: tid == "battery" and any(
+            r[2] and any(p["pct"] <= ohkey_battery.low_at() for p in r[1].values()) for r in ohkey_battery.summary()),
+        "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at,
+        "battery_page": lambda: show_settings("battery"),
+        "macropad_state": lambda: __import__("ohkey_macropad").state()[0],
+        "open_tool": lambda tid: Q.put(("open_tool", tid)),
+        "tools": lambda: show_settings("tools"), "settings": lambda: show_settings(""),
+    }
 
 
 def popup_pos():
@@ -810,6 +848,11 @@ def worker():
                     manual_convert()
             elif job[0] == "open_battery":
                 show_settings("battery")
+            elif job[0] == "mode":
+                set_mode(job[1])
+            elif job[0] == "open_tool":
+                if not ohkey_tools.open_tool(job[1]):
+                    tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(job[1])), 6)
             elif job[0] == "test_popup":
                 show_fixed("l;ylfu", "สวัสดี")
             elif job[0] == "note":
@@ -1052,40 +1095,6 @@ def main():
                 tray_msg(tr("Could not open the web browser.\nAddress: {url}", url=ohkey_tools.tool_url(path)), 6)
         return run
 
-    def pinned_slot(i):
-        """up to 5 pinned tools sit right in the menu, under Tools... (fixed slots: the menu itself never changes)"""
-        def tool():
-            p = ohkey_tools.pinned()
-            return p[i] if i < len(p) else None
-
-        def run(icon, _):
-            t = tool()
-            if t:
-                open_tool(t[0])(icon, _)
-        return pystray.MenuItem(lambda _: "   \u2605 " + tr(tool()[2]) if tool() else "", run,
-                                visible=lambda _: tool() is not None)
-
-    def head_line(_):
-        """top of the menu: what Oh!Key is doing right now"""
-        if S.mode == "Off":
-            return tr("Oh!Key is paused")
-        return tr("Oh!Key is fixing (Auto)") if S.mode == "Auto" else tr("Oh!Key fixes when you press {key}",
-                                                                          key=hotkey_text(S.hot.get("FixKey")))
-
-    def toggle_manual(icon, _):
-        set_mode("Auto" if (S.last_mode if S.mode == "Off" else S.mode) == "Manual" else "Manual")
-
-    def battery_slot(i):
-        """up to 4 battery lines while Device batteries is on (read each time the menu opens);
-        clickable, so they are not greyed out, and a click opens the batteries page"""
-        def row():
-            if not ohkey_tools.is_on("battery"):
-                return None
-            rows = ohkey_battery.summary()
-            return rows[i] if i < len(rows) else None
-        return pystray.MenuItem(lambda _: "\U0001F50B  " + ohkey_battery.short(row()) if row() else "",
-                                lambda icon, _: show_settings("battery"), visible=lambda _: row() is not None)
-
     # v3.83+: what is used most on top, no submenus; Options / update source / uninstall live in Settings
     menu = pystray.Menu(
         pystray.MenuItem(head_line, about),
@@ -1094,12 +1103,9 @@ def main():
                          lambda i, _: Q.put(("toggle",)), checked=lambda _: S.mode == "Off"),
         pystray.MenuItem(lambda _: tr("Fix only when I press {key}", key=hotkey_text(S.hot.get("FixKey"))), toggle_manual,
                          checked=lambda _: (S.last_mode if S.mode == "Off" else S.mode) == "Manual"),
-        pystray.MenuItem(T("Settings"), open_settings, default=True, visible=False),   # left click = Settings (harmless if clicked by mistake)
+        pystray.MenuItem(T("Settings"), left_click, default=True, visible=False),   # left click = the home panel
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(T("Tools..."), open_tools_page),
-        *[pinned_slot(i) for i in range(5)],
-        pystray.Menu.SEPARATOR,                      # pystray drops a separator that would be doubled
-        *[battery_slot(i) for i in range(4)],
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(update_label, do_update, visible=lambda _: bool(S.update) or UPDATE["busy"]),
         pystray.MenuItem(T("Settings..."), open_settings),

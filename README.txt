@@ -110,6 +110,10 @@ v3.84 (22 Dec 2026)
   - Tray menu: battery lines sit in their own group, in normal (not grey) text; a click opens the
     batteries page. The 5% warning box opens it too.
   - Model codes typed on the Thai layout are fixed (ทึถๅ -> m751).
+  - Left click on the tray icon opens a small home panel next to the clock: what Oh!Key is doing, Pause,
+    Auto / only when I press Shift+Backspace, and your pinned tools - a card for tools with live
+    information (batteries, macropad), small icons for the rest, so many pinned tools still fit.
+    The right-click menu is short again and no longer grows with your tools.
 
 v3.83 (22 Dec 2026)
   - Tray menu, cleaner: the top line says what Oh!Key is doing, one switch for "fix only when I press

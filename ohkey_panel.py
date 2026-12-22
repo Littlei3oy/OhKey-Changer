@@ -1,0 +1,223 @@
+"""Left click on the tray icon: Oh!Key's small home panel, next to the clock (like Windows' own panels).
+
+Top: what Oh!Key is doing, Pause, Auto / only when I press the fix key.
+Middle: pinned tools. Tools with live information (Device batteries, Macropad) get a card; the others
+are small icons in a grid, so 2 or 20 pinned tools both fit. Too many: the middle scrolls.
+Bottom: All tools... / Settings...
+Clicking anywhere else closes it. It runs in the Tk thread of the popup boxes (bubble_loop).
+"""
+import queue
+import re
+import tkinter as tk
+import time
+
+PANEL = queue.Queue()           # "toggle" from the tray icon
+BG, CARD, INK, GREY, BLUE, LINE = "#F3F4F6", "#FFFFFF", "#111827", "#6B7280", "#1D4ED8", "#E5E7EB"
+TOOL_COLORS = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("IMG", "#0D9488"),
+               "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151")}
+LIVE = ("battery", "macropad")  # tools that show live information get a card
+
+
+def work_area():
+    """the screen without the taskbar (Windows); falls back to the whole screen"""
+    try:
+        import ctypes
+        from ctypes import wintypes as wt
+        r = wt.RECT()
+        ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)   # SPI_GETWORKAREA
+        return r.left, r.top, r.right, r.bottom
+    except Exception:
+        return None
+
+
+class Panel:
+    def __init__(self, root, app):
+        """app: dict of callbacks and getters from OhKey.pyw (see OhKey.pyw, panel_app)"""
+        self.root, self.app, self.win, self.opened = root, app, None, 0.0
+        import tkinter.font as tkfont
+        fams = tkfont.families(root)
+        self.fam = next((f for f in ("Segoe UI", "Leelawadee UI", "Tahoma") if f in fams), "TkDefaultFont")
+
+    def toggle(self):
+        if self.win is not None and self.win.winfo_exists():
+            self.close()
+        else:
+            self.open()
+
+    def close(self):
+        if self.win is not None and self.win.winfo_exists():
+            self.win.destroy()
+        self.win = None
+
+    def open(self):
+        a, tr, fam = self.app, self.app["tr"], self.fam
+        w = tk.Toplevel(self.root, bg=LINE)
+        self.win = w
+        w.overrideredirect(True)
+        w.attributes("-topmost", True)
+        body = tk.Frame(w, bg=CARD)
+        body.pack(padx=1, pady=1, fill="both", expand=True)
+
+        # ---- status, pause, mode
+        top = tk.Frame(body, bg=CARD, padx=16, pady=12)
+        top.pack(fill="x")
+        mode = a["mode"]()
+        paused = mode == "Off"
+        logo = tk.Canvas(top, width=34, height=34, bg=CARD, highlightthickness=0)
+        if paused:
+            logo.create_rectangle(0, 0, 34, 34, fill="#9CA3AF", outline="")
+        else:
+            logo.create_polygon(0, 0, 34, 0, 0, 34, fill="#1D4ED8", outline="")
+            logo.create_polygon(34, 0, 34, 34, 0, 34, fill="#F97316", outline="")
+        logo.pack(side="left", padx=(0, 10))
+        txt = tk.Frame(top, bg=CARD)
+        txt.pack(side="left", fill="x", expand=True)
+        tk.Label(txt, text=a["head"](), bg=CARD, fg=INK, font=(fam, 11, "bold"), anchor="w").pack(fill="x")
+        tk.Label(txt, text=a["count"](), bg=CARD, fg=GREY, font=(fam, 9), anchor="w").pack(fill="x")
+        self._button(top, tr("Resume") if paused else tr("Pause"), lambda: self._do(a["pause"]),
+                     dark=paused).pack(side="right")
+        seg = tk.Frame(body, bg=BG, padx=3, pady=3)
+        seg.pack(fill="x", padx=16, pady=(0, 12))
+        manual = a["manual"]()
+        for label, is_manual in ((tr("Auto"), False), (tr("When I press {key}", key=a["fixkey"]()), True)):
+            on = manual == is_manual
+            b = tk.Label(seg, text=label, bg=CARD if on else BG, fg=INK if on else GREY, cursor="hand2",
+                         font=(fam, 9, "bold"), pady=5)
+            b.pack(side="left", fill="x", expand=True)
+            b.bind("<Button-1>", lambda _e, m=is_manual: self._do(lambda: a["set_manual"](m)))
+
+        # ---- pinned tools
+        mid_wrap = tk.Frame(body, bg=BG)
+        mid_wrap.pack(fill="both", expand=True)
+        cv = tk.Canvas(mid_wrap, bg=BG, highlightthickness=0, width=380)
+        mid = tk.Frame(cv, bg=BG, padx=12, pady=10)
+        cv.create_window(0, 0, window=mid, anchor="nw", width=380)
+        cv.pack(side="left", fill="both", expand=True)
+        pinned = a["pinned"]()                        # [(id, group, name)]
+        if pinned:
+            tk.Label(mid, text=tr("Pinned"), bg=BG, fg=GREY, font=(fam, 8, "bold")).pack(anchor="w", padx=4, pady=(0, 6))
+        cards = [t for t in pinned if t[0] in LIVE]
+        cards.sort(key=lambda t: not a["needs_care"](t[0]))      # one that needs care goes first
+        for t in cards:
+            (self._battery_card if t[0] == "battery" else self._macropad_card)(mid, t)
+        icons = [t for t in pinned if t[0] not in LIVE]
+        if icons:
+            grid = tk.Frame(mid, bg=CARD, padx=6, pady=8)
+            grid.pack(fill="x", pady=(0, 8))
+            for i, (tid, group, name) in enumerate(icons):
+                glyph, color = TOOL_COLORS.get(group, ("\u2022", "#374151"))
+                cell = tk.Frame(grid, bg=CARD, cursor="hand2", width=66, height=70)
+                cell.grid(row=i // 5, column=i % 5, padx=1, pady=2)
+                cell.pack_propagate(False)
+                ic = tk.Label(cell, text=glyph, bg=color, fg="#FFFFFF", font=(fam, 8, "bold"), width=5, pady=7)
+                ic.pack(pady=(2, 3))
+                nm = tk.Label(cell, text=tr(name), bg=CARD, fg="#374151", font=(fam, 7), wraplength=62, justify="center")
+                nm.pack()
+                for wdg in (cell, ic, nm):
+                    wdg.bind("<Button-1>", lambda _e, x=tid: self._do(lambda: a["open_tool"](x)))
+        if not pinned:
+            tk.Label(mid, text=tr("No pinned tools yet. Pin the ones you use in All tools."), bg=BG, fg=GREY,
+                     font=(fam, 9), wraplength=320, justify="left").pack(anchor="w", padx=4, pady=6)
+
+        # ---- bottom links
+        foot = tk.Frame(body, bg=CARD, padx=16, pady=8)
+        foot.pack(fill="x")
+        self._link(foot, tr("All tools..."), lambda: self._do(a["tools"])).pack(side="left")
+        self._link(foot, tr("Settings..."), lambda: self._do(a["settings"])).pack(side="right")
+
+        # ---- size and place: above the clock, never taller than half the screen
+        w.update_idletasks()
+        sw, sh = w.winfo_screenwidth(), w.winfo_screenheight()
+        l, t_, r, b = work_area() or (0, 0, sw, sh - 48)
+        midh = mid.winfo_reqheight()
+        room = int((b - t_) * 0.8) - (top.winfo_reqheight() + seg.winfo_reqheight() + foot.winfo_reqheight())
+        cv.configure(height=min(midh, max(120, room)), scrollregion=(0, 0, 380, midh))
+        if midh > room:
+            cv.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
+                        if cv.winfo_exists() else None)
+        w.update_idletasks()
+        ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
+        w.geometry(f"+{r - ww - 12}+{b - wh - 12}")
+        w.deiconify()
+        w.focus_force()
+        self.opened = time.time()
+        w.bind("<FocusOut>", lambda _e: self.root.after(150, self._maybe_close))
+        w.bind("<Escape>", lambda _e: self.close())
+
+    def _maybe_close(self):
+        """a click anywhere else closes it (not the click that just opened it)"""
+        if self.win is None or not self.win.winfo_exists() or time.time() - self.opened < 0.4:
+            return
+        f = self.win.focus_get()
+        if f is None or f.winfo_toplevel() is not self.win:
+            self.close()
+
+    def _do(self, fn):
+        self.close()
+        fn()
+
+    def _button(self, parent, text, cmd, dark=False):
+        b = tk.Label(parent, text=text, bg=INK if dark else CARD, fg="#FFFFFF" if dark else INK, cursor="hand2",
+                     font=(self.fam, 9, "bold"), padx=12, pady=5, highlightthickness=1,
+                     highlightbackground=INK if dark else "#D1D5DB")
+        b.bind("<Button-1>", lambda _e: cmd())
+        return b
+
+    def _link(self, parent, text, cmd):
+        b = tk.Label(parent, text=text, bg=parent.cget("bg"), fg=BLUE, cursor="hand2", font=(self.fam, 9))
+        b.bind("<Button-1>", lambda _e: cmd())
+        return b
+
+    def _card(self, parent, title, alert=None):
+        c = tk.Frame(parent, bg=CARD, padx=12, pady=10, cursor="hand2",
+                     highlightthickness=1, highlightbackground="#FCA5A5" if alert else CARD)
+        c.pack(fill="x", pady=(0, 8))
+        head = tk.Frame(c, bg=CARD)
+        head.pack(fill="x")
+        tk.Label(head, text=title, bg=CARD, fg=INK, font=(self.fam, 10, "bold")).pack(side="left")
+        if alert:
+            tk.Label(head, text=alert, bg="#FEE2E2", fg="#991B1B", font=(self.fam, 8, "bold"), padx=6).pack(side="left", padx=6)
+        return c
+
+    def _battery_card(self, parent, t):
+        a, tr, fam = self.app, self.app["tr"], self.fam
+        rows, limit = a["battery_rows"](), a["battery_low"]()
+        need = sum(1 for r in rows if r[2] and any(p["pct"] <= limit for p in r[1].values()))
+        c = self._card(parent, tr(t[2]), tr("{n} need attention", n=need) if need else None)
+        if not rows:
+            tk.Label(c, text=tr("Nothing found yet"), bg=CARD, fg=GREY, font=(fam, 9)).pack(anchor="w", pady=(4, 0))
+        for name, parts, fresh, _ago in rows[:6]:
+            line = tk.Frame(c, bg=CARD)
+            line.pack(fill="x", pady=(6, 0))
+            short = re.sub(r"\s*\([0-9A-Fa-f]{4}\)$", "", name)      # Galaxy Buds Live (D587) -> Galaxy Buds Live
+            tk.Label(line, text=short, bg=CARD, fg=INK if fresh else GREY, font=(fam, 9), width=15, anchor="w").pack(side="left")
+            order = [k for k in ("main", "left", "right", "case") if k in parts]
+            box = tk.Frame(line, bg=CARD)
+            box.pack(side="left", fill="x", expand=True)
+            for k in order:
+                pct = parts[k]["pct"]
+                color = "#9CA3AF" if not fresh else "#DC2626" if pct <= limit else "#D97706" if pct <= limit + 15 else "#16A34A"
+                cell = tk.Frame(box, bg=CARD)
+                cell.pack(side="left", fill="x", expand=True, padx=(0, 4))
+                bar = tk.Canvas(cell, height=7, width=60 if k == "main" else 40, bg="#EEF0F3", highlightthickness=0)
+                bar.pack(fill="x")
+                bar.bind("<Configure>", lambda e, p=pct, col=color: (e.widget.delete("all"),
+                         e.widget.create_rectangle(0, 0, int(e.width * p / 100), 7, fill=col, outline="")))
+                lab = ("%d%%" % pct) if k == "main" else "%s %d" % (tr({"left": "Left", "right": "Right", "case": "Case"}[k]), pct)
+                tk.Label(cell, text=lab, bg=CARD, fg="#B91C1C" if fresh and pct <= limit else GREY,
+                         font=(fam, 8, "bold" if k == "main" else "normal")).pack(anchor="w")
+        self._clickable(c, lambda: self._do(a["battery_page"]))
+
+    def _macropad_card(self, parent, t):
+        a, tr = self.app, self.app["tr"]
+        what = a["macropad_state"]()
+        text, color = {"set": (tr("Keys are set"), "#16A34A"), "unplugged": (tr("Not plugged in"), GREY)}.get(
+            what, (tr("Check the macropad"), "#B45309"))
+        c = self._card(parent, tr(t[2]))
+        tk.Label(c, text="\u25cf " + text, bg=CARD, fg=color, font=(self.fam, 9)).pack(anchor="w", pady=(4, 0))
+        self._clickable(c, lambda: self._do(lambda: a["open_tool"]("macropad")))
+
+    def _clickable(self, w, cmd):
+        w.bind("<Button-1>", lambda _e: cmd())
+        for k in w.winfo_children():
+            self._clickable(k, cmd)
