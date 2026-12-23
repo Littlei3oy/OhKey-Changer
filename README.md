@@ -78,6 +78,8 @@ The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
 
 - Other languages as well as Thai. Russian, Ukrainian, Arabic and Hebrew ↔ English are new and being tried out
   (**Settings → Typing languages**): they are fixed on Space or Enter, not while you type.
+- Korean, Japanese and Chinese (Pinyin) by itself: many words, such as `women`, are good English and good pinyin.
+  Typed `nihao` in English? Press `Shift+Backspace` right after it, and it is typed again through the input method of Windows.
 - Two-letter words that are real in both languages (`me` / `ทำ`): it leaves them. `Shift+Backspace` changes the last word.
 - See password boxes inside a browser (see above).
 
