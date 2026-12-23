@@ -107,6 +107,8 @@ v3.96 (not released yet)
   - Updates are checked before they run: the file must come from this project on GitHub and match GitHub's
     SHA-256 checksum. If not, it is deleted and nothing runs.
     WHY: Oh!Key trusted whatever it downloaded.
+  - Macropad settings files are checked: a .json file from someone else can no longer run code in the page.
+    WHY: the page showed values from the file as they were.
   - The "every word" log turns itself down: it goes back to "Conversions only" each time Oh!Key starts.
     WHY: it is for short tests and can hold passwords, but stayed on until you remembered it.
   - Building and the web site: the build uses exact versions with checksums, other sites cannot show our web
@@ -120,6 +122,8 @@ v3.96 (not released yet)
   - ตรวจไฟล์อัปเดตก่อนเปิดใช้: ไฟล์ต้องมาจากโปรเจกต์นี้บน GitHub และตรงกับรหัส SHA-256 ของ GitHub
     ถ้าไม่ตรงจะลบทิ้งและไม่เปิด
     ทำไม: เดิม Oh!Key เชื่อไฟล์ที่ดาวน์โหลดมาทันที
+  - ตรวจไฟล์ตั้งค่า macropad ก่อนเปิด: ไฟล์ .json จากคนอื่นสั่งรันโค้ดในหน้าไม่ได้แล้ว
+    ทำไม: เดิมหน้านี้แสดงค่าจากไฟล์ตามที่เขียนมาทั้งหมด
   - บันทึกแบบ "ทุกคำ" ลดระดับเอง: กลับเป็นแบบ "เฉพาะคำที่แปลง" ทุกครั้งที่เปิด Oh!Key
     ทำไม: มีไว้ทดสอบสั้นๆ และอาจมีรหัสผ่านติดไป แต่เดิมเปิดค้างจนกว่าจะนึกได้
   - ขั้นตอนสร้างไฟล์และเว็บ: ใช้ส่วนประกอบรุ่นที่ระบุแน่นอนพร้อมรหัสตรวจ
