@@ -60,6 +60,7 @@ def pages(lang):
     app = importlib.util.module_from_spec(importlib.util.spec_from_loader("ohkey_app", loader))
     sys.modules["ohkey_app"] = app
     loader.exec_module(app)
+    app.APP = "Oh!Key"                               # no version in the title: the pictures stay true longer
     import ohkey_battery as bt
     import ohkey_network as nw
     import ohkey_settings
@@ -70,6 +71,7 @@ def pages(lang):
 
     def loop(root, *_a):
         root.attributes("-topmost", True)
+        root.geometry("+60+8")                       # above the taskbar
         end = time.time() + 4
         while time.time() < end:
             root.update()
@@ -104,11 +106,10 @@ def demo():
     u.mouse_event(2, 0, 0, 0, 0)
     u.mouse_event(4, 0, 0, 0, 0)
     root.update()
-    u.SetCursorPos(x + 600, y + 400)
+    u.SetCursorPos(t.winfo_rootx() + 230, t.winfo_rooty() + 70)     # the popup comes at the pointer here: under the text
     t.focus_force()
     shots, state = [], {"next": 0.0}
     box = frame(hwnd)
-    box = (box[0], box[1], box[2], box[3] + 70)
 
     def run(sec):
         end = time.time() + sec
