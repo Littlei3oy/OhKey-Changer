@@ -50,6 +50,11 @@ def png(img):
     return b.getvalue()
 
 
+CROP = {"awake": ("awake", (196, 76, 858, 624)), "battery": ("battery", (196, 76, 858, 536)),
+        "network": ("network", (196, 76, 858, 590)), "mouse": ("mouse", (196, 76, 858, 470)),
+        "typing languages": ("languages", (196, 44, 858, 444))}
+
+
 def pages(lang):
     """one Settings page in one process: python screenshots.py page <lang> <page>"""
     want = sys.argv[3]
@@ -78,7 +83,9 @@ def pages(lang):
             root.update()
             time.sleep(0.03)
         hwnd = u.GetParent(root.winfo_id())
-        out("%s-%s.png" % (want.replace(" ", "-"), lang), png(ImageGrab.grab(frame(hwnd))))
+        pic = ImageGrab.grab(frame(hwnd))
+        name, box = CROP.get(want, (want, None))                     # only the part that matters: readable on the page
+        out("%s-%s.png" % (name, lang), png(pic.crop(box) if box else pic))
         root.destroy()
     tk.Tk.mainloop = tk.Misc.mainloop = loop
     ohkey_settings.run(app)

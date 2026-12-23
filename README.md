@@ -21,7 +21,7 @@ English with Thai, Russian, Ukrainian, Arabic, Hebrew, Korean, Japanese or Chine
 
 1. Download **`OhKey-Setup-vX.Y.exe`** from **[Releases](../../releases/latest)** and open it.
 2. Windows may say *"Windows protected your PC"*, because Oh!Key is not code-signed yet. Click **More info → Run anyway**.
-3. Done. Oh!Key sits next to the clock. Try typing `l;ylfu`.
+3. Done. Oh!Key sits next to the clock. It starts with Thai; pick your own language in **Settings → Typing languages**.
 
 It needs no administrator rights to install. New versions: right-click the icon → **Check for updates**.
 Remove it in **Settings → Apps**, like any program.
@@ -49,6 +49,8 @@ You choose one language next to English in **Settings → Typing languages**. Ho
 | Russian, Ukrainian, Arabic, Hebrew (new) | `ghbdtn` | привет | By itself, when you press Space or Enter |
 | Korean, Japanese, Chinese in Pinyin (new) | `nihao` | 你好 | When you press `Shift+Backspace` right after the word |
 
+<p align="center"><img src="docs/media/languages-en.png" width="560" alt="Settings, Typing languages: one of eight languages next to English"></p>
+
 - **English too**: with Thai, Russian, Ukrainian, Arabic and Hebrew it also works the other way, `้ำสสน` → `hello`.
 - **The keyboard switches with it**, so the next word comes out right.
 - **Mixed Thai and English**: in `ไปเปิดexcel` only the part that is wrong is changed.
@@ -61,12 +63,16 @@ You choose one language next to English in **Settings → Typing languages**. Ho
 The main blade is the typing fix: you use it every day without thinking about it. The others stay folded until you need one.
 None of them is a new invention, but finding a good one that is free and safe, one by one, takes time.
 
-| | |
-|---|---|
-| <img src="docs/media/awake-en.png" alt="Keep awake"><br>**Keep awake**: until you turn it off, daily at set times, only on one date, or every week | <img src="docs/media/battery-en.png" alt="Device batteries"><br>**Device batteries**: mice, keyboards and headphones in one place, with a warning before they run out |
-| <img src="docs/media/network-en.png" alt="Network priority"><br>**Network priority**: see and choose whether cable or Wi-Fi is used first | <img src="docs/media/mouse-en.png" alt="Mouse buttons"><br>**Mouse buttons**: side buttons that copy, paste or press several keys in a row, in every program or only in some |
+Every tool is off until you turn it on.
 
-<sub>Real screenshots; the devices in them are examples.</sub>
+| | What it is for |
+|---|---|
+| <img src="docs/media/awake-en.png" width="420" alt="Keep awake"> | **Keep awake**<br>The computer does not go to sleep in the middle of a download or a presentation. Until you turn it off, every day at set times, on one date only, or every week. The screen may still go dark. |
+| <img src="docs/media/battery-en.png" width="420" alt="Device batteries"> | **Device batteries**<br>Your mouse, keyboard and headphones in one list, so none of them dies without a warning. You choose at how many percent it warns you, for each one if you like. |
+| <img src="docs/media/network-en.png" width="420" alt="Network priority"> | **Network priority**<br>With the cable and Wi-Fi both connected, it shows which one Windows uses and lets you choose. It can put everything back as it was before. The only tool that asks for administrator permission, and only when you change the order. |
+| <img src="docs/media/mouse-en.png" width="420" alt="Mouse buttons"> | **Mouse buttons**<br>Copy and paste with the side buttons, or press several keys with one click. In every program, or only in the ones you pick. |
+
+<sub>Real pictures of v4.21. The devices in them are examples.</sub>
 
 Also: turn off a broken key or make it work as another one, stop Caps Lock, set up a CH57x macropad, and open
 the [web tools](https://ohkey-tools.pages.dev) (QR codes, equal MP3 volume).
@@ -76,16 +82,27 @@ The program itself speaks English, ไทย, 中文, 日本語 and Tiếng Vi�
 
 1. You press a key. Oh!Key looks at the word so far, on your computer only.
 2. It asks two questions: *is this a possible word as it is?* and *is it a word on the other keyboard?*
-3. It uses Thai spelling rules, word lists and how common each word is. Not sure means **no change**.
-4. Before every version, [a test](tests/eval.py) types the 4,000 most common words of each language. Weighted by how often people
-   use them, words typed right were changed **0% (English)** and **0.08% (Thai)** of the time; words typed on the wrong
-   keyboard were fixed **99.6% (English)** and **96.9% (Thai)** of the time.
+3. It uses word lists and how common each word is, and for Thai the spelling rules too. Not sure means **no change**.
+4. For Korean, Japanese and Chinese it decides nothing: you press the key, and the input method of Windows offers the words.
+
+Before every version, tests type the most common words of each language. Weighted by how often people use them:
+
+| Next to English | Wrong keyboard: fixed | Typed right: left alone |
+|---|---|---|
+| Thai ([4,000 words](tests/eval.py)) | 96.9% (Thai), 99.6% (English) | 99.92%, 100% |
+| Russian ([3,000 words](tests/pairs.py)) | 97.6%, 98.6% | 100% |
+| Ukrainian | 97.0%, 97.9% | 100% |
+| Arabic | 90.9%, 97.1% | 100% |
+| Hebrew | 91.7%, 92.5% | 100% |
+
+These are single words from a list, not whole texts written by people.
 
 The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
 
 ## What it cannot do
 
-- Other languages as well as Thai: they are new and being tried out.
+- Other languages as well as Thai: they are new, and nobody who speaks them has tried them yet. Tell us how it goes in
+  [Issues](../../issues).
 - Korean, Japanese and Chinese by itself: many words, such as `women`, are good English and good Pinyin. Only from English
   to that language, and the keyboard of the language must be in Windows.
 - Two-letter words that are real in both languages (`me` / `ทำ`): it leaves them. `Shift+Backspace` changes the last word.
@@ -112,7 +129,8 @@ pythonw OhKey.pyw           # run it (Windows, Python 3.12)
 | Folder | What is in it |
 |---|---|
 | `src/ohkey_engine.py` | the decision: is this word typed in the wrong language? |
-| `src/ohkey_win.py` | keyboard and mouse on Windows |
+| `src/ohkey_pairs.py` | the languages other than Thai |
+| `src/ohkey_win.py` | keyboard, mouse and input methods on Windows |
 | `src/ohkey_settings.py` | the Settings window and the pages of the tools |
 | `dict/`, `lang/` | word lists, and the texts in five languages |
 | `tools/` | the Macropad page (the other [web tools](https://ohkey-tools.pages.dev) are a separate project) |
