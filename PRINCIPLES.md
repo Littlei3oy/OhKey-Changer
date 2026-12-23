@@ -118,7 +118,8 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
 - Every tool page answers three questions without a click, for someone who has never seen it (owner, 23 Dec 2026,
   after Keep awake and the network page in v3.91): **what is going on now** (top line, kept true by itself),
   **what is chosen** (marked; never a row of buttons that all look the same), and **who each choice is for**.
-  Nothing to choose = say so and show no buttons. No file names, numbers or terms that need explaining.
+  A choice that only matters later (a card not plugged in yet) can still be made now, with a line that says when
+  it counts (v3.92 hid it, and people could not prepare). No file names, numbers or terms that need explaining.
   Use `tool_page`, `switch_row`, `choice_rows`, `choice_chips` in ohkey_settings.py.
 
 

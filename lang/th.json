@@ -400,6 +400,8 @@
  "Macropad Setup": "ตั้งค่า Macropad",
  "Quick access": "เข้าถึงด่วน",
  "Add to Quick access": "เพิ่มไปที่เข้าถึงด่วน",
+ "Show when I click the Oh!Key icon": "แสดงเมื่อคลิกไอคอน Oh!Key",
+ "Hide when I click the Oh!Key icon": "ซ่อนเมื่อคลิกไอคอน Oh!Key",
  "Remove from Quick access": "เอาออกจากเข้าถึงด่วน",
  "Move earlier in Quick access": "เลื่อนขึ้นในเข้าถึงด่วน",
  "Move later in Quick access": "เลื่อนลงในเข้าถึงด่วน",
@@ -418,8 +420,6 @@
  "Using now: {name}": "ตอนนี้ใช้: {name}",
  "Not connected to a network": "ตอนนี้ไม่ได้ต่อเครือข่าย",
  "No cable or Wi-Fi connection was found on this computer.": "ไม่พบสายแลนหรือ Wi-Fi ในเครื่องนี้",
- "There is nothing to choose: this computer has no Wi-Fi, or its Wi-Fi is turned off in Windows. It uses the cable.": "ไม่มีอะไรต้องเลือก: เครื่องนี้ไม่มี Wi-Fi หรือปิด Wi-Fi ไว้ใน Windows จึงใช้สายแลน",
- "There is nothing to choose: this computer has no cable (LAN) socket, or it is turned off in Windows. It uses Wi-Fi.": "ไม่มีอะไรต้องเลือก: เครื่องนี้ไม่มีช่องเสียบสายแลน หรือปิดไว้ใน Windows จึงใช้ Wi-Fi",
  "When both are connected, use:": "ถ้าต่อทั้งสองอย่าง ให้ใช้:",
  "Let Windows choose": "ให้ Windows เลือกเอง",
  "The normal setting. Good for most people.": "ค่าปกติ เหมาะกับคนส่วนใหญ่",
@@ -437,5 +437,7 @@
  "Only in programs I choose": "เฉพาะโปรแกรมที่เลือก",
  "For example only while a game is open.": "เช่น เฉพาะตอนเปิดเกม",
  "No program chosen yet, so the buttons work in every program.": "ยังไม่ได้เลือกโปรแกรม ตอนนี้จึงใช้ได้ทุกโปรแกรม",
- "Open the program first, then choose it here": "เปิดโปรแกรมนั้นก่อน แล้วเลือกที่นี่"
+ "Open the program first, then choose it here": "เปิดโปรแกรมนั้นก่อน แล้วเลือกที่นี่",
+ "This computer has no Wi-Fi right now. You can still choose: it is used as soon as you plug one in.": "ตอนนี้เครื่องนี้ไม่มี Wi-Fi แต่เลือกไว้ก่อนได้ พอเสียบตัวรับ Wi-Fi จะใช้ตามที่เลือกทันที",
+ "This computer has no cable (LAN) right now. You can still choose: it is used as soon as you plug one in.": "ตอนนี้เครื่องนี้ไม่มีสายแลน แต่เลือกไว้ก่อนได้ พอเสียบสายแลนจะใช้ตามที่เลือกทันที"
 }

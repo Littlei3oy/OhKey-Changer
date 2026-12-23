@@ -33,6 +33,10 @@ TOOLS = [
     ("awake", "Computer", "Keep awake", "local", "Stop the computer from going to sleep, for a while or until you turn it off. The screen can stay on too."),
 ]
 
+# tools that are there to be looked at, not opened: they show when the Oh!Key icon is clicked as soon as they are
+# on, with a show / hide switch instead of the Quick access star (owner, 23 Dec 2026). OhKey.ini: ToolsHidden
+AUTO_SHOW = ("battery",)
+
 # local tools: id -> function that opens it. A local tool with no entry here is not shown.
 LOCAL = {}
 
@@ -67,7 +71,17 @@ def is_on(tool_id):
     return tool_id in _ids("ToolsOn")
 
 
+def _order():
+    """every Quick access id in the chosen order, hidden and unavailable ones too (so a place is never lost).
+    A tool in AUTO_SHOW needs no star: it is there as soon as it is on, first until it is moved"""
+    ids = _ids("ToolsPinned")
+    return [t for t in AUTO_SHOW if is_on(t) and t not in ids] + ids
+
+
 def is_pinned(tool_id):
+    """it shows when the Oh!Key icon is clicked"""
+    if tool_id in AUTO_SHOW:
+        return is_on(tool_id) and tool_id not in _ids("ToolsHidden")
     return tool_id in _ids("ToolsPinned")
 
 
@@ -77,23 +91,28 @@ def _set(key, tool_id, on):
 
 def set_on(tool_id, on):
     _set("ToolsOn", tool_id, on)
-    if not on:
+    if tool_id in AUTO_SHOW:
+        _set("ToolsHidden", tool_id, False)          # turned on again: it shows again
+    elif not on:
         _set("ToolsPinned", tool_id, False)          # a tool that is off is not pinned either
 
 
 def set_pinned(tool_id, on):
+    if tool_id in AUTO_SHOW:
+        _set("ToolsHidden", tool_id, not on)         # hidden, but it keeps its place
+        return
     _set("ToolsPinned", tool_id, on)
     if on:
         _set("ToolsOn", tool_id, True)
 
 
 def move_pinned(tool_id, step):
-    """Quick access order: move one tool earlier (step -1) or later (+1)"""
-    ids = _ids("ToolsPinned")
-    if tool_id in ids:
-        i = ids.index(tool_id)
-        j = max(0, min(len(ids) - 1, i + step))
-        ids.insert(j, ids.pop(i))
+    """Quick access order: swap one tool with the one shown before it (step -1) or after it (+1)"""
+    ids, seen = _order(), [t[0] for t in pinned()]
+    if tool_id in seen and 0 <= seen.index(tool_id) + step < len(seen):
+        other = seen[seen.index(tool_id) + step]
+        i, j = ids.index(tool_id), ids.index(other)
+        ids[i], ids[j] = ids[j], ids[i]
         ini_set("ToolsPinned", ",".join(ids))
 
 
@@ -105,7 +124,7 @@ def shown():
 def pinned():
     """Quick access tools, in the order the person chose (the panel shows exactly this order)"""
     by_id = {t[0]: t for t in shown()}
-    return [by_id[i] for i in _ids("ToolsPinned") if i in by_id]
+    return [by_id[i] for i in _order() if i in by_id and is_pinned(i)]
 
 
 def groups(tools=None):

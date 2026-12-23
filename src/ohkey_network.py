@@ -8,22 +8,70 @@ import sys
 import tempfile
 
 READY = sys.platform == "win32"
-FIRST, SECOND = 5, 50                                  # the two numbers this tool writes
+FIRST, SECOND = 5, 100                                 # the numbers this tool writes. Windows' own are 25-75, so
+OLD_SECOND = 50                                        # 100 loses to any card added later (v3.92 and before: 50)
 _NO_WINDOW = 0x08000000
 
 
+_NET_KEY = r"SYSTEM\CurrentControlSet\Control\Network\{4D36E972-E325-11CE-BFC1-08002BE10318}"
+
+
+def kind_of(name, media=None, device=""):
+    """"lan", "wifi" or None (not a real network card: VPN, virtual machine, Bluetooth).
+    media / device: what Windows itself says about the card (see _cards), so a renamed card or a Windows in
+    another language is still found; the name is only used when Windows says nothing"""
+    if device and not device.upper().startswith(("PCI\\", "USB\\")):
+        return None
+    if media == 2:
+        return "wifi"
+    if re.match(r"(?i)wi-?fi|wireless|wlan", name):
+        return "wifi"
+    if device or re.match(r"(?i)ethernet|local area connection(?!\*)", name):
+        return "lan"
+    return None
+
+
+def _cards():
+    """{name: (media type, device id)} of the network cards, from the registry (no administrator needed)"""
+    out = {}
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, _NET_KEY) as top:
+            for i in range(winreg.QueryInfoKey(top)[0]):
+                try:
+                    with winreg.OpenKey(top, winreg.EnumKey(top, i) + r"\Connection") as k:
+                        got = {}
+                        for field in ("Name", "MediaSubType", "PnPInstanceId"):
+                            try:
+                                got[field] = winreg.QueryValueEx(k, field)[0]
+                            except OSError:
+                                pass
+                        if got.get("Name"):
+                            out[got["Name"]] = (got.get("MediaSubType"), got.get("PnPInstanceId") or "")
+                except OSError:
+                    continue
+    except (ImportError, OSError):
+        pass
+    return out
+
+
 def interfaces():
-    """[(name, metric, connected)] for Ethernet* and Wi-Fi, from netsh"""
+    """[(name, metric, connected, "lan" / "wifi")] of the real network cards, from netsh"""
     try:
         out = subprocess.run(["netsh", "interface", "ipv4", "show", "interfaces"], capture_output=True,
-                             text=True, creationflags=_NO_WINDOW, timeout=10).stdout
+                             encoding="oem", errors="replace", creationflags=_NO_WINDOW, timeout=10).stdout
     except Exception:
         return []
+    return parse(out, _cards())
+
+
+def parse(out, cards):
     rows = []
     for line in out.splitlines():
         m = re.match(r"\s*\d+\s+(\d+)\s+\d+\s+(\S+)\s+(.+?)\s*$", line)
-        if m and re.match(r"(?i)ethernet|wi-?fi", m.group(3)):
-            rows.append((m.group(3), int(m.group(1)), m.group(2).lower() == "connected"))
+        kind = m and kind_of(m.group(3), *cards.get(m.group(3), ()))
+        if kind:
+            rows.append((m.group(3), int(m.group(1)), m.group(2).lower() == "connected", kind))
     return rows
 
 
@@ -34,15 +82,32 @@ def info(rows=None):
     choice: "lan" / "wifi" / "auto" - what was chosen here (read back from Windows, so it is always true)"""
     rows = interfaces() if rows is None else rows
     kinds = {"lan": [], "wifi": []}
-    for name, metric, connected in rows:
-        kinds["lan" if name.lower().startswith("ethernet") else "wifi"].append((metric, connected))
+    for _name, metric, connected, kind in rows:
+        kinds[kind].append((metric, connected))
     have = {k: any(c for _m, c in v) if v else None for k, v in kinds.items()}
     live = sorted((m, k) for k, v in kinds.items() for m, c in v if c)
-    choice = "auto"
+    # one card is enough to know the choice: it was made before the other one was plugged in
+    says = set()
     for k, other in (("lan", "wifi"), ("wifi", "lan")):
-        if kinds[k] and kinds[other] and all(m == FIRST for m, _c in kinds[k]) and all(m == SECOND for m, _c in kinds[other]):
-            choice = k
+        ms = {m for m, _c in kinds[k]}
+        if ms == {FIRST}:
+            says.add(k)
+        elif ms == {SECOND} or (ms == {OLD_SECOND} and {m for m, _c in kinds[other]} == {FIRST}):
+            says.add(other)
+    choice = says.pop() if len(says) == 1 else "auto"
     return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": choice}
+
+
+def commands(kind, rows):
+    """the netsh lines for one choice. Works with only one kind of card too: the cable alone is put first or
+    last, so a USB Wi-Fi plugged in later lands on the right side by itself, with no new permission.
+    IPv6 gets the same order (Windows prefers it when a network has it)"""
+    lines = ["@echo off"]
+    for name, _m, _c, card in rows:
+        val = "automatic" if kind == "auto" else str(FIRST if card == kind else SECOND)
+        for ip in ("ipv4", "ipv6"):
+            lines.append('netsh interface %s set interface "%s" metric=%s >nul 2>&1' % (ip, name, val))
+    return lines
 
 
 def set_first(kind):
@@ -51,14 +116,7 @@ def set_first(kind):
     rows = interfaces()
     if not rows:
         return False
-    lines = ["@echo off"]
-    for name, _, _ in rows:
-        lan = name.lower().startswith("ethernet")
-        if kind == "auto":
-            val = "metric=automatic"
-        else:
-            val = "metric=%d" % (FIRST if (lan == (kind == "lan")) else SECOND)
-        lines.append('netsh interface ipv4 set interface "%s" %s >nul' % (name, val))
+    lines = commands(kind, rows)
     bat = os.path.join(tempfile.gettempdir(), "ohkey_network_order.bat")
     with open(bat, "w", encoding="mbcs" if READY else "utf-8") as f:
         f.write("\r\n".join(lines) + "\r\n")

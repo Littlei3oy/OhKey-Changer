@@ -47,6 +47,8 @@ jobs:
         run: python tests/menu_rules.py
       - name: Release rules (PRINCIPLES.md sections 7 and 10)
         run: python tests/release_rules.py
+      - name: Network cards are found (real Windows)
+        run: python tests/network_cards.py
       - name: Mixed-layout words test
         run: python tests/mixed_layout.py
       - name: Keyboard hook starts and the watchdog runs (real Windows)

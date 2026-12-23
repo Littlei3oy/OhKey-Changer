@@ -526,7 +526,10 @@ def choice_chips(parent, font, options, current, pick):
         on_click(b, lambda v=value: pick(v))
 
 
-def switch_row(parent, font, title, note, on, flip):
+SHOW_IN_PANEL = "Show when I click the Oh!Key icon"
+
+
+def switch_row(parent, font, title, note, on, flip, wrap=400):
     """one big On / Off switch with its name; green and "On" when on"""
     fam, size = font
     CARD = parent.cget("bg")
@@ -544,13 +547,14 @@ def switch_row(parent, font, title, note, on, flip):
              font=(fam, size + 1, "bold")).pack(side="right", padx=(12, 8))
     t = tk.Frame(r, bg=CARD)
     t.pack(side="left", fill="x", expand=True)
-    tk.Label(t, text=tr(title), bg=CARD, fg="#111827", font=(fam, size + 1, "bold")).pack(anchor="w")
-    tk.Label(t, text=tr(note), bg=CARD, fg="#4B5563", font=(fam, size - 1), wraplength=400, justify="left").pack(anchor="w")
+    tk.Label(t, text=tr(title), bg=CARD, fg="#111827", font=(fam, size + 1, "bold"), wraplength=wrap, justify="left").pack(anchor="w")
+    if note:
+        tk.Label(t, text=tr(note), bg=CARD, fg="#4B5563", font=(fam, size - 1), wraplength=wrap, justify="left").pack(anchor="w")
     on_click(r, flip)
 
 
 def network_view(app, f, root, font, back):
-    """Tools > Network priority: what is used now, then the choice (only when there is something to choose)"""
+    """Tools > Network priority: what is used now, then the choice (also before the other card is plugged in)"""
     import ohkey_network as nw
     fam, size = font
     BG, CARD, GREY = "#F3F4F6", "#FFFFFF", "#4B5563"
@@ -575,14 +579,8 @@ def network_view(app, f, root, font, back):
             state.config(text=tr("Using now: {name}", name=tr(NAMES[i["using"]])), fg="#15803D")
         else:
             state.config(text=tr("Not connected to a network"), fg="#B91C1C")
-        if i["lan"] is None or i["wifi"] is None:           # nothing to choose: say so, show no buttons
-            missing = "wifi" if i["wifi"] is None else "lan"
-            if i["lan"] is None and i["wifi"] is None:
-                note(tr("No cable or Wi-Fi connection was found on this computer."))
-            elif missing == "wifi":
-                note(tr("There is nothing to choose: this computer has no Wi-Fi, or its Wi-Fi is turned off in Windows. It uses the cable."))
-            else:
-                note(tr("There is nothing to choose: this computer has no cable (LAN) socket, or it is turned off in Windows. It uses Wi-Fi."))
+        if i["lan"] is None and i["wifi"] is None:
+            note(tr("No cable or Wi-Fi connection was found on this computer."))
             return
         tk.Label(box, text=tr("When both are connected, use:"), bg=BG, fg="#111827",
                  font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
@@ -591,7 +589,13 @@ def network_view(app, f, root, font, back):
             ("lan", "Cable (LAN) first", "Usually steadier: games, video calls, big downloads."),
             ("wifi", "Wi-Fi first", "When the cable goes to another network, e.g. an office network without internet."),
         ], i["choice"], lambda k: None if busy or k == i["choice"] else pick(k))
-        if not (i["lan"] and i["wifi"]):
+        missing = "wifi" if i["wifi"] is None else "lan" if i["lan"] is None else ""
+        if missing:
+            tk.Label(box, text=tr("This computer has no Wi-Fi right now. You can still choose: it is used as soon as you plug one in.")
+                     if missing == "wifi" else
+                     tr("This computer has no cable (LAN) right now. You can still choose: it is used as soon as you plug one in."),
+                     bg=BG, fg=GREY, font=(fam, size), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
+        elif not (i["lan"] and i["wifi"]):
             only = "lan" if i["lan"] else "wifi" if i["wifi"] else ""
             if only:
                 tk.Label(box, text=tr("Only {name} is connected now, so it is used. Your choice counts when both are connected.",
@@ -741,6 +745,10 @@ def battery_view(app, f, root, font, back):
     hv = tk.BooleanVar(value=bt.hide_away())
     ttk.Checkbutton(names, text=tr("Hide devices that are not connected"), variable=hv,
                     command=lambda: (app.ini_set("BatteryHideAway", "1" if hv.get() else "0"), draw(False))).pack(anchor="w", pady=(2, 0))
+    import ohkey_tools
+    panel_v = tk.BooleanVar(value=ohkey_tools.is_pinned("battery"))
+    ttk.Checkbutton(names, text=SHOW_IN_PANEL, variable=panel_v,
+                    command=lambda: ohkey_tools.set_pinned("battery", panel_v.get())).pack(anchor="w", pady=(2, 0))
     foot = tk.Label(page, text="", bg=BG)            # placeholder, packed at the bottom below
     wrap = tk.Frame(page, bg=BG)
     wrap.pack(fill="both", expand=True)
@@ -1010,7 +1018,11 @@ def tools_page(app, f, root, font):
 
     def more_menu(btn, tool_id):
         m = tk.Menu(root, tearoff=0)
-        m.add_command(label=tr("Remove from Quick access") if ohkey_tools.is_pinned(tool_id) else tr("Add to Quick access"),
+        if tool_id in ohkey_tools.AUTO_SHOW:
+            label = tr("Hide when I click the Oh!Key icon") if ohkey_tools.is_pinned(tool_id) else tr(SHOW_IN_PANEL)
+        else:
+            label = tr("Remove from Quick access") if ohkey_tools.is_pinned(tool_id) else tr("Add to Quick access")
+        m.add_command(label=label,
                       command=lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
         if ohkey_tools.is_pinned(tool_id):
             ids = [t[0] for t in ohkey_tools.pinned()]
@@ -1088,6 +1100,12 @@ def tools_page(app, f, root, font):
                  wraplength=270).pack(anchor="w", fill="x")
         if on and ok and tool_id == "macropad":
             macropad_extra(c)
+        if on and ok and tool_id in ohkey_tools.AUTO_SHOW:       # nothing to star: it shows by itself, or is hidden here
+            sw = tk.Frame(c, bg=CARD)
+            sw.pack(fill="x", pady=(10, 0))
+            vis = ohkey_tools.is_pinned(tool_id)
+            switch_row(sw, (fam, size - 1), SHOW_IN_PANEL, "", vis,
+                       lambda: change(ohkey_tools.set_pinned, tool_id, not vis), wrap=170)
         row = tk.Frame(c, bg=CARD)
         row.pack(side="bottom", fill="x", pady=(12, 0))           # buttons line up at the bottom of every card
         if on:
@@ -1097,7 +1115,8 @@ def tools_page(app, f, root, font):
             pinned = ohkey_tools.is_pinned(tool_id)
             pin = flat_button(row, "\u2605" if pinned else "\u2606",
                               lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
-            pin.pack(side="left", padx=(6, 0))
+            if tool_id not in ohkey_tools.AUTO_SHOW:
+                pin.pack(side="left", padx=(6, 0))
             more = flat_button(row, "\u22ef", lambda: None)
             more.bind("<Button-1>", lambda _e: more_menu(more, tool_id))
             more.pack(side="left", padx=(6, 0))
