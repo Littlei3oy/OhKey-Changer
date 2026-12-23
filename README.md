@@ -50,9 +50,8 @@ Linux is not supported yet.
 ## Privacy
 
 Oh!Key reads the keys you press so it can fix them - so it is built to keep them to itself:
-no ads, no account, no telemetry. What you type stays on your computer, unless you choose
-**Report a wrong fix**: that opens a GitHub page filled in with your recent wrong fixes, which you can edit
-before you submit it. By itself, Oh!Key only checks this page for a new version (Settings → Updates).
+no ads, no account, no telemetry. What you type stays on your computer.
+Oh!Key only checks this page for a new version (Settings → Updates).
 Logging is off by default and stays on your computer. Details: [Privacy](CODE_SIGNING_POLICY.md#privacy).
 
 ## Build from source
@@ -92,7 +91,7 @@ Oh!Key sends over the network.
 Oh!Key แก้คำที่พิมพ์ผิดแป้น ไทย ↔ อังกฤษ ให้เองตอนพิมพ์ แล้วสลับแป้นให้ถูกภาษา
 ดาวน์โหลด `OhKey-Setup` จากหน้า [Releases](../../releases/latest) แล้วติดตั้ง (ถ้า Windows เตือน ให้กด
 More info → Run anyway) ไม่ต้องมี Python อัปเดตได้จากเมนูคลิกขวาไอคอน > Update
-ใช้ฟรี ไม่มีโฆษณา ไม่ส่งข้อมูลการพิมพ์ออกจากเครื่อง ยกเว้นเมื่อคุณเลือกแจ้งคำที่แก้ผิด (Report a wrong fix) เอง
+ใช้ฟรี ไม่มีโฆษณา ไม่ส่งข้อมูลการพิมพ์ออกจากเครื่อง
 
 ## Credits & license
 

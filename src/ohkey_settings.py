@@ -1969,7 +1969,6 @@ def run(app):
     ttk.Button(brow, text="Delete log", command=delete_log).pack(side="left", padx=6)
     ttk.Button(brow, text="Open Oh!Key folder", command=lambda: app.open_path(app.BASE)).pack(side="left")
     _ttk.Label(l, text=tr("Folder: {path}", path=app.BASE), style="Hint.TLabel").pack(anchor="w", pady=(6, 0))
-    ttk.Label(l, text="Report a wrong fix: tray menu > Report a wrong fix...", style="Hint.TLabel").pack(anchor="w", pady=(6, 0))
 
     # first page: the one the tray menu asked for (OhKey.ini SettingsGoTo = "<page>@<time>"), else General.
     # While open, the window keeps an eye on that line, so tray > Tools also works when Settings is already open.

@@ -40,9 +40,6 @@ Words it should not touch
     box, so press Ctrl+CapsLock before typing a password.
   - Name-like words (Siriporn), repeated keys (kkkk), key runs (asdf) and codes (r2d2) are left alone.
 
-Report a wrong fix: tray menu > Report a wrong fix... (needs Log level 1). Opens a pre-filled GitHub
-  issue to review before sending, and copies the same text to the clipboard (to paste in LINE etc.).
-
 Auto mode fixes WHILE you type: as soon as the letters cannot be the layout you are typing in,
 it converts and switches the keyboard language, so the rest of the word comes out right.
 It checks once more when you press Space, using built-in dictionaries
@@ -102,9 +99,16 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
 
 v4.1 (not released yet)
   - Right-click menu: "Exit Oh!Key" is now "Exit". WHY: the menu already starts with the name.
+    "Tools..." and "Settings..." lose their dots. WHY: they told nobody anything.
+  - "Report a wrong fix..." is gone. WHY: nobody could tell what it was for, and the person using Oh!Key does not need it:
+    undo a wrong fix (Shift+Backspace, or click the box) and Oh!Key never changes that word again. It was also the only thing
+    that could send typed words out of the computer.
 
   ภาษาไทย
   - เมนูคลิกขวา: "ปิด Oh!Key" เหลือแค่ "ออก" ทำไม: บรรทัดบนสุดของเมนูบอกชื่ออยู่แล้ว
+    "เครื่องมือ..." และ "ตั้งค่า..." ไม่มีจุดแล้ว ทำไม: จุดไม่ได้บอกอะไรใคร
+  - เอา "รายงานคำที่แก้ผิด..." ออก ทำไม: ดูไม่ออกว่ามีไว้ทำอะไร และคนใช้ไม่จำเป็นต้องใช้ แค่ย้อนกลับคำที่แก้ผิด
+    (Shift+Backspace หรือคลิกกล่อง) Oh!Key ก็จะไม่แก้คำนั้นอีก และมันเป็นอย่างเดียวที่ส่งคำที่พิมพ์ออกจากเครื่องได้
 
 v4.0 (23 Dec 2026)
   - Right-click the Oh!Key icon > Check for updates. It looks where Settings > Updates says (test versions too, if ticked)

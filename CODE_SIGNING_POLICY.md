@@ -35,7 +35,7 @@ Two-factor authentication is required on GitHub and SignPath for every account a
 
 ## Privacy
 Oh!Key reads the keys you type only on your computer, to fix words typed in the wrong keyboard
-layout. What you type is not sent anywhere, unless you choose to report a wrong fix (below).
+layout. What you type is not sent anywhere.
 Logging is off by default; if you turn it on, the log stays on your computer.
 
 It uses the network only for:
@@ -44,9 +44,8 @@ It uses the network only for:
   Turn it off: Settings > Updates > Advanced > "Test versions from a folder".
 - **Update:** when you click Update, it downloads the new Setup from GitHub Releases
   and checks it against the SHA-256 GitHub gives for that file. If they differ, the file is deleted and nothing runs.
-- **Report a wrong fix:** only when you choose it - it opens a GitHub issue page in your browser,
-  filled in with up to 15 recent wrong fixes from your log (time, app, typed text, result). GitHub receives
-  that text when the page opens; it becomes public only if you press Submit, and you can edit it first.
+- **v4.0 and older only:** "Report a wrong fix" in the right-click menu opens a GitHub issue page filled in with
+  up to 15 recent wrong fixes from your log. It was taken out in v4.1.
 - **Links:** contact links and web pages open in your browser only when you click them.
 
 ## Uninstall

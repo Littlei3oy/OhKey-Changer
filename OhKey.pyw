@@ -8,7 +8,7 @@ Hotkeys (defaults, same on Windows and macOS; change them in Settings > Hotkeys)
   Shift+Backspace       convert the word/phrase just typed      (Mac: Shift+Delete)
   Ctrl+Shift+Backspace  convert the selected text               (Mac: Control+Shift+Delete)
   Ctrl+Alt+Z            pause / resume, e.g. before a password  (Mac: Control+Option+Z)
-  Right-click the icon  menu (Pause, modes, Settings...); left-click opens Settings
+  Right-click the icon  menu (Pause, modes, Settings); left-click opens Settings
 Auto mode: fixes while typing (as soon as a word clearly belongs to the other layout) and checks again on Space.
 """
 import os
@@ -25,9 +25,6 @@ import traceback
 import zipfile
 import json
 import tempfile
-import urllib.parse
-import urllib.request
-import webbrowser
 from bisect import bisect_left
 from datetime import datetime, date
 
@@ -942,38 +939,6 @@ def autostart_default():
 
 # update: ohkey_update.py
 
-# ---------------- report a wrong fix ----------------
-def report_wrong_fix(icon, _):
-    """collect the last UNDO / MANUAL rows from the log; open a pre-filled GitHub issue (you review it
-    before sending) and also copy the report to the clipboard (to paste in LINE etc.)"""
-    rows = []
-    try:
-        with open(LOG_FILE, encoding="utf-8-sig") as f:
-            rows = [l.rstrip("\n").split("\t") for l in f if "\tUNDO\t" in l or "\tMANUAL\t" in l]
-    except OSError:
-        pass
-    if not rows:
-        tray_msg(tr("Nothing to report yet.\nSettings > Help & logs > Log: Conversions only, use Oh!Key, then report again."))
-        return
-    rows = rows[-15:]
-    lines = [f"Oh!Key v{VERSION} - wrong fix report", "",
-             "UNDO = auto fix was wrong (you pressed the fix key right after it). MANUAL = auto missed it.", "",
-             "| time | type | app | typed | became |", "|---|---|---|---|---|"]
-    for r in rows:
-        r += [""] * 6
-        lines.append(f"| {r[0][5:16]} | {r[1]} | {r[2]} | `{r[3]}` | `{r[4]}` |")
-    lines += ["", "(Check this list before sending - delete any line you do not want to share.)"]
-    body = "\n".join(lines)
-    clip_set(body)
-    if S.update_repo:
-        url = (f"https://github.com/{S.update_repo}/issues/new?"
-               + urllib.parse.urlencode({"title": f"Wrong fix report (v{VERSION})", "body": body[:6000]}))
-        webbrowser.open(url)
-        tray_msg(tr("Report opened in your browser - review it, then press Submit.\nAlso copied to clipboard."))
-    else:
-        tray_msg(tr("Report copied to clipboard - paste it to the developer."))
-
-
 def status_line(_):
     if S.count_day != date.today():
         return "Fixed today: 0"
@@ -1152,11 +1117,10 @@ def main():
                          checked=lambda _: (S.last_mode if S.mode == "Off" else S.mode) == "Manual"),
         pystray.MenuItem(T("Settings"), left_click, default=True, visible=False),   # left click = the home panel
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem(T("Tools..."), open_tools_page),
+        pystray.MenuItem(T("Tools"), open_tools_page),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(update_label, lambda i, _: menu_update(i, show_notice)),
-        pystray.MenuItem(T("Settings..."), open_settings),
-        pystray.MenuItem(T("Report a wrong fix..."), report_wrong_fix),
+        pystray.MenuItem(T("Settings"), open_settings),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(T("Exit"), on_quit),
     )
