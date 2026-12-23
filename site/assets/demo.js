@@ -1,10 +1,11 @@
 /* Home page: the recording of Oh!Key in each language it knows. All are real recordings on Windows (tests/screenshots.py).
    Runs after site.js, which puts the page in the chosen language. Without this file the Thai one simply stays. */
 (function () {
-  var th = document.documentElement.lang === "th";
-  var NEW = th ? "ใหม่ กำลังลองใช้ แก้เมื่อกด Space" : "New, being tried out: fixed when you press Space.";
+  var lang = document.documentElement.lang, th = lang === "th", dict = (window.OKT_I18N || {})[lang] || {};
+  function say(en, thai) { return th ? thai : dict[en] || en; }
+  var NEW = say("New, being tried out: fixed when you press Space.", "ใหม่ กำลังลองใช้ แก้เมื่อกด Space");
   var D = [
-    { name: "ไทย", lang: "th", file: "ohkey-demo.gif?v=2", typed: "l;ylfu", meant: "สวัสดี", note: th ? "แก้ให้ระหว่างพิมพ์" : "Fixed while you type." },
+    { name: "ไทย", lang: "th", file: "ohkey-demo.gif?v=2", typed: "l;ylfu", meant: "สวัสดี", note: say("Fixed while you type.", "แก้ให้ระหว่างพิมพ์") },
     { name: "Русский", lang: "ru", file: "ohkey-demo-ru.gif", typed: "ghbdtn", meant: "привет", note: NEW },
     { name: "Українська", lang: "uk", file: "ohkey-demo-uk.gif", typed: "ghbdsn", meant: "привіт", note: NEW },
     { name: "العربية", lang: "ar", file: "ohkey-demo-ar.gif", typed: "lvpfh", meant: "مرحبا", note: NEW },
@@ -31,7 +32,14 @@
     b.onclick = function () { show(d); };
     pick.appendChild(b);
   });
-  // the visitor's own language first, when Oh!Key knows it
+  // Chinese, Japanese, Korean and Vietnamese are not typed with a second keyboard: say so instead of showing nothing
+  if (dict.IME) {
+    var no = document.createElement("small");
+    no.textContent = dict.IME;
+    pick.parentNode.appendChild(no);
+  }
+  // the page's language first, then the visitor's own, when Oh!Key knows it
   var own = (navigator.language || "").slice(0, 2).toLowerCase();
-  show(D.filter(function (d) { return !th && d.lang === own; })[0] || D[0]);
+  function find(c) { return D.filter(function (d) { return d.lang === c; })[0]; }
+  show(find(lang) || (lang === "en" && find(own)) || D[0]);
 })();
