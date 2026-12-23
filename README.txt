@@ -68,7 +68,7 @@ Log (development, off by default): tray menu > Log, or LogLevel in OhKey.ini
   MANUAL you converted by hotkey (= auto missed it)
   SELECT converted selected text
   SKIP   checked but not converted (level 2 only)
-  Warning: level 2 records almost every word you type, including passwords.
+  Level 2 (almost every word you type, including passwords) works only in the Python version, never in OhKey.exe.
 
 Limits
   - Apps running as Administrator are not affected unless Oh!Key also runs as admin.
