@@ -567,6 +567,33 @@ def switch_row(parent, font, title, note, on, flip, wrap=400):
     on_click(r, flip)
 
 
+def scroll_box(page, bg):
+    """a frame that scrolls when it is taller than the window (the wheel works too)"""
+    wrap = tk.Frame(page, bg=bg)
+    wrap.pack(fill="both", expand=True)
+    cv = tk.Canvas(wrap, bg=bg, highlightthickness=0)
+    sb = _ttk.Scrollbar(wrap, orient="vertical", command=cv.yview)
+    box = tk.Frame(cv, bg=bg)
+    win_id = cv.create_window(0, 0, window=box, anchor="nw")
+    cv.configure(yscrollcommand=sb.set)
+    cv.pack(side="left", fill="both", expand=True)
+
+    def fit(_e=None):
+        cv.configure(scrollregion=cv.bbox("all"))
+        cv.itemconfigure(win_id, width=cv.winfo_width())
+        if box.winfo_reqheight() > cv.winfo_height():
+            sb.pack(side="right", fill="y", before=cv)
+        else:
+            sb.pack_forget()
+    box.bind("<Configure>", fit)
+    cv.bind("<Configure>", fit)
+    # add="+": without it the wheel stopped working in the list of tools after such a page was opened
+    cv.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
+                if cv.winfo_exists() and cv.winfo_ismapped() and box.winfo_reqheight() > cv.winfo_height() else None, add="+")
+    box.view = cv
+    return box
+
+
 NETWORK_LOG = []          # what the Network priority page read and changed, while this window is open
 
 
@@ -577,8 +604,7 @@ def network_view(app, f, root, font, back):
     fam, size = font
     BG, CARD, GREY = "#F3F4F6", "#FFFFFF", "#4B5563"
     page, state = tool_page(f, font, "network", "Network priority", back)
-    box = tk.Frame(page, bg=BG)
-    box.pack(fill="x")
+    box = scroll_box(page, BG)
     NAMES = {"lan": "Cable (LAN)", "wifi": "Wi-Fi"}
     SET = {"auto": "Let Windows choose", "lan": "Cable (LAN) first", "wifi": "Wi-Fi first", "own": "its own order"}
 
@@ -596,6 +622,7 @@ def network_view(app, f, root, font, back):
     def show(msg="", busy=False):
         st["busy"] = busy
         i = st["info"] = nw.info()
+        at = box.view.yview()[0]
         for w in box.winfo_children():
             w.destroy()
         state.config(text=tr("This computer is set to: {name}", name=tr(SET[i["choice"]])), fg="#1D4ED8")
@@ -644,6 +671,8 @@ def network_view(app, f, root, font, back):
                  font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
         details(i)
+        box.update_idletasks()
+        box.view.yview_moveto(at)                    # stay where the reader was
 
     def checked():
         if st["checked"] is not None and st["checked"].winfo_exists():
@@ -823,26 +852,7 @@ def battery_view(app, f, root, font, back):
     ttk.Checkbutton(names, text=SHOW_IN_PANEL, variable=panel_v,
                     command=lambda: ohkey_tools.set_status("battery", panel_v.get())).pack(anchor="w", pady=(2, 0))
     foot = tk.Label(page, text="", bg=BG)            # placeholder, packed at the bottom below
-    wrap = tk.Frame(page, bg=BG)
-    wrap.pack(fill="both", expand=True)
-    cv = tk.Canvas(wrap, bg=BG, highlightthickness=0)
-    sb = ttk.Scrollbar(wrap, orient="vertical", command=cv.yview)
-    box = tk.Frame(cv, bg=BG)
-    win_id = cv.create_window(0, 0, window=box, anchor="nw")
-    cv.configure(yscrollcommand=sb.set)
-    cv.pack(side="left", fill="both", expand=True)
-
-    def fit(_e=None):                                # the list scrolls when there are more devices than room
-        cv.configure(scrollregion=cv.bbox("all"))
-        cv.itemconfigure(win_id, width=cv.winfo_width())
-        if box.winfo_reqheight() > cv.winfo_height():
-            sb.pack(side="right", fill="y")
-        else:
-            sb.pack_forget()
-    box.bind("<Configure>", fit)
-    cv.bind("<Configure>", fit)
-    cv.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
-                if cv.winfo_exists() and box.winfo_reqheight() > cv.winfo_height() else None)
+    box = scroll_box(page, BG)
     foot.destroy()
     tk.Label(page, text=tr("Oh!Key checks every minute, also while this window is closed. Warnings come at {a}%, {b}% and 5%, "
                            "and wait until you leave a full-screen game.", a=bt.low_at(), b=bt.critical_at()),

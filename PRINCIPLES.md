@@ -119,7 +119,8 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
   or for a common app icon (e.g. a grid of squares reads as a calendar). Owner's rule, 23 Dec 2026.
   Icons are drawn big and scaled down (`_Pen` in ohkey_icon.py), never straight on the screen: smooth edges at 24 px.
 - Every tool page answers three questions without a click, for someone who has never seen it (owner, 23 Dec 2026,
-  after Keep awake and the network page in v3.91): **what is going on now** (top line, kept true by itself),
+  after Keep awake and the network page in v3.91): **what is going on now** (top line, kept true by itself;
+  for a setting of the computer: how it is set comes before what is used now, whoever set it - owner, v3.98),
   **what is chosen** (marked; never a row of buttons that all look the same), and **who each choice is for**.
   A choice that only matters later (a card not plugged in yet) can still be made now, with a line that says when
   it counts (v3.92 hid it, and people could not prepare). No file names, numbers or terms that need explaining.

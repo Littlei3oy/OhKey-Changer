@@ -106,6 +106,7 @@ v3.98 (not released yet)
     WHY: "Using now: Cable" does not tell which order is set, and nobody could see whether a change really worked.
   - Network priority shows an order that was set with another program, and says so.
     WHY: it knew only its own numbers and wrongly said "Let Windows choose" on such a computer.
+  - Fixed: the mouse wheel stopped working in the list of tools after Device batteries was opened.
 
   ภาษาไทย
   - Network priority บอกก่อนว่าเครื่องนี้ตั้งไว้แบบไหน แล้วค่อยบอกว่าตอนนี้ใช้อะไร เพิ่มปุ่ม "เช็กอีกครั้ง" ค่าที่ Windows
@@ -113,6 +114,7 @@ v3.98 (not released yet)
     ทำไม: "ตอนนี้ใช้: สายแลน" ไม่ได้บอกว่าตั้งลำดับไว้แบบไหน และดูไม่ออกว่าเปลี่ยนสำเร็จจริงไหม
   - Network priority แสดงลำดับที่ตั้งไว้ด้วยวิธีอื่นได้ถูกต้อง และบอกว่าไม่ได้ตั้งจาก Oh!Key
     ทำไม: เดิมรู้จักเฉพาะเลขที่ตัวเองตั้ง จึงขึ้นว่า "ให้ Windows เลือกเอง" ทั้งที่เครื่องนั้นตั้งลำดับไว้แล้ว
+  - แก้: ล้อเมาส์เลื่อนรายการเครื่องมือไม่ได้หลังเปิดหน้า Device batteries
 
 v3.97 (23 Dec 2026)
   - Network priority finds the Windows programs it runs as administrator more safely: it asks Windows itself.
