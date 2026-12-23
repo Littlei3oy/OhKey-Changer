@@ -881,16 +881,29 @@ def awake_view(app, f, root, font, back):
         if not on:
             return
         tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
+        scr = app.ini_get("AwakeScreen", "0") == "1"
+
+        def screen():
+            app.ini_set("AwakeScreen", "0" if scr else "1")
+            draw()
+        switch_row(inner, font, "Keep the screen on too", "Off: the screen may go dark, but the computer keeps working.", scr, screen)
+        tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
         tk.Label(inner, text=tr("When?"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
         w = aw.when()
 
         def ask(new):
             aw.set_when(new)
             draw()
-        choice_chips(inner, font, [("always", "Until I turn it off"), ("hours", "For some hours"), ("dates", "Only on a date"),
+            if new != "always":                      # bring the days or hours into view: nobody has to look for them
+                outer.view.yview_moveto(1)
+        choice_chips(inner, font, [("always", "Until I turn it off"), ("hours", "Set a time"), ("dates", "Only on a date"),
                                    ("weekly", "Every week")], w, ask)
-        more = tk.Frame(inner, bg=CARD)
-        more.pack(fill="x", pady=(10, 0))
+        SUB = "#F8FAFC"                              # the parts of the answer, in a box of their own under it
+        more = tk.Frame(inner, bg=SUB, highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=12)
+        if w != "always":
+            more.pack(fill="x", pady=(10, 0))
+            tk.Label(more, text=tr({"hours": "Go off by itself after", "dates": "Which day? One or more", "weekly": "Which days?"}[w]),
+                     bg=SUB, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
         if w == "hours":
             choice_chips(more, font, [(1, "1 hour"), (2, "2 hours"), (4, "4 hours"), (8, "8 hours")], aw.chosen_hours(), hours)
         elif w == "dates":
@@ -900,7 +913,7 @@ def awake_view(app, f, root, font, back):
                 if d:
                     aw.set_dates(chosen ^ {d})
                 draw()
-            quick = tk.Frame(more, bg=CARD)
+            quick = tk.Frame(more, bg=SUB)
             quick.pack(anchor="w", pady=(0, 6))
             for d, label in ((today, "Today"), (today + timedelta(1), "Tomorrow")):
                 on_ = d in chosen
@@ -920,14 +933,7 @@ def awake_view(app, f, root, font, back):
             day_chips(more, font, chosen, day)
         if w in ("dates", "weekly"):
             tk.Label(more, text=tr("All day, from midnight to midnight. Leave the computer on: one that is off or asleep is not woken up."),
-                     bg=CARD, fg="#4B5563", font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(6, 0))
-        tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
-        scr = app.ini_get("AwakeScreen", "0") == "1"
-
-        def screen():
-            app.ini_set("AwakeScreen", "0" if scr else "1")
-            draw()
-        switch_row(inner, font, "Keep the screen on too", "Off: the screen may go dark, but the computer keeps working.", scr, screen)
+                     bg=SUB, fg="#4B5563", font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(6, 0))
 
     def watch():                                     # the time ran out while this page is open
         if page.winfo_exists():
