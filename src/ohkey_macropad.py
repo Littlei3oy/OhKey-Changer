@@ -17,7 +17,7 @@ import time
 import traceback
 import webbrowser
 
-from ohkey_core import BASE, ini_get, ini_set
+from ohkey_core import BASE, ini_get, ini_set, powershell, system_file
 
 VID, PID = 0x1189, 0x8842
 PIDS = (0x8842, 0x8840)        # same setup messages (the "fd" family); 8890 and 514c:* talk differently: page only
@@ -321,6 +321,9 @@ def _server():
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")     # another web site must not show this page inside its own
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(data)
 
@@ -371,7 +374,7 @@ def old_autoconfig():
 
 def _old_folder():
     try:
-        out = subprocess.run(["powershell", "-NoProfile", "-Command",
+        out = subprocess.run([powershell(), "-NoProfile", "-Command",
                               "(New-Object -ComObject WScript.Shell).CreateShortcut($env:LNK).WorkingDirectory"],
                              env=dict(os.environ, LNK=OLD_LNK), capture_output=True, text=True, timeout=15,
                              creationflags=0x08000000)
@@ -388,7 +391,7 @@ def take_over_old():
         os.makedirs(os.path.dirname(DEFAULT_CFG), exist_ok=True)
         __import__("shutil").copyfile(old_cfg, DEFAULT_CFG)
     try:
-        subprocess.run(["powershell", "-NoProfile", "-Command",
+        subprocess.run([powershell(), "-NoProfile", "-Command",
                         "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*autoconfig.pyw*' } | "
                         "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
                        capture_output=True, timeout=20, creationflags=0x08000000)
@@ -520,6 +523,7 @@ def start(enabled, notify):
 def open_page():
     """Edge (on every Windows 10/11) has WebHID; the page comes from Oh!Key itself"""
     try:
-        subprocess.Popen(["cmd", "/c", "start", "", "msedge", page_url()], creationflags=0x08000000)
+        subprocess.Popen([system_file("cmd.exe"), "/d", "/c", "start", "", "msedge", page_url()], creationflags=0x08000000,
+                         cwd=system_file(""))
     except Exception:
         webbrowser.open(page_url())

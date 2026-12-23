@@ -138,6 +138,23 @@ def load_words(name):
     return out
 
 
+OWN_REPO = "Littlei3oy/OhKey-Changer"               # OhKey.exe updates from here and nowhere else (a fork changes this line)
+
+
+def system_file(rel):
+    r"""a program of Windows itself, by its full path. Never by name alone: Windows then looks in the folder Oh!Key was
+    started from first, and a "powershell.exe" somebody got into Downloads would run instead of the real one"""
+    import ctypes
+    buf = ctypes.create_unicode_buffer(260)
+    if not 0 < ctypes.windll.kernel32.GetSystemDirectoryW(buf, 260) < 260:
+        raise OSError("Windows did not give its system folder")
+    return os.path.join(buf.value, rel)
+
+
+def powershell():
+    return system_file(r"WindowsPowerShell\v1.0\powershell.exe")
+
+
 class S:   # shared state (buffer is only touched by the hook thread)
     mode = "Auto"
     log_level = 0
@@ -189,6 +206,8 @@ def load_config():
         S.log_level = int(ini_get("LogLevel", "0"))
     except ValueError:
         S.log_level = 0
+    if FROZEN:                                         # "every word" can hold passwords and could be used to spy on somebody:
+        S.log_level = min(S.log_level, 1)              # it exists only for developers who run the Python files
     S.excludes = {x.strip().lower() for x in ini_get("ExcludeApps", "").split(",") if x.strip()}
     S.skip_remote = ini_get("SkipRemoteWindows", "1") != "0"
     S.pause_fullscreen = ini_get("PauseFullscreen", "1") != "0"   # games in full screen: Oh!Key rests
@@ -212,6 +231,8 @@ def load_config():
     if S.update_dir.startswith("["):                  # v2.5-2.10 bug read the next [Section] as the folder
         S.update_dir = ""
     S.update_repo = ini_get("UpdateRepo", "").strip().strip("/")    # owner/repo on GitHub
+    if FROZEN:                                         # another program must not be able to send updates elsewhere by
+        S.update_repo = OWN_REPO                       # editing OhKey.ini
     try:
         with open(INI, encoding="utf-8-sig") as f:
             own = f.read()

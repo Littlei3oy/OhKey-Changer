@@ -74,6 +74,22 @@ m = read("src/ohkey_macropad.py")
 if 'ThreadingHTTPServer(("127.0.0.1"' not in m or "Access-Control-Allow" in m or m.count("self._ok_origin()") < 2:
     bad.append("ohkey_macropad.py: the local page must answer only this computer and our own page")
 
+if "X-Frame-Options" not in m:
+    bad.append("ohkey_macropad.py: another web site could show the local page inside its own")
+
+# 4b. programs of Windows by their full path, never by name; no shell; and nothing in OhKey.ini can turn OhKey.exe on people
+for p in SRC:
+    s = read(p)
+    if p == "src/ohkey_mac.py":
+        continue
+    if re.search(r"""\[\s*["'](powershell|cmd|netsh|ping|taskkill)(\.exe)?["']|["']cmd /c|shell=True""", s):
+        bad.append(f"{p}: starts a Windows program by name, a planted one could run instead")
+core = read("src/ohkey_core.py")
+if not re.search(r"if FROZEN:.*\n\s+S\.update_repo = OWN_REPO", core) or 'OWN_REPO = "Littlei3oy/OhKey-Changer"' not in core:
+    bad.append("ohkey_core.py: OhKey.exe must take updates from our own address only")
+if not re.search(r"if FROZEN:.*\n\s+S\.log_level = min\(S\.log_level, 1\)", core):
+    bad.append("ohkey_core.py: OhKey.exe must never write down every word")
+
 # 5. the build
 for f in os.listdir(os.path.join(ROOT, ".github/workflows")):
     w = read(".github/workflows/" + f)

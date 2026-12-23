@@ -98,6 +98,9 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v4.2 (not released yet)
+  - Safer: OhKey.exe can no longer write down every word, only the words it fixes. Its update address is built in. Programs of
+    Windows are started by their full path. Other web sites cannot show the macropad page inside their own.
+    WHY: Oh!Key reads the keyboard, so nobody may be able to use it against the person at the computer.
   - Network priority: "Put it back to how it was before Oh!Key". Oh!Key also asks when you turn the tool off or remove Oh!Key.
     WHY: the order is a setting of Windows and stayed there after Oh!Key was removed, without a word.
   - Settings > General looks like the tools: one question first (fix automatically, only when I press a key, do nothing),
@@ -107,6 +110,9 @@ v4.2 (not released yet)
     WHY: "Pause" sounded as if all of Oh!Key stopped, but only the fixing does; Keys and Hotkeys were easy to mix up.
 
   ภาษาไทย
+  - ปลอดภัยขึ้น: OhKey.exe บันทึกทุกคำที่พิมพ์ไม่ได้อีกแล้ว ได้แค่คำที่มันแก้ ที่อยู่อัปเดตฝังไว้ในโปรแกรม เรียกโปรแกรมของ
+    Windows ด้วยที่อยู่เต็ม และเว็บอื่นเอาหน้า macropad ไปซ้อนในหน้าตัวเองไม่ได้
+    ทำไม: Oh!Key อ่านแป้นพิมพ์ จึงต้องไม่มีใครเอาไปใช้ทำร้ายคนที่นั่งหน้าเครื่องได้
   - Network priority: กด "คืนค่าเหมือนก่อนมี Oh!Key" ได้ และ Oh!Key จะถามเมื่อปิดเครื่องมือนี้หรือลบ Oh!Key
     ทำไม: ลำดับเน็ตเป็นค่าของ Windows เดิมจะค้างอยู่หลังลบ Oh!Key โดยไม่บอก
   - ตั้งค่า > ทั่วไป หน้าตาเหมือนเครื่องมือ: ถามข้อเดียวก่อน (แก้ให้อัตโนมัติ, แก้เมื่อกดปุ่ม, ไม่ต้องทำอะไร) แล้วเป็นสวิตช์

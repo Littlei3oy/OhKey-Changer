@@ -2093,9 +2093,11 @@ def run(app):
                     command=lambda: app.ini_set("SettingsAction", "uninstall@%d" % time.time())).pack(anchor="w", pady=(0, PAD))
     ttk.Label(l, text="Log (for testing)").pack(anchor="w")
     levels = [tr("Off"), tr("Fixes only"), tr("Every word (testing only - includes passwords)")]
+    if getattr(app, "FROZEN", False):                 # see load_config: never in OhKey.exe
+        levels = levels[:2]
     lv = ttk.Combobox(l, values=levels, state="readonly", width=44)
     try:
-        lv.current(int(app.ini_get("LogLevel", "0")))
+        lv.current(min(int(app.ini_get("LogLevel", "0")), len(levels) - 1))
     except (ValueError, tk.TclError):
         lv.current(0)
     lv.bind("<<ComboboxSelected>>", lambda e: app.ini_set("LogLevel", lv.current()))

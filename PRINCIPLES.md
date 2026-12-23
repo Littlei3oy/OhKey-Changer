@@ -232,6 +232,10 @@ Oh!Key reads every key, so one hole would hurt more than in most programs. `test
 - The local macropad page answers only this computer, and only our own page.
 - The build uses exact versions with checksums (`.github/requirements/*.txt`, actions by commit) and may only write to GitHub
   in the steps that publish. New versions of these: `uv pip compile`, then a test version as always.
+- **Nobody may turn Oh!Key against a person** (owner, 23 Dec 2026: no backdoor, never a way to attack anyone). OhKey.exe cannot write
+  down every word (only the Python version can, for developers). Its update address is built in, not a setting. It has no way in
+  from outside: it opens no port to the network, takes no orders from the internet, and has no hidden switch.
+- Programs of Windows are started by their full path, never by name (`system_file`), so a planted copy is never run.
 - A log that can hold passwords turns itself back down when Oh!Key starts.
 - Old versions with a known hole are not offered. Once a version is Latest, the owner presses Actions > Tidy releases:
   the Releases page keeps only Latest and newer test versions. Tags and notes (docs/releases/) stay.

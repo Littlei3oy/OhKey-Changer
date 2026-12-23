@@ -10,6 +10,8 @@ import time
 import traceback
 from datetime import datetime
 
+from ohkey_core import powershell, system_file
+
 IS_WIN, IS_MAC = True, False
 APP = "Oh!Key"
 AUTOSTART_LABEL = "Start with Windows"
@@ -585,7 +587,7 @@ def choose_folder(title, start):
           "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};"
           "if($d.ShowDialog($o) -eq 'OK'){$d.SelectedPath}")
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], capture_output=True,
+        r = subprocess.run([powershell(), "-NoProfile", "-STA", "-Command", ps], capture_output=True,
                            creationflags=0x08000000, timeout=600)
         if r.returncode != 0:
             _sys.stderr.write(f"folder dialog failed: {r.stderr.decode('utf-8', 'replace')[:300]}\n")
@@ -605,10 +607,11 @@ MENU_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start
 
 
 def make_shortcut(lnk, target, args, workdir):
+    lnk, target, args, workdir = (x.replace("'", "''") for x in (lnk, target, args, workdir))      # C:\\Users\\O'Brien
     ps = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{lnk}');"
           f"$s.TargetPath='{target}';$s.Arguments='{args}';"
           f"$s.WorkingDirectory='{workdir}';$s.Save()")
-    subprocess.run(["powershell", "-NoProfile", "-Command", ps], creationflags=0x08000000, timeout=60)
+    subprocess.run([powershell(), "-NoProfile", "-Command", ps], creationflags=0x08000000, timeout=60)
 
 
 def autostart_on():
@@ -642,14 +645,14 @@ def spawn(cmd, cwd):
 
 
 def delete_folder_after_exit(path):
-    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & rmdir /s /q "{path}"', shell=True, env=clean_env(),
-                     creationflags=0x08000000 | 0x00000008, cwd=os.environ.get("TEMP", "C:\\"))
+    subprocess.Popen(f'"{system_file("cmd.exe")}" /d /c {system_file("ping.exe")} 127.0.0.1 -n 3 >nul & rmdir /s /q "{path}"',
+                     env=clean_env(), creationflags=0x08000000 | 0x00000008, cwd=system_file(""))
 
 
 def running_apps():
     """exe names of programs that have a window (for Settings > Apps)"""
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-Command",
+        r = subprocess.run([powershell(), "-NoProfile", "-Command",
                             "Get-Process | ? { $_.MainWindowTitle } | % { $_.ProcessName + '.exe' } | Sort-Object -Unique"],
                            capture_output=True, text=True, creationflags=0x08000000, timeout=20)
         return [l.strip() for l in r.stdout.splitlines() if l.strip()]
