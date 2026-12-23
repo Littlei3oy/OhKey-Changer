@@ -2,8 +2,8 @@
 
 Top: what Oh!Key is doing, Pause, Auto / only when I press the fix key.
 Middle: Quick access, in exactly the order chosen in Settings > Tools (one order for everything, v3.92).
-Tools with live information (Device batteries, Macropad) are a card as wide as the panel; the others are
-small icons, side by side until the next card. Too many: the middle scrolls.
+Above it, on its own: Device batteries (shows by itself while the tool is on, or is hidden with its switch).
+In Quick access, Macropad (live information) is a card as wide as the panel; the others are small icons, side by side until the next card. Too many: the middle scrolls.
 Bottom: All tools... / Settings...
 Clicking anywhere else closes it. It runs in the Tk thread of the popup boxes (bubble_loop).
 """
@@ -17,7 +17,7 @@ BG, CARD, INK, GREY, BLUE, LINE = "#F3F4F6", "#FFFFFF", "#111827", "#6B7280", "#
 TOOL_COLORS = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("IMG", "#0D9488"),
                "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151"),
              "Computer": ("PC", "#B45309")}
-LIVE = ("battery", "macropad")  # tools that show live information get a card
+LIVE = ("macropad",)            # tools that show live information get a card
 
 
 def runs(tools):
@@ -164,12 +164,15 @@ class Panel:
         mid = tk.Frame(cv, bg=BG, padx=12, pady=10)
         cv.create_window(0, 0, window=mid, anchor="nw", width=380)
         cv.pack(side="left", fill="both", expand=True)
+        status = a["status"]()                        # batteries: to look at, above Quick access and not part of it
+        for t in status:
+            self._battery_card(mid, t)
         pinned = a["pinned"]()                        # [(id, group, name)]
         if pinned:
             tk.Label(mid, text=tr("Quick access"), bg=BG, fg=GREY, font=(fam, 8, "bold")).pack(anchor="w", padx=4, pady=(0, 6))
         for live, icons in runs(pinned):
             if live:
-                (self._battery_card if icons[0][0] == "battery" else self._macropad_card)(mid, icons[0])
+                self._macropad_card(mid, icons[0])
                 continue
             grid = tk.Frame(mid, bg=CARD, padx=6, pady=8)
             grid.pack(fill="x", pady=(0, 8))
@@ -190,7 +193,7 @@ class Panel:
                     dot.bind("<Button-1>", lambda _e, x=tid: self._do(lambda: a["open_tool"](x)))
                 for wdg in (cell, ic, nm):
                     wdg.bind("<Button-1>", lambda _e, x=tid: self._do(lambda: a["open_tool"](x)))
-        if not pinned:
+        if not pinned and not status:
             tk.Label(mid, text=tr("Nothing in Quick access yet. Add tools with \u2605 in All tools."), bg=BG, fg=GREY,
                      font=(fam, 9), wraplength=320, justify="left").pack(anchor="w", padx=4, pady=6)
 

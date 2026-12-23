@@ -107,12 +107,18 @@ v3.94 (not released yet)
   - Device batteries: "Full today" shows only when Oh!Key saw the level go up. A device that says 100% the
     first time it is seen is no longer taken as just charged.
     WHY: its batteries may be months old, so the days counted and the days left were wrong.
+  - Device batteries is no longer listed in Quick access. It has its own place at the top when you click the Oh!Key
+    icon; the switch shows or hides it. Quick access holds only the tools you starred.
+    WHY: it had no star, but was still in the list of starred tools, so it was not clear what the list was.
 
   ภาษาไทย
   - อัปเดตจากหน้าต่างไอคอนได้เลย: คลิกไอคอน Oh!Key ถ้ามีเวอร์ชันใหม่จะมีหนึ่งบรรทัดพร้อมปุ่มอัปเดต และ Oh!Key จะเช็กเวอร์ชันใหม่ตอนเปิดหน้าต่างนี้ด้วย (ไม่เกิน 10 นาทีครั้ง)
     ทำไม: เดิมต้องเข้า ตั้งค่า > Updates ทุกรอบ เพราะ Oh!Key เช็กเองทุก 6 ชั่วโมงเท่านั้น
   - แบตอุปกรณ์: ขึ้นว่า "เต็มวันนี้" เฉพาะเมื่อ Oh!Key เห็นค่าเพิ่มขึ้นจริง อุปกรณ์ที่เห็นครั้งแรกแล้วเป็น 100% จะไม่ถือว่าเพิ่งชาร์จหรือเปลี่ยนแบต
     ทำไม: แบตอาจใช้มาหลายเดือนแล้ว จำนวนวันที่นับและวันที่เหลือจึงผิด
+  - แบตอุปกรณ์ไม่อยู่ในรายการเข้าถึงด่วนแล้ว มีที่ของตัวเองบนสุดเมื่อคลิกไอคอน Oh!Key ใช้สวิตช์แสดงหรือซ่อน
+    ส่วนเข้าถึงด่วนมีเฉพาะเครื่องมือที่กดดาวไว้
+    ทำไม: ไม่มีดาวให้กดแล้ว แต่ยังอยู่ในรายการของดาว จึงงงว่ารายการนั้นคืออะไร
 
 v3.93 (23 Dec 2026)
   - Device batteries shows by itself when you click the Oh!Key icon, as soon as the tool is on. No star to press;

@@ -34,7 +34,8 @@ TOOLS = [
 ]
 
 # tools that are there to be looked at, not opened: they show when the Oh!Key icon is clicked as soon as they are
-# on, with a show / hide switch instead of the Quick access star (owner, 23 Dec 2026). OhKey.ini: ToolsHidden
+# on, above Quick access and not part of it, with a show / hide switch instead of a star (owner, 23 Dec 2026).
+# OhKey.ini: ToolsHidden
 AUTO_SHOW = ("battery",)
 
 # local tools: id -> function that opens it. A local tool with no entry here is not shown.
@@ -71,13 +72,6 @@ def is_on(tool_id):
     return tool_id in _ids("ToolsOn")
 
 
-def _order():
-    """every Quick access id in the chosen order, hidden and unavailable ones too (so a place is never lost).
-    A tool in AUTO_SHOW needs no star: it is there as soon as it is on, first until it is moved"""
-    ids = _ids("ToolsPinned")
-    return [t for t in AUTO_SHOW if is_on(t) and t not in ids] + ids
-
-
 def is_pinned(tool_id):
     """it shows when the Oh!Key icon is clicked"""
     if tool_id in AUTO_SHOW:
@@ -99,7 +93,7 @@ def set_on(tool_id, on):
 
 def set_pinned(tool_id, on):
     if tool_id in AUTO_SHOW:
-        _set("ToolsHidden", tool_id, not on)         # hidden, but it keeps its place
+        _set("ToolsHidden", tool_id, not on)
         return
     _set("ToolsPinned", tool_id, on)
     if on:
@@ -108,7 +102,7 @@ def set_pinned(tool_id, on):
 
 def move_pinned(tool_id, step):
     """Quick access order: swap one tool with the one shown before it (step -1) or after it (+1)"""
-    ids, seen = _order(), [t[0] for t in pinned()]
+    ids, seen = _ids("ToolsPinned"), [t[0] for t in pinned()]
     if tool_id in seen and 0 <= seen.index(tool_id) + step < len(seen):
         other = seen[seen.index(tool_id) + step]
         i, j = ids.index(tool_id), ids.index(other)
@@ -124,7 +118,12 @@ def shown():
 def pinned():
     """Quick access tools, in the order the person chose (the panel shows exactly this order)"""
     by_id = {t[0]: t for t in shown()}
-    return [by_id[i] for i in _order() if i in by_id and is_pinned(i)]
+    return [by_id[i] for i in _ids("ToolsPinned") if i in by_id and i not in AUTO_SHOW]
+
+
+def status_tools():
+    """tools that show by themselves above Quick access (they are not in it: no star, no order to set)"""
+    return [t for t in shown() if t[0] in AUTO_SHOW and is_pinned(t[0])]
 
 
 def groups(tools=None):

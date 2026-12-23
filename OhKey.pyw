@@ -788,6 +788,7 @@ def panel_app():
         "set_manual": lambda m: Q.put(("mode", "Manual" if m else "Auto")),
         "fixkey": lambda: hotkey_text(S.hot.get("FixKey")),
         "pinned": lambda: [t[:3] for t in ohkey_tools.pinned()],
+        "status": lambda: [t[:3] for t in ohkey_tools.status_tools()],
         "active": lambda tid: tid == "awake" and __import__("ohkey_awake").is_active(),
         "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at, "battery_note": ohkey_battery.note_for, "battery_low_for": ohkey_battery.low_for,
         "battery_page": lambda: show_settings("battery"),
