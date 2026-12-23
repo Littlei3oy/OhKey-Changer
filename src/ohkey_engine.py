@@ -22,6 +22,7 @@ assert len(ENG) == len(THA)
 E2T = dict(zip(ENG, THA))
 T2E = {t: e for e, t in E2T.items() if "฀" <= t <= "๿"}
 THAI_MAPS = dict(E2T), dict(T2E)
+ALL_BACK = {t: e for e, t in reversed(list(E2T.items()))}      # every key, signs too
 PAIR = {"now": None}                                 # None = Thai <-> English; else an ohkey_pairs.Pair
 
 
@@ -47,9 +48,43 @@ def has_thai(s):
 DIGIT_ROW = {"ๅ": "1", "/": "2", "-": "3", "ภ": "4", "ถ": "5", "ุ": "6", "ึ": "7", "ค": "8", "ต": "9", "จ": "0"}
 
 
+SIGN_ROW = {"ม": ",", "ใ": ".", "ซ": ":", "ข": "-", "ฝ": "/", "ำ": "e", "๔": "%", ",": ",", ".": "."}
+NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\d+\.\d+%?|\d+(?:\.\d+)?e-?\d+|\d{1,2}[:.]\d\d(?:-\d{1,2}[:.]\d\d)?|\d+(?:-\d+)+|\d+/\d+|\d+%|\d{1,4}([-/])\d{1,2}\1\d{1,4}|\d{3,}%?|\d+(?:\.\d+){2,3}")
+
+
+def thai_number(s):
+    """a number typed on the Thai layout: ๅ/มภคจ = 12,480. The keys 2 and 3 type / and - there, so the whole has to be read as
+    one number, or 2 and 3 come out wrong (v4.22). "" = not a number"""
+    if len(s) < 3 or not all(c in DIGIT_ROW or c in SIGN_ROW for c in s) or s in S.th_dict or not any("฀" <= c <= "๿" for c in s):
+        return ""
+    n = "".join(DIGIT_ROW.get(c) or SIGN_ROW[c] for c in s)
+    return n if NUMBER.fullmatch(n) else ""
+
+
 def convert(s):
     if PAIR["now"]:
         return PAIR["now"].convert(s)
+    n = thai_number(s)
+    if n:
+        return n
+    if s[:1] == "." and len(s) >= 4 and has_thai(s) and not th_covered(s.strip(".")):          # "not" typed on the Thai layout: .ืนะ.
+        inner = "".join(T2E.get(c, c) for c in s.strip("."))
+        if en_like(inner) or en_joined(inner):
+            return '"' + inner + ('"' if s[-1] == "." else "")
+    if len(s) >= 3 and s[-1] == "ฦ" and th_covered(s[:-1]):    # ไม่? with the ? key of the English layout; no Thai word ends in ฦ
+        return s[:-1] + "?"
+    if len(s) >= 3 and s[-1] in "?!:" and not has_thai(s):      # Thai word + sign, both typed on the English layout: the sign stays
+        t = "".join(E2T.get(c, c) for c in s.rstrip("?!:"))
+        if thai_valid(t) and th_covered(t):
+            return t + s[len(t):]
+    if has_thai(s) and len(s) >= 4 and any(c in '()"?,' for c in s):  # Word, Zoom, XLM-RoBERTa: some capitals are signs there
+        full = "".join(ALL_BACK.get(c, c) for c in s)
+        if clear_name(full) or (full.isalpha() and en_known(full) and (full.istitle() or full.isupper())):
+            return full
+    if s[:1] == "๖" or s[-1:] == "๗":                                # (วันละครั้ง): brackets of the English layout around Thai
+        inner = s[s[0] == "๖":len(s) - (s[-1] == "๗")]
+        if len(inner) >= 2 and has_thai(inner) and not set(inner) & set("๐๑๒๓๔๕๖๗๘๙") and th_covered(inner):
+            return ("(" if s[0] == "๖" else "") + inner + (")" if s[-1] == "๗" else "")
     if len(s) >= 2 and has_thai(s) and all(c in DIGIT_ROW or c in ".," for c in s):
         return "".join(DIGIT_ROW.get(c, c) for c in s)        # /ค -> 28 (number keys on the Thai layout)
     nt = sum("฀" <= c <= "๿" for c in s)
@@ -141,7 +176,7 @@ def risky_english(w, conv):
         return "repeat"                                   # (but เออออ / ไอออน are real Thai words)
     if re.search(r"[\x00-\x2d\x2f-\x7f]", conv):          # r2d2 -> พ/ก/ : result is not all Thai (dots ok: ส.ก.)
         return "not-all-thai"
-    if re.fullmatch(r"[A-Z][a-z]+", w) and conv not in S.th_dict:   # Siriporn: looks like a name
+    if re.fullmatch(r"[A-Z][a-z]+", w) and conv not in S.th_dict and not (len(w) >= 7 and thai_valid(conv) and th_covered(conv) and th_pieces(conv) <= 2):   # Siriporn: looks like a name
         return "name-like"
     if w.lower() in KEY_RUNS:
         return "key-run"
@@ -168,6 +203,8 @@ def thai_run(w):
     if len(w) < 6 or not has_thai(w) or not thai_valid(w) or not S.th_dict:
         return False
     c = convert(w)                                    # แสฟีกำ = claude: a common English word and not Thai words
+    if len(c) >= 7 and en_known(c) and not th_covered(w):
+        return False                                  # ฟพิระพฟพั = arbitrary: seven letters do not spell an English word by chance
     if en_known(c) and en_zipf(c) >= 3.0 and not any(
             w[i:j] in S.th_dict for i in range(len(w)) for j in range(i + 4, len(w) + 1)):
         return False                                  # only 2-3 letter scraps of Thai (แส ฟีก กำ): English wins
@@ -204,6 +241,99 @@ HELD = re.compile(r"(.)\1{3,}")                     # the same key 4+ times in a
 MARKS_TAIL = re.compile(r"[\u0e31\u0e34-\u0e39]?[\u0e48-\u0e4b]|[\u0e31\u0e34-\u0e39\u0e47\u0e4c]")
 
 
+PUNCT_WORD = re.compile(r"""["'(\[]*([A-Za-z]+(?:['-][A-Za-z]+)*)[.,!?:;'")\]]+""")
+
+
+def en_punct(w, conv):
+    """an English word with signs around it (do? first: "it"): on the Thai layout those signs are letters, so it can look like
+    the start of Thai (do? = กนฦ). It stays, unless the keys are a Thai word as they are (mew, = ทำไม). v4.22"""
+    m = PUNCT_WORD.fullmatch(w)
+    return bool(m) and (en_known(m.group(1)) or en_known(m.group(1).split("'")[0]) and "'" in m.group(1)) and conv not in S.th_dict
+
+
+JOINED = re.compile(r"""["'(\[]*([A-Za-z0-9]+(?:[-/._:+&=][A-Za-z0-9]+)+)[.,!?:;'")\]]*""")
+
+
+def en_joined(w, typing=False):
+    """English words joined by signs: bag-of-words, feature/login, localhost:8080, run.sh. On the Thai layout - / . : are common
+    letters, so the second half often reads as Thai. typing=True: the last part may still be unfinished"""
+    if re.fullmatch(r"[A-Za-z][\w.-]+:\d{0,5}(?:/[\w./-]*)?", w) and not re.fullmatch(r"[A-Za-z]{1,2}:\d*", w):       # localhost:8080
+        return True
+    m = JOINED.fullmatch(w) or (typing and JOINED.fullmatch(w + "x") if w[-1:] in "-/._:+&=" else None)
+    if not m:
+        return False
+    parts = re.split(r"[-/._:+&=]", m.group(1))
+    last = parts.pop() if typing else ""
+    known = [x for x in parts if len(x) >= 2 and en_known(x)]
+    if "=" in w and re.fullmatch(r"[a-z]{2,8}=[\w./-]*", w) and en_known(w.split("=")[0]):       # if=a, size=20
+        return True
+    rest = [x for x in parts if x not in known and not x.isdigit() and not (len(x) <= 3 and (x.isupper() or x[0].isdigit() or x[-1].isdigit()))
+            and not (len(x) >= 2 and (x.isupper() or CAMEL.fullmatch(x)))
+            and not (x is parts[-1] and x.lower() in FILE_EXT)]
+    if rest or not any(len(x) >= 3 and (x in known or CAMEL.fullmatch(x)) for x in parts):
+        return False
+    return not typing or not last or last == "x" or last.isdigit() or en_prefix_ok(last) or en_known(last)
+
+
+CODE_NAME = re.compile(r"[A-Z]{1,5}-?[0-9]{1,4}[A-Za-z]?")                        # A100, F1, RTX-4090, H2O is left to the person
+CAMEL = re.compile(r"[A-Z]+[a-z]+(?:[A-Z]+[a-z]*)+")                              # PyThaiNLP: capitals inside
+
+
+SNAKE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+")                        # user_id, MAX_LEN: _ is a Thai digit on the Thai layout
+SHORT_KEEP = {"ok", "fb", "cv", "sd", "mv", "fd", "ls", "dd", "cd", "du"}            # short forms people really type in Thai text
+UNITS = {"mb", "lb", "cm", "mm", "ml", "km", "kg", "pt", "id", "cc", "cl"}           # after a number
+
+
+def look_back(keys, before):
+    """two keys and a space, left alone because two letters are too short to tell (df, fu). The next word turned out to be Thai typed
+    on the English layout, so these were Thai too: fu mujouj -> ดี ที่นี่. before = the text in front of them. v4.22"""
+    conv = convert(keys)
+    prev = before.split(" ")[-2] if before.count(" ") else ""
+    return keys == keys.lower() and keys not in SHORT_KEEP and keys not in S.eng and conv in S.th_dict and (not prev or has_thai(prev)) \
+        and th_zipf(conv) >= (5.0 if len(keys) == 2 else 5.3) and th_zipf(conv) - en_zipf(keys) >= (1.3 if len(keys) == 2 else 2.0)
+
+
+def clear_name(w):
+    """a name with capitals inside, alone or joined: WangchanBERTa, XLM-RoBERTa"""
+    if SNAKE.fullmatch(w):
+        return True
+    parts = w.split("-")
+    bits = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+|.", w)        # isValidEmail, file_name, MAX_RETRIES: known words, joined
+    words = [b for b in bits if b != "_"]
+    if len(words) >= 2 and "".join(bits) == w and all(b.isdigit() or len(b) >= 2 and en_known(b) for b in words) and re.fullmatch(r"\w+", w) \
+            and any(len(b) >= 4 and en_known(b) for b in words) and (w.lower() != w or "_" in w):
+        return True
+    return any(CAMEL.fullmatch(x) and len(x) >= 5 for x in parts) and all(CAMEL.fullmatch(x) or x.isupper() or en_known(x) for x in parts)
+
+
+def meant_english(conv):
+    """keys pressed on the Thai layout that spell clear English with signs: (training "not" F1-score"""
+    m = PUNCT_WORD.fullmatch(conv + ".")
+    if m and conv[-1:].isalpha() and len(m.group(1)) >= 3 and en_like(m.group(1)):
+        return True
+    m = PUNCT_WORD.fullmatch(conv)
+    return bool(m) and len(m.group(1)) >= 3 and en_like(m.group(1)) or en_joined(conv)
+
+
+KEY_MODEL = {}
+
+
+def looks_thai(w):
+    """letters typed on the English layout: do the keys follow each other as in Thai (+) or as in English (-)? An English word with one
+    key wrong (despide, realky) is in no list, but it still looks like English. dict/key_model.txt, tests/make_key_model.py. v4.22"""
+    if not KEY_MODEL:
+        KEY_MODEL[""] = 0.0
+        try:
+            with open(os.path.join(BASE, "dict", "key_model.txt"), encoding="utf-8") as f:
+                KEY_MODEL.update((a, float(b)) for a, b in (x.rstrip("\n").split("\t") for x in f if "\t" in x))
+        except (OSError, ValueError) as e:
+            sys.stderr.write(f"dict/key_model.txt not loaded: {e}\n")
+    if len(KEY_MODEL) < 2:
+        return 9.0
+    k = "^^" + (w[0].lower() + w[1:] if w[1:].islower() else w)
+    return sum(KEY_MODEL.get(k[i - 2:i + 1], KEY_MODEL.get(k[i - 2:i], 0.0)) for i in range(2, len(k)))
+
+
 def live_check(w):
     """fix while typing: True only when the word clearly cannot be the layout it is typed in"""
     if not S.live or HELD.search(w) or len(set(w)) == 1 or ignored(w) or any(c in w for c in "@:\\") or re.fullmatch(r"[\d.,/\-+%]+", w):
@@ -232,8 +362,10 @@ def live_check(w):
         return False, ""                     # short plain letters: wait for more
     if w.lower() in EN_WINS:
         return False, ""                     # listed English word (pdmo): never turned into Thai while typing
-    if risky_english(w, conv):
+    if risky_english(w, conv) or en_punct(w, conv) or CODE_NAME.fullmatch(w) or en_joined(w, typing=True):
         return False, ""
+    if w.isalpha() and looks_thai(w) < LOOKS["live"]:
+        return False, ""                               # could be English with a key wrong: decide on Space
     if len(w) >= 3 and thai_valid(conv) and th_prefix_ok(conv):
         return True, "live:th-prefix"
     return False, ""
@@ -268,13 +400,19 @@ def split_point(w, at_space=False):
         if th_covered(w) or (not at_space and th_prefix_ok(w)):
             return 0                                  # it is (or can still become) real Thai: never split
         c = convert(w)
+        if clear_name(c):
+            return 0                                  # file_name, loadMoreItems: one name
         if re.fullmatch(r"[A-Za-z]+", c) and (en_compound(c) or (not at_space and en_compound(c, prefix=True))):
             return 0                                  # one English word (cooldown), not Thai + "own": fix it whole
         if not at_space:
             return 0                                  # while typing: wait for Space (Thai+English in one word is rare)
+        slip = c.isalpha() and looks_thai(c.lower()) < 0            # the whole could be one English word with a key wrong:
+        # then only after a Thai word people really use (กดlogin, not เพรีping)
         for k in range(2, len(w) - 2):                # longest English part first: ลองcooldown = ลอง + cooldown,
             pre, suf = w[:k], w[k:]                   # never ลองแนนสก + own
             c = convert(suf)
+            if slip and th_zipf(pre) < 3.0:
+                continue
             if has_thai(suf) and th_covered(pre) and re.fullmatch(r"[A-Za-z]+", c) and en_like(c) and check(suf)[0] \
                     and not thai_tail(suf, c):
                 return k
@@ -283,6 +421,8 @@ def split_point(w, at_space=False):
             c = convert(suf)
             if re.fullmatch(r"[A-Za-z]+", convert(w[k - 3:k] if k >= 3 else pre)) and en_compound(convert(w[max(0, k - 6):])):
                 continue                              # this English part is only the end of a longer word
+            if len(c) < 5 and not en_like(c) or slip and th_zipf(pre) < 3.0:
+                continue                              # โอ + ๊ยย: a slip, not an English word
             if has_thai(suf) and th_covered(pre) and check(suf)[0] and not thai_tail(suf, convert(suf)):
                 return k
         return 0                                  # while typing: never split (Thai+English in one word is rare)
@@ -296,6 +436,8 @@ def split_point(w, at_space=False):
     if en_prefix_ok(w):                               # still could be one English word: never split
         return 0
     whole = convert(w)
+    if en_punct(w, whole) or CODE_NAME.fullmatch(w) or en_joined(w, typing=not at_space):
+        return 0                                      # first: is not fi + a Thai word
     still_thai = thai_valid(whole) and (th_covered(whole) or (not at_space and th_prefix_ok(whole)))
     for k in range(len(w) - 2, 1, -1):                # Thai typed on English keys, THEN a real English word
         pre, suf = w[:k], w[k:]                       # w'test = ไง + test  -> returns -k (fix the first part)
@@ -303,9 +445,11 @@ def split_point(w, at_space=False):
             break                                     # the whole thing is (or can become) Thai: ปากแห... not ปา + dcs
         if not re.fullmatch(r"[A-Za-z]+", suf) or en_known(pre) or not re.search("[aeiouy]", suf, re.I):
             continue
-        if not (en_known(suf) if at_space else (len(suf) >= 3 and en_prefix_ok(suf))):
+        if len(suf) < 3 and w.isalpha() or not (en_known(suf) if at_space else (len(suf) >= 3 and en_prefix_ok(suf))):
             continue
         c = convert(pre)
+        if pre.isalpha() and looks_thai(pre) < LOOKS["split"]:
+            continue                                  # griuping is not เพรี + ping
         if (set(pre) & THAI_KEYS or c in S.th_dict) and not risky_english(pre, c) and thai_valid(c) and th_covered(c):
             return -k
     for k in range(len(w) - 4, 2, -1):                # English word, then Thai typed with letter keys only
@@ -314,6 +458,8 @@ def split_point(w, at_space=False):
             continue
         if not re.fullmatch(r"[A-Za-z]+", suf) or en_prefix_ok(suf):
             continue                                  # the rest could still be English: leave it
+        if en_zipf(pre) < 4.5 and looks_thai(w.lower()) < 0:
+            continue                                  # stuoid: stupid with a key wrong, not stu + นรก
         c = convert(suf)
         if thai_valid(c) and th_pieces(c) == 1 and not risky_english(suf, c) and check(suf)[0]:
             return k
@@ -406,6 +552,8 @@ def en_zipf(w):
     return _freq("en").get(w.lower(), 0.0)
 
 
+SHORT_FORM = 2.5
+LOOKS = {"live": 4.5, "space": 2.0, "split": 4.0, "english": -4.0}                              # tuned on English slips and unknown Thai (docs/BENCHMARK.md)
 MODEL_CODE = re.compile(r"[a-z]\d{3,5}|[a-z]{2,4}\d{2,5}")   # a model or code: m751, mx103, gt7100 (not ทุจ = m60)
 
 
@@ -441,7 +589,17 @@ def decide(w):
                 return True, "freq: english more common"
         if w in S.th_dict:
             return False, "th-dict"
-        if MODEL_CODE.fullmatch(conv) and not th_covered(w):   # ทึถๅ = m751: letters + digits, no Thai word
+        if thai_number(w):
+            return True, "number"
+        if w[0] == "๖" and conv[:1] == "(" and has_thai(conv) or w[-1] == "๗" and conv[-1:] == ")" and has_thai(conv):
+            return True, "brackets"
+        if clear_name(conv) and not th_covered(w) and (not thai_valid(w) or "_" in conv or len(conv) >= 8 and looks_thai(re.sub("[^A-Za-z]", "", conv).lower()) < 0):    # not ธัญญา = TyPPk
+            return True, "joined name"
+        if any(c in w for c in '()"?,') and re.fullmatch(r"[A-Z][A-Za-z]+", conv) and en_known(conv):
+            return True, "en-dict (capital)"
+        if conv != w and conv[-1:] == "?" and w[-1] == "ฦ" and has_thai(conv):
+            return True, "question mark"
+        if MODEL_CODE.fullmatch(conv) and not th_covered(w) and ("ๅ" in w or not thai_valid(w)):   # ทึถๅ = m751: letters + digits, no Thai word
             return True, "model-code"
         if thai_run(w):
             return False, "thai-run"
@@ -455,7 +613,7 @@ def decide(w):
             return True, "file-ext"
         if conv.lower() in S.instant:
             return True, "instant"
-        if len(w) >= 5 and re.fullmatch(r"[A-Za-z]+", conv) and short_thai_then_english(w, at_space=True):
+        if len(w) >= 5 and re.fullmatch(r"[A-Za-z]+", conv) and short_thai_then_english(w, at_space=True) and looks_thai(conv) < 0:
             return True, "short-thai+english"
         if len(conv) >= 2 and re.fullmatch(r"\d[\d.,:/\-+%]*", conv):
             return True, "number"                     # 100 typed on Thai layout = ๅจจ
@@ -463,17 +621,32 @@ def decide(w):
             return False, "thai-as-common"            # หนะ (2.8) is used at least as much as sot (2.7): keep Thai
         if en_ok:
             return True, "en-dict"
+        if meant_english(conv) and not th_covered(w) and (not thai_valid(w) or looks_thai(re.sub("[^A-Za-z]", "", conv).lower()) < 0):
+            return True, "en-dict+signs"
+        if clear_name(conv) and len(conv) >= 8 and looks_thai(re.sub("[^A-Za-z]", "", conv).lower()) < 0 and not any(w[i:i + 4] in S.th_dict for i in range(len(w) - 3)):
+            return True, "camel-case name"
+        if re.fullmatch(r"[A-Z]{3,6}", conv) and not th_zipf(w):
+            return True, "acronym"                    # ฌญธ = GPT: three or more letters that all need Shift, and no Thai word
+        if len(conv) >= 5 and conv.isalpha() and looks_thai(conv.lower()) < LOOKS["english"] and not th_covered(w) \
+                and not any(th_zipf(w[i:j]) >= 3.0 for i in range(len(w)) for j in range(i + 4, len(w) + 1)):
+            return True, "looks-english"              # griuping, half of it already turned into Thai while typing
         if len(w) < 3 or thai_valid(w):
             return False, "thai-valid"
         if not re.match(r"^[A-Za-z][A-Za-z'\-]*[A-Za-z]$", conv):
             return False, "conv-not-word"
+        if not (re.fullmatch(r"[A-Z]?[a-z'\-]+|[A-Z]+", conv)) or any(w[i:j] in S.th_dict for i in range(len(w)) for j in range(i + 3, len(w) + 1)):
+            return False, "thai with a slip"          # เพโื่อนสนิท: Thai with one key wrong, not "gFnjvolobm"
         return bool(re.search("[aeiouy]", conv, re.I)), "thai-invalid"
     # typed on English layout - meant Thai?
+    if w[-1] in "?!:" and len(w.rstrip("?!:")) >= 2 and has_thai(conv) and conv[-1] == w[-1]:
+        return decide(w.rstrip("?!:"))
     if w.lower() in EN_WINS:
         return False, "en-wins"                       # pdmo stays pdmo (ยกทน is ยก + ทน, but you meant pdmo)
     m = re.fullmatch(r"[A-Za-z0-9_\-]*\.([A-Za-z0-9]{1,5})", w)
     if m and m.group(1).lower() in FILE_EXT and not (thai_valid(conv) and th_covered(conv)):
         return False, "file-ext"                      # .md / readme.md stay (.sh = ให้ is Thai words: decided below)
+    if len(w) == 3 and w.isalpha() and en_zipf(w) >= SHORT_FORM and conv not in S.instant:
+        return False, "short form"                    # cfo, ivf, spf, cid: real text comes first; แรก with a space after it is rare
     if FREQ["on"] and len(w) >= 3 and has_thai(conv) and thai_valid(conv):   # never on 2 letters: df, dy, dx, cd...
         zt, ze = th_zipf(conv), en_zipf(w)
         if zt >= FREQ["min"] and zt - ze >= (FREQ["th_margin"] if ze < 3.5 else 2.0):   # common Thai word, rare as English
@@ -491,6 +664,12 @@ def decide(w):
     why = risky_english(w, conv)
     if why:
         return False, why
+    if CODE_NAME.fullmatch(w) or en_joined(w) and conv not in S.th_dict:
+        return False, "english-joined"
+    if en_punct(w, conv) and not (th_covered(conv) and en_zipf(PUNCT_WORD.fullmatch(w).group(1)) < 3.0 and w[-1] in ",;'."):
+        return False, "english-word+punct"
+    if w.isalpha() and conv not in S.th_dict and looks_thai(w) < LOOKS["space"]:
+        return False, "looks-english"
     if thai_valid(conv) and th_covered(conv):
         return True, "th-dict"
     core = re.sub(r"""[.,!?:;'")\]]+$""", "", w)
@@ -500,6 +679,8 @@ def decide(w):
         return False, "conv-not-thai"
     if len(w) >= 3 and re.search(r"[;\[\]',./]", w[:-1]):
         return True, "punct-inside"
+    if len(w) >= 5 and w.isalnum() and re.search(r"[a-z].*[A-Z0-9]", w) and re.search(r"[A-Z]", w) and not CAMEL.fullmatch(w) and not re.fullmatch(r"[A-Za-z]+\d+|[a-z]+(?:[A-Z][a-z]+)+", w):
+        return True, "capitals-inside"                # TyPPk = ธัญญา: a Thai name; English has no capitals in the middle of a word
     if len(w) >= 4 and not re.search("[aeiouy]", w, re.I):
         return True, "no-vowel"
     return False, "no-signal"

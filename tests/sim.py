@@ -65,6 +65,6 @@ def run(keys, thai=False):
         else:
             blocked = ok.on_keydown(VK[ch], False)
         if not blocked:
-            OUT.append(ok.E2T.get(ch,ch) if typed_th else ch)
+            OUT.extend(ok.E2T.get(ch,ch) if typed_th else ch)
     return "".join(OUT)
 ok.load_hotkeys()

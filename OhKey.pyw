@@ -127,6 +127,10 @@ def word_start():
 
 def apply_fix(p, old, conv, keep_layout=False):
     """screen: delete the old text after position p (already typed), type conv; update buffer"""
+    m = re.search(r"(?:^| )([^ ]{2,3}) $", S.buf[:p + 1])
+    if m and not PAIR["now"] and has_thai(conv) and not has_thai(old + m.group(1)) and not keep_layout and p + 1 <= len(S.lay) \
+            and "t" not in S.lay[m.start(1):p + 1] and look_back(m.group(1), S.buf[:m.start(1)]):
+        old, conv, p = m.group(1) + " " + old, convert(m.group(1)) + " " + conv, m.start(1) - 1
     send_bs(on_screen(S.buf[:p + 1], old))
     send_text(conv)
     S.fixed_in_run = not conv.endswith((" ", "\n")) and conv != ""
@@ -154,6 +158,10 @@ def thai_continued():
     if not m:
         return "", "", -1, ""
     head, tail, after = m.groups()
+    if thai_number(m.group(0)) or not re.search(r"[A-Za-z0-9;,./'\[\]=-]", tail) or \
+            "e" not in S.lay[r + 1 + len(head):r + 1 + len(head) + len(tail)]:       # a number (0.912), only a sign (คำสำคัญ:),
+        # or - and / typed on the Thai layout itself (ไป-กลับ): nothing went on in English
+        return "", "", -1, ""
     cut = convert(tail)[:1] in "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e30\u0e32\u0e33"
     if en_like(tail) and not cut:                    # ไปtest, ไปok, ใช้okได้: an English word next to Thai stays.
         return "", "", -1, ""                        # But keys whose Thai begins with a vowel or tone mark (uh = ี้)
@@ -209,11 +217,11 @@ def auto_on_space(end=" "):
         return False
     s = S.buf.rfind(" ")
     run = S.buf[s + 1:]
-    m = re.fullmatch(r"([\u0e00-\u0e7f]{1,3})([A-Za-z][A-Za-z'-]+)", run)
+    m = re.fullmatch(r"([\u0e00-\u0e7f]{1,3})([A-Za-z][A-Za-z0-9_'-]+)", run)
     if m and S.lay[s + 1:s + 1 + len(m.group(1))] == "t" * len(m.group(1)) and S.lay[-1:] == "e":
         th, rest = m.groups()                    # พemote: the first key(s) went out on the Thai layout, the rest
         fixed = convert(th) + rest               # on English -> "remote", when that is an English word and the
-        if fixed.isascii() and en_known(fixed) and not (th_zipf(th) >= 3 and en_known(rest)):  # Thai bit isn't a
+        if fixed.isascii() and (en_known(fixed) or SNAKE.fullmatch(fixed)) and not (th_zipf(th) >= 3 and en_known(rest)):  # Thai bit isn't a
             log("AUTO", run, fixed, "thai-first-keys")                                      # common word glued on
             apply_fix(s, run, fixed + end)
             S.last_auto = fixed + end
@@ -241,6 +249,8 @@ def auto_on_space(end=" "):
                 S.buf, S.lay, S.last_auto = "", "", ""
             return True
     ok, why = should_convert(word)
+    if not ok and has_thai(word) and convert(word) in UNITS and re.search(r"(?:^| )[\d.,]+ $", S.buf[:p + 1]):
+        ok, why = True, "unit after a number"
     if ok and has_thai(word) and not en_like(convert(word)) and not short_thai_then_english(word, at_space=True) \
             and split_point(word, at_space=True) > 0:
         ok = False                                   # ไปเปิดexcel: Thai words + an English word -> fix only "excel"
@@ -263,8 +273,9 @@ def auto_on_space(end=" "):
         why = "split:" + should_convert(word)[1]
     conv = convert(word)
     log("AUTO", word, conv, why)
+    neutral = why == "number"                        # 30 ปี: a number says nothing about the next word, so the keyboard stays
     Q.put(("hint", "fix", tr("Fixed: {old} -> {new}\nWrong? Press {key} to undo. Oh!Key will remember.", old=word, new=conv, key=hotkey_text(S.hot.get('FixKey')))))
-    apply_fix(p, word, conv + end)
+    apply_fix(p, word, conv + end, keep_layout=neutral)
     S.last_auto = conv + end
     if not end:
         send_enter()        # Enter after the fix (Shift still held = Shift+Enter)

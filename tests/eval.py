@@ -17,7 +17,7 @@ exec(open(os.path.join(HERE, "sim.py"), encoding="utf-8").read())
 LIMITS = {
     "common EN typed on EN (changed!)": 0.0,     # priority 1: never change correct text
     "common TH typed on TH (changed!)": 0.08,
-    "common TH typed on EN (not fixed)": 3.06,    # raised on purpose in v3.48 (PRINCIPLES 5)
+    "common TH typed on EN (not fixed)": 3.35,    # raised on purpose in v3.48 and v4.22 (PRINCIPLES 5)
     "common EN typed on TH (not fixed)": 0.44,
     "Thai sentences, no spaces (count)": 0,
     "Thai with unknown words, no spaces (count)": 2,   # names / slang / typos in a Thai run (v3.73)
@@ -113,13 +113,20 @@ CASES = [
     ("(hello) ", False, "(hello)"), ("print(len) ", False, "print(len)"), ("f(x) ", False, "f(x)"),
     ("(df) ", False, "(df)"), ("pdmo ", False, "pdmo"), ("pdmo", False, "pdmo"),   # ยกทน = PDMO typed on the Thai layout (owner bug 30 Nov 2026)
     ("m751 ", True, "m751"),   # model code typed on the Thai layout (ทึถๅ, owner 22 Dec 2026)
+    # v4.22: signs after English words, joined words, codes and numbers (all were changed before)
+    ("do? ", False, "do?"), ("first: ", False, "first:"), ("it! ", False, "it!"), ('"it" ', False, '"it"'), ("w,j? ", False, "ไม่?"),
+    ("bag-of-words ", False, "bag-of-words"), ("feature/login ", False, "feature/login"), ("localhost:8080 ", False, "localhost:8080"),
+    ("run.sh ", False, "run.sh"), ("A100 ", False, "A100"), ("cfo ", False, "cfo"), ("ivf ", False, "ivf"),
+    (keys_of("ไป") + "3" + keys_of("กลับ "), True, "ไป-กลับ"), ("12,480 ", True, "12,480"), ("0.912 ", True, "0.912"), ("081-234-5678 ", True, "081-234-5678"),
+    ("20% ", True, "20%"), ("8:30-16:30 ", True, "8:30-16:30"), ("Windows ", True, "Windows"), ("file_name ", True, "file_name"), ("arbitrary ", True, "arbitrary"),
+    ("fu ,kdg]p ", False, "ดี มากเลย"), ("ok 8iy[ ", False, "ok ครับ"),
     (keys_of("ทุจ "), True, "ทุจ"),   # a Thai-looking syllable stays Thai (m60 is too short to be a model code)
 ]
 MIXED = ["ไปเปิดexcel", "ส่งemail", "ใช้google", "เปิดyoutube", "ลองcooldown", "เข้าfacebook", "กดlogin",
          "ลองdownload", "กดupload", "ตั้งpassword", "เล่นgameplay"]
 # keys, Thai layout at start, then Shift+Backspace (undo), then these keys -> want. Bug: undo then Space fixed it again.
 UNDO = [("step |xt", True, "", "step ปะ"),   # Shift+Backspace: only the last word (owner 1 Dec 2026)
-         ("sdmo", False, " ", "sdmo"), ("sdmo ", False, " ", "sdmo"), (keys_of("ไปประชุม") + " |sdmo", True, " ", "ไปประชุม sdmo")]   # | = switch to the English layout   # any made-up word, like pdmo was before v3.52
+         ("vpkd", False, " ", "vpkd"), ("vpkd ", False, " ", "vpkd"), (keys_of("ไปประชุม") + " |vpkd", True, " ", "ไปประชุม vpkd")]   # | = switch to the English layout   # any made-up word, like pdmo was before v3.52
 KEEPS_EN = [("]v'rb, ", "ลองพิม"), ("]v'rb,f^c]h;,yo[y8 ", "ลองพิมดูแล้วมันบัค"), ("]v' ok ", "ลอง ok")]
 CONTINUED = [("แค", "jl'lyp", "แค่สงสัย"), ("สวั", "lfu", "สวัสดี")]
 
