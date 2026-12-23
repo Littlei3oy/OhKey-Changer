@@ -146,7 +146,7 @@ def info(rows=None, away=None):
     have = {k: any(c for _m, c, _a in v) if v else None for k, v in kinds.items()}
     every = {k: v + [(n, False, False) for name, kind, n in away if kind == k and name not in here] for k, v in kinds.items()}
     choice = _choice(kinds)
-    if choice == "own" or (choice == "auto" and any(a is False for v in every.values() for _m, _c, a in v)):
+    if choice == "own":
         choice = _choice(every)                         # the number saved for a card that is away decides it
     live = sorted((m, k) for k, v in kinds.items() for m, c, _a in v if c)
     return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": choice, "weak": _weak(choice, every),

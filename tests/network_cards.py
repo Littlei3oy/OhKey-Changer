@@ -68,7 +68,12 @@ assert two["choice"] == "wifi" and two["away"] == [("Wi-Fi", "wifi", 5), ("Ether
 # the same computer with the Wi-Fi taken out: its saved 5 still wins
 out = nw.info([three[0], three[1]], [("Ethernet", "lan", 50), ("Wi-Fi", "wifi", 5), ("Ethernet 2", "lan", 36)])
 assert out["choice"] == "wifi" and out["using"] == "lan" and not out["weak"], out
-assert nw.info([L(25, a=True)], [("Wi-Fi", "wifi", 5)])["choice"] == "wifi"
+# every choice must be confirmed after the change, also while a card with a saved number is away (only the cards
+# that are here are changed)
+for kind, now in (("auto", 25), ("lan", nw.FIRST), ("wifi", nw.SECOND)):
+    for saved_number in (5, 36, 50, 200):
+        got = nw.info([L(now, a=kind == "auto")], [("Wi-Fi", "wifi", saved_number)])
+        assert got["choice"] == kind and not got["weak"], (kind, saved_number, got)
 assert nw.info([L(25, a=True)], [])["choice"] == "auto"
 assert nw.info([L(50)])["weak"] and not nw.info([L(100)])["weak"] and not nw.info([L(3)])["weak"]
 assert not nw.info([L(50), W(5)])["weak"] and not nw.info([L(25, a=True)])["weak"]
