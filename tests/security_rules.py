@@ -24,6 +24,8 @@ for p in SRC:
     s = read(p)
     if '"runas"' in s and re.search(r"gettempdir|mkstemp|mkdtemp|NamedTemporary|\.bat\"", s):
         bad.append(f"{p}: runs something as administrator and writes temporary files")
+if "environ" in read("src/ohkey_network.py"):
+    bad.append("ohkey_network.py: the path of an administrator program comes from a setting others can change")
 import ohkey_network as nw
 odd = [('x" & calc & "', 25, True, "lan", 12), ("Wi-Fi", 35, True, "wifi", 7)]
 for c in nw.commands("lan", odd):

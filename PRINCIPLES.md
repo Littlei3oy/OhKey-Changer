@@ -209,7 +209,8 @@ A rule about *which word to change* goes in `ohkey_engine.py` and gets a line in
 Oh!Key reads every key, so one hole would hurt more than in most programs. `tests/security_rules.py` checks these.
 - What people type never leaves the computer. A new address on the internet needs the owner's yes and a line in the
   privacy text.
-- Commands that run as administrator go to Windows directly, never through a file others can change (v3.91-v3.95 did).
+- Commands that run as administrator go to Windows directly, never through a file others can change (v3.91-v3.95 did). The path
+  of the program comes from Windows itself, not from an environment setting (v3.96 used SystemRoot).
 - An update runs only when it comes from this project's Releases and matches GitHub's SHA-256.
 - The local macropad page answers only this computer, and only our own page.
 - The build uses exact versions with checksums (`.github/requirements/*.txt`, actions by commit) and may only write to GitHub

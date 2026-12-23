@@ -10,7 +10,21 @@ READY = sys.platform == "win32"
 FIRST, SECOND = 3, 100                                 # the numbers this tool writes. Windows' own are 5-75, so
 OLD_FIRST, OLD_SECOND = 5, 50                          # a choice is never mistaken for Windows' own number, and 100
                                                        # loses to any card added later (v3.92 and before: 5 and 50)
-_SYS32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")     # full paths: never a program of the same name elsewhere
+
+
+def _system_dir():
+    """the Windows System32 folder, asked from Windows itself. Not from the SystemRoot setting: whoever starts
+    Oh!Key can change that one, and the program found there runs as administrator"""
+    if os.name != "nt":
+        return r"C:\Windows\System32"                                   # tests on other systems
+    import ctypes
+    buf = ctypes.create_unicode_buffer(260)
+    if not 0 < ctypes.windll.kernel32.GetSystemDirectoryW(buf, 260) < 260:
+        raise OSError("Windows did not give its system folder")
+    return buf.value
+
+
+_SYS32 = _system_dir()
 _NETSH = os.path.join(_SYS32, "netsh.exe")
 _NO_WINDOW = 0x08000000
 
