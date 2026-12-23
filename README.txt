@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v4.0 (not released yet)
+v4.0 (23 Dec 2026)
   - Right-click the Oh!Key icon > Check for updates. It looks where Settings > Updates says (test versions too, if ticked)
     and tells the result. A new version is installed only when you then choose Update.
     WHY: the line appeared only after Oh!Key had found a version by itself, so checking meant opening Settings.
