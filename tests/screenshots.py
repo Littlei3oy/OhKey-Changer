@@ -133,6 +133,7 @@ def demo(code="th"):
     time.sleep(1)
     shots, state = [], {"next": 0.0}
     box = frame(hwnd)
+    box = (box[0] + 2, box[1] + 2, box[2] - 2, box[3] - 3)            # without the rim, where the desktop shows through
 
     def run(sec):
         end = time.time() + sec
