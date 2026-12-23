@@ -51,7 +51,7 @@
  "Downloading v{v}...": "正在下载 v{v}...",
  "Update failed: {err}\nSee logs\\error.txt": "更新失败：{err}\n请查看 logs\\error.txt",
  "Go back failed: {err}": "退回失败：{err}",
- "New version v{v} available\nTray menu > Update": "有新版本 v{v}\n托盘菜单 > Update",
+ "New version v{v} available\nClick the Oh!Key icon, then Update": "有新版本 v{v}\n点击 Oh!Key 图标，然后点 Update",
  "(last {time})": "（最近 {time}）",
  "Yes  = install here (recommended)\nNo   = choose another folder\nCancel = don't install": "Yes  = 安装到这里（推荐）\nNo   = 选择其他文件夹\nCancel = 不安装",
  "This removes the program, its word lists and settings\n({path})\nand the Start with Windows / Start Menu shortcuts.": "将删除程序、词表和设置\n（{path}）\n以及“随 Windows 启动”/“开始菜单”快捷方式。",

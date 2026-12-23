@@ -126,6 +126,41 @@ def find_update():
     return best
 
 
+CHECKED = {"at": 0.0, "busy": False}
+
+
+def check_soon(every=600):
+    """the panel was opened: ask again in the background, at most every 10 minutes. The menu is rebuilt only when
+    the answer changed (PRINCIPLES.md section 9)"""
+    if CHECKED["busy"] or UPDATE["busy"] or time.time() - CHECKED["at"] < every:
+        return
+
+    def job():
+        try:
+            was = S.update
+            CHECKED["at"] = time.time()
+            find_update()
+            if S.update != was and S.icon and not UPDATE.get("stopping"):
+                S.icon.update_menu()
+        except Exception as e:
+            _sys.stderr.write(f"update check: {e!r}\n")
+        finally:
+            CHECKED["busy"] = False
+    CHECKED["busy"] = True
+    threading.Thread(target=job, daemon=True).start()
+
+
+def update_news():
+    """for the panel: (text, button text) when a newer version is ready, (text, None) while updating, else None.
+    Going back to an older version is not news: that stays in Settings > Updates"""
+    if UPDATE["busy"]:
+        return tr("Updating... Oh!Key closes and starts again by itself in about half a minute."), None
+    if not S.update or S.update[0] <= vtuple(VERSION):
+        return None
+    v = vstr(S.update[0])
+    return (tr("v{v} is ready (test version)", v=v) if is_test(S.update[0]) else tr("v{v} is ready", v=v)), tr("Update")
+
+
 TEST_VERSION = {"v": None}     # the version offered is a pre-release (test version)
 
 
@@ -321,6 +356,6 @@ def update_watch(notice=None):
                 S.icon.update_menu()                     # the menu now shows "Update to vX" (it changed)
             if up[0] > vtuple(VERSION) and ini_get("UpdateAsked", "") != vstr(up[0]) and not UPDATE["busy"]:
                 ini_set("UpdateAsked", vstr(up[0]))        # once per version; the tray menu keeps offering it
-                text = tr("New version v{v} available\nTray menu > Update", v=vstr(up[0]))
+                text = tr("New version v{v} available\nClick the Oh!Key icon, then Update", v=vstr(up[0]))
                 (notice or tray_msg)(text)
         time.sleep(6 * 3600)

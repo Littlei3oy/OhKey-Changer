@@ -152,6 +152,11 @@ class Panel:
                  tr("Auto: fixes as you type. Wrong? Press {key}", key=a["fixkey"]()), bg=CARD, fg=GREY,
                  font=(fam, 8), anchor="w").pack(fill="x", padx=18, pady=(0, 10))
 
+        # ---- a new version: one line with its button, only when there is one (owner, 23 Dec 2026: updating
+        # meant opening Settings every time)
+        news = tk.Frame(body, bg=CARD)
+        news.pack(fill="x")
+
         # ---- pinned tools
         mid_wrap = tk.Frame(body, bg=BG)
         mid_wrap.pack(fill="both", expand=True)
@@ -195,21 +200,39 @@ class Panel:
         self._link(foot, tr("All tools..."), lambda: self._do(a["tools"])).pack(side="left")
         self._link(foot, tr("Settings..."), lambda: self._do(a["settings"])).pack(side="right")
 
+        a["check_update"]()                              # asks again in the background if the last answer is old
+        shown = self._news(news)
+
         # ---- size and place: above the clock, never taller than half the screen
         w.update_idletasks()
         sw, sh = w.winfo_screenwidth(), w.winfo_screenheight()
         l, t_, r, b = work_area() or (0, 0, sw, sh - 48)
-        midh = mid.winfo_reqheight()
-        room = int((b - t_) * 0.8) - (top.winfo_reqheight() + seg.winfo_reqheight() + foot.winfo_reqheight())
-        cv.configure(height=min(midh, max(120, room)), scrollregion=(0, 0, 380, midh))
-        if midh > room:
-            w.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
-                        if cv.winfo_exists() else None)
-        w.update_idletasks()
-        ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
-        x = r - ww - 12 if r - ww - 12 >= l else l + 12
-        y = b - wh - 12 if b - wh - 12 >= t_ else t_ + 12  # taskbar on top: just under it
-        w.geometry(f"+{x}+{y}")
+
+        def place():
+            w.update_idletasks()
+            midh = mid.winfo_reqheight()
+            room = int((b - t_) * 0.8) - (top.winfo_reqheight() + seg.winfo_reqheight() + foot.winfo_reqheight() +
+                                          (news.winfo_reqheight() if news.winfo_children() else 0))
+            cv.configure(height=min(midh, max(120, room)), scrollregion=(0, 0, 380, midh))
+            if midh > room:
+                w.bind_all("<MouseWheel>", lambda e: cv.yview_scroll(int(-e.delta / 120), "units")
+                            if cv.winfo_exists() else None)
+            w.update_idletasks()
+            ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
+            x = r - ww - 12 if r - ww - 12 >= l else l + 12
+            y = b - wh - 12 if b - wh - 12 >= t_ else t_ + 12  # taskbar on top: just under it
+            w.geometry(f"+{x}+{y}")
+        place()
+
+        def look(was):                                   # the answer came while the panel is open: show it now
+            if self.win is not w or not w.winfo_exists():
+                return
+            now = a["update"]()
+            if now != was:
+                self._news(news)
+                place()
+            self.root.after(700, lambda: look(now))
+        self.root.after(700, lambda: look(shown))
         w.deiconify()
         w.update_idletasks()
         self.hwnd = to_front(w)
@@ -218,6 +241,24 @@ class Panel:
         w.bind("<FocusOut>", lambda _e: self.root.after(150, self._maybe_close))
         w.bind("<Escape>", lambda _e: self.close())
         self.root.after(400, self._watch)
+
+    def _news(self, box):
+        """the new-version line; -> what it shows now (None = nothing, and the line takes no room)"""
+        for k in box.winfo_children():
+            k.destroy()
+        up = self.app["update"]()
+        box.configure(height=1)
+        if up:
+            text, button = up
+            r = tk.Frame(box, bg="#EFF6FF", padx=16, pady=8)
+            r.pack(fill="x")
+            tk.Label(r, text=text, bg="#EFF6FF", fg=INK, font=(self.fam, 9, "bold"), wraplength=230 if button else 340,
+                     justify="left").pack(side="left")
+            if button:
+                b = tk.Label(r, text=button, bg=BLUE, fg="#FFFFFF", cursor="hand2", font=(self.fam, 9, "bold"), padx=14, pady=5)
+                b.pack(side="right")
+                b.bind("<Button-1>", lambda _e: self._do(self.app["do_update"]))
+        return up
 
     def _watch(self):
         """safety net: if Windows gave the panel no focus, FocusOut never comes; close it as soon as

@@ -51,7 +51,7 @@
  "Downloading v{v}...": "Đang tải v{v}...",
  "Update failed: {err}\nSee logs\\error.txt": "Cập nhật thất bại: {err}\nXem logs\\error.txt",
  "Go back failed: {err}": "Quay lại thất bại: {err}",
- "New version v{v} available\nTray menu > Update": "Có phiên bản mới v{v}\nMenu khay > Update",
+ "New version v{v} available\nClick the Oh!Key icon, then Update": "Có phiên bản mới v{v}\nBấm biểu tượng Oh!Key rồi chọn Update",
  "(last {time})": "(lần cuối {time})",
  "Yes  = install here (recommended)\nNo   = choose another folder\nCancel = don't install": "Yes  = cài ở đây (khuyên dùng)\nNo   = chọn thư mục khác\nCancel = không cài",
  "This removes the program, its word lists and settings\n({path})\nand the Start with Windows / Start Menu shortcuts.": "Sẽ xóa chương trình, danh sách từ và cài đặt\n({path})\ncùng các lối tắt Khởi động cùng Windows / Start Menu.",

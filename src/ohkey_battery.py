@@ -128,6 +128,10 @@ def _load():
             st[name] = {"seen": d.get("seen", 0), "parts": {"main": {
                 "pct": d["pct"], "seen": d.get("seen", 0), "full_at": d.get("changed"),
                 "warned": d.get("warned")}}}
+    for d in st.values():                        # before v3.94 the first 100% ever seen counted as "just charged"
+        for p in d.get("parts", {}).values():
+            if p.get("full_at") and not p.get("full_seen"):
+                p["full_at"] = None
     _LAST = st
     return json.loads(json.dumps(st))
 
@@ -237,10 +241,11 @@ def check(notify, busy=lambda: False):
             if old is not None and pct >= 95 and old <= pct - 30:
                 if p.get("full_at"):
                     p["last_lasted_days"] = int((now - p["full_at"]) // 86400)
-                p["full_at"] = now
+                p["full_at"], p["full_seen"] = now, True
                 p.pop("warned", None)
                 log("%s: %s%% -> %s%% (full again)" % (label(name, part), old, pct))
-            p.setdefault("full_at", now if pct >= 95 else None)
+            p.setdefault("full_at", None)            # 100% the first time it is seen says nothing about when: the
+                                                     # batteries may be months old
             if pct != old:
                 log("%s: %s%%" % (label(name, part), pct))
             p.update(pct=pct, seen=seen)

@@ -791,6 +791,7 @@ def panel_app():
         "active": lambda tid: tid == "awake" and __import__("ohkey_awake").is_active(),
         "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at, "battery_note": ohkey_battery.note_for, "battery_low_for": ohkey_battery.low_for,
         "battery_page": lambda: show_settings("battery"),
+        "update": update_news, "check_update": check_soon, "do_update": lambda: do_update(S.icon, None),
         "macropad_state": lambda: __import__("ohkey_macropad").state()[0],
         "open_tool": lambda tid: Q.put(("open_tool", tid)),
         "tools": lambda: show_settings("tools"), "settings": lambda: show_settings(""),

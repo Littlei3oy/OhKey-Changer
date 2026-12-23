@@ -1,4 +1,4 @@
-Oh!Key v3.93 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.94 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,20 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.94 (not released yet)
+  - Update from the panel: click the Oh!Key icon, and when a new version is out there is one line with an
+    Update button. Oh!Key also looks for a new version when you open the panel (at most every 10 minutes).
+    WHY: you had to open Settings > Updates every time, because Oh!Key itself only looked every 6 hours.
+  - Device batteries: "Full today" shows only when Oh!Key saw the level go up. A device that says 100% the
+    first time it is seen is no longer taken as just charged.
+    WHY: its batteries may be months old, so the days counted and the days left were wrong.
+
+  ภาษาไทย
+  - อัปเดตจากหน้าต่างไอคอนได้เลย: คลิกไอคอน Oh!Key ถ้ามีเวอร์ชันใหม่จะมีหนึ่งบรรทัดพร้อมปุ่มอัปเดต และ Oh!Key จะเช็กเวอร์ชันใหม่ตอนเปิดหน้าต่างนี้ด้วย (ไม่เกิน 10 นาทีครั้ง)
+    ทำไม: เดิมต้องเข้า ตั้งค่า > Updates ทุกรอบ เพราะ Oh!Key เช็กเองทุก 6 ชั่วโมงเท่านั้น
+  - แบตอุปกรณ์: ขึ้นว่า "เต็มวันนี้" เฉพาะเมื่อ Oh!Key เห็นค่าเพิ่มขึ้นจริง อุปกรณ์ที่เห็นครั้งแรกแล้วเป็น 100% จะไม่ถือว่าเพิ่งชาร์จหรือเปลี่ยนแบต
+    ทำไม: แบตอาจใช้มาหลายเดือนแล้ว จำนวนวันที่นับและวันที่เหลือจึงผิด
 
 v3.93 (23 Dec 2026)
   - Device batteries shows by itself when you click the Oh!Key icon, as soon as the tool is on. No star to press;

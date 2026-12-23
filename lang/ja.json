@@ -51,7 +51,7 @@
  "Downloading v{v}...": "v{v} をダウンロード中...",
  "Update failed: {err}\nSee logs\\error.txt": "更新に失敗しました：{err}\nlogs\\error.txt を確認してください",
  "Go back failed: {err}": "戻せませんでした：{err}",
- "New version v{v} available\nTray menu > Update": "新しいバージョン v{v} があります\nトレイメニュー > Update",
+ "New version v{v} available\nClick the Oh!Key icon, then Update": "新しいバージョン v{v} があります\nOh!Key のアイコンをクリックして「Update」",
  "(last {time})": "（最後 {time}）",
  "Yes  = install here (recommended)\nNo   = choose another folder\nCancel = don't install": "Yes  = ここにインストール（おすすめ）\nNo   = 別のフォルダーを選ぶ\nCancel = インストールしない",
  "This removes the program, its word lists and settings\n({path})\nand the Start with Windows / Start Menu shortcuts.": "プログラム、単語リスト、設定\n（{path}）\nと「Windows と同時に起動」/ スタートメニューのショートカットを削除します。",
