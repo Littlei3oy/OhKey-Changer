@@ -13,7 +13,7 @@ English with Thai, Russian, Ukrainian, Arabic, Hebrew, Korean, Japanese or Chine
 
 <p align="center"><a href="README.th.md">อ่านภาษาไทย</a> · <a href="../../releases/latest">Download</a> · <a href="https://ohkey-tools.pages.dev">Free web tools</a> · <a href="../../issues">Ask or report a problem</a></p>
 
-<p align="center"><img src="docs/media/demo.gif" width="632" alt="Notepad on Windows: hello, then a greeting typed on the wrong keyboard, fixed in eight languages"></p>
+<p align="center"><img src="docs/media/eight-languages.gif" width="632" alt="Notepad on Windows: hello, then a greeting typed on the wrong keyboard, fixed in eight languages"></p>
 
 <p align="center"><sub>Real recordings in Notepad on Windows, with the long waits cut. Nobody touched the language key.</sub></p>
 
@@ -49,7 +49,7 @@ You choose one language next to English in **Settings → Typing languages**. Ho
 | Russian, Ukrainian, Arabic, Hebrew (new) | `ghbdtn` | привет | By itself, when you press Space or Enter |
 | Korean, Japanese, Chinese in Pinyin (new) | `nihao` | 你好 | When you press `Shift+Backspace` right after the word |
 
-<p align="center"><img src="docs/media/languages-en.png" width="560" alt="Settings, Typing languages: one of eight languages next to English"></p>
+<p align="center"><img src="docs/media/v421-languages-en.png" width="560" alt="Settings, Typing languages: one of eight languages next to English"></p>
 
 - **English too**: with Thai, Russian, Ukrainian, Arabic and Hebrew it also works the other way, `้ำสสน` → `hello`.
 - **The keyboard switches with it**, so the next word comes out right.
@@ -65,12 +65,25 @@ None of them is a new invention, but finding a good one that is free and safe, o
 
 Every tool is off until you turn it on.
 
-| | What it is for |
-|---|---|
-| <img src="docs/media/awake-en.png" width="420" alt="Keep awake"> | **Keep awake**<br>The computer does not go to sleep in the middle of a long download or copy. Until you turn it off, every day at set times, on one date only, or every week. It can keep the screen on too. |
-| <img src="docs/media/battery-en.png" width="420" alt="Device batteries"> | **Device batteries**<br>Your mouse, keyboard and headphones in one list, so none of them dies without a warning. You choose at how many percent it warns you, for each one if you like. |
-| <img src="docs/media/network-en.png" width="420" alt="Network priority"> | **Network priority**<br>With the cable and Wi-Fi both connected, it shows which one Windows uses and lets you choose. It can put everything back as it was before. The only tool that asks for administrator permission, and only when you change the order. |
-| <img src="docs/media/mouse-en.png" width="420" alt="Mouse buttons"> | **Mouse buttons**<br>Copy and paste with the side buttons, or press several keys with one click. In every program, or only in the ones you pick. |
+#### Keep awake
+The computer does not go to sleep in the middle of a long download or copy. Until you turn it off, every day at set times, on one date only, or every week. It can keep the screen on too.
+
+<p align="center"><img src="docs/media/v421-awake-en.png" width="560" alt="Keep awake"></p>
+
+#### Device batteries
+Your mouse, keyboard and headphones in one list, so none of them dies without a warning. You choose at how many percent it warns you, for each one if you like.
+
+<p align="center"><img src="docs/media/v421-battery-en.png" width="560" alt="Device batteries"></p>
+
+#### Network priority
+With the cable and Wi-Fi both connected, it shows which one Windows uses and lets you choose. It can put everything back as it was before. The only tool that asks for administrator permission, and only when you change the order.
+
+<p align="center"><img src="docs/media/v421-network-en.png" width="560" alt="Network priority"></p>
+
+#### Mouse buttons
+Copy and paste with the side buttons, or press several keys with one click. In every program, or only in the ones you pick.
+
+<p align="center"><img src="docs/media/v421-mouse-en.png" width="560" alt="Mouse buttons"></p>
 
 <sub>Real pictures of v4.21. The devices in them are examples.</sub>
 

@@ -1,4 +1,4 @@
-"""docs/media/demo.gif: the recordings of tests/screenshots.py one after another, with the name of each language on top.
+"""docs/media/eight-languages.gif: the recordings of tests/screenshots.py one after another, with the name of each language on top.
 GitHub shows no buttons, so the picture changes the language by itself.   python tests/readme_demo.py <folder with demo*.gif>"""
 import html
 import os
@@ -60,6 +60,6 @@ for i in range(len(LANGS)):
     key.paste(frames[min(len(frames) - 1, int((i + 0.7) * len(frames) / len(LANGS)))], (0, i * frames[0].height))
 pal = key.quantize(128)
 q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
-out = os.path.join(ROOT, "docs", "media", "demo.gif")
+out = os.path.join(ROOT, "docs", "media", "eight-languages.gif")
 q[0].save(out, save_all=True, append_images=q[1:], duration=times, loop=0, optimize=True)
 print(out, frames[0].size, len(frames), "frames", sum(times) / 1000, "s", os.path.getsize(out) // 1024, "KB")
