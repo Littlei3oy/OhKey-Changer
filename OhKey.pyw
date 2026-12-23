@@ -1036,6 +1036,21 @@ def self_install():
         return False
 
 
+def offer_put_back(parent=None):
+    """a tool goes (turned off, or all of Oh!Key is removed): ask to undo what it changed in Windows itself.
+    Only the network order outlives Oh!Key; everything else ends with it. Nothing changed = no question"""
+    if not IS_WIN:
+        return
+    import ohkey_network
+    if not ohkey_network.changed():
+        return
+    if msgbox(tr("Oh!Key changed which network this computer uses first.\n\nPut it back to how it was before?\n\n"
+                 "Yes = put it back (Windows asks for permission)\nNo = keep it as it is now"), 0x24) != 6:
+        return
+    if not ohkey_network.put_back():
+        msgbox(tr("Not changed: Windows needs a Yes to change it."), 0x30)
+
+
 def uninstall(icon, _):
     unins = os.path.join(BASE, "unins000.exe")
     if IS_WIN and os.path.exists(unins):        # installed with OhKey-Setup: use its uninstaller (Settings > Apps)
@@ -1043,6 +1058,7 @@ def uninstall(icon, _):
         return
     if msgbox(tr("Uninstall Oh!Key?") + "\n\n" + tr("This removes the program, its word lists and settings\n({path})\nand the Start with Windows / Start Menu shortcuts.", path=BASE), 0x24) != 6:   # 6 = Yes
         return
+    offer_put_back()
     autostart_disable()
     try:
         os.remove(MENU_LNK)
@@ -1064,6 +1080,10 @@ def main():
             set_app_id(app_ico())                    # taskbar: Oh!Key icon, not Python's
         import ohkey_settings
         ohkey_settings.run(_sys.modules[__name__])
+        return
+    if "--before-uninstall" in _sys.argv:            # started by the uninstaller, before it removes anything
+        set_language(ini_get("Language", "en"), BASE)
+        offer_put_back()
         return
     if self_install():
         return

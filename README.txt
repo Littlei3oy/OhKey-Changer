@@ -98,6 +98,8 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v4.2 (not released yet)
+  - Network priority: "Put it back to how it was before Oh!Key". Oh!Key also asks when you turn the tool off or remove Oh!Key.
+    WHY: the order is a setting of Windows and stayed there after Oh!Key was removed, without a word.
   - Settings > General looks like the tools: one question first (fix automatically, only when I press a key, do nothing),
     then switches. The interface language is at the top. WHY: "Paused" was a separate box next to "Auto", so both could look on.
   - Clearer words everywhere: "Stop fixing" / "Start fixing" (was Pause / Resume), "Typing languages" (was Layouts),
@@ -105,6 +107,8 @@ v4.2 (not released yet)
     WHY: "Pause" sounded as if all of Oh!Key stopped, but only the fixing does; Keys and Hotkeys were easy to mix up.
 
   ภาษาไทย
+  - Network priority: กด "คืนค่าเหมือนก่อนมี Oh!Key" ได้ และ Oh!Key จะถามเมื่อปิดเครื่องมือนี้หรือลบ Oh!Key
+    ทำไม: ลำดับเน็ตเป็นค่าของ Windows เดิมจะค้างอยู่หลังลบ Oh!Key โดยไม่บอก
   - ตั้งค่า > ทั่วไป หน้าตาเหมือนเครื่องมือ: ถามข้อเดียวก่อน (แก้ให้อัตโนมัติ, แก้เมื่อกดปุ่ม, ไม่ต้องทำอะไร) แล้วเป็นสวิตช์
     และภาษาของโปรแกรมอยู่บนสุด ทำไม: "หยุดชั่วคราว" เคยเป็นช่องแยกข้าง "อัตโนมัติ" จึงดูเหมือนเปิดพร้อมกันได้
   - ใช้คำที่ชัดขึ้น: "หยุดแก้คำ" / "เริ่มแก้คำ" (เดิม Pause / Resume), "ภาษาที่พิมพ์" (เดิม แป้นภาษา), "คีย์ลัด", "เปลี่ยนปุ่ม"

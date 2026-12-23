@@ -1,10 +1,13 @@
 """Oh!Key tool "Network priority": choose whether the wired network (LAN) or Wi-Fi is used first when both are
 connected. Windows uses the connection with the lower interface metric.
 Reading needs nothing; changing needs administrator rights, so the change runs through one UAC prompt."""
+import json
 import os
 import re
 import subprocess
 import sys
+
+from ohkey_core import ini_get, ini_set
 
 READY = sys.platform == "win32"
 FIRST, SECOND = 3, 100                                 # the numbers this tool writes. Windows' own are 5-75, so
@@ -200,16 +203,60 @@ def commands(kind, rows):
     return lines
 
 
+# ---- what Oh!Key changed in Windows stays there without Oh!Key, so it can be put back (owner's rule, 23 Dec 2026) ----
+def before():
+    """{card name: number, or None = Windows chose it} from before Oh!Key first changed the order; {} = not known"""
+    try:
+        got = json.loads(ini_get("NetworkBefore", "") or "{}")
+        return {str(k): v if v is None else int(v) for k, v in got.items() if v is None or 0 < int(v) < 10000}
+    except (ValueError, TypeError, AttributeError):
+        return {}
+
+
+def remember_before(rows):
+    """called just before a change. Only the first change counts, until it is put back; a card seen for the first time later is added.
+    Our own number on a card we know nothing about came from an older Oh!Key: Windows chose before that"""
+    old = before() if changed(rows) else {}         # nothing of ours is there: what is there now is the "before"
+    for name, metric, _c, _kind, _idx, auto in rows:
+        if name not in old:
+            old[name] = metric if auto is False and metric not in (FIRST, SECOND) else None
+    ini_set("NetworkBefore", json.dumps(old, ensure_ascii=False))
+
+
+def changed(rows=None):
+    """is a number that Oh!Key wrote still in Windows, and not what was there before?"""
+    old = before()
+    return any(auto is False and metric in (FIRST, SECOND) and old.get(name) != metric
+               for name, metric, _c, _kind, _idx, auto in (interfaces() if rows is None else rows))
+
+
+def back_commands(rows, old):
+    return ["%s interface %s set interface %d metric=%s" % (_NETSH, ip, idx, old.get(name) or "automatic")
+            for name, _m, _c, _kind, idx, _a in rows for ip in ("ipv4", "ipv6")]
+
+
+def put_back():
+    """every card gets the number it had before Oh!Key, or Windows chooses again. Asks for administrator once.
+    False when the person said No"""
+    rows = interfaces()
+    return bool(rows) and _run(back_commands(rows, before()))
+
+
 def set_first(kind):
     """kind "lan" / "wifi" / "auto" (Windows decides again). Asks for administrator once (UAC).
     False when the person said No, or it could not start."""
     rows = interfaces()
     if not rows:
         return False
+    remember_before(rows)
+    return _run(commands(kind, rows))
+
+
+def _run(lines):
     # The commands go straight to Windows with the request. Never through a file in the Temp folder: another program
     # could change that file while the permission box is open, and would then run as administrator (v3.91-v3.95).
     # Card numbers, not names: a name could hold characters that mean something to cmd.
     import ctypes
     cmd = os.path.join(_SYS32, "cmd.exe")
-    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", cmd, "/d /c " + " & ".join(commands(kind, rows)), _SYS32, 0)
+    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", cmd, "/d /c " + " & ".join(lines), _SYS32, 0)
     return r > 32

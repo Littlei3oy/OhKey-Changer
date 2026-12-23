@@ -100,6 +100,16 @@ begin
   Result := True;
 end;
 
+// Before anything is removed: Oh!Key asks whether to undo what it changed in Windows (the network order).
+// It asks only when there is something to undo. Not in a silent uninstall: nobody is there to answer.
+procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if (Step = usUninstall) and not UninstallSilent then
+    Exec(ExpandConstant('{app}\OhKey.exe'), '--before-uninstall', ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, Code);
+end;
+
 // An Oh!Key that crashed while handing over to this Setup (v3.64 with the macropad tool on) can stay open
 // behind its error box and keep OhKey.exe locked, so a silent update could not replace it.
 // Close every OhKey.exe first; the new one is started again at the end.

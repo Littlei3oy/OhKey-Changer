@@ -107,6 +107,24 @@ if sys.platform == "win32":
             print(kind, nw.interfaces())
             assert nw.info()["choice"] == kind, (kind, nw.info())
             assert {r[5] for r in nw.interfaces()} == {kind == "auto"}, nw.interfaces()
+        # put back: a number somebody else had set comes back exactly, and so does "Windows chooses"
+        store = {}
+        nw.ini_get, nw.ini_set = lambda k, d="": store.get(k, d), store.__setitem__
+        name, idx = nw.interfaces()[0][0], nw.interfaces()[0][4]
+        for had in (77, None):
+            store.clear()
+            subprocess.run([nw._NETSH, "interface", "ipv4", "set", "interface", str(idx), "metric=%s" % (had or "automatic")], check=True)
+            time.sleep(1)
+            assert not nw.changed()
+            for act, want in ((lambda: nw.set_first("wifi"), True), (nw.put_back, False)):
+                threading.Thread(target=act, daemon=True).start()
+                end = time.time() + 60
+                while time.time() < end and nw.changed() != want:
+                    time.sleep(0.5)
+                assert nw.changed() == want, (had, want, nw.interfaces(), store)
+            row = nw.interfaces()[0]
+            print("put back:", had, row, store)
+            assert row[0] == name and (row[5] is True if had is None else (row[1], row[5]) == (77, False)), row
         idx = nw.interfaces()[0][4]                   # now with another program, as people do
         subprocess.run([nw._NETSH, "interface", "ipv4", "set", "interface", str(idx), "metric=10"], check=True)
         time.sleep(1)

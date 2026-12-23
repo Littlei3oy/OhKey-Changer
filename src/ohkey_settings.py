@@ -774,6 +774,12 @@ def network_view(app, f, root, font, back):
         if msg:
             tk.Label(box, text=msg, bg=BG, fg="#B45309", font=(fam, size, "bold"), wraplength=560,
                      justify="left").pack(anchor="w", pady=(6, 0))
+        if not busy and nw.changed():
+            back_ = tk.Label(box, text=tr("Put it back to how it was before Oh!Key"), bg=BG, fg="#1D4ED8", font=(fam, size, "bold"))
+            back_.pack(anchor="w", pady=(6, 0))
+            on_click(back_, put_back)
+        tk.Label(box, text=tr("This is a setting of Windows: it stays as you set it, also without Oh!Key."), bg=BG, fg=GREY,
+                 font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
         tk.Label(box, text=tr("Before you press Yes, check that the publisher is Microsoft Windows. An office computer may ask for the IT department's password."), bg=BG, fg=GREY,
                  font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
@@ -846,6 +852,25 @@ def network_view(app, f, root, font, back):
             show(tr("Not changed: Windows needs a Yes to change it."))
             return
         wait(kind, 8)
+
+    def put_back():
+        show(tr("Changing... press Yes if the Windows box says Microsoft Windows."), busy=True)
+        page.update_idletasks()
+        if not nw.put_back():
+            show(tr("Not changed: Windows needs a Yes to change it."))
+            return
+
+        def look(left):
+            if not page.winfo_exists():
+                return
+            done = not nw.changed()
+            if done:
+                log(tr("Put back to how it was before Oh!Key"))
+            if done or not left:
+                show("" if done else tr("Not changed. Please try again."))
+            else:
+                page.after(1000, lambda: look(left - 1))
+        look(8)
 
     def wait(kind, left):
         """Windows needs a moment: show the new choice only when Windows really has it"""
@@ -1368,6 +1393,11 @@ def tools_page(app, f, root, font):
         fn(*a)
         draw()
 
+    def turn_off(tool_id):
+        change(ohkey_tools.set_on, tool_id, False)
+        if tool_id == "network":
+            app.offer_put_back(root)
+
     def more_menu(btn, tool_id):
         m = tk.Menu(root, tearoff=0)
         label = tr("Remove from Quick access") if ohkey_tools.is_pinned(tool_id) else tr("Add to Quick access")
@@ -1380,7 +1410,7 @@ def tools_page(app, f, root, font):
             m.add_command(label=tr("Move later in Quick access"), state="normal" if ids[-1:] != [tool_id] else "disabled",
                           command=lambda: change(ohkey_tools.move_pinned, tool_id, 1))
         m.add_separator()
-        m.add_command(label=tr("Turn off"), command=lambda: change(ohkey_tools.set_on, tool_id, False))
+        m.add_command(label=tr("Turn off"), command=lambda: turn_off(tool_id))
         m.tk_popup(btn.winfo_rootx(), btn.winfo_rooty() + btn.winfo_height())
 
     def macropad_extra(c):
