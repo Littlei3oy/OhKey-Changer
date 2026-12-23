@@ -60,7 +60,7 @@ fix back, the fix key held down. **Every line came out exactly** (Actions > Real
 
 The lists in [dict/](../dict/SOURCES.txt): PyThaiNLP, wordfreq and FrequencyWords. The rules use the same lists, so names and new words are
 harder than these numbers show. That is why there is a column with words that are in no list (one key wrong). The sentences are ours, in
-[tests/texts/](../tests/texts/), written after the rules were made. "By how often people use the word" counts a common word more than a rare one.
+[tests/texts/](../tests/texts/), not used to make the rules. "By how often people use the word" counts a common word more than a rare one.
 
 ---
 
