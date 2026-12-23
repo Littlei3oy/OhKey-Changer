@@ -48,7 +48,9 @@ Linux is not supported.
 - **Knows when to stay quiet**: password boxes in Windows programs, full-screen games and remote desktops are left alone.
   A browser does not say which box is a password, so press `Ctrl+Alt+Z` to pause first.
 
-### Small tools, off until you want them
+### A pocket knife for your computer
+The main blade is the typing fix: you use it every day without thinking about it. The others stay folded until you need one.
+None of them is a new invention, but finding a good one that is free and safe, one by one, takes time.
 
 | | |
 |---|---|

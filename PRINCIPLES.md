@@ -12,8 +12,13 @@ own and fix it afterwards - that is how the same bugs keep coming back.
 ## 1. What Oh!Key is
 
 - It fixes text typed with the **wrong keyboard layout**, between the two layouts of the chosen pair
-  (now Thai Kedmanee <-> English US). It is not a spell checker and not an autocorrect for typos.
+  (Thai Kedmanee <-> English US; since v4.1 also Russian, Ukrainian, Arabic and Hebrew, being tried out). It is not a spell checker and not an autocorrect for typos.
 - It also manages small keyboard chores: Caps Lock, turning keys off / remapping them.
+- **A pocket knife** (owner's idea, 23 Dec 2026). The main blade is the typing fix: used every day without a thought, and it
+  comes first in every choice. The other tools are the small blades: nothing new, but hard to find in a good, free and safe
+  form. They stay folded (off) until the person opens one. A new blade gets in only if all of this is true: ordinary people
+  need it again and again; finding a good free one is a bother; it works without explaining; it does not make the main blade
+  slower, bigger or harder to understand.
 - Free for everyone. No ads in the program, no account, no telemetry, nothing typed ever leaves the computer.
   (Owner's decision, 7 Dec 2026: the separate Oh!Key Tools web site (site/, built by build_site.sh) may show AdSense ads.
   The program only opens it when the person picks a tool; it never shows, mentions or nags about ads or money.)

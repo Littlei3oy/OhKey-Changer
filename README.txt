@@ -97,7 +97,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v4.1 (not released yet)
+v4.1 (23 Dec 2026)
   - Right-click menu: "Exit Oh!Key" is now "Exit". WHY: the menu already starts with the name.
     "Tools..." and "Settings..." lose their dots. WHY: they told nobody anything.
   - "Report a wrong fix..." is gone. WHY: nobody could tell what it was for, and the person using Oh!Key does not need it:
