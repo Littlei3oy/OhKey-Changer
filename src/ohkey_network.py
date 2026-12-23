@@ -114,6 +114,7 @@ def info(rows=None):
     using: "lan" / "wifi" / "" - the one Windows uses now
     choice: "lan" / "wifi" / "auto" - the order now, read back from Windows, so it is always true. It also counts
         when it was set with another program. "own" = somebody set numbers, but which one wins is not certain yet
+    cards: [(name, "lan" / "wifi", connected, number, is_auto)]
     own: [("lan" / "wifi", number)] set by something other than this tool"""
     rows = interfaces() if rows is None else rows
     kinds = {"lan": [], "wifi": []}
@@ -122,6 +123,7 @@ def info(rows=None):
     have = {k: any(c for _m, c, _a in v) if v else None for k, v in kinds.items()}
     live = sorted((m, k) for k, v in kinds.items() for m, c, _a in v if c)
     return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": _choice(kinds),
+            "cards": [(r[0], r[3], r[2], r[1], r[5] if len(r) > 5 else None) for r in rows],
             "own": sorted({(k, m) for k, v in kinds.items() for m, _c, a in v
                            if a is False and m not in (FIRST, SECOND, OLD_FIRST, OLD_SECOND)})}
 

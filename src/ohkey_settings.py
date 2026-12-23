@@ -567,8 +567,12 @@ def switch_row(parent, font, title, note, on, flip, wrap=400):
     on_click(r, flip)
 
 
+NETWORK_LOG = []          # what the Network priority page read and changed, while this window is open
+
+
 def network_view(app, f, root, font, back):
-    """Tools > Network priority: what is used now, then the choice (also before the other card is plugged in)"""
+    """Tools > Network priority: how this computer is set (first), what is used now, the choice (also before the
+    other card is plugged in), and what Windows answered"""
     import ohkey_network as nw
     fam, size = font
     BG, CARD, GREY = "#F3F4F6", "#FFFFFF", "#4B5563"
@@ -576,23 +580,38 @@ def network_view(app, f, root, font, back):
     box = tk.Frame(page, bg=BG)
     box.pack(fill="x")
     NAMES = {"lan": "Cable (LAN)", "wifi": "Wi-Fi"}
+    SET = {"auto": "Let Windows choose", "lan": "Cable (LAN) first", "wifi": "Wi-Fi first", "own": "its own order"}
+
+    def log(text):
+        NETWORK_LOG.append(time.strftime("%H:%M:%S  ") + text)
+        del NETWORK_LOG[:-50]
 
     def note(text):
         c = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=16, pady=14)
         c.pack(fill="x")
         tk.Label(c, text=text, bg=CARD, fg="#111827", font=(fam, size), wraplength=540, justify="left").pack(anchor="w")
 
-    st = {"info": None, "busy": False}
+    st = {"info": None, "busy": False, "checked": None}
 
     def show(msg="", busy=False):
         st["busy"] = busy
         i = st["info"] = nw.info()
         for w in box.winfo_children():
             w.destroy()
-        if i["using"]:
-            state.config(text=tr("Using now: {name}", name=tr(NAMES[i["using"]])), fg="#15803D")
-        else:
-            state.config(text=tr("Not connected to a network"), fg="#B91C1C")
+        state.config(text=tr("This computer is set to: {name}", name=tr(SET[i["choice"]])), fg="#1D4ED8")
+        if not NETWORK_LOG:
+            log(tr("This computer is set to: {name}", name=tr(SET[i["choice"]])))
+        now = tk.Frame(box, bg=BG)
+        now.pack(fill="x", pady=(0, 10))
+        tk.Label(now, text=tr("Using now: {name}", name=tr(NAMES[i["using"]])) if i["using"] else tr("Not connected to a network"),
+                 bg=BG, fg="#15803D" if i["using"] else "#B91C1C", font=(fam, size, "bold")).pack(side="left")
+        again = tk.Label(now, text=tr("Check again"), bg=CARD, fg="#1D4ED8", cursor="hand2", font=(fam, size - 1, "bold"),
+                         padx=10, pady=3, highlightthickness=1, highlightbackground="#D1D5DB")
+        again.pack(side="right")
+        again.bind("<Button-1>", lambda _e: None if st["busy"] else check())
+        st["checked"] = tk.Label(now, bg=BG, fg=GREY, font=(fam, size - 1))
+        st["checked"].pack(side="right", padx=(0, 10))
+        checked()
         if i["lan"] is None and i["wifi"] is None:
             note(tr("No cable or Wi-Fi connection was found on this computer."))
             return
@@ -604,9 +623,8 @@ def network_view(app, f, root, font, back):
             ("wifi", "Wi-Fi first", "When the cable goes to another network, e.g. an office network without internet."),
         ], i["choice"], lambda k: None if busy or k == i["choice"] else pick(k))
         if i["own"]:
-            tk.Label(box, text=tr("The order was set with another program ({list}; the lower number goes first). It stays until you choose here.",
-                                  list=", ".join("%s: %d" % (tr(NAMES[k]), m) for k, m in i["own"])), bg=BG, fg="#1D4ED8",
-                     font=(fam, size), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
+            tk.Label(box, text=tr("This order was set with another program, not on this page. It stays until you choose here."),
+                     bg=BG, fg="#1D4ED8", font=(fam, size), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
         missing = "wifi" if i["wifi"] is None else "lan" if i["lan"] is None else ""
         if missing:
             tk.Label(box, text=tr("This computer has no Wi-Fi right now. You can still choose: it is used as soon as you plug one in.")
@@ -625,10 +643,40 @@ def network_view(app, f, root, font, back):
         tk.Label(box, text=tr("When you change it, Windows asks for permission. Check that the publisher is Microsoft Windows, then press Yes. If it says anything else, press No. On an office computer it may ask for the IT department's password."), bg=BG, fg=GREY,
                  font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
+        details(i)
+
+    def checked():
+        if st["checked"] is not None and st["checked"].winfo_exists():
+            st["checked"].config(text=tr("Checked {time}", time=time.strftime("%H:%M:%S")))
+
+    def details(i):
+        """what Windows answered for each card, and what happened on this page"""
+        c = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=10)
+        c.pack(fill="x", pady=(12, 0))
+
+        def line(text, bold=False, top=0):
+            tk.Label(c, text=text, bg=CARD, fg="#111827" if bold else GREY, font=(fam, size - 1, "bold" if bold else "normal"),
+                     wraplength=530, justify="left").pack(anchor="w", pady=(top, 0))
+        line(tr("What Windows says (the lower number is used first)"), True)
+        for name, kind, on, number, auto in i["cards"]:
+            who = "" if auto is None else tr("chosen by Windows") if auto else tr("set by a person or a program")
+            line("  \u00b7  ".join(x for x in (name, tr(NAMES[kind]), tr("connected") if on else tr("not connected"),
+                                             tr("number {n}", n=number), who) if x))
+        line(tr("Log"), True, 8)
+        for text in NETWORK_LOG[-5:]:
+            line(text)
+
+    def check():
+        got = nw.info()
+        log(tr("Checked: this computer is set to {name}", name=tr(SET[got["choice"]])))
+        show()
+
     def pick(kind):
         show(tr("Changing... press Yes if the Windows box says Microsoft Windows."), busy=True)
         page.update_idletasks()
+        log(tr("Asked Windows to change to: {name}", name=tr(SET[kind])))
         if not nw.set_first(kind):
+            log(tr("Not changed: no permission"))
             show(tr("Not changed: Windows needs a Yes to change it."))
             return
         wait(kind, 8)
@@ -638,14 +686,17 @@ def network_view(app, f, root, font, back):
         if not page.winfo_exists():
             return
         if nw.info()["choice"] == kind:
+            log(tr("Changed. Windows confirms: {name}", name=tr(SET[kind])))
             show()
         elif left:
             page.after(1000, lambda: wait(kind, left - 1))
         else:
+            log(tr("Not changed: Windows still has the old order"))
             show(tr("Not changed. Please try again."))
 
     def watch():
-        """keeps the page true by itself (cable plugged in or out, Wi-Fi on or off): no "check" button needed.
+        """keeps the page true by itself (cable plugged in or out, Wi-Fi on or off): the "Check again" button is
+        only for people who want to be sure.
         Windows is asked on another thread, so the window never stops"""
         got = []
         threading.Thread(target=lambda: got.append(nw.info()), daemon=True).start()
@@ -656,8 +707,12 @@ def network_view(app, f, root, font, back):
             if not got:
                 page.after(200, look)
                 return
-            if got[0] != st["info"] and not st["busy"]:
-                show()
+            if not st["busy"]:
+                if got[0] != st["info"]:
+                    if got[0]["choice"] != st["info"]["choice"]:
+                        log(tr("This computer is set to: {name}", name=tr(SET[got[0]["choice"]])))
+                    show()
+                checked()
             page.after(3000, watch)
         page.after(200, look)
     show()

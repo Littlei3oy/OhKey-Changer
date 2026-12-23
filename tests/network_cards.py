@@ -26,7 +26,7 @@ Idx     Met         MTU          State                Name
 """
 rows = nw.parse(OUT, {"Office": (None, PCI), "Home net": (2, PCI), "Ethernet 3": (None, "ROOT\\NET\\0000")})
 assert rows == [("Office", 5, True, "lan", 12), ("Home net", 50, False, "wifi", 15)], rows
-assert nw.info(rows) == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
+assert {k: v for k, v in nw.info(rows).items() if k != "cards"} == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
 # chosen with only the cable there, then a USB Wi-Fi is plugged in with Windows' own number (25-75)
 cable = ("Ethernet", 25, True, "lan", 12)
 assert nw.info([cable])["choice"] == "auto"

@@ -101,10 +101,16 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v3.98 (not released yet)
+  - Network priority says first how this computer is set, then what it uses now. New: a "Check again" button, the numbers
+    Windows gives for each card, and a short log of what was read and changed.
+    WHY: "Using now: Cable" does not tell which order is set, and nobody could see whether a change really worked.
   - Network priority shows an order that was set with another program, and says so.
     WHY: it knew only its own numbers and wrongly said "Let Windows choose" on such a computer.
 
   ภาษาไทย
+  - Network priority บอกก่อนว่าเครื่องนี้ตั้งไว้แบบไหน แล้วค่อยบอกว่าตอนนี้ใช้อะไร เพิ่มปุ่ม "เช็กอีกครั้ง" ค่าที่ Windows
+    ตอบของการ์ดแต่ละใบ และบันทึกสั้นๆ ว่าอ่านและเปลี่ยนอะไรไป
+    ทำไม: "ตอนนี้ใช้: สายแลน" ไม่ได้บอกว่าตั้งลำดับไว้แบบไหน และดูไม่ออกว่าเปลี่ยนสำเร็จจริงไหม
   - Network priority แสดงลำดับที่ตั้งไว้ด้วยวิธีอื่นได้ถูกต้อง และบอกว่าไม่ได้ตั้งจาก Oh!Key
     ทำไม: เดิมรู้จักเฉพาะเลขที่ตัวเองตั้ง จึงขึ้นว่า "ให้ Windows เลือกเอง" ทั้งที่เครื่องนั้นตั้งลำดับไว้แล้ว
 
