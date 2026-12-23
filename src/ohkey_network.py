@@ -114,6 +114,7 @@ def info(rows=None):
     using: "lan" / "wifi" / "" - the one Windows uses now
     choice: "lan" / "wifi" / "auto" - the order now, read back from Windows, so it is always true. It also counts
         when it was set with another program. "own" = somebody set numbers, but which one wins is not certain yet
+    weak: a choice was made, but with a number that a card added later could beat (Windows gives 15-75)
     cards: [(name, "lan" / "wifi", connected, number, is_auto)]
     own: [("lan" / "wifi", number)] set by something other than this tool"""
     rows = interfaces() if rows is None else rows
@@ -122,10 +123,16 @@ def info(rows=None):
         kinds[kind].append((metric, connected, rest[1] if len(rest) > 1 else None))
     have = {k: any(c for _m, c, _a in v) if v else None for k, v in kinds.items()}
     live = sorted((m, k) for k, v in kinds.items() for m, c, _a in v if c)
-    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": _choice(kinds),
+    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": _choice(kinds), "weak": _weak(kinds),
             "cards": [(r[0], r[3], r[2], r[1], r[5] if len(r) > 5 else None) for r in rows],
             "own": sorted({(k, m) for k, v in kinds.items() for m, _c, a in v
                            if a is False and m not in (FIRST, SECOND, OLD_FIRST, OLD_SECOND)})}
+
+
+def _weak(kinds):
+    if _choice(kinds) not in ("lan", "wifi") or all(kinds.values()):
+        return False                                    # both cards are here: their numbers are compared as they are
+    return any(a is False and 15 <= m <= 75 for v in kinds.values() for m, _c, a in v)
 
 
 def _choice(kinds):

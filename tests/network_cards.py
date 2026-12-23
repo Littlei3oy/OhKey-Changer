@@ -26,7 +26,7 @@ Idx     Met         MTU          State                Name
 """
 rows = nw.parse(OUT, {"Office": (None, PCI), "Home net": (2, PCI), "Ethernet 3": (None, "ROOT\\NET\\0000")})
 assert rows == [("Office", 5, True, "lan", 12), ("Home net", 50, False, "wifi", 15)], rows
-assert {k: v for k, v in nw.info(rows).items() if k != "cards"} == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
+assert {k: v for k, v in nw.info(rows).items() if k not in ("cards", "weak")} == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
 # chosen with only the cable there, then a USB Wi-Fi is plugged in with Windows' own number (25-75)
 cable = ("Ethernet", 25, True, "lan", 12)
 assert nw.info([cable])["choice"] == "auto"
@@ -50,6 +50,8 @@ for want, own, cards in [
         ("lan", [], [L(5)]), ("wifi", [], [L(50)]), ("lan", [], [L(5), W(50)]), ("lan", [], [L(3)]), ("wifi", [], [L(100), W(3, False)])]:
     got = nw.info(cards)
     assert (got["choice"], got["own"]) == (want, own), (cards, got)
+assert nw.info([L(50)])["weak"] and not nw.info([L(100)])["weak"] and not nw.info([L(3)])["weak"]
+assert not nw.info([L(50), W(5)])["weak"] and not nw.info([L(25, a=True)])["weak"]
 if sys.platform == "win32":
     import subprocess
     fake = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import ohkey_network as n; print(n._SYS32)"

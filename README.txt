@@ -1,4 +1,4 @@
-Oh!Key v3.98 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.99 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -100,7 +100,21 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.98 (not released yet)
+v3.99 (not released yet)
+  - Network priority is simpler: one card at the top with each connection, its number and which one is in use. The same
+    thing is no longer said twice, and the log appears only after a check or a change.
+    WHY: the page said too much, and the number the computer is set to was at the very bottom.
+  - When the number set earlier could lose to a new network card, the page says so. Press the same choice again to fix it.
+    WHY: older versions of Oh!Key and other programs wrote 50. Windows can give a new card a lower number than that, or a higher one.
+
+  ภาษาไทย
+  - Network priority อ่านง่ายขึ้น: มีกรอบเดียวด้านบน บอกการ์ดแต่ละแบบ เลขที่ตั้งไว้ และอันไหนใช้อยู่ ตัดข้อความซ้ำออก
+    และบันทึกจะขึ้นเมื่อกดเช็กหรือเปลี่ยนแล้วเท่านั้น
+    ทำไม: เดิมหน้านี้บอกหลายเรื่องเกินไป และเลขที่ตั้งไว้อยู่ล่างสุด
+  - ถ้าเลขที่ตั้งไว้เดิมอาจแพ้การ์ดเน็ตตัวใหม่ หน้านี้จะบอก กดตัวเลือกเดิมซ้ำเพื่อแก้ได้
+    ทำไม: Oh!Key รุ่นเก่าและโปรแกรมอื่นตั้งไว้ที่ 50 ซึ่ง Windows อาจให้เลขการ์ดใหม่น้อยกว่าหรือมากกว่านั้นก็ได้
+
+v3.98 (23 Dec 2026)
   - Network priority says first how this computer is set, then what it uses now. New: a "Check again" button, the numbers
     Windows gives for each card, and a short log of what was read and changed.
     WHY: "Using now: Cable" does not tell which order is set, and nobody could see whether a change really worked.

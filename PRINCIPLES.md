@@ -123,7 +123,8 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
   for a setting of the computer: how it is set comes before what is used now, whoever set it - owner, v3.98),
   **what is chosen** (marked; never a row of buttons that all look the same), and **who each choice is for**.
   A choice that only matters later (a card not plugged in yet) can still be made now, with a line that says when
-  it counts (v3.92 hid it, and people could not prepare). No file names, numbers or terms that need explaining.
+  it counts (v3.92 hid it, and people could not prepare). No file names, numbers or terms that need explaining
+  (one exception: Network priority shows its numbers at the top, the owner asked for them in v3.99).
   Use `tool_page`, `switch_row`, `choice_rows`, `choice_chips` in ohkey_settings.py.
 
 - A tool that asks for administrator rights says so **before it is turned on** (a shield on its card) and on its page,
