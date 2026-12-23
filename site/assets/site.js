@@ -4,16 +4,24 @@
   // AdSense: put the publisher id here once the site is approved, e.g. "ca-pub-1234567890123456". Empty = no ads.
   var ADSENSE = "";
 
+  // the languages of the home page. A page that is only in English and Thai shows English for the others
+  var LANGS = [["en", "English"], ["th", "ไทย"], ["ru", "Русский"], ["uk", "Українська"], ["ar", "العربية"], ["he", "עברית"],
+    ["zh", "简体中文"], ["ja", "日本語"], ["ko", "한국어"], ["vi", "Tiếng Việt"]];
   var lang = (function () {
     try {
       var q = new URLSearchParams(location.search).get("lang");
       if (q) localStorage.setItem("lang", q);
-      var v = q || localStorage.getItem("lang") || navigator.language || "en";
-      return v.toLowerCase().indexOf("th") === 0 ? "th" : "en";
+      var v = (q || localStorage.getItem("lang") || navigator.language || "en").toLowerCase().slice(0, 2);
+      return LANGS.some(function (l) { return l[0] === v; }) ? v : "en";
     } catch (e) { return "en"; }
   })();
+  var DICT = (window.OKT_I18N || {})[lang] || {};
+  var whole = !!document.querySelector('meta[name="all-languages"]');    // this page has all its texts in DICT
 
-  try { document.documentElement.lang = lang; } catch (e) {}
+  try {
+    document.documentElement.lang = whole || lang === "th" ? lang : "en";
+    if (whole && (lang === "ar" || lang === "he")) document.documentElement.dir = "rtl";
+  } catch (e) {}
 
   var T = {
     tools: { en: "Tools", th: "เครื่องมือ" },
@@ -28,13 +36,9 @@
     get: {
       en: "Get Oh!Key for Windows (free)",
       th: "โหลด Oh!Key สำหรับ Windows (ฟรี)"
-    },
-    switchTitle: {
-      en: "สลับเป็นภาษาไทย",
-      th: "Switch to English"
     }
   };
-  function t(k) { return T[k][lang]; }
+  function t(k) { return T[k][lang] || DICT[T[k].en] || T[k].en; }
 
   var root = (document.querySelector('meta[name="site-root"]') || {}).content || "./";
   if (root && root.slice(-1) !== "/") root += "/";
@@ -61,7 +65,7 @@
     ".okt-bar{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;font-size:14.5px}" +
     ".okt-logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-0.01em;color:#fff!important;text-decoration:none;margin-right:10px;padding:4px 6px;border-radius:8px}" +
     ".okt-logo img{width:28px;height:28px;border-radius:7px;display:block;box-shadow:0 2px 6px rgba(0,0,0,0.35)}" +
-    ".okt-nav{display:flex;align-items:center;gap:4px}" +
+    ".okt-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.okt-nav a{white-space:nowrap}" +
     ".okt-nav a{color:#CBD5E1;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:8px;transition:background .15s,color .15s}" +
     ".okt-nav a:hover{color:#fff;background:rgba(255,255,255,0.08)}" +
     ".okt-nav a.okt-active{color:#fff;background:rgba(31,199,180,0.2);box-shadow:inset 0 0 0 1px rgba(31,199,180,0.45)}" +
@@ -70,6 +74,7 @@
     ".okt-dl{display:inline-flex;align-items:center;gap:6px;background:#F97316;color:#fff;border-radius:8px;padding:6px 12px;font:700 13px/1.2 'Plus Jakarta Sans','IBM Plex Sans Thai',system-ui,sans-serif;text-decoration:none;margin-right:8px;white-space:nowrap}" +
     ".okt-dl:hover{background:#EA580C}.okt-dl:focus-visible{outline:2px solid #fff;outline-offset:2px}.okt-dl-short{display:none}" +
     "@media(max-width:640px){.okt-dl-long{display:none}.okt-dl-short{display:inline}}" +
+    ".okt-lang select{appearance:none;-webkit-appearance:none;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 2px;outline:none}.okt-lang select option{color:#0F172A;background:#fff}.okt-lang:focus-within{outline:2px solid #F97316;outline-offset:2px}" +
     ".okt-lang:hover{background:rgba(249,115,22,0.22);border-color:#F97316}" +
     ".okt-lang:focus-visible,.okt-bar a:focus-visible{outline:2px solid #F97316;outline-offset:2px}" +
     ".okt-ad{max-width:1000px;margin:20px auto 6px;padding:0 20px;min-height:0;text-align:center}" +
@@ -99,14 +104,14 @@
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>' +
         '<span class="okt-dl-long">' + t("dl") + '</span><span class="okt-dl-short">' + t("dlShort") + '</span>' +
       '</a>' +
-      '<button type="button" class="okt-lang" title="' + t("switchTitle") + '">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' +
-        '<span>' + (lang === "th" ? "English" : "ไทย") + '</span>' +
-      '</button>' +
+      '<label class="okt-lang"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' +
+        '<select aria-label="Language">' + LANGS.map(function (l) {
+          return '<option value="' + l[0] + '" lang="' + l[0] + '"' + (l[0] === lang ? " selected" : "") + '>' + l[1] + '</option>';
+        }).join("") + '</select></label>' +
     '</div>';
 
-  header.querySelector("button").onclick = function () {
-    try { localStorage.setItem("lang", lang === "th" ? "en" : "th"); } catch (e) {}
+  header.querySelector("select").onchange = function () {
+    try { localStorage.setItem("lang", this.value); } catch (e) {}
     var u = new URL(location.href);
     u.searchParams.delete("lang");
     location.href = u.toString();
@@ -145,7 +150,7 @@
   document.body.appendChild(foot);
 
   document.querySelectorAll("[data-en]").forEach(function (el) {
-    var v = el.getAttribute("data-" + lang);
+    var en = el.getAttribute("data-en"), v = el.getAttribute("data-" + lang) || DICT[en] || en;      // our own texts only
     if (v != null) el.innerHTML = v;
   });
 })();
