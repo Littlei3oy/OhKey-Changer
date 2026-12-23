@@ -20,7 +20,7 @@ def kind_of(name, media=None, device=""):
     """"lan", "wifi" or None (not a real network card: VPN, virtual machine, Bluetooth).
     media / device: what Windows itself says about the card (see _cards), so a renamed card or a Windows in
     another language is still found; the name is only used when Windows says nothing"""
-    if device and not device.upper().startswith(("PCI\\", "USB\\")):
+    if device.upper().startswith(("ROOT\\", "SWD\\", "BTH", "COMPOSITEBUS\\", "{")):    # made by software, or Bluetooth
         return None
     if media == 2:
         return "wifi"

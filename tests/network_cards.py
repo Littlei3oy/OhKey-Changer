@@ -9,7 +9,8 @@ import ohkey_network as nw
 PCI, USB = "PCI\\VEN_10EC&DEV_8168", "USB\\VID_0BDA&PID_8153"
 for want, args in [("lan", ("Ethernet", None, PCI)), ("wifi", ("Wi-Fi", 2, PCI)), ("lan", ("Office", None, USB)),
                    ("wifi", ("Home net", 2, USB)), ("wifi", ("Wireless Network Connection", None, "")),
-                   (None, ("Ethernet 3", None, "ROOT\\NET\\0000")), (None, ("vEthernet (WSL)",)),
+                   (None, ("Ethernet 3", None, "ROOT\\NET\\0000")), (None, ("vEthernet (WSL)",)), ("lan", ("Ethernet", None, "VMBUS\\{f8615163}")),
+                   (None, ("Wi-Fi 2", None, "{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\\vwifimp_wfd")),
                    (None, ("Local Area Connection* 1",)), (None, ("Loopback Pseudo-Interface 1",)),
                    (None, ("Bluetooth Network Connection", 7, "BTH\\MS_BTHPAN")), ("lan", ("Ethernet",))]:
     assert nw.kind_of(*args) == want, (args, nw.kind_of(*args), want)
@@ -40,4 +41,12 @@ if sys.platform == "win32":
     print("cards:", nw._cards())
     print("found:", nw.interfaces())
     assert nw._cards(), "no network card could be read from Windows"
+    if os.environ.get("GITHUB_ACTIONS"):              # a throw-away computer: really change the order, and back
+        import subprocess
+        assert nw.interfaces(), "Windows is online but no card was found"
+        for kind in ("wifi", "lan", "auto"):
+            for line in nw.commands(kind, nw.interfaces())[1:]:
+                subprocess.run(line, shell=True, check=True)
+            print(kind, nw.interfaces())
+            assert nw.info()["choice"] == kind, (kind, nw.info())
 print("RESULT: PASS")
