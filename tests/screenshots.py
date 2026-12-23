@@ -50,7 +50,7 @@ def png(img):
     return b.getvalue()
 
 
-# GitHub keeps showing the old picture for hours when the name stays the same: docs/media/ gets a new name (v421-...)
+# GitHub keeps showing the old picture for hours when the name stays the same: docs/media/ gets a new name (v422-...)
 CROP = {"awake": ("awake", (196, 76, 858, 624)), "battery": ("battery", (196, 76, 858, 536)),
         "network": ("network", (196, 76, 858, 590)), "mouse": ("mouse", (196, 76, 858, 470)),
         "typing languages": ("languages", (196, 44, 858, 444))}

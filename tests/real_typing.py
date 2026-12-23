@@ -88,18 +88,39 @@ cases("Notepad", E, text, clear)
 subprocess.run(["taskkill", "/f", "/im", "notepad.exe"], capture_output=True)
 page = os.path.join(s.ROOT, "ime.html")
 open(page, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><title>T:</title><textarea autofocus style='width:95vw;height:80vh;font-size:30px' oninput=\"document.title='T:'+this.value\"></textarea>")
-subprocess.Popen([r"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run", "--no-default-browser-check", "--user-data-dir=" + os.path.join(s.ROOT, "cp"), "--window-position=100,100", "--window-size=800,500", "--app=file:///" + page.replace("\\", "/")]); 
-C, end = None, time.time() + 90
-while not C and time.time() < end:
-    time.sleep(1); C = u.FindWindowW(None, "T:")
-print("chrome window", C); time.sleep(4); u.SetForegroundWindow(C); click(400, 330)
+
+
+def titles():
+    out = []
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, wt.HWND, wt.LPARAM)
+    def each(h, _l):
+        b = ctypes.create_unicode_buffer(200); u.GetWindowTextW(h, b, 200)
+        if u.IsWindowVisible(h) and b.value: out.append((h, b.value))
+        return True
+    u.EnumWindows(each, 0); return out
+
+
+C, BROWSER = None, ""
+for BROWSER, exe in (("Chrome", r"C:\Program Files\Google\Chrome\Application\chrome.exe"), ("Chrome", r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+                     ("Edge", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")):
+    subprocess.Popen([exe, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--user-data-dir=" + os.path.join(s.ROOT, "cp-" + BROWSER),
+                      "--window-position=100,100", "--window-size=800,500", "--app=file:///" + page.replace("\\", "/")])
+    end = time.time() + 45
+    while not C and time.time() < end:
+        time.sleep(1); C = next((h for h, t in titles() if t.startswith("T:")), None)
+    print("browser", BROWSER, C, ascii([t for _h, t in titles()]), flush=True)
+    if C: break
+    s.out("no-window.png", s.png(s.ImageGrab.grab()))
+    subprocess.run(["taskkill", "/f", "/im", os.path.basename(exe)], capture_output=True); time.sleep(2)
+time.sleep(4); u.SetForegroundWindow(C); click(400, 330)
 
 
 def title():
     b = ctypes.create_unicode_buffer(300); u.GetWindowTextW(C, b, 300); return b.value.split("T:", 1)[-1]
 
 
-cases("Chrome", C, title, clear)
+cases(BROWSER, C, title, clear)
 app.kill()
 for n in ("error.txt",):
     p = os.path.join(s.ROOT, "logs", n)

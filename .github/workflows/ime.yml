@@ -3,6 +3,10 @@ name: Real typing, every language
 # 10 to 15 minutes). The owner can only try Thai himself: a language that fails here is not offered.
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        description: One language (th, ru, uk, ar, he, ko), or empty for all
+        default: ""
 permissions:
   contents: read
 env:
@@ -15,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [th, ru, uk, ar, he, ko]
+        lang: ${{ fromJSON(inputs.lang != '' && format('["{0}"]', inputs.lang) || '["th","ru","uk","ar","he","ko"]') }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1

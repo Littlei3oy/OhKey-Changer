@@ -1,4 +1,4 @@
-Oh!Key v4.21 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.22 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -96,6 +96,24 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.22 (24 Dec 2026)
+  - Korean is fixed by itself on Space or Enter, with a popup, in both directions ("dkssud" -> "안녕").
+    WHY: in v4.21 you had to know a key and press it after every word, and nothing on the screen said so.
+  - Chinese and Japanese are out of Settings > Typing languages. If one of them was chosen, Oh!Key fixes nothing until you
+    choose another language. WHY: you must choose the characters yourself every time, so Oh!Key cannot fix these by itself.
+  - Holding the fix key (Shift+Backspace) counts as one press. WHY: a key held a little too long deleted letters before the word.
+  - A test types whole lines in Notepad and Chrome on a real Windows in all six languages.
+    WHY: nobody on this project types the other five every day. A language that fails is not offered.
+
+  ภาษาไทย
+  - เกาหลีแก้ให้เองเมื่อกด Space หรือ Enter มีกล่องแจ้ง และแก้ได้ทั้งสองทาง ("dkssud" -> "안녕")
+    ทำไม: ใน v4.21 ต้องรู้ว่ามีปุ่มแก้และต้องกดหลังทุกคำ แต่หน้าจอไม่บอกอะไรเลย
+  - เอาจีนกับญี่ปุ่นออกจาก ตั้งค่า > ภาษาที่พิมพ์ ถ้าเคยเลือกไว้ Oh!Key จะไม่แก้อะไรจนกว่าจะเลือกภาษาอื่น
+    ทำไม: สองภาษานี้ต้องเลือกตัวอักษรเองทุกครั้ง Oh!Key จึงแก้ให้เองไม่ได้
+  - กดปุ่มแก้ (Shift+Backspace) ค้างนับเป็นครั้งเดียว ทำไม: เดิมค้างนานไปนิดเดียวก็ลบตัวอักษรก่อนหน้าคำนั้นด้วย
+  - มีชุดทดสอบพิมพ์ทั้งบรรทัดใน Notepad และ Chrome บน Windows จริงครบ 6 ภาษา
+    ทำไม: ทีมนี้ไม่มีใครพิมพ์อีก 5 ภาษาเป็นประจำ ภาษาที่ไม่ผ่านจะไม่เปิดให้ใช้
 
 v4.21 (24 Dec 2026)
   - Korean, Japanese and Chinese (Pinyin), new and being tried out: Settings > Typing languages. Typed "nihao" in English? Press

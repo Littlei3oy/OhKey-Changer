@@ -3,7 +3,7 @@
 <h1 align="center">Oh!Key</h1>
 
 <p align="center"><b>Typed a whole line before you saw the keyboard was in the wrong language? Oh!Key fixes it.</b><br>
-English with Thai, Russian, Ukrainian, Arabic, Hebrew, Korean, Japanese or Chinese. For Windows. Free, no ads, no account.</p>
+English with Thai, Russian, Ukrainian, Arabic, Hebrew or Korean. For Windows. Free, no ads, no account.</p>
 
 <p align="center">
 <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Littlei3oy/OhKey-Changer?label=download&color=0F9488" alt="Download the latest version"></a>
@@ -13,7 +13,7 @@ English with Thai, Russian, Ukrainian, Arabic, Hebrew, Korean, Japanese or Chine
 
 <p align="center"><a href="README.th.md">อ่านภาษาไทย</a> · <a href="../../releases/latest">Download</a> · <a href="https://ohkey-tools.pages.dev">Free web tools</a> · <a href="../../issues">Ask or report a problem</a></p>
 
-<p align="center"><img src="docs/media/eight-languages.gif" width="632" alt="Notepad on Windows: hello, then a greeting typed on the wrong keyboard, fixed in eight languages"></p>
+<p align="center"><img src="docs/media/six-languages.gif" width="632" alt="Notepad on Windows: hello, then a greeting typed on the wrong keyboard, fixed in six languages"></p>
 
 <p align="center"><sub>Real recordings in Notepad on Windows, with the long waits cut. Nobody touched the language key.</sub></p>
 
@@ -41,17 +41,17 @@ Linux is not supported.
 ## What it does
 
 ### Fixes the wrong keyboard language
-You choose one language next to English in **Settings → Typing languages**. How the fix happens depends on the language:
+You choose one language next to English in **Settings → Typing languages**. Each one is fixed by itself:
 
 | Language | You typed | You get | When |
 |---|---|---|---|
-| Thai | `l;ylfu` | สวัสดี | By itself, while you type |
-| Russian, Ukrainian, Arabic, Hebrew (new) | `ghbdtn` | привет | By itself, when you press Space or Enter |
-| Korean, Japanese, Chinese in Pinyin (new) | `nihao` | 你好 | When you press `Shift+Backspace` right after the word |
+| Thai | `l;ylfu` | สวัสดี | While you type |
+| Russian, Ukrainian, Arabic, Hebrew (new) | `ghbdtn` | привет | When you press Space or Enter |
+| Korean (new) | `dkssud` | 안녕 | When you press Space or Enter |
 
-<p align="center"><img src="docs/media/v421-languages-en.png" width="560" alt="Settings, Typing languages: one of eight languages next to English"></p>
+<p align="center"><img src="docs/media/v422-languages-en.png" width="560" alt="Settings, Typing languages: one of six languages next to English"></p>
 
-- **English too**: with Thai, Russian, Ukrainian, Arabic and Hebrew it also works the other way, `้ำสสน` → `hello`.
+- **English too**: it also works the other way, `้ำสสน` → `hello`.
 - **The keyboard switches with it**, so the next word comes out right.
 - **Mixed Thai and English**: in `ไปเปิดexcel` only the part that is wrong is changed.
 - **Learns from you**: when Oh!Key fixed a word by itself and it was wrong, press `Shift+Backspace` or click the popup.
@@ -96,7 +96,6 @@ The program itself speaks English, ไทย, 中文, 日本語 and Tiếng Vi�
 1. You press a key. Oh!Key looks at the word so far, on your computer only.
 2. It asks two questions: *is this a possible word as it is?* and *is it a word on the other keyboard?*
 3. It uses word lists and how common each word is, and for Thai the spelling rules too. Not sure means **no change**.
-4. For Korean, Japanese and Chinese it decides nothing: you press the key, and the input method of Windows offers the words.
 
 Before every version, tests type the most common words of each language. Weighted by how often people use them:
 
@@ -107,17 +106,19 @@ Before every version, tests type the most common words of each language. Weighte
 | Ukrainian | 97.0%, 97.9% | 100% |
 | Arabic | 90.9%, 97.1% | 100% |
 | Hebrew | 91.7%, 92.5% | 100% |
+| Korean | 98.1%, 94.6% | 100% |
 
-These are single words from a list, not whole texts written by people.
+These are single words from a list, not whole texts written by people. Another test types whole lines in Notepad and Chrome
+on a real Windows, in [all six languages](tests/real_typing.py).
 
 The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
 
 ## What it cannot do
 
-- Other languages as well as Thai: they are new, and nobody who speaks them has tried them yet. Tell us how it goes in
+- Other languages as well as Thai: they are new, and only our tests have typed them, not yet people who speak them. Tell us how it goes in
   [Issues](../../issues).
-- Korean, Japanese and Chinese by itself: many words, such as `women`, are good English and good Pinyin. Only from English
-  to that language, and the keyboard of the language must be in Windows.
+- Chinese, Japanese and Vietnamese: you choose the characters or add the marks yourself as you type, so there is no single right
+  answer for Oh!Key to put in.
 - Two-letter words that are real in both languages (`me` / `ทำ`): it leaves them. `Shift+Backspace` changes the last word.
 - See password boxes inside a browser (see above).
 

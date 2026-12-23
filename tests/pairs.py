@@ -32,7 +32,7 @@ for code, cases in CASES.items():
     p = en.PAIR["now"]
 
     def share(words, good):
-        words = [x for x in words if len(x[0]) > 1]
+        words = [x for x in words if len(x[0]) > 1 or "\uac00" <= x[0]]      # one Korean block is a whole word
         return sum(10 ** z for w, z in words if good(w)) / sum(10 ** z for _, z in words)
     fixed = share(top, lambda w: en.decide(p.back(w))[0]), share(eng, lambda w: en.decide(p.convert(w))[0])
     kept = share(top, lambda w: not en.decide(w)[0]), share(eng, lambda w: not en.decide(w)[0])
