@@ -824,6 +824,58 @@ def network_view(app, f, root, font, back):
     return page
 
 
+def time_rows(parent, font, aw, draw, view):
+    """from - to, one row per part of the day, as many as wanted. A time can be picked or typed (8, 8:30, 8.30)"""
+    fam, size = font
+    bg = parent.cget("bg")
+    have = aw.times()
+
+    def save(new):
+        aw.set_times(new)
+        parent.after_idle(draw)                          # after the click that brought us here has ended
+
+    def box(row, n, k):
+        cb = ttk.Combobox(row, values=[aw.clock(m) for m in range(0, 1440, 30)], width=6, font=(fam, size))
+        cb.set(aw.clock(have[n][k]))
+        cb.pack(side="left")
+
+        def take(_e=None):
+            m, old = aw.minutes(cb.get()), have[n]
+            new = (m, old[1]) if k == 0 else (old[0], m)
+            if m is None or new[0] == new[1]:            # not a time, or no time at all: back to what it was
+                cb.set(aw.clock(old[k]))
+            elif new != old:
+                save(have[:n] + [new] + have[n + 1:])
+        for ev in ("<<ComboboxSelected>>", "<Return>", "<FocusOut>"):
+            cb.bind(ev, take)
+
+        def wheel(e):                                    # the wheel moves the page, never the time by accident
+            view.yview_scroll(int(-e.delta / 120), "units")
+            return "break"
+        cb.bind("<MouseWheel>", wheel)
+    for n, (a, b) in enumerate(have):
+        row = tk.Frame(parent, bg=bg)
+        row.pack(anchor="w", pady=(6, 0))
+        box(row, n, 0)
+        tk.Label(row, text=tr("to"), bg=bg, fg="#111827", font=(fam, size)).pack(side="left", padx=8)
+        box(row, n, 1)
+        if b < a:
+            tk.Label(row, text=tr("the next day"), bg=bg, fg="#4B5563", font=(fam, size - 1)).pack(side="left", padx=(8, 0))
+        if len(have) > 1:
+            x = tk.Label(row, text=tr("Remove"), bg=bg, fg="#1D4ED8", font=(fam, size - 1), padx=4)
+            x.pack(side="left", padx=(10, 0))
+            on_click(x, lambda n=n: save(have[:n] + have[n + 1:]))
+    if len(have) < 6:
+        add = tk.Label(parent, text="+ " + tr("Add another time"), bg=bg, fg="#1D4ED8", font=(fam, size, "bold"), pady=4)
+        add.pack(anchor="w", pady=(6, 0))
+        a = (have[-1][1] + 60) % 1440                    # an hour after the last one, two hours long
+
+        def one_more():
+            save(have + [(a, (a + 120) % 1440)])
+            parent.winfo_toplevel().after_idle(lambda: view.yview_moveto(1))
+        on_click(add, one_more)
+
+
 def awake_view(app, f, root, font, back):
     """Tools > Keep awake: one switch. Only when it is on: one question, "When?", with only the parts
     that answer needs, and the screen"""
@@ -846,6 +898,16 @@ def awake_view(app, f, root, font, back):
         aw.switch(on)
         draw()
 
+    def moment(t):
+        """a day and time in as few words as are clear: 17:00, tomorrow 08:00, on Tuesday 5 January 08:00"""
+        d, hm = t.date(), t.strftime("%H:%M")
+        if t.hour == t.minute == 0 and d == date.today() + timedelta(1):
+            return tr("midnight")
+        if hm == "00:00" and d != date.today():          # a whole day: the date says enough
+            return tr("on {day}", day=day_text(d))
+        return hm if d == date.today() else tr("tomorrow {t}", t=hm) if d == date.today() + timedelta(1) else \
+            tr("on {day} {t}", day=day_text(d), t=hm)
+
     def draw():
         at = outer.view.yview()[0]
         paint()
@@ -854,7 +916,7 @@ def awake_view(app, f, root, font, back):
 
     def paint():
         on, end = aw.is_active(), aw.until()
-        seen["now"] = (on, end, aw.works_now())
+        seen["now"] = (on, end, aw.ends(), aw.next_start())
         for w in card.winfo_children():
             w.destroy()
         inner = tk.Frame(card, bg=CARD)
@@ -862,12 +924,13 @@ def awake_view(app, f, root, font, back):
         if not on:
             state.config(text=tr("Off: the computer sleeps as normal"), fg="#4B5563")
         elif not aw.works_now():
-            nxt = aw.next_day()
-            state.config(text=tr("Waiting: starts on {day}", day=day_text(nxt)) if nxt else tr("Choose a day below"), fg="#B45309")
-        elif aw.when() == "dates":
-            nxt = aw.next_day()
-            state.config(text=tr("On until midnight") + ("  \u00b7  " + tr("then again on {day}", day=day_text(nxt)) if nxt else
-                                                       "  \u00b7  " + tr("then it goes off by itself")), fg="#15803D")
+            nxt = aw.next_start()
+            state.config(text=tr("Waiting: starts {when}", when=moment(nxt)) if nxt else
+                         tr("That time has passed: choose another one") if aw.dates() else tr("Choose a day below"), fg="#B45309")
+        elif aw.ends():
+            nxt = aw.next_start()
+            state.config(text=tr("On until {when}", when=moment(aw.ends())) + "  \u00b7  " +
+                         (tr("then again {when}", when=moment(nxt)) if nxt else tr("then it goes off by itself")), fg="#15803D")
         elif end:
             state.config(text=tr("On until {t}, then it goes off by itself", t=time.strftime("%H:%M", time.localtime(end))), fg="#15803D")
         else:
@@ -884,21 +947,22 @@ def awake_view(app, f, root, font, back):
             draw()
         switch_row(inner, font, "Keep the screen on too", "Off: the screen may go dark, but the computer keeps working.", scr, screen)
         tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
-        tk.Label(inner, text=tr("When?"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        seen["ask"] = tk.Label(inner, text=tr("When?"), bg=CARD, fg="#111827", font=(fam, size, "bold"))
+        seen["ask"].pack(anchor="w", pady=(0, 6))
         w = aw.when()
 
         def ask(new):
             aw.set_when(new)
             draw()
-            if new != "always":                      # bring the days into view: nobody has to look for them
-                outer.view.yview_moveto(1)
-        choice_chips(inner, font, [("always", "Until I turn it off"), ("dates", "Only on a date"),
+            if new != "always":                      # bring the days and times into view: nobody has to look for them
+                outer.view.yview_moveto((seen["ask"].winfo_rooty() - outer.winfo_rooty() - 8) / max(1, outer.winfo_height()))
+        choice_chips(inner, font, [("always", "Until I turn it off"), ("daily", "Daily at set times"), ("dates", "Only on a date"),
                                    ("weekly", "Every week")], w, ask)
         SUB = "#F8FAFC"                              # the parts of the answer, in a box of their own under it
         more = tk.Frame(inner, bg=SUB, highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=12)
         if w != "always":
             more.pack(fill="x", pady=(10, 0))
-            tk.Label(more, text=tr("Which day? One or more" if w == "dates" else "Which days?"),
+            tk.Label(more, text=tr({"daily": "What time?", "dates": "Which day? One or more", "weekly": "Which days?"}[w]),
                      bg=SUB, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
         if w == "dates":
             chosen, today = set(aw.dates()), date.today()
@@ -926,12 +990,23 @@ def awake_view(app, f, root, font, back):
                     draw()
             day_chips(more, font, chosen, day)
         if w in ("dates", "weekly"):
-            tk.Label(more, text=tr("All day, from midnight to midnight. Leave the computer on: one that is off or asleep is not woken up."),
-                     bg=SUB, fg="#4B5563", font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(6, 0))
+            tk.Label(more, text=tr("What time?"), bg=SUB, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(12, 6))
+
+            def part(all_day):
+                aw.set_all_day(all_day)
+                draw()
+                if not all_day:
+                    outer.view.yview_moveto(1)           # the times are the last thing on the page
+            choice_chips(more, font, [(True, "All day"), (False, "Only at set times")], aw.all_day(), part)
+        if w != "always" and not aw.all_day():
+            time_rows(more, font, aw, draw, outer.view)
+        if w != "always":
+            tk.Label(more, text=tr("Leave the computer on: one that is off or asleep is not woken up."),
+                     bg=SUB, fg="#4B5563", font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(8, 0))
 
     def watch():                                     # the time ran out while this page is open
         if page.winfo_exists():
-            if (aw.is_active(), aw.until(), aw.works_now()) != seen["now"]:
+            if (aw.is_active(), aw.until(), aw.ends(), aw.next_start()) != seen["now"]:
                 draw()
             page.after(2000, watch)
     draw()
