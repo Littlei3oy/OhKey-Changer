@@ -35,7 +35,7 @@ It stays free: donations only on GitHub (prepared, switched off), nothing shown 
 | `ohkey_settings.py`, `ohkey_icon.py`, `ohkey_lang.py`, `lang/*.json` | Settings window, icon (7C design), interface text |
 | `dict/` | th/en word lists, th_freq/en_freq (Zipf), en_wins.txt, key_runs.txt, file_ext.txt |
 | `tests/sim.py`, `tests/eval.py` | runs the real engine without Windows; quality gate |
-| `build.py`, `build_exe.bat`, `build_mac.sh`, `installer/OhKey.iss` | builds |
+| `build.py`, `installer/` (OhKey.iss, build_exe.bat, build_mac.sh) | builds |
 | `.github/workflows/release.yml` | on tag `v*`: test, build Win x64 + x86 + mac, one Setup, publish Release |
 
 ## Release files (what users download)

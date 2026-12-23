@@ -36,6 +36,8 @@ def vtuple(v):
 
 
 def vstr(t):
+    if len(t) == 2 and t >= (4, 20):                 # two digits after the dot since v4.21: 5.01, not 5.1
+        return f"{t[0]}.{t[1]:02d}"
     return ".".join(map(str, t))
 
 

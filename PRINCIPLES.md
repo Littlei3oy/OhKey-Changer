@@ -161,6 +161,7 @@ both the old and the new way, released before the change.
 | Release file names `OhKey-Setup-vX.Y.exe`, `OhKey-Changer_vX.Y.zip`, `OhKey-Changer_vX.Y-exe-x64.zip` / `-x86.zip` | old copies look for these names (`zip_kind_ok` in `OhKey.pyw`) |
 | Repo `Littlei3oy/OhKey-Changer`, releases marked Latest, tag `vX.Y` | old copies ask `releases/latest` of this repo |
 | Version numbers only go up | a lower number never updates |
+| Two digits after the dot since v4.21 (owner, 23 Dec 2026): 4.21, 4.22 ... 4.99, 5.00, 5.01. Never 4.3 or 5.1 | copies compare the part after the dot as a whole number: 4.3 is older than 4.21 |
 | Install folder `%LOCALAPPDATA%\Programs\OhKey`, and `OhKey.ini`, `ignore_words.txt`, `instant_words.txt`, `logs\` next to OhKey.exe | settings and learned words must survive |
 | Setup still runs with `/SILENT /SUPPRESSMSGBOXES /NORESTART` and starts Oh!Key again at the end | that is how the update finishes |
 | Builds come only from GitHub Actions | code signing (when added) signs only what CI builds |

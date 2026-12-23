@@ -83,7 +83,7 @@ v3.0 (26 Nov 2026)
   - Numbers typed on the Thai layout are fixed (/ค -> 28)
   - The last word is also fixed when you press Enter (chat messages): ทำอะไรdyo + Enter -> ทำอะไรกัน
 
-Make OhKey.exe yourself (for friends without Python): double-click build_exe.bat
+Make OhKey.exe yourself (for friends without Python): double-click installer\build_exe.bat
   (needs Python on your computer once). The file appears in the dist folder.
 
 Fix popups not showing? / แจ้งเตือนไม่เด้ง?

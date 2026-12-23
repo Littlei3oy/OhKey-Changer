@@ -65,15 +65,22 @@ LAUNCH = [_sys.executable] if FROZEN else [PYW, SCRIPT]        # how to start th
 
 
 # ---------------- config files (.default -> real file, so updates never overwrite your edits) ----------------
+def default_of(path):
+    """X.default is next to X; run straight from the GitHub code it is in defaults/"""
+    near = path + ".default"
+    repo = os.path.join(os.path.dirname(path), "defaults", os.path.basename(near))
+    return repo if not FROZEN and not os.path.exists(near) else near
+
+
 for _f in ("OhKey.ini", "english_words.txt", "instant_words.txt", "ignore_words.txt"):
     _p = os.path.join(BASE, _f)
-    if not os.path.exists(_p) and os.path.exists(_p + ".default"):
-        shutil.copyfile(_p + ".default", _p)
+    if not os.path.exists(_p) and os.path.exists(default_of(_p)):
+        shutil.copyfile(default_of(_p), _p)
 
 
 def ini_get(key, default):
     """value from OhKey.ini; a key that is missing there (added in a newer version) comes from OhKey.ini.default"""
-    for path in (INI, INI + ".default"):
+    for path in (INI, default_of(INI)):
         try:
             with open(path, encoding="utf-8-sig") as f:
                 m = re.search(rf"(?mi)^[ \t]*{key}[ \t]*=[ \t]*(.*?)[ \t]*$", f.read())   # never past the line end

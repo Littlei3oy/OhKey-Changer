@@ -20,10 +20,16 @@ V = re.search(r'VERSION = "([\d.]+)"', open("src/ohkey_core.py", encoding="utf-8
 MAC = sys.platform == "darwin"
 ARCH = "mac" if MAC else ("x64" if struct.calcsize("P") == 8 else "x86")   # bitness of the Python that builds
 SOURCE = ["OhKey.pyw", "src/ohkey_core.py", "src/ohkey_engine.py", "src/ohkey_pairs.py", "src/ohkey_keys.py", "src/ohkey_win.py", "src/ohkey_mac.py", "src/ohkey_settings.py", "src/ohkey_icon.py", "src/ohkey_lang.py", "src/ohkey_tray.py", "src/ohkey_update.py", "src/ohkey_tools.py", "src/ohkey_macropad.py", "src/ohkey_battery.py", "src/battery_windows.py", "src/battery_logitech.py", "src/battery_galaxy.py", "src/battery_razer.py", "src/ohkey_awake.py", "src/ohkey_network.py", "src/ohkey_panel.py",
-          "README.txt", "OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
-          "ignore_words.txt.default", "build_exe.bat", "build_mac.sh", "build.py", "make_build_files.py", "version_info.txt",
+          "README.txt", "build.py", "installer/build_exe.bat", "installer/build_mac.sh", "installer/make_build_files.py",
+          "installer/version_info.txt",
           "installer/OhKey.iss", "PRINCIPLES.md", "tests/sim.py", "tests/eval.py"]
 DATA_DIRS = ["dict", "lang", "tools"]
+# defaults/ in the repo; next to OhKey.exe (and in the source zip) they stay in the app folder, as in every older version
+DEFAULTS = ["OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default", "ignore_words.txt.default"]
+
+
+def default_file(f):
+    return f"defaults/{f}" if os.path.exists(f"defaults/{f}") else f      # building from the source zip: app folder
 
 
 def step(t):
@@ -32,7 +38,7 @@ def step(t):
 
 def pyinstaller():
     step(f"Oh!Key v{V} for {ARCH}")
-    subprocess.check_call([sys.executable, "make_build_files.py"])
+    subprocess.check_call([sys.executable, "installer/make_build_files.py"])
     sep = ":" if MAC else ";"
     mods = ["ohkey_core", "ohkey_engine", "ohkey_pairs", "ohkey_keys", "ohkey_settings", "ohkey_icon", "ohkey_lang", "ohkey_tray", "ohkey_update", "ohkey_tools", "ohkey_macropad", "ohkey_battery", "battery_windows", "battery_logitech", "battery_galaxy", "battery_razer", "ohkey_awake", "ohkey_network", "ohkey_panel"]
     if MAC:
@@ -49,8 +55,7 @@ def pyinstaller():
         args += ["--hidden-import", m]
     for d in DATA_DIRS:
         args += ["--add-data", f"{d}{sep}{d}"]
-    for f in ("OhKey.ini.default", "english_words.txt.default", "instant_words.txt.default",
-              "ignore_words.txt.default", "README.txt"):
+    for f in [default_file(f) for f in DEFAULTS] + ["README.txt"]:
         args += ["--add-data", f"{f}{sep}."]
     subprocess.check_call([sys.executable, "-m", "PyInstaller"] + args + ["OhKey.pyw"])
 
@@ -75,6 +80,8 @@ def source_zip():
         for f in SOURCE:
             if os.path.exists(f):
                 z.write(f, "OhKey/" + f)
+        for f in DEFAULTS:
+            z.write(default_file(f), "OhKey/" + f)
         for d in DATA_DIRS:
             for root, _, files in os.walk(d):
                 for f in files:
@@ -93,7 +100,7 @@ def setup():
         print("Inno Setup not found - skipped OhKey-Setup (get it free: https://jrsoftware.org/isdl.php)")
     else:
         if not os.path.exists("OhKey.ico"):
-            subprocess.check_call([sys.executable, "make_build_files.py"])
+            subprocess.check_call([sys.executable, "installer/make_build_files.py"])
         subprocess.check_call([iscc, f"/DAppVersion={V}"] + [f"/DHave{a.upper()}" for a in have] + [r"installer\OhKey.iss"])
         print("OhKey-Setup has: " + ", ".join(have))
 

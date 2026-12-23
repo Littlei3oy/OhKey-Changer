@@ -19,6 +19,9 @@ def read(p):
 bad = []
 v = re.search(r'VERSION = "([\d.]+)"', read("src/ohkey_core.py")).group(1)
 
+if v != "4.2" and not re.fullmatch(r"\d+\.\d\d", v):        # 4.3 would be "older" than 4.21 for every copy out there
+    bad.append(f"VERSION {v}: two digits after the dot (4.21, 5.00)")
+
 w = read(".github/workflows/release.yml")
 creates = re.findall(r"gh release create.*", w)
 if len(creates) != 1 or "--prerelease" not in creates[0]:

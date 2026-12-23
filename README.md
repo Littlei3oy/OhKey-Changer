@@ -88,7 +88,7 @@ The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
 - The internet is used to look for a new version. A download is installed only if its SHA-256 is the one GitHub gives.
 - Everything is here to read, and every release is built by [GitHub Actions](../../actions) from this code.
 
-Details: [what Oh!Key sends](CODE_SIGNING_POLICY.md#privacy) · [report a security problem privately](SECURITY.md)
+Details: [what Oh!Key sends](CODE_SIGNING_POLICY.md#privacy) · [report a security problem privately](.github/SECURITY.md)
 
 ## For developers
 
