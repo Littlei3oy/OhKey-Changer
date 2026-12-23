@@ -25,7 +25,7 @@ u.LoadKeyboardLayoutW.restype = ctypes.c_void_p
 u.GetKeyboardLayout.restype = ctypes.c_void_p
 imm = ctypes.WinDLL("imm32"); imm.ImmGetDefaultIMEWnd.restype = wt.HWND; imm.ImmGetDefaultIMEWnd.argtypes = [wt.HWND]
 good = []
-VKS = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, " ": 0x20}
+VKS = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, " ": 0x20, "-": 0xBD, "?": 0xBF, ":": 0xBA}
 
 
 def press(vk, hold=0.02, gap=0.08):
@@ -54,6 +54,12 @@ def cases(where, hwnd, read, clear):
             ("wrong fix, undone", (False,), "ok %s ~" % HI_K, .1, "ok " + HI_K)]
     if CODE != "th":                                                        # Thai is fixed while typing: nothing left to do by hand
         todo.append(("fix key before Space", (False,), "ok %s~" % HI_K, .1, "ok " + HI))
+    if CODE == "th":                                                        # found by tests/benchmark.py, v4.22
+        todo += [("signs after English", (False,), "is it ok? do: first: ok, go ", .1, "is it ok? do: first: ok, go"),
+                 ("a sign inside Thai", (True,), "wx3d]y[ ", .1, "\u0e44\u0e1b-\u0e01\u0e25\u0e31\u0e1a"),        # the - of that keyboard is the key 3
+                 ("numbers on the Thai keyboard", (True,), "12,480 0.912 081-234-5678 ", .1, "12,480 0.912 081-234-5678"),
+                 ("joined English words", (False,), "bag-of-words feature/login run.sh ", .1, "bag-of-words feature/login run.sh"),
+                 ("English with a slip", (False,), "despide realky ", .1, "despide realky")]
     if CODE == "ko":
         todo += [("Korean keyboard in English mode", (True, False), "hello %s %s " % (HI_K, W2_K), .1, "hello " + HI + " " + W2),
                  ("a Korean word that is English too", (True,), "so %s " % W2_K, .1, "\ub0b4 " + W2)]
@@ -62,7 +68,9 @@ def cases(where, hwnd, read, clear):
             if os.path.exists(os.path.join(s.ROOT, f)): open(os.path.join(s.ROOT, f), "w").close()
         time.sleep(2.2); clear(); layout(hwnd, *start)
         for c in keys:
+            if c in "?:": u.keybd_event(0x10, 42, 0, 0); time.sleep(.03)
             fix() if c == "~" else press(VKS.get(c) or ord(c.upper()), gap=gap)
+            if c in "?:": u.keybd_event(0x10, 42, 2, 0); time.sleep(.05)
         time.sleep(1.8)
         got = read(); ok = got.strip() == want; good.append(ok)
         print("TYPED", CODE, where, "|", what, "|", "OK" if ok else "WRONG", ascii((got, want)), flush=True)

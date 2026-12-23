@@ -249,7 +249,7 @@ def auto_on_space(end=" "):
                 S.buf, S.lay, S.last_auto = "", "", ""
             return True
     ok, why = should_convert(word)
-    if not ok and has_thai(word) and convert(word) in UNITS and re.search(r"(?:^| )[\d.,]+ $", S.buf[:p + 1]):
+    if not ok and has_thai(word) and convert(word) in UNITS and word not in S.th_dict and re.search(r"(?:^| )[\d.,]+ $", S.buf[:p + 1]):
         ok, why = True, "unit after a number"
     if ok and has_thai(word) and not en_like(convert(word)) and not short_thai_then_english(word, at_space=True) \
             and split_point(word, at_space=True) > 0:
