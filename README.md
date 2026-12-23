@@ -67,7 +67,7 @@ Every tool is off until you turn it on.
 
 | | What it is for |
 |---|---|
-| <img src="docs/media/awake-en.png" width="420" alt="Keep awake"> | **Keep awake**<br>The computer does not go to sleep in the middle of a download or a presentation. Until you turn it off, every day at set times, on one date only, or every week. The screen may still go dark. |
+| <img src="docs/media/awake-en.png" width="420" alt="Keep awake"> | **Keep awake**<br>The computer does not go to sleep in the middle of a long download or copy. Until you turn it off, every day at set times, on one date only, or every week. It can keep the screen on too. |
 | <img src="docs/media/battery-en.png" width="420" alt="Device batteries"> | **Device batteries**<br>Your mouse, keyboard and headphones in one list, so none of them dies without a warning. You choose at how many percent it warns you, for each one if you like. |
 | <img src="docs/media/network-en.png" width="420" alt="Network priority"> | **Network priority**<br>With the cable and Wi-Fi both connected, it shows which one Windows uses and lets you choose. It can put everything back as it was before. The only tool that asks for administrator permission, and only when you change the order. |
 | <img src="docs/media/mouse-en.png" width="420" alt="Mouse buttons"> | **Mouse buttons**<br>Copy and paste with the side buttons, or press several keys with one click. In every program, or only in the ones you pick. |
