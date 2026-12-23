@@ -56,8 +56,6 @@ jobs:
         run: python tests/network_cards.py
       - name: Battery "full" is never guessed
         run: python tests/battery_full.py
-      - name: MP3 volume never loses anything
-        run: node tests/volume_test.js
       - name: Security rules (PRINCIPLES.md section 11)
         run: python tests/security_rules.py
       - name: Keep awake days test
@@ -66,8 +64,6 @@ jobs:
         run: python tests/update_menu.py
       - name: What Oh!Key changed can be put back
         run: python tests/put_back.py
-      - name: Web site languages are complete
-        run: python tests/site_languages.py
       - name: Other language pairs
         run: python tests/pairs.py
       - name: Mouse buttons, keys in a row
@@ -182,7 +178,7 @@ jobs:
           python -m pip install --require-hashes -r .github/requirements/windows.txt
           if ($LASTEXITCODE -ne 0) { throw "could not install the build packages" }
           python tests/site_icons.py
-          if ($LASTEXITCODE -ne 0) { throw "web site icons differ from the program's" }
+          if ($LASTEXITCODE -ne 0) { throw "the Macropad page's icon differs from the program's" }
           choco install innosetup --no-progress -y
           python build.py --setup-only
       - name: Update test - Setup run the way Update runs it starts Oh!Key again

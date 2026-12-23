@@ -275,7 +275,7 @@ def tool_icon(tk, parent, tool_id, size, bg_outer):
 
 def save_site_icons(folder):
     """the same icons for the Tools web site (site/assets/tools/<tool>.png), so app and web never differ:
-    run  python src/ohkey_icon.py  after changing a tool icon (tests/site_icons.py checks it)"""
+    run  python src/ohkey_icon.py <folder of the web repo>/site/assets/tools  after changing a tool icon"""
     import os
     os.makedirs(folder, exist_ok=True)
     for tool_id in _TOOL_ICONS:
@@ -283,5 +283,5 @@ def save_site_icons(folder):
 
 
 if __name__ == "__main__":
-    import os
-    save_site_icons(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "tools"))
+    import sys
+    save_site_icons(sys.argv[1])

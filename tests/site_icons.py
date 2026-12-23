@@ -1,4 +1,4 @@
-"""The web site shows the same tool icons as the program (owner, 23 Dec 2026). Needs Pillow.
+"""The Macropad page shows the same icon as the program (owner, 23 Dec 2026). The web site is in its own repo. Needs Pillow.
 Prints RESULT: PASS or exits with an error."""
 import base64
 import io
@@ -26,14 +26,12 @@ def read(p):
         return f.read()
 
 
-bad = [t for t in ohkey_icon._TOOL_ICONS if not same(Image.open(os.path.join(ROOT, "site/assets/tools", t + ".png")), t)]
+bad = []
 data = re.search(r'id="toolIcon"[^>]*base64,([^"]+)"', read("tools/macropad-config.html")).group(1)
 if not same(Image.open(io.BytesIO(base64.b64decode(data))), "macropad"):
     bad.append("macropad page")
-home = read("site/index.html")
-bad += [t + " on the home page" for t in ("qr", "macropad", "volume") if f'assets/tools/{t}.png' not in home]
 if same(ohkey_icon.tool_picture("mouse", 144), "macropad") or same(Image.new("RGB", (144, 144), "#2563EB"), "mouse"):
     bad.append("this test can't tell two icons apart")
 if bad:
-    sys.exit("old icon on the web site, run python src/ohkey_icon.py: " + ", ".join(bad))
+    sys.exit("old icon: " + ", ".join(bad))
 print("RESULT: PASS")

@@ -86,7 +86,7 @@ The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
 - **What you type stays on your computer.** No account, no ads, no usage data.
 - The log is off by default and never leaves the computer.
 - The internet is used to look for a new version. A download is installed only if its SHA-256 is the one GitHub gives.
-- Everything is here to read, and every release is built by [GitHub Actions](../../actions) from this code.
+- The whole program is here to read, and every release is built by [GitHub Actions](../../actions) from this code.
 
 Details: [what Oh!Key sends](CODE_SIGNING_POLICY.md#privacy) · [report a security problem privately](.github/SECURITY.md)
 
@@ -105,7 +105,7 @@ pythonw OhKey.pyw           # run it (Windows, Python 3.12)
 | `src/ohkey_win.py` | keyboard and mouse on Windows |
 | `src/ohkey_settings.py` | the Settings window and the pages of the tools |
 | `dict/`, `lang/` | word lists, and the texts in five languages |
-| `tools/`, `site/` | the web tools at [ohkey-tools.pages.dev](https://ohkey-tools.pages.dev) |
+| `tools/` | the Macropad page (the other [web tools](https://ohkey-tools.pages.dev) are a separate project) |
 | `tests/` | run on real Windows before every release |
 
 Build: `pip install pyinstaller pystray pillow`, then `python build.py`.

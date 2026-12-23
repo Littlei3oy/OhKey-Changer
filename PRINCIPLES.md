@@ -20,7 +20,7 @@ own and fix it afterwards - that is how the same bugs keep coming back.
   need it again and again; finding a good free one is a bother; it works without explaining; it does not make the main blade
   slower, bigger or harder to understand.
 - Free for everyone. No ads in the program, no account, no telemetry, nothing typed ever leaves the computer.
-  (Owner's decision, 7 Dec 2026: the separate Oh!Key Tools web site (site/, built by build_site.sh) may show AdSense ads.
+  (Owner's decision, 7 Dec 2026: the separate Oh!Key Tools web site (its own private repo since 24 Dec 2026; only the Macropad page stays here) may show AdSense ads.
   The program only opens it when the person picks a tool; it never shows, mentions or nags about ads or money.)
   The app never mentions money or donations (that lives on the GitHub page only).
 - **Made for ordinary people, not programmers.** Users have no Python, no command line, no
