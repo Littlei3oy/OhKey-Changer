@@ -1588,22 +1588,8 @@ def general_view(app, f, root, font, languages):
         for w in box.winfo_children():
             w.destroy()
         mode = app.ini_get("Mode", "Auto").capitalize()
-        tk.Label(box, text=tr("When a word is in the wrong language"), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
-        modes = tk.Frame(box, bg="#F3F4F6")
-        modes.pack(fill="x", pady=(0, 10))
-        choice_rows(modes, font, [("Auto", "Fix it by itself", ""),
-                                  ("Manual", "Only when I press a key", tr("{key} fixes the last word.", key=fix_key)),
-                                  ("Off", "Paused", tr("{key} pauses and resumes from anywhere.", key=pause_key))],
-                    mode if mode in ("Manual", "Off") else "Auto", set_mode)
-        switches(section(box, font, "Fixing"), [
-            ini_row("LiveFix", "Fix while typing", "Off = wait until Space, then fix the whole word"),
-            ini_row("LearnFromUndo", "Learn when I undo a fix", "Undo right after a fix = never change that word again"),
-            ini_row("ReadRemoteKeys", "Work through remote desktop", "AnyDesk, TeamViewer, RustDesk... Turn off if a macro program gets fixed by mistake.")])
-        switches(section(box, font, "This computer"), ([
-            ini_row("BlockCapsLock", "Turn off the Caps Lock key", "Need it? Press Alt+CapsLock", default="0")] if app.IS_WIN else []) + [auto_start()])
-        c = section(box, font, "Language")
-        r = tk.Frame(c, bg="#FFFFFF", pady=8)
-        r.pack(fill="x")
+        r = tk.Frame(box, bg="#F3F4F6")              # first: whoever cannot read the page looks here
+        r.pack(fill="x", pady=(0, 14))
         codes = list(languages)
         now = app.ini_get("Language", "en")
 
@@ -1613,6 +1599,19 @@ def general_view(app, f, root, font, languages):
                 RESTART["again"] = True              # reopen this window in the new language
                 root.destroy()
         choice_chips(r, font, [(k, languages[k]) for k in codes], now if now in codes else codes[0], set_lang)
+        tk.Label(box, text=tr("When a word is in the wrong language"), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        modes = tk.Frame(box, bg="#F3F4F6")
+        modes.pack(fill="x", pady=(0, 10))
+        choice_rows(modes, font, [("Auto", "Fix it by itself", ""),
+                                  ("Manual", "Only when I press a key", tr("{key} fixes the last word.", key=fix_key)),
+                                  ("Off", "Do not fix", tr("The tools keep working. {key} turns fixing off and on again, in any program.", key=pause_key))],
+                    mode if mode in ("Manual", "Off") else "Auto", set_mode)
+        switches(section(box, font, "Fixing"), [
+            ini_row("LiveFix", "Fix while typing", "Off = wait until Space, then fix the whole word"),
+            ini_row("LearnFromUndo", "Learn when I undo a fix", "Undo right after a fix = never change that word again"),
+            ini_row("ReadRemoteKeys", "Work through remote desktop", "AnyDesk, TeamViewer, RustDesk... Turn off if a macro program gets fixed by mistake.")])
+        switches(section(box, font, "This computer"), ([
+            ini_row("BlockCapsLock", "Turn off the Caps Lock key", "Need it? Press Alt+CapsLock", default="0")] if app.IS_WIN else []) + [auto_start()])
         box.update_idletasks()
         box.view.yview_moveto(at)
     draw()
