@@ -1,0 +1,108 @@
+"""The real Oh!Key on a real Windows: whole lines typed in Notepad and Chrome, in every language it fixes. The owner can only try
+Thai himself, so a language is offered only when every line here comes out exactly (Actions > ime.yml, by hand; Korean is
+installed there first).   python tests/real_typing.py th|ru|uk|ar|he|ko"""
+import ctypes, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+import screenshots as s
+from ctypes import wintypes as wt
+u = s.u
+CODE = sys.argv[1]
+# the first word: keys, text; another word: keys, text; keyboard
+HI_K, HI, W2_K, W2, KLID = {
+    "th": ("l;ylfu", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35", "vtwi", "\u0e2d\u0e30\u0e44\u0e23", "0000041e"),
+    "ru": ("ghbdtn", "\u043f\u0440\u0438\u0432\u0435\u0442", "cgfcb,j", "\u0441\u043f\u0430\u0441\u0438\u0431\u043e", "00000419"),
+    "uk": ("ghbdsn", "\u043f\u0440\u0438\u0432\u0456\u0442", "lzre.", "\u0434\u044f\u043a\u0443\u044e", "00020422"),
+    "ar": ("lvpfh", "\u0645\u0631\u062d\u0628\u0627", "a;vh", "\u0634\u0643\u0631\u0627", "00000401"),
+    "he": ("akuo", "\u05e9\u05dc\u05d5\u05dd", ",usv", "\u05ea\u05d5\u05d3\u05d4", "0000040d"),
+    "ko": ("dkssudgktpdy", "\uc548\ub155\ud558\uc138\uc694", "tkfkdgo", "\uc0ac\ub791\ud574", "00000412")}[CODE]
+s.ini("en", LayoutPair=CODE + "-en", ToolsOn="", ToolsPinned="")
+app = subprocess.Popen([sys.executable, os.path.join(s.ROOT, "OhKey.pyw"), "--autostart"], cwd=s.ROOT); time.sleep(12)
+u.FindWindowW.restype = u.FindWindowExW.restype = wt.HWND
+u.FindWindowExW.argtypes = [wt.HWND, wt.HWND, wt.LPCWSTR, wt.LPCWSTR]
+u.SendMessageW.argtypes = u.PostMessageW.argtypes = [wt.HWND, wt.UINT, ctypes.c_size_t, ctypes.c_void_p]
+u.LoadKeyboardLayoutW.restype = ctypes.c_void_p
+u.GetKeyboardLayout.restype = ctypes.c_void_p
+imm = ctypes.WinDLL("imm32"); imm.ImmGetDefaultIMEWnd.restype = wt.HWND; imm.ImmGetDefaultIMEWnd.argtypes = [wt.HWND]
+good = []
+VKS = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, " ": 0x20}
+
+
+def press(vk, hold=0.02, gap=0.08):
+    u.keybd_event(vk, u.MapVirtualKeyW(vk, 0), 0, 0); time.sleep(hold); u.keybd_event(vk, u.MapVirtualKeyW(vk, 0), 2, 0); time.sleep(gap)
+
+
+def fix():
+    u.keybd_event(0x10, 42, 0, 0); time.sleep(.08)
+    for _ in range(4): u.keybd_event(8, 14, 0, 0); time.sleep(.04)          # held: the key repeats
+    u.keybd_event(8, 14, 2, 0); time.sleep(.03); u.keybd_event(0x10, 42, 2, 0); time.sleep(1.5)
+
+
+def layout(h, other, on=True):
+    u.PostMessageW(h, 0x50, 0, u.LoadKeyboardLayoutW(KLID if other else "00000409", 0)); time.sleep(1)
+    if other and CODE == "ko":
+        w = imm.ImmGetDefaultIMEWnd(h); u.SendMessageW(w, 0x283, 6, 1); u.SendMessageW(w, 0x283, 2, 1 if on else 0); time.sleep(.5)
+
+
+def cases(where, hwnd, read, clear):
+    todo = [("English keyboard", (False,), "hello %s " % HI_K, .1, "hello " + HI),
+            ("goes on in the language", (False,), "%s %s " % (HI_K, W2_K), .1, HI + " " + W2),
+            ("typed fast", (False,), "%s %s %s " % (HI_K, W2_K, HI_K), .03, HI + " " + W2 + " " + HI),
+            ("English typed on the other keyboard", (True,), "%s hello world " % HI_K, .1, HI + " hello world"),
+            ("the language typed right", (True,), "%s %s " % (W2_K, HI_K), .1, W2 + " " + HI),
+            ("English typed right", (False,), "women can work on this ", .05, "women can work on this"),
+            ("wrong fix, undone", (False,), "ok %s ~" % HI_K, .1, "ok " + HI_K)]
+    if CODE != "th":                                                        # Thai is fixed while typing: nothing left to do by hand
+        todo.append(("fix key before Space", (False,), "ok %s~" % HI_K, .1, "ok " + HI))
+    if CODE == "ko":
+        todo += [("Korean keyboard in English mode", (True, False), "hello %s %s " % (HI_K, W2_K), .1, "hello " + HI + " " + W2),
+                 ("a Korean word that is English too", (True,), "so %s " % W2_K, .1, "\ub0b4 " + W2)]
+    for what, start, keys, gap, want in todo:
+        for f in ("ignore_words.txt",):                                     # what an earlier line taught it
+            if os.path.exists(os.path.join(s.ROOT, f)): open(os.path.join(s.ROOT, f), "w").close()
+        time.sleep(2.2); clear(); layout(hwnd, *start)
+        for c in keys:
+            fix() if c == "~" else press(VKS.get(c) or ord(c.upper()), gap=gap)
+        time.sleep(1.8)
+        got = read(); ok = got.strip() == want; good.append(ok)
+        print("TYPED", CODE, where, "|", what, "|", "OK" if ok else "WRONG", ascii((got, want)), flush=True)
+
+
+subprocess.Popen(["notepad.exe"]); time.sleep(3)
+W = u.FindWindowW("Notepad", None); E = u.FindWindowExW(W, None, "Edit", None)
+
+
+def text():
+    b = ctypes.create_unicode_buffer(300); u.SendMessageW(E, 0xD, 300, ctypes.cast(b, ctypes.c_void_p)); return b.value
+
+
+def click(x, y): u.SetCursorPos(x, y); u.mouse_event(2, 0, 0, 0, 0); u.mouse_event(4, 0, 0, 0, 0); time.sleep(.6)
+
+
+def clear():
+    press(0x1B); u.keybd_event(0x11, 29, 0, 0); press(0x41); u.keybd_event(0x11, 29, 2, 0); press(0x2E); click(400, 330)
+
+
+u.MoveWindow(W, 100, 100, 700, 300, True); u.SetForegroundWindow(W); click(400, 330)
+cases("Notepad", E, text, clear)
+subprocess.run(["taskkill", "/f", "/im", "notepad.exe"], capture_output=True)
+page = os.path.join(s.ROOT, "ime.html")
+open(page, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><title>T:</title><textarea autofocus style='width:95vw;height:80vh;font-size:30px' oninput=\"document.title='T:'+this.value\"></textarea>")
+subprocess.Popen([r"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run", "--no-default-browser-check", "--user-data-dir=" + os.path.join(s.ROOT, "cp"), "--window-position=100,100", "--window-size=800,500", "--app=file:///" + page.replace("\\", "/")]); 
+C, end = None, time.time() + 90
+while not C and time.time() < end:
+    time.sleep(1); C = u.FindWindowW(None, "T:")
+print("chrome window", C); time.sleep(4); u.SetForegroundWindow(C); click(400, 330)
+
+
+def title():
+    b = ctypes.create_unicode_buffer(300); u.GetWindowTextW(C, b, 300); return b.value.split("T:", 1)[-1]
+
+
+cases("Chrome", C, title, clear)
+app.kill()
+for n in ("error.txt",):
+    p = os.path.join(s.ROOT, "logs", n)
+    if os.path.exists(p): print(open(p, encoding="utf-8", errors="replace").read()[-3000:])
+print("RESULT:", "PASS" if all(good) else "FAIL")
+sys.exit(0 if all(good) else 1)

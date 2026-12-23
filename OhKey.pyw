@@ -402,9 +402,14 @@ def on_keydown(vk, alt, packet=None, again=False):
     if vk in MODIFIERS and vk != 0x14:              # Caps Lock goes on: it has its own keys below
         return False
     if S.ime_busy and not again and packet is None and not (ctrl or alt or down(0x5B) or down(0x5C)):
-        if vk != 0x08 or S.ime_keys:                 # Backspace first = the fix key still held down: only once
+        if vk != OPT.get("held"):
             S.ime_keys.append((vk, shift))
         return True
+    if OPT.get("held") == vk and not again:          # the fix key is still held down and repeats: once is enough
+        if time.time() - OPT["held_at"] < 1.5:       # (its release is seen by the hook; the time is only a safety net)
+            OPT["held_at"] = time.time()
+            return True
+        OPT["held"] = None
     combo = (held_mods(alt), vk)
     if S.capture:                                    # "Change ..." waits for the new key combination
         if vk == 0x1B:
@@ -422,6 +427,8 @@ def on_keydown(vk, alt, packet=None, again=False):
         Q.put(("selection",))
         return True
     if active() and combo == S.hot.get("FixKey"):
+        if OPT.get("sees_release") and packet is None:
+            OPT["held"], OPT["held_at"] = vk, time.time()
         manual_convert()
         return True
     if vk == 0x14:                                   # Windows extra: CapsLock combos

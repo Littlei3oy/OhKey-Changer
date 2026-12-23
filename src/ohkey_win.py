@@ -522,6 +522,10 @@ def kb_proc(n, wparam, lparam):
                 if to:                               # sent from its own thread
                     REMAP_Q.put((to, wparam in (0x0101, 0x0105)))
                 return 1                             # the real key never reaches Windows
+        if n == 0 and wparam in (0x0101, 0x0105) and OPT.get("held"):
+            k = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
+            if k.vkCode == OPT["held"] and k.dwExtraInfo != MAGIC:
+                OPT["held"] = None                   # the fix key is let go
         if n == 0 and wparam in (0x0100, 0x0104):  # WM_KEYDOWN / WM_SYSKEYDOWN
             k = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
             injected = bool(k.flags & 0x10)
@@ -590,6 +594,7 @@ def install_hooks():
     for h in (H["kb"], H["ms"]):
         if h:
             user32.UnhookWindowsHookEx(h)
+    OPT["sees_release"] = True
     mod = kernel32.GetModuleHandleW(None)
     H["kb"] = user32.SetWindowsHookExW(13, kb_proc, mod, 0)   # WH_KEYBOARD_LL
     H["ms"] = user32.SetWindowsHookExW(14, ms_proc, mod, 0)   # WH_MOUSE_LL

@@ -1,5 +1,6 @@
-name: Korean on a real Windows
-# By hand only: installs Korean on a real Windows (10 to 15 minutes) and types in Notepad and Chrome.
+name: Real typing, every language
+# By hand: types whole lines in Notepad and Chrome on a real Windows, in every language Oh!Key fixes (Korean is installed first:
+# 10 to 15 minutes). The owner can only try Thai himself: a language that fails here is not offered.
 on:
   workflow_dispatch:
 permissions:
@@ -7,24 +8,25 @@ permissions:
 env:
   PYTHONUTF8: "1"
 jobs:
-  probe:
+  typing:
     name: ${{ matrix.lang }}
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        lang: [ko-KR]
+        lang: [th, ru, uk, ar, he, ko]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
       - run: python -m pip install --require-hashes -r .github/requirements/windows.txt
-      - shell: powershell
+      - if: matrix.lang == 'ko'
+        shell: powershell
         run: |
-          foreach ($l in "${{ matrix.lang }}") { $t=Get-Date; Add-WindowsCapability -Online -Name "Language.Basic~~~$l~0.0.1.0" | Out-String | Write-Host; "$l $((Get-Date)-$t)" }
-          Set-WinUserLanguageList -LanguageList en-US,${{ matrix.lang }} -Force
-          Get-WinUserLanguageList | Out-String | Write-Host
-      - run: python -u tests/screenshots.py demo $("${{ matrix.lang }}".Substring(0,2))
-      - run: python -u tests/ime_real.py
+          Add-WindowsCapability -Online -Name "Language.Basic~~~ko-KR~0.0.1.0" | Out-String | Write-Host
+          Set-WinUserLanguageList -LanguageList en-US,ko-KR -Force
+      - if: matrix.lang == 'ko'
+        run: python -u tests/screenshots.py demo ko
+      - run: python -u tests/real_typing.py ${{ matrix.lang }}
