@@ -28,9 +28,9 @@ def fix():
 
 def case(what, hwnd, read):
     for c in "ok " + typed: press(0x20 if c == " " else ord(c.upper()))
-    a = read(); fix()
+    time.sleep(.5); a = read(); fix()
     for v in after: press(v); time.sleep(.6)
-    b = read(); ok = b.strip() == "ok " + meant; good.append(ok)
+    time.sleep(.5); b = read(); ok = b.strip() == "ok " + meant; good.append(ok)
     print("IME", code, what, "OK" if ok else "WRONG", ascii((a, b)), flush=True)
 
 subprocess.Popen(["notepad.exe"]); time.sleep(3)
@@ -49,9 +49,9 @@ subprocess.run(["taskkill", "/f", "/im", "notepad.exe"], capture_output=True)
 page = os.path.join(s.ROOT, "ime.html")
 open(page, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><title>T:</title><textarea autofocus style='width:95vw;height:80vh;font-size:30px' oninput=\"document.title='T:'+this.value\"></textarea>")
 subprocess.Popen([r"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run", "--no-default-browser-check", "--user-data-dir=" + os.path.join(s.ROOT, "cp"), "--window-position=100,100", "--window-size=800,500", "--app=file:///" + page.replace("\\", "/")]); time.sleep(9)
-C = u.FindWindowW("Chrome_WidgetWin_1", None); u.SetForegroundWindow(C); click(400, 350)
+C = u.FindWindowW(None, "T:"); print("chrome window", C); u.SetForegroundWindow(C); click(400, 350)
 def title():
-    b = ctypes.create_unicode_buffer(300); u.GetWindowTextW(u.GetForegroundWindow(), b, 300); return b.value.split("T:", 1)[-1]
+    b = ctypes.create_unicode_buffer(300); u.GetWindowTextW(C, b, 300); return b.value.split("T:", 1)[-1]
 u.PostMessageW(C, 0x50, 0, u.LoadKeyboardLayoutW("00000409", 0)); time.sleep(1)
 case("chrome", C, title)
 s.out("ime-%s-chrome.png" % code, s.png(s.ImageGrab.grab((0, 0, 1000, 700))))

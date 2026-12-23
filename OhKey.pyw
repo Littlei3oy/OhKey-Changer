@@ -367,6 +367,8 @@ def on_keydown(vk, alt, packet=None):
     shift, ctrl = down(0x10), down(0x11)
     if vk in MODIFIERS and vk != 0x14:              # Caps Lock goes on: it has its own keys below
         return False
+    if S.ime_busy and vk == 0x08:                    # the fix key is still held down and repeats, now without Shift
+        return True
     combo = (held_mods(alt), vk)
     if S.capture:                                    # "Change ..." waits for the new key combination
         if vk == 0x1B:
