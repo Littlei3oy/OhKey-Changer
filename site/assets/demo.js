@@ -5,11 +5,11 @@
   function say(en, thai) { return th ? thai : dict[en] || en; }
   var NEW = say("New, being tried out: fixed when you press Space.", "ใหม่ กำลังลองใช้ แก้เมื่อกด Space");
   var D = [
-    { name: "ไทย", lang: "th", file: "ohkey-demo.gif?v=2", typed: "l;ylfu", meant: "สวัสดี", note: say("Fixed while you type.", "แก้ให้ระหว่างพิมพ์") },
-    { name: "Русский", lang: "ru", file: "ohkey-demo-ru.gif", typed: "ghbdtn", meant: "привет", note: NEW },
-    { name: "Українська", lang: "uk", file: "ohkey-demo-uk.gif", typed: "ghbdsn", meant: "привіт", note: NEW },
-    { name: "العربية", lang: "ar", file: "ohkey-demo-ar.gif", typed: "lvpfh", meant: "مرحبا", note: NEW },
-    { name: "עברית", lang: "he", file: "ohkey-demo-he.gif", typed: "akuo", meant: "שלום", note: NEW }
+    { name: "ไทย", lang: "th", file: "ohkey-demo.gif?v=3", typed: "l;ylfu", meant: "สวัสดี", note: say("Fixed while you type.", "แก้ให้ระหว่างพิมพ์") },
+    { name: "Русский", lang: "ru", file: "ohkey-demo-ru.gif?v=2", typed: "ghbdtn", meant: "привет", note: NEW },
+    { name: "Українська", lang: "uk", file: "ohkey-demo-uk.gif?v=2", typed: "ghbdsn", meant: "привіт", note: NEW },
+    { name: "العربية", lang: "ar", file: "ohkey-demo-ar.gif?v=2", typed: "lvpfh", meant: "مرحبا", note: NEW },
+    { name: "עברית", lang: "he", file: "ohkey-demo-he.gif?v=2", typed: "akuo", meant: "שלום", note: NEW }
   ];
   var pick = document.getElementById("demo-pick"), img = document.getElementById("demo-img");
   if (!pick || !img) return;

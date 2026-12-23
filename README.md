@@ -3,7 +3,7 @@
 <h1 align="center">Oh!Key</h1>
 
 <p align="center"><b>Typed a whole line before you saw the keyboard was in the wrong language? Oh!Key fixes it while you type.</b><br>
-Thai ↔ English, for Windows. Free, no ads, no account.</p>
+Thai ↔ English, and now also Russian, Ukrainian, Arabic and Hebrew. For Windows. Free, no ads, no account.</p>
 
 <p align="center">
 <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Littlei3oy/OhKey-Changer?label=download&color=0F9488" alt="Download the latest version"></a>
@@ -13,9 +13,9 @@ Thai ↔ English, for Windows. Free, no ads, no account.</p>
 
 <p align="center"><a href="README.th.md">อ่านภาษาไทย</a> · <a href="../../releases/latest">Download</a> · <a href="https://ohkey-tools.pages.dev">Free web tools</a> · <a href="../../issues">Ask or report a problem</a></p>
 
-<p align="center"><img src="docs/media/demo.gif" width="636" alt="Typing l;ylfu8iy[ turns into สวัสดีครับ, then hello typed on the Thai keyboard turns into hello"></p>
+<p align="center"><img src="docs/media/demo.gif" width="636" alt="Notepad on Windows: words typed on the wrong keyboard turn into Thai, Russian, Ukrainian, Arabic and Hebrew"></p>
 
-<p align="center"><sub>Real recording on Windows. The keys pressed were <code>l;ylfu8iy[</code> and <code>hello</code>; nobody touched the language key.</sub></p>
+<p align="center"><sub>Real recordings in Notepad on Windows; nobody touched the language key. Thai is fixed while you type, the new languages when you press Space.</sub></p>
 
 ## Install
 

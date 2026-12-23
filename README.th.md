@@ -3,13 +3,13 @@
 <h1 align="center">Oh!Key</h1>
 
 <p align="center"><b>พิมพ์ไปทั้งบรรทัดแล้วเพิ่งเห็นว่าลืมเปลี่ยนภาษา? Oh!Key แก้ให้เองตอนพิมพ์</b><br>
-ไทย ↔ อังกฤษ สำหรับ Windows ใช้ฟรี ไม่มีโฆษณา ไม่ต้องสมัคร</p>
+ไทย ↔ อังกฤษ และตอนนี้มีรัสเซีย ยูเครน อาหรับ ฮีบรู ด้วย สำหรับ Windows ใช้ฟรี ไม่มีโฆษณา ไม่ต้องสมัคร</p>
 
 <p align="center"><a href="README.md">English</a> · <a href="../../releases/latest">ดาวน์โหลด</a> · <a href="https://ohkey-tools.pages.dev/?lang=th">เครื่องมือเว็บฟรี</a> · <a href="../../issues">ถามหรือแจ้งปัญหา</a></p>
 
-<p align="center"><img src="docs/media/demo.gif" width="636" alt="พิมพ์ l;ylfu8iy[ แล้วกลายเป็น สวัสดีครับ จากนั้นพิมพ์ hello ทั้งที่แป้นยังเป็นไทย ก็ได้ hello"></p>
+<p align="center"><img src="docs/media/demo.gif" width="636" alt="Notepad บน Windows: คำที่พิมพ์ผิดแป้นกลายเป็นไทย รัสเซีย ยูเครน อาหรับ และฮีบรู"></p>
 
-<p align="center"><sub>บันทึกจาก Windows จริง ปุ่มที่กดคือ <code>l;ylfu8iy[</code> และ <code>hello</code> โดยไม่ได้กดเปลี่ยนภาษาเลย</sub></p>
+<p align="center"><sub>บันทึกจาก Notepad บน Windows จริง ไม่มีใครกดเปลี่ยนภาษาเลย ภาษาไทยแก้ให้ระหว่างพิมพ์ ส่วนภาษาใหม่แก้ตอนกด Space</sub></p>
 
 ## ติดตั้ง
 
