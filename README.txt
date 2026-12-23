@@ -98,6 +98,11 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v4.22 (24 Dec 2026)
+  - Fewer wrong changes: English with signs (do? first:), joined words (bag-of-words, feature/login, run.sh), codes (A100), ไป-กลับ
+    typed on the Thai keyboard, and English words with one key wrong stay as typed.
+    WHY: a new benchmark types whole dictionaries and found text that was typed right and still changed (docs/BENCHMARK.md).
+  - Fixed now: numbers typed on the Thai keyboard with 2 or 3 in them (12,480), names with capitals (Windows), file_name, "ไม่?".
+    WHY: the keys 2 and 3 type / and - on the Thai keyboard, so such numbers came out half right.
   - Korean is fixed by itself on Space or Enter, with a popup, in both directions ("dkssud" -> "안녕").
     WHY: in v4.21 you had to know a key and press it after every word, and nothing on the screen said so.
   - Chinese and Japanese are out of Settings > Typing languages. If one of them was chosen, Oh!Key fixes nothing until you
@@ -107,6 +112,11 @@ v4.22 (24 Dec 2026)
     WHY: nobody on this project types the other five every day. A language that fails is not offered.
 
   ภาษาไทย
+  - แก้ผิดน้อยลง: อังกฤษที่มีเครื่องหมาย (do? first:) คำที่ต่อกัน (bag-of-words, feature/login, run.sh) รหัส (A100) ไป-กลับ ที่พิมพ์ด้วยแป้นไทย
+    และคำอังกฤษที่พิมพ์ผิดหนึ่งตัว จะอยู่เหมือนที่พิมพ์
+    ทำไม: ชุดวัดผลใหม่พิมพ์คำทั้งพจนานุกรม และพบข้อความที่พิมพ์ถูกแต่โดนแก้ (docs/BENCHMARK.md)
+  - แก้ให้เพิ่ม: ตัวเลขที่มี 2 หรือ 3 ตอนแป้นเป็นไทย (12,480) ชื่อที่มีตัวใหญ่ (Windows) file_name และ "ไม่?"
+    ทำไม: ปุ่ม 2 กับ 3 บนแป้นไทยพิมพ์เป็น / กับ - ตัวเลขแบบนี้จึงแก้ได้แค่ครึ่งเดียว
   - เกาหลีแก้ให้เองเมื่อกด Space หรือ Enter มีกล่องแจ้ง และแก้ได้ทั้งสองทาง ("dkssud" -> "안녕")
     ทำไม: ใน v4.21 ต้องรู้ว่ามีปุ่มแก้และต้องกดหลังทุกคำ แต่หน้าจอไม่บอกอะไรเลย
   - เอาจีนกับญี่ปุ่นออกจาก ตั้งค่า > ภาษาที่พิมพ์ ถ้าเคยเลือกไว้ Oh!Key จะไม่แก้อะไรจนกว่าจะเลือกภาษาอื่น

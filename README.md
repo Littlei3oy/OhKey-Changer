@@ -108,6 +108,8 @@ Before every version, tests type the most common words of each language. Weighte
 | Hebrew | 91.7%, 92.5% | 100% |
 | Korean | 98.1%, 94.6% | 100% |
 
+The full results, also where Oh!Key is weak: **[docs/BENCHMARK.md](docs/BENCHMARK.md)**.
+
 These are single words from a list, not whole texts written by people. Another test types whole lines in Notepad and Chrome
 on a real Windows, in [all six languages](tests/real_typing.py).
 
