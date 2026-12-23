@@ -789,7 +789,7 @@ def panel_app():
         "fixkey": lambda: hotkey_text(S.hot.get("FixKey")),
         "pinned": lambda: [t[:3] for t in ohkey_tools.pinned()],
         "status": lambda: [t[:3] for t in ohkey_tools.status_tools()],
-        "active": lambda tid: tid == "awake" and __import__("ohkey_awake").is_active(),
+        "active": lambda tid: tid == "awake" and __import__("ohkey_awake").works_now(),
         "battery_rows": ohkey_battery.summary, "battery_low": ohkey_battery.low_at, "battery_note": ohkey_battery.note_for, "battery_low_for": ohkey_battery.low_for,
         "battery_page": lambda: show_settings("battery"),
         "update": update_news, "check_update": check_soon, "do_update": lambda: do_update(S.icon, None),

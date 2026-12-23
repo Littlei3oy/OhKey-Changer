@@ -1,7 +1,8 @@
 """Oh!Key tool "Keep awake": while its switch is on, Windows does not go to sleep.
 OhKey.ini: ToolsOn has "awake" = the tool is in use (shown in Tools); AwakeOn=1 = its switch is on;
 AwakeHours = the chosen length (0 = until switched off); AwakeUntil=<unix time> ends it (0 = never);
-AwakeScreen=1 keeps the screen on too. When the time is up only the switch goes off: the tool stays in
+AwakeScreen=1 keeps the screen on too. AwakeDays = the weekdays it works on, 0 = Monday ... 6 = Sunday
+("01234" = Monday to Friday; empty = every day). On other days the switch stays on and waits. When the time is up only the switch goes off: the tool stays in
 Tools and Quick access (before v3.92 the whole tool turned off and vanished from Quick access).
 Works through SetThreadExecutionState from one thread that lives as long as Oh!Key, so quitting Oh!Key
 always gives Windows its normal sleep back."""
@@ -22,6 +23,27 @@ def _tool_on():
 def is_active():
     """the switch is on (and the tool is in use)"""
     return ini_get("AwakeOn", "0") == "1" and _tool_on()
+
+
+def days():
+    """the chosen weekdays, 0 = Monday; nothing usable in the file = every day"""
+    got = {int(c) for c in ini_get("AwakeDays", "") if c in "0123456"}
+    return got or set(range(7))
+
+
+def set_days(chosen):
+    ini_set("AwakeDays", "" if len(chosen) == 7 else "".join(str(d) for d in sorted(chosen)))
+
+
+def works_now(now=None):
+    """really keeping the computer awake at this moment: the switch is on and today is a chosen day"""
+    return is_active() and time.localtime(now).tm_wday in days()
+
+
+def next_day(now=None):
+    """the weekday it starts working again (after today)"""
+    today = time.localtime(now).tm_wday
+    return next(d % 7 for d in range(today + 1, today + 8) if d % 7 in days())
 
 
 def switch(on, hours=None):
@@ -62,6 +84,7 @@ def _loop(notify):
                 on = False
                 notify("Keep awake has ended: the computer sleeps as normal again")
             screen = ini_get("AwakeScreen", "0") == "1"
+            on = on and works_now()                     # not today: the computer sleeps as normal
             want = (on, screen)
             if want != last:
                 flags = ES_CONTINUOUS | ((ES_SYSTEM | (ES_DISPLAY if screen else 0)) if on else 0)

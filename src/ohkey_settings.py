@@ -540,6 +540,22 @@ def choice_chips(parent, font, options, current, pick):
         on_click(b, lambda v=value: pick(v))
 
 
+def day_chips(parent, font, chosen, flip):
+    """seven weekdays, any number of them on"""
+    fam, size = font
+    row = tk.Frame(parent, bg=parent.cget("bg"))
+    row.pack(anchor="w")
+    for d, label in enumerate(DAYS_SHORT):
+        on = d in chosen
+        b = tk.Label(row, text=("\u2713 " if on else "") + tr(label), bg="#1D4ED8" if on else "#FFFFFF",
+                     fg="#FFFFFF" if on else "#111827", font=(fam, size, "bold" if on else "normal"), padx=9, pady=6,
+                     highlightthickness=1, highlightbackground="#1D4ED8" if on else "#D1D5DB", highlightcolor="#111827")
+        b.pack(side="left", padx=(0, 5))
+        on_click(b, lambda d=d: flip(d))
+
+
+DAYS_SHORT = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+DAYS_LONG = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 SHOW_IN_PANEL = "Show status when I click the Oh!Key icon"
 
 
@@ -783,13 +799,15 @@ def awake_view(app, f, root, font, back):
 
     def draw():
         on, end = aw.is_active(), aw.until()
-        seen["now"] = (on, end)
+        seen["now"] = (on, end, aw.works_now())
         for w in card.winfo_children():
             w.destroy()
         inner = tk.Frame(card, bg=CARD)
         inner.pack(fill="x", padx=16, pady=14)
         if not on:
             state.config(text=tr("Off: the computer sleeps as normal"), fg="#4B5563")
+        elif not aw.works_now():
+            state.config(text=tr("Not today: the computer sleeps as normal. Starts again on {day}", day=tr(DAYS_LONG[aw.next_day()])), fg="#B45309")
         elif end:
             state.config(text=tr("On until {t}, then it goes off by itself", t=time.strftime("%H:%M", time.localtime(end))), fg="#15803D")
         else:
@@ -798,6 +816,19 @@ def awake_view(app, f, root, font, back):
                    "For long downloads, copying files or programs that must keep running.", on, flip)
         if not on:
             return
+        tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
+        tk.Label(inner, text=tr("Use it on these days"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        chosen = aw.days()
+
+        def day(d):
+            new = chosen ^ {d}
+            if new:                                  # at least one day stays; to stop altogether there is the switch
+                aw.set_days(new)
+                draw()
+        day_chips(inner, font, chosen, day)
+        if len(chosen) < 7:
+            tk.Label(inner, text=tr("From midnight to midnight. A computer that is already asleep is not woken up."), bg=CARD, fg="#4B5563",
+                     font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(6, 0))
         tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
         tk.Label(inner, text=tr("Go off by itself after"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
         choice_chips(inner, font, [(0, "Never"), (1, "1 hour"), (2, "2 hours"), (4, "4 hours"), (8, "8 hours")],
@@ -812,7 +843,7 @@ def awake_view(app, f, root, font, back):
 
     def watch():                                     # the time ran out while this page is open
         if page.winfo_exists():
-            if (aw.is_active(), aw.until()) != seen["now"]:
+            if (aw.is_active(), aw.until(), aw.works_now()) != seen["now"]:
                 draw()
             page.after(2000, watch)
     draw()

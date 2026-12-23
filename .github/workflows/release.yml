@@ -55,6 +55,8 @@ jobs:
         run: node tests/volume_test.js
       - name: Security rules (PRINCIPLES.md section 11)
         run: python tests/security_rules.py
+      - name: Keep awake days test
+        run: python tests/awake_days.py
       - name: Check for updates test
         run: python tests/update_menu.py
       - name: Mixed-layout words test
