@@ -41,7 +41,7 @@ STATUS = ("battery", "macropad")
 
 # Tools that ask Windows for administrator rights, and when (owner, 23 Dec 2026: always say so, before the tool is
 # turned on). Shown on the tool's card and page; tests/release_rules.py checks that none is missing here
-ADMIN = {"network": "Needs administrator rights, only at the moment you change the order. Looking at this page does not."}
+ADMIN = {"network": "Windows allows only an administrator to change the network order, so it asks for permission when you change it. Looking at this page needs no permission."}
 
 # local tools: id -> function that opens it. A local tool with no entry here is not shown.
 LOCAL = {}

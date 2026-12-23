@@ -104,12 +104,14 @@ v3.97 (not released yet)
   - Network priority finds the Windows programs it runs as administrator more safely: it asks Windows itself.
     WHY: v3.96 read the folder from a setting that another program could change before starting Oh!Key.
   - Network priority says what the real Windows box looks like: publisher Microsoft Windows. Anything else: press No.
+    It also says why administrator rights are needed: Windows requires them to change the network order.
     WHY: "press Yes" alone teaches people to accept any box.
 
   ภาษาไทย
   - Network priority หาโปรแกรมของ Windows ที่ต้องรันด้วยสิทธิ์ผู้ดูแลได้ปลอดภัยขึ้น โดยถามจาก Windows โดยตรง
     ทำไม: v3.96 อ่านที่อยู่โฟลเดอร์จากค่าที่โปรแกรมอื่นอาจแก้ได้ก่อนเปิด Oh!Key
   - Network priority บอกวิธีดูกล่องขออนุญาตของจริง: ผู้เผยแพร่ต้องเป็น Microsoft Windows ถ้าเป็นชื่ออื่นให้กด No
+    และบอกเหตุผลที่ต้องใช้สิทธิ์ผู้ดูแล: Windows กำหนดไว้สำหรับการเปลี่ยนลำดับเน็ต
     ทำไม: ถ้าบอกแค่ "กด Yes" คนจะชินกับการกดรับทุกกล่อง
 
 v3.96 (23 Dec 2026)
