@@ -59,6 +59,8 @@ jobs:
         run: python tests/awake_days.py
       - name: Check for updates test
         run: python tests/update_menu.py
+      - name: Mouse buttons, keys in a row
+        run: python tests/mouse_steps.py
       - name: Mixed-layout words test
         run: python tests/mixed_layout.py
       - name: Keyboard hook starts and the watchdog runs (real Windows)

@@ -83,10 +83,42 @@ def parse_keymap(text, old_block=""):
     return m
 
 
+def is_steps(dst):
+    """((0xA2, 0x43), (0xA2, 0x56)) = keys one after another; (0xA2, 0x43) = keys together"""
+    return bool(dst) and isinstance(dst[0], tuple)
+
+
+MAX_STEPS = 12
+
+
+def parse_mousemap(text):
+    """MouseMap: like KeyMap for the buttons 4, 5 and 6, and also steps with ">":
+    0x05:0xA2+0x43>0xA2+0x56 = one click presses Ctrl+C, then Ctrl+V"""
+    m = {k: v for k, v in parse_keymap(text).items() if k in (4, 5, 6)}
+    for part in (text or "").replace(" ", "").split(","):
+        a, _colon, b = part.partition(":")
+        if ">" not in b:
+            continue
+        try:
+            src, steps = _vk(a), tuple(tuple(_vk(x) for x in s.split("+")) for s in b.split(">"))
+        except ValueError:
+            continue
+        if src in (4, 5, 6) and len(steps) <= MAX_STEPS and all(0 < v < 256 for s in steps for v in s):
+            m[src] = steps
+    return m
+
+
+def mousemap_text(m):
+    return ",".join("0x%02X:%s" % (a, ">".join("+".join("0x%02X" % v for v in s) for s in b)) if is_steps(b)
+                    else keymap_text({a: b}) for a, b in sorted(m.items()))
+
+
 def keymap_text(m):
     return ",".join(f"0x{a:02X}:" + ("+".join(f"0x{v:02X}" for v in b) or "0") for a, b in sorted(m.items()))
 
 
 def keys_text(keys):
     """(0xA2, 0x43) -> "Left Ctrl + C";  () -> "" """
+    if is_steps(keys):
+        return "  \u203a  ".join(keys_text(s) for s in keys)
     return " + ".join(key_off_name(v) for v in keys)

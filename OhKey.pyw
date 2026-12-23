@@ -270,7 +270,7 @@ def load_hotkeys():
     OPT["read_injected"] = ini_get("ReadRemoteKeys", "1") != "0"      # keys sent by AnyDesk, TeamViewer...
     OPT["keymap"] = parse_keymap(ini_get("KeyMap", ""), ini_get("BlockKeys", ""))   # Settings > Keys
     mouse_on = IS_WIN and "mouse" in [x.strip() for x in ini_get("ToolsOn", "").split(",")]   # Tools > Mouse buttons
-    OPT["mousemap"] = {k: v for k, v in parse_keymap(ini_get("MouseMap", "")).items() if k in (4, 5, 6)} if mouse_on else {}
+    OPT["mousemap"] = parse_mousemap(ini_get("MouseMap", "")) if mouse_on else {}
     OPT["mouse_apps"] = {x.strip().lower() for x in ini_get("MouseApps", "").split(",") if x.strip()}
 
 

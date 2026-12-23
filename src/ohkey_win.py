@@ -332,6 +332,26 @@ def _remap_sender():
 
 threading.Thread(target=_remap_sender, daemon=True).start()
 
+STEP_Q = _queue.Queue(maxsize=3)                      # clicks waiting for their steps: a few, so fast clicking never piles up
+
+
+def _step_sender():
+    """one click = several keys one after another (Tools > Mouse buttons). Every step is let go before the next one,
+    with a short wait: many programs, games above all, miss keys that come in the same instant"""
+    while True:
+        steps = STEP_Q.get()
+        for keys in steps:
+            for up in (False, True):
+                try:
+                    send([_ki(vk, user32.MapVirtualKeyW(vk, 0), (0x0002 if up else 0) | (0x0001 if vk in EXTENDED else 0))
+                          for vk in (reversed(keys) if up else keys)])
+                except Exception:
+                    traceback.print_exc()
+                time.sleep(0.03)
+
+
+threading.Thread(target=_step_sender, daemon=True).start()
+
 
 @HOOKPROC
 def kb_proc(n, wparam, lparam):
@@ -390,8 +410,12 @@ def ms_proc(n, wparam, lparam):
                         return 1
                 elif btn in OPT["mousemap"] and (not OPT["mouse_apps"] or (fg_exe() or "").lower() in OPT["mouse_apps"]):
                     to = OPT["mousemap"][btn]
-                    _MS_HELD[btn] = to
-                    if to:
+                    steps = bool(to) and isinstance(to[0], tuple)
+                    _MS_HELD[btn] = () if steps else to      # steps are over by themselves: nothing to let go
+                    if steps:
+                        if not STEP_Q.full():
+                            STEP_Q.put_nowait(to)
+                    elif to:
                         REMAP_Q.put((to, False))
                     return 1                         # the real click never reaches the program
     except Exception:

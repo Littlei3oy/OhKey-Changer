@@ -327,7 +327,8 @@ MOUSE_BUTTONS = ((0x05, "Side button: back"), (0x06, "Side button: forward"), (0
 
 
 def mouse_dialog(parent, app, title, dst, on_ok):
-    """what one mouse button does: as normal, nothing, or key(s) together (e.g. Ctrl + C)"""
+    """what one mouse button does: as normal, nothing, keys together (Ctrl + C, Alt + A + B), or keys one after
+    another in one click (Ctrl + C, then Ctrl + V). Only the chosen answer shows its boxes"""
     win = tk.Toplevel(parent)
     win.title(tr(title))
     win.transient(parent.winfo_toplevel())
@@ -335,32 +336,94 @@ def mouse_dialog(parent, app, title, dst, on_ok):
     body = ttk.Frame(win, padding=20)
     body.pack(fill="both")
     ttk.Label(body, text=title, font=("Segoe UI", 11, "bold")).pack(anchor="w")
-    what = tk.StringVar(value="key" if dst else ("off" if dst == () else "normal"))
-    ttk.Radiobutton(body, text="Works as normal", value="normal", variable=what).pack(anchor="w", pady=(8, 2))
-    ttk.Radiobutton(body, text="Does nothing", value="off", variable=what).pack(anchor="w", pady=2)
-    r = ttk.Frame(body)
-    r.pack(fill="x", pady=(2, 0))
-    ttk.Radiobutton(r, text="Works as:", value="key", variable=what).pack(side="left")
-    b, show, st = capture_box(r, app, lambda k: what.set("key"), combo=True)
-    b.pack(side="left", padx=(8, 0))
-    if dst:
-        show(dst)
-    ttk.Label(body, text="Click the box, then press the key or hold several keys together, e.g. Ctrl + C.",
-              style="Hint.TLabel").pack(anchor="w", pady=(8, 0))
+    steps = list(dst) if dst and app.is_steps(dst) else []
+    st = {"keys": () if steps else tuple(dst or ())}
+    what = tk.StringVar(value="steps" if steps else "key" if dst else "off" if dst == () else "normal")
+    names = list(app.KEY_OFF_NAMES.items())
+    boxes = {}
+
+    def picker(row, choose):
+        cb = ttk.Combobox(row, state="readonly", width=24, values=[n for _, n in names])
+        cb.set(tr("+ add a key from the list"))
+        cb.bind("<<ComboboxSelected>>", lambda _e: choose(next(v for v, n in names if n == cb.get())))
+        cb.pack(side="left", padx=(8, 0))
+
+    def draw():
+        for k, f in boxes.items():
+            for w in f.winfo_children():
+                w.destroy()
+            if k != what.get():
+                f.pack_forget()
+            else:
+                f.pack(fill="x", padx=(24, 0), pady=(2, 6), after=radios[k])
+        if what.get() == "key":
+            f = boxes["key"]
+            r = ttk.Frame(f)
+            r.pack(anchor="w")
+
+            def took(keys):
+                st["keys"] = tuple(keys)
+            b, show, _state = capture_box(r, app, took, combo=True)
+            b.pack(side="left")
+            if st["keys"]:
+                show(st["keys"])
+
+            def add(v):
+                if v not in st["keys"]:
+                    st["keys"] += (v,)
+                win.after_idle(draw)
+            picker(r, add)
+            ttk.Label(f, text="Click the box and hold the keys together, one more at a time, then let go of all. E.g. Alt, A and B.",
+                      style="Hint.TLabel", wraplength=440).pack(anchor="w", pady=(6, 0))
+        elif what.get() == "steps":
+            f = boxes["steps"]
+            for n, keys in enumerate(steps):
+                r = ttk.Frame(f)
+                r.pack(fill="x", pady=2)
+                _ttk.Label(r, text="%d." % (n + 1), width=3).pack(side="left")
+                tk.Label(r, text=app.keys_text(keys), bg="#EFF6FF", fg="#1D4ED8", padx=10, pady=5, font=("Segoe UI", 10)).pack(side="left")
+                ttk.Button(r, text="Remove", command=lambda n=n: (steps.pop(n), draw())).pack(side="right")
+            if len(steps) < 12:
+                r = ttk.Frame(f)
+                r.pack(anchor="w", pady=(4, 0))
+                _ttk.Label(r, text="%d." % (len(steps) + 1), width=3).pack(side="left")
+
+                def one_more(keys):
+                    steps.append(tuple(keys))
+                    win.after_idle(draw)
+                b, _show, _state = capture_box(r, app, one_more, combo=True)
+                b.pack(side="left")
+                picker(r, lambda v: one_more((v,)))
+            ttk.Label(f, text="One click presses them in this order. Each step is one key, or keys together. "
+                              "Some online games do not allow this.",
+                      style="Hint.TLabel", wraplength=440).pack(anchor="w", pady=(6, 0))
+        msg.config(text="")
+
+    radios = {}
     msg = ttk.Label(body, text="", foreground="#B91C1C")
+    for k, label in (("normal", "Works as normal"), ("off", "Does nothing"), ("key", "Keys together"),
+                     ("steps", "Keys one after another, in one click")):
+        radios[k] = ttk.Radiobutton(body, text=label, value=k, variable=what, command=draw)
+        radios[k].pack(anchor="w", pady=(8 if k == "normal" else 2, 2))
+        if k in ("key", "steps"):
+            boxes[k] = ttk.Frame(body)
     msg.pack(anchor="w", pady=(6, 0))
 
     def ok():
-        if what.get() == "key" and not st["keys"]:
+        k = what.get()
+        if (k == "key" and not st["keys"]) or (k == "steps" and not steps):
             msg.config(text=tr("Click the box and press the key(s) first"))
             return
         win.destroy()
-        on_ok(None if what.get() == "normal" else (() if what.get() == "off" else st["keys"]))
+        on_ok(None if k == "normal" else () if k == "off" else st["keys"] if k == "key" else
+              tuple(steps) if len(steps) > 1 else steps[0])
     btns = ttk.Frame(body)
     btns.pack(fill="x", pady=(14, 0))
     ttk.Button(btns, text="Cancel", command=win.destroy).pack(side="right")
     ttk.Button(btns, text="Save", command=ok).pack(side="right", padx=(0, 8))
+    draw()
     win.grab_set()
+    return win
 
 
 def mouse_view(app, f, root, font, back):
@@ -381,7 +444,7 @@ def mouse_view(app, f, root, font, back):
     tk.Label(t, text=tr("Mouse buttons"), bg=BG, fg=INK, font=(fam, size + 5, "bold")).pack(anchor="w")
     tk.Label(t, text=tr("Works only while this tool is on. Turn it off in Tools and the mouse works as normal again."),
              bg=BG, fg=GREY, font=(fam, size), wraplength=520, justify="left").pack(anchor="w")
-    m = {k: v for k, v in app.parse_keymap(app.ini_get("MouseMap", "")).items() if k in (4, 5, 6)}
+    m = app.parse_mousemap(app.ini_get("MouseMap", ""))
     card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
     card.pack(fill="x")
 
@@ -393,7 +456,7 @@ def mouse_view(app, f, root, font, back):
             row.pack(fill="x", padx=16, pady=(12 if i == 0 else 4, 12 if i == 2 else 4))
             tk.Label(row, text=tr(name), bg=CARD, fg=INK, font=(fam, size, "bold"), width=26, anchor="w").pack(side="left")
             now = tr("As normal") if btn not in m else key_name(app, m[btn])
-            tk.Label(row, text=now, bg=CARD, fg=GREY if btn not in m else BLUE, font=(fam, size), anchor="w").pack(side="left", fill="x", expand=True)
+            tk.Label(row, text=now, bg=CARD, fg=GREY if btn not in m else BLUE, font=(fam, size), anchor="w", wraplength=230, justify="left").pack(side="left", fill="x", expand=True)
             ttk.Button(row, text="Change", command=lambda b=btn, n=name: change(b, n)).pack(side="right")
 
     def change(btn, name):
@@ -402,7 +465,7 @@ def mouse_view(app, f, root, font, back):
                 m.pop(btn, None)
             else:
                 m[btn] = keys
-            app.ini_set("MouseMap", app.keymap_text(m))
+            app.ini_set("MouseMap", app.mousemap_text(m))
             draw()
         mouse_dialog(page, app, tr(name), m.get(btn), done)
     draw()
