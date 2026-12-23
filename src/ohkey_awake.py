@@ -1,8 +1,10 @@
 """Oh!Key tool "Keep awake": while its switch is on, Windows does not go to sleep.
 OhKey.ini: ToolsOn has "awake" = the tool is in use (shown in Tools); AwakeOn=1 = its switch is on;
-AwakeHours = the chosen length (0 = until switched off); AwakeUntil=<unix time> ends it (0 = never);
+AwakeUntil=<unix time> ends it (0 = never): only a countdown started in v3.99 or older still has one, and it ends
+as promised. Choosing hours was taken out in v4.0: it counted from the click, not from when the computer was
+turned on, and nobody could guess that;
 AwakeScreen=1 keeps the screen on too. AwakeWhen = the answer to "When?":
-  always = until switched off     hours  = for AwakeHours hours (ends at AwakeUntil)
+  always = until switched off
   dates  = only on AwakeDates ("2027-01-05,2027-01-06"); after the last one the switch goes off by itself
   weekly = every week on AwakeDays, 0 = Monday ... 6 = Sunday ("01234" = Monday to Friday)
 On a day that is not chosen the switch stays on and waits. A day is from midnight to midnight.
@@ -30,20 +32,18 @@ def is_active():
     return ini_get("AwakeOn", "0") == "1" and _tool_on()
 
 
-WHEN = ("always", "hours", "dates", "weekly")
+WHEN = ("always", "dates", "weekly")
 
 
 def when():
     w = ini_get("AwakeWhen", "")
-    return w if w in WHEN else "hours" if chosen_hours() else "always"       # no line yet: set by v3.99 or older
+    return w if w in WHEN else "always"                  # no line yet: set by v3.99 or older
 
 
 def set_when(w):
     ini_set("AwakeWhen", w)
-    if w == "hours" and not chosen_hours():
-        ini_set("AwakeHours", "2")
     if is_active():
-        switch(True)                                     # a new choice starts counting now
+        switch(True)                                     # a countdown from an older version ends here
 
 
 def days():
@@ -92,23 +92,12 @@ def over(now=None):
     return when() == "dates" and bool(d) and d[-1] < date.fromtimestamp(time.time() if now is None else now)
 
 
-def switch(on, hours=None):
-    """turn keeping awake on (hours: as chosen when left out) or off"""
-    if hours is not None:
-        ini_set("AwakeHours", str(hours))
-        ini_set("AwakeWhen", "hours" if hours else "always")
-    timed = on and when() == "hours" and chosen_hours()
-    ini_set("AwakeUntil", str(int(time.time() + chosen_hours() * 3600)) if timed else "0")
+def switch(on):
+    """turn keeping awake on or off"""
+    ini_set("AwakeUntil", "0")
     if on and over():
         set_dates([])                                    # old dates: ask again instead of going off at once
     ini_set("AwakeOn", "1" if on else "0")
-
-
-def chosen_hours():
-    try:
-        return int(ini_get("AwakeHours", "0") or 0)
-    except ValueError:
-        return 0
 
 
 def until():

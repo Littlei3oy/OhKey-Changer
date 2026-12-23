@@ -846,10 +846,6 @@ def awake_view(app, f, root, font, back):
         aw.switch(on)
         draw()
 
-    def hours(h):
-        aw.switch(True, h)
-        draw()
-
     def draw():
         at = outer.view.yview()[0]
         paint()
@@ -894,19 +890,17 @@ def awake_view(app, f, root, font, back):
         def ask(new):
             aw.set_when(new)
             draw()
-            if new != "always":                      # bring the days or hours into view: nobody has to look for them
+            if new != "always":                      # bring the days into view: nobody has to look for them
                 outer.view.yview_moveto(1)
-        choice_chips(inner, font, [("always", "Until I turn it off"), ("hours", "Set a time"), ("dates", "Only on a date"),
+        choice_chips(inner, font, [("always", "Until I turn it off"), ("dates", "Only on a date"),
                                    ("weekly", "Every week")], w, ask)
         SUB = "#F8FAFC"                              # the parts of the answer, in a box of their own under it
         more = tk.Frame(inner, bg=SUB, highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=12)
         if w != "always":
             more.pack(fill="x", pady=(10, 0))
-            tk.Label(more, text=tr({"hours": "Go off by itself after", "dates": "Which day? One or more", "weekly": "Which days?"}[w]),
+            tk.Label(more, text=tr("Which day? One or more" if w == "dates" else "Which days?"),
                      bg=SUB, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
-        if w == "hours":
-            choice_chips(more, font, [(1, "1 hour"), (2, "2 hours"), (4, "4 hours"), (8, "8 hours")], aw.chosen_hours(), hours)
-        elif w == "dates":
+        if w == "dates":
             chosen, today = set(aw.dates()), date.today()
 
             def pick(d):

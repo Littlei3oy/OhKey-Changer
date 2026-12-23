@@ -104,9 +104,11 @@ v4.0 (not released yet)
   - Right-click the Oh!Key icon > Check for updates. It looks where Settings > Updates says (test versions too, if ticked)
     and tells the result. A new version is installed only when you then choose Update.
     WHY: the line appeared only after Oh!Key had found a version by itself, so checking meant opening Settings.
-  - Keep awake asks "When?": until I turn it off, a set time, only on a date (from a calendar, even one day a year:
+  - Keep awake asks "When?": until I turn it off, only on a date (from a calendar, even one day a year:
     after it, it goes off by itself), or every week on chosen days.
     WHY: people often need it for one day only, and had to remember to switch it on and off.
+    The choice of 1, 2, 4 or 8 hours is gone. WHY: it counted from the click, not from when the computer was turned on,
+    so the end time was hard to guess.
   - Settings > Updates: the Update button no longer appears in the place of "Check again".
     WHY: a click on "Check again" could land on Update and start it.
   - No internet: the check says so. WHY: it said "You have the newest version".
@@ -116,9 +118,10 @@ v4.0 (not released yet)
   - คลิกขวาที่ไอคอน Oh!Key > ตรวจหาอัปเดต โดยตรวจตามที่เลือกไว้ใน Settings > Updates (รวมรุ่นทดสอบถ้าติ๊กไว้) แล้วบอกผล
     จะติดตั้งเมื่อคุณกดอัปเดตเองเท่านั้น
     ทำไม: เดิมบรรทัดนี้ขึ้นเฉพาะตอนที่ Oh!Key เจอรุ่นใหม่เอง จะตรวจเองต้องเข้า Settings
-  - Keep awake ถามว่า "ใช้เมื่อไร": จนกว่าจะปิดเอง, ตั้งเวลา, เฉพาะวันที่เลือกจากปฏิทิน (วันเดียวทั้งปีก็ได้ พ้นวันแล้วปิดเอง)
+  - Keep awake ถามว่า "ใช้เมื่อไร": จนกว่าจะปิดเอง, เฉพาะวันที่เลือกจากปฏิทิน (วันเดียวทั้งปีก็ได้ พ้นวันแล้วปิดเอง)
     หรือทุกสัปดาห์ในวันที่เลือก
     ทำไม: หลายครั้งอยากใช้แค่วันเดียว เดิมต้องจำมาเปิดปิดเอง
+    ตัวเลือก 1, 2, 4, 8 ชั่วโมงเอาออกแล้ว ทำไม: มันนับจากตอนกด ไม่ใช่ตอนเปิดคอม จึงเดายากว่าจะปิดเมื่อไร
   - Settings > Updates: ปุ่มอัปเดตไม่ขึ้นมาแทนที่ปุ่ม "ตรวจอีกครั้ง" แล้ว
     ทำไม: กดตรวจอยู่ดีๆ อาจไปโดนปุ่มอัปเดต
   - ถ้าไม่มีเน็ตจะบอกว่าตรวจไม่ได้ ทำไม: เดิมบอกว่าเป็นรุ่นล่าสุดแล้ว

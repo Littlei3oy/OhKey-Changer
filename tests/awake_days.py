@@ -1,4 +1,4 @@
-"""Keep awake > When? (src/ohkey_awake.py): always, hours, one date or more, every week. Runs anywhere.
+"""Keep awake > When? (src/ohkey_awake.py): always, one date or more, every week. Runs anywhere.
 Prints RESULT: PASS or fails."""
 import ctypes
 import os
@@ -28,7 +28,7 @@ MON = date(2026, 12, 21)
 fresh()                                                             # settings of v3.99 and older
 assert aw.when() == "always" and aw.works_now()
 fresh(AwakeHours="4")
-assert aw.when() == "hours"
+assert aw.when() == "always" and aw.works_now()                     # hours were taken out in v4.0
 # one day of the whole year
 fresh()
 aw.set_when("dates")
@@ -49,12 +49,6 @@ aw.set_when("weekly")
 assert [aw.works_now(at(MON + timedelta(d))) for d in range(7)] == [True] * 5 + [False] * 2     # Monday to Friday to start with
 aw.set_days({2})
 assert aw.next_day(at(MON + timedelta(2))) == MON + timedelta(9)
-# hours
-fresh()
-aw.set_when("hours")
-assert aw.chosen_hours() == 2 and abs(aw.until() - time.time() - 7200) < 5
-aw.set_when("always")
-assert aw.until() == 0 and aw.works_now()
 
 
 class Stop(Exception):
@@ -93,4 +87,11 @@ round_()
 assert aw.when() == "always" and aw.dates() == []                   # next time: a plain switch again
 fresh(AwakeWhen="weekly", AwakeDays="".join(str(d) for d in range(7) if d != today.weekday()))
 assert round_() == SLEEPS and ini["AwakeOn"] == "1"
+# a countdown started in v3.99 still ends as promised, also after an update; the next time there is none
+fresh(AwakeHours="4", AwakeUntil=str(int(time.time()) + 600))
+assert round_() == AWAKE and ini["AwakeOn"] == "1"
+ini["AwakeUntil"] = str(int(time.time()) - 5)
+assert round_() == SLEEPS and ini["AwakeOn"] == "0"
+aw.switch(True)
+assert aw.until() == 0 and round_() == AWAKE
 print("RESULT: PASS")
