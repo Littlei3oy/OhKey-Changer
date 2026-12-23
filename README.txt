@@ -97,7 +97,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v4.2 (not released yet)
+v4.2 (23 Dec 2026)
   - Safer: OhKey.exe can no longer write down every word, only the words it fixes. Its update address is built in. Programs of
     Windows are started by their full path. Other web sites cannot show the macropad page inside their own.
     WHY: Oh!Key reads the keyboard, so nobody may be able to use it against the person at the computer.
