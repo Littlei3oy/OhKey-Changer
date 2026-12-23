@@ -104,8 +104,9 @@ v4.0 (not released yet)
   - Right-click the Oh!Key icon > Check for updates. It looks where Settings > Updates says (test versions too, if ticked)
     and tells the result. A new version is installed only when you then choose Update.
     WHY: the line appeared only after Oh!Key had found a version by itself, so checking meant opening Settings.
-  - Keep awake: choose the days it works on, e.g. Monday to Friday. On other days the computer sleeps as normal.
-    WHY: people need it only on some days, and had to remember to switch it on and off.
+  - Keep awake asks "When?": until I turn it off, for some hours, only on a date (from a calendar, even one day a year:
+    after it, it goes off by itself), or every week on chosen days.
+    WHY: people often need it for one day only, and had to remember to switch it on and off.
   - Settings > Updates: the Update button no longer appears in the place of "Check again".
     WHY: a click on "Check again" could land on Update and start it.
   - No internet: the check says so. WHY: it said "You have the newest version".
@@ -115,8 +116,9 @@ v4.0 (not released yet)
   - คลิกขวาที่ไอคอน Oh!Key > ตรวจหาอัปเดต โดยตรวจตามที่เลือกไว้ใน Settings > Updates (รวมรุ่นทดสอบถ้าติ๊กไว้) แล้วบอกผล
     จะติดตั้งเมื่อคุณกดอัปเดตเองเท่านั้น
     ทำไม: เดิมบรรทัดนี้ขึ้นเฉพาะตอนที่ Oh!Key เจอรุ่นใหม่เอง จะตรวจเองต้องเข้า Settings
-  - Keep awake เลือกวันที่ใช้ได้ เช่น จันทร์ถึงศุกร์ วันอื่นคอมหลับได้ตามปกติ
-    ทำไม: บางคนใช้แค่บางวัน เดิมต้องจำมาเปิดปิดเอง
+  - Keep awake ถามว่า "ใช้เมื่อไร": จนกว่าจะปิดเอง, กี่ชั่วโมง, เฉพาะวันที่เลือกจากปฏิทิน (วันเดียวทั้งปีก็ได้ พ้นวันแล้วปิดเอง)
+    หรือทุกสัปดาห์ในวันที่เลือก
+    ทำไม: หลายครั้งอยากใช้แค่วันเดียว เดิมต้องจำมาเปิดปิดเอง
   - Settings > Updates: ปุ่มอัปเดตไม่ขึ้นมาแทนที่ปุ่ม "ตรวจอีกครั้ง" แล้ว
     ทำไม: กดตรวจอยู่ดีๆ อาจไปโดนปุ่มอัปเดต
   - ถ้าไม่มีเน็ตจะบอกว่าตรวจไม่ได้ ทำไม: เดิมบอกว่าเป็นรุ่นล่าสุดแล้ว

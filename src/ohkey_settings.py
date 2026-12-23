@@ -556,6 +556,55 @@ def day_chips(parent, font, chosen, flip):
 
 DAYS_SHORT = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 DAYS_LONG = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+
+def day_text(d):
+    """a date as people say it: "Tuesday 5 January" (the year only when it is another one; Thai uses the Buddhist year)"""
+    from datetime import date
+    import ohkey_lang
+    text = "%s %d %s" % (tr(DAYS_LONG[d.weekday()]), d.day, tr(MONTHS[d.month - 1]))
+    return text if d.year == date.today().year else text + " %d" % (d.year + (543 if ohkey_lang.language() == "th" else 0))
+
+
+def calendar(parent, font, chosen, flip, shown):
+    """a month to pick dates from, any number of them. shown = {"m": first day of the month on screen}"""
+    from datetime import date, timedelta
+    import ohkey_lang
+    fam, size = font
+    bg = parent.cget("bg")
+    today, first = date.today(), shown["m"]
+    head = tk.Frame(parent, bg=bg)
+    head.pack(anchor="w")
+    grid = tk.Frame(parent, bg=bg)
+    grid.pack(anchor="w")
+
+    def go(step):
+        m = first.month - 1 + step
+        shown["m"] = date(first.year + m // 12, m % 12 + 1, 1)
+        flip(None)
+    for text, step in (("\u2039", -1), ("\u203a", 1)):
+        ok = step > 0 or first > today.replace(day=1)
+        b = tk.Label(head, text=text, bg=bg, fg="#1D4ED8" if ok else "#D1D5DB", font=(fam, size + 4, "bold"), padx=10)
+        if ok:
+            on_click(b, lambda s=step: go(s))
+        b.grid(row=0, column=0 if step < 0 else 2)
+    tk.Label(head, text="%s %d" % (tr(MONTHS[first.month - 1]), first.year + (543 if ohkey_lang.language() == "th" else 0)), bg=bg,
+             fg="#111827", font=(fam, size, "bold"), width=18).grid(row=0, column=1)
+    for c, label in enumerate(DAYS_SHORT):
+        tk.Label(grid, text=tr(label), bg=bg, fg="#4B5563", font=(fam, size - 1)).grid(row=0, column=c)
+    d = first
+    while d.month == first.month:
+        on, past = d in chosen, d < today
+        b = tk.Label(grid, text=str(d.day), width=4, pady=3, bg="#1D4ED8" if on else "#FFFFFF", fg="#FFFFFF" if on else "#9CA3AF" if past else "#111827",
+                     font=(fam, size, "bold" if on or d == today else "normal"), highlightthickness=1,
+                     highlightbackground="#1D4ED8" if on or d == today else "#E5E7EB", highlightcolor="#111827")
+        b.grid(row=1 + (d.day + first.weekday() - 1) // 7, column=d.weekday(), padx=1, pady=1)
+        if not past:
+            on_click(b, lambda d=d: flip(d))
+        d += timedelta(1)
+
+
 SHOW_IN_PANEL = "Show status when I click the Oh!Key icon"
 
 
@@ -776,15 +825,19 @@ def network_view(app, f, root, font, back):
 
 
 def awake_view(app, f, root, font, back):
-    """Tools > Keep awake: one switch. Only when it is on: when it goes off by itself, and the screen"""
+    """Tools > Keep awake: one switch. Only when it is on: one question, "When?", with only the parts
+    that answer needs, and the screen"""
+    from datetime import date, timedelta
     import ohkey_awake as aw
     import ohkey_tools
     fam, size = font
     CARD = "#FFFFFF"
     page, state = tool_page(f, font, "awake", "Keep awake", back)
-    card = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
+    outer = scroll_box(page, "#F3F4F6")
+    card = tk.Frame(outer, bg=CARD, highlightthickness=1, highlightbackground="#E5E7EB")
     card.pack(fill="x")
     seen = {}
+    shown = {"m": date.today().replace(day=1)}
 
     def flip():
         on = not aw.is_active()
@@ -798,6 +851,12 @@ def awake_view(app, f, root, font, back):
         draw()
 
     def draw():
+        at = outer.view.yview()[0]
+        paint()
+        outer.update_idletasks()
+        outer.view.yview_moveto(at)
+
+    def paint():
         on, end = aw.is_active(), aw.until()
         seen["now"] = (on, end, aw.works_now())
         for w in card.winfo_children():
@@ -807,7 +866,12 @@ def awake_view(app, f, root, font, back):
         if not on:
             state.config(text=tr("Off: the computer sleeps as normal"), fg="#4B5563")
         elif not aw.works_now():
-            state.config(text=tr("Not today: the computer sleeps as normal. Starts again on {day}", day=tr(DAYS_LONG[aw.next_day()])), fg="#B45309")
+            nxt = aw.next_day()
+            state.config(text=tr("Waiting: starts on {day}", day=day_text(nxt)) if nxt else tr("Choose a day below"), fg="#B45309")
+        elif aw.when() == "dates":
+            nxt = aw.next_day()
+            state.config(text=tr("On until midnight") + ("  \u00b7  " + tr("then again on {day}", day=day_text(nxt)) if nxt else
+                                                       "  \u00b7  " + tr("then it goes off by itself")), fg="#15803D")
         elif end:
             state.config(text=tr("On until {t}, then it goes off by itself", t=time.strftime("%H:%M", time.localtime(end))), fg="#15803D")
         else:
@@ -817,22 +881,46 @@ def awake_view(app, f, root, font, back):
         if not on:
             return
         tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
-        tk.Label(inner, text=tr("Use it on these days"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
-        chosen = aw.days()
+        tk.Label(inner, text=tr("When?"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        w = aw.when()
 
-        def day(d):
-            new = chosen ^ {d}
-            if new:                                  # at least one day stays; to stop altogether there is the switch
-                aw.set_days(new)
+        def ask(new):
+            aw.set_when(new)
+            draw()
+        choice_chips(inner, font, [("always", "Until I turn it off"), ("hours", "For some hours"), ("dates", "Only on a date"),
+                                   ("weekly", "Every week")], w, ask)
+        more = tk.Frame(inner, bg=CARD)
+        more.pack(fill="x", pady=(10, 0))
+        if w == "hours":
+            choice_chips(more, font, [(1, "1 hour"), (2, "2 hours"), (4, "4 hours"), (8, "8 hours")], aw.chosen_hours(), hours)
+        elif w == "dates":
+            chosen, today = set(aw.dates()), date.today()
+
+            def pick(d):
+                if d:
+                    aw.set_dates(chosen ^ {d})
                 draw()
-        day_chips(inner, font, chosen, day)
-        if len(chosen) < 7:
-            tk.Label(inner, text=tr("From midnight to midnight. A computer that is already asleep is not woken up."), bg=CARD, fg="#4B5563",
-                     font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(6, 0))
-        tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
-        tk.Label(inner, text=tr("Go off by itself after"), bg=CARD, fg="#111827", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
-        choice_chips(inner, font, [(0, "Never"), (1, "1 hour"), (2, "2 hours"), (4, "4 hours"), (8, "8 hours")],
-                     aw.chosen_hours(), hours)
+            quick = tk.Frame(more, bg=CARD)
+            quick.pack(anchor="w", pady=(0, 6))
+            for d, label in ((today, "Today"), (today + timedelta(1), "Tomorrow")):
+                on_ = d in chosen
+                b = tk.Label(quick, text=("\u2713 " if on_ else "") + tr(label), bg="#1D4ED8" if on_ else "#FFFFFF", fg="#FFFFFF" if on_ else "#111827",
+                             font=(fam, size, "bold" if on_ else "normal"), padx=12, pady=6, highlightthickness=1,
+                             highlightbackground="#1D4ED8" if on_ else "#D1D5DB", highlightcolor="#111827")
+                b.pack(side="left", padx=(0, 6))
+                on_click(b, lambda d=d: pick(d))
+            calendar(more, font, chosen, pick, shown)
+        elif w == "weekly":
+            chosen = aw.days()
+
+            def day(d):
+                if chosen ^ {d}:                         # at least one day stays; to stop altogether there is the switch
+                    aw.set_days(chosen ^ {d})
+                    draw()
+            day_chips(more, font, chosen, day)
+        if w in ("dates", "weekly"):
+            tk.Label(more, text=tr("All day, from midnight to midnight. Leave the computer on: one that is off or asleep is not woken up."),
+                     bg=CARD, fg="#4B5563", font=(fam, size - 1), wraplength=500, justify="left").pack(anchor="w", pady=(6, 0))
         tk.Frame(inner, bg="#E5E7EB", height=1).pack(fill="x", pady=12)
         scr = app.ini_get("AwakeScreen", "0") == "1"
 
@@ -848,7 +936,7 @@ def awake_view(app, f, root, font, back):
             page.after(2000, watch)
     draw()
     watch()
-    tk.Label(page, text=tr("Quitting Oh!Key also ends it. The lid, the power button and Start > Sleep still work as normal."),
+    tk.Label(outer, text=tr("Quitting Oh!Key also ends it. The lid, the power button and Start > Sleep still work as normal."),
              bg="#F3F4F6", fg="#4B5563", font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(10, 0))
     return page
 
