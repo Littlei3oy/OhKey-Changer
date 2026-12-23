@@ -4,6 +4,7 @@ PRINCIPLES.md 8: release file names, repo and install folder must never change."
 import os
 import re
 import shutil
+import hashlib
 import subprocess
 import tempfile
 import threading
@@ -88,6 +89,33 @@ def zip_kind_ok(name):
     return re.fullmatch(r"OhKey(?:-Changer)?_v(\d+(?:\.\d+)*)\.zip", name, re.I)
 
 
+DIGESTS = {}                                            # download address -> the SHA-256 GitHub gives for that file
+
+
+def _asset_url(a):
+    """the download address, only when it is a file of this project's own releases on GitHub"""
+    url = a["browser_download_url"]
+    if not url.lower().startswith(f"https://github.com/{S.update_repo}/releases/download/".lower()):
+        raise ValueError("update file is not from this project")
+    DIGESTS[url] = (a.get("digest") or "").lower()
+    return url
+
+
+def check_file(path, url):
+    """the downloaded file must be exactly the one GitHub has; anything else is deleted and never run"""
+    want = DIGESTS.get(url, "")
+    if not want.startswith("sha256:"):
+        _sys.stderr.write("update: GitHub gave no checksum for this file\n")
+        return
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    if h.hexdigest() != want[7:]:
+        os.remove(path)
+        raise ValueError("the downloaded file is damaged or was changed")
+
+
 def find_update():
     """newest version newer than this one -> (version tuple, zip path or URL); None if up to date"""
     best = None
@@ -107,12 +135,12 @@ def find_update():
                 assets = [a for a in rel.get("assets", []) if zip_kind_ok(a.get("name", ""))]
                 asset = next((a for a in assets if a["name"].lower().endswith(".exe")), None) or (assets[0] if assets else None)
                 if asset and ver > vtuple(VERSION) and (not best or ver > best[0]):
-                    best = (ver, asset["browser_download_url"])
+                    best = (ver, _asset_url(asset))
                     TEST_VERSION["v"] = ver if rel.get("prerelease") else None
                 elif asset and not test and ver < vtuple(VERSION):
                     # running a test version, and test versions are turned off again: offer the latest
                     # finished version, so trying a test version can always be undone with the same button
-                    best = (ver, asset["browser_download_url"])
+                    best = (ver, _asset_url(asset))
         elif S.update_dir:
             for f in os.listdir(S.update_dir):
                 m = zip_kind_ok(f)
@@ -241,9 +269,10 @@ def _update_job(icon):
         setup = src.lower().split("?")[0].endswith(".exe")
         if src.startswith("http"):
             tray_msg(tr("Downloading v{v}...", v=vstr(up[0])))
-            tmp = os.path.join(tempfile.gettempdir(), (f"OhKey-Setup-v{vstr(up[0])}.exe" if setup else f"OhKey-Changer_v{vstr(up[0])}.zip"))
+            tmp = os.path.join(tempfile.mkdtemp(prefix="OhKey-update-"), (f"OhKey-Setup-v{vstr(up[0])}.exe" if setup else f"OhKey-Changer_v{vstr(up[0])}.zip"))
             with http_get(src, timeout=120) as r, open(tmp, "wb") as f:
                 shutil.copyfileobj(r, f)
+            check_file(tmp, src)
             src = tmp
         if setup:                                # the standard way: the installer updates us and starts us again
             _sys.stderr.write(f"updating to v{vstr(up[0])} with {src}\n")

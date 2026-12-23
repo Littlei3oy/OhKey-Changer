@@ -1,4 +1,4 @@
-Oh!Key v3.95 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.96 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,32 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.96 (not released yet)
+  - Changing the network order is safer: the commands go straight to Windows, with no file in between.
+    WHY: the commands that need administrator rights went through a small file in the Temp folder. Another
+    program on the computer could have changed that file while the Windows permission box was open.
+  - Updates are checked before they run: the file must come from this project on GitHub and match GitHub's
+    SHA-256 checksum. If not, it is deleted and nothing runs.
+    WHY: Oh!Key trusted whatever it downloaded.
+  - The "every word" log turns itself down: it goes back to "Conversions only" each time Oh!Key starts.
+    WHY: it is for short tests and can hold passwords, but stayed on until you remembered it.
+  - Building and the web site: the build uses exact versions with checksums, other sites cannot show our web
+    tools inside their own page, and SECURITY.md says how to report a problem privately.
+    WHY: Oh!Key reads what you type, so nobody else's code may slip in.
+
+  ภาษาไทย
+  - เปลี่ยนลำดับเน็ตปลอดภัยขึ้น: ส่งคำสั่งให้ Windows โดยตรง ไม่มีไฟล์คั่นกลาง
+    ทำไม: เดิมคำสั่งที่ใช้สิทธิ์ผู้ดูแลส่งผ่านไฟล์เล็กๆ ในโฟลเดอร์ Temp
+    โปรแกรมอื่นในเครื่องอาจแก้ไฟล์นั้นได้ระหว่างที่กล่องขออนุญาตของ Windows เปิดอยู่
+  - ตรวจไฟล์อัปเดตก่อนเปิดใช้: ไฟล์ต้องมาจากโปรเจกต์นี้บน GitHub และตรงกับรหัส SHA-256 ของ GitHub
+    ถ้าไม่ตรงจะลบทิ้งและไม่เปิด
+    ทำไม: เดิม Oh!Key เชื่อไฟล์ที่ดาวน์โหลดมาทันที
+  - บันทึกแบบ "ทุกคำ" ลดระดับเอง: กลับเป็นแบบ "เฉพาะคำที่แปลง" ทุกครั้งที่เปิด Oh!Key
+    ทำไม: มีไว้ทดสอบสั้นๆ และอาจมีรหัสผ่านติดไป แต่เดิมเปิดค้างจนกว่าจะนึกได้
+  - ขั้นตอนสร้างไฟล์และเว็บ: ใช้ส่วนประกอบรุ่นที่ระบุแน่นอนพร้อมรหัสตรวจ
+    เว็บอื่นเอาเครื่องมือของเราไปแสดงซ้อนในหน้าตัวเองไม่ได้ และมี SECURITY.md บอกวิธีแจ้งช่องโหว่แบบส่วนตัว
+    ทำไม: Oh!Key อ่านสิ่งที่คุณพิมพ์ จึงต้องไม่มีโค้ดของคนอื่นแอบเข้ามา
 
 v3.95 (23 Dec 2026)
   - A tool that needs administrator rights now says so: a shield on its card, before you turn it on, and a line on its

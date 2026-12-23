@@ -1074,6 +1074,9 @@ def main():
         time.sleep(0.25)
     else:
         return
+    if S.log_level >= 2:                             # "every word" is for a short test: it can hold passwords
+        ini_set("LogLevel", "1")
+        S.log_level = 1
     _sys.stderr.write(f"started OK v{VERSION} ({'exe' if FROZEN else 'pyw'})\n")
     if IS_WIN:                                       # notifications and windows say "Oh!Key", not "Python"
         set_app_id(app_ico())

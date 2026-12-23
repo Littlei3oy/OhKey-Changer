@@ -202,3 +202,16 @@ tried on a real PC first, and finding what broke gets hard. So:
 | `dict/*.txt` | every word list (incl. `en_wins.txt`, `key_runs.txt`) - data never lives in code | |
 
 A rule about *which word to change* goes in `ohkey_engine.py` and gets a line in `tests/eval.py`.
+
+
+## 11. Security (owner asked, 23 Dec 2026)
+
+Oh!Key reads every key, so one hole would hurt more than in most programs. `tests/security_rules.py` checks these.
+- What people type never leaves the computer. A new address on the internet needs the owner's yes and a line in the
+  privacy text.
+- Commands that run as administrator go to Windows directly, never through a file others can change (v3.91-v3.95 did).
+- An update runs only when it comes from this project's Releases and matches GitHub's SHA-256.
+- The local macropad page answers only this computer, and only our own page.
+- The build uses exact versions with checksums (`.github/build/*.txt`, actions by commit) and may only write to GitHub
+  in the steps that publish. New versions of these: `uv pip compile`, then a test version as always.
+- A log that can hold passwords turns itself back down when Oh!Key starts.

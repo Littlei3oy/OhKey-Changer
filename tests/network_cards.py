@@ -23,14 +23,14 @@ Idx     Met         MTU          State                Name
  20           1        1500  connected     Ethernet 3
 """
 rows = nw.parse(OUT, {"Office": (None, PCI), "Home net": (2, PCI), "Ethernet 3": (None, "ROOT\\NET\\0000")})
-assert rows == [("Office", 5, True, "lan"), ("Home net", 50, False, "wifi")], rows
+assert rows == [("Office", 5, True, "lan", 12), ("Home net", 50, False, "wifi", 15)], rows
 assert nw.info(rows) == {"lan": True, "wifi": False, "using": "lan", "choice": "lan"}, nw.info(rows)
 # chosen with only the cable there, then a USB Wi-Fi is plugged in with Windows' own number (25-75)
-cable = ("Ethernet", 25, True, "lan")
+cable = ("Ethernet", 25, True, "lan", 12)
 assert nw.info([cable])["choice"] == "auto"
 for kind, metric in (("wifi", nw.SECOND), ("lan", nw.FIRST)):
     cmds = nw.commands(kind, [cable])
-    assert sum("metric=%d " % metric in c for c in cmds) == 2, cmds          # IPv4 and IPv6
+    assert sum(c.endswith("metric=%d" % metric) for c in cmds) == 2, cmds          # IPv4 and IPv6
     after = [("Ethernet", metric, True, "lan")]
     assert nw.info(after)["choice"] == kind
     for auto in (25, 35, 50, 75):
@@ -46,8 +46,8 @@ if sys.platform == "win32":
         import subprocess
         assert nw.interfaces(), "Windows is online but no card was found"
         for kind in ("wifi", "lan", "auto"):
-            for line in nw.commands(kind, nw.interfaces())[1:]:
-                subprocess.run(line, shell=True, check=True)
+            # the same line the tool gives to Windows, as administrator
+            subprocess.run('"%s" /d /c %s' % (os.path.join(nw._SYS32, "cmd.exe"), " & ".join(nw.commands(kind, nw.interfaces()))))
             print(kind, nw.interfaces())
             assert nw.info()["choice"] == kind, (kind, nw.info())
 print("RESULT: PASS")

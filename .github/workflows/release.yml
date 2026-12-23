@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read       # only the two jobs that publish may write (below)
   actions: read      # SignPath reads the build details and the unsigned files
 
 env:
@@ -30,8 +30,8 @@ jobs:
         arch: [x64, x86]
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.12"
           architecture: ${{ matrix.arch }}
@@ -53,13 +53,15 @@ jobs:
         run: python tests/battery_full.py
       - name: MP3 volume never loses anything
         run: node tests/volume_test.js
+      - name: Security rules (PRINCIPLES.md section 11)
+        run: python tests/security_rules.py
       - name: Mixed-layout words test
         run: python tests/mixed_layout.py
       - name: Keyboard hook starts and the watchdog runs (real Windows)
         run: python tests/hook_smoke.py
-      - run: python -m pip install pyinstaller pystray pillow hidapi pyyaml
+      - run: python -m pip install --require-hashes -r .github/build/windows.txt
       - run: python build.py
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
         with:
           name: win-${{ matrix.arch }}
           path: dist/${{ matrix.arch }}/OhKey.exe
@@ -67,13 +69,13 @@ jobs:
   mac:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.12"
-      - run: python -m pip install pyinstaller pystray pillow pyobjc-framework-Quartz pyobjc-framework-Cocoa
+      - run: python -m pip install --require-hashes -r .github/build/mac.txt
       - run: python build.py
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
         with:
           name: mac
           path: dist/OhKey-v*-mac.dmg
@@ -82,10 +84,12 @@ jobs:
   # It only adds a file; it never changes whether the version is a test version or Latest (v3.92).
   mac-file:
     needs: [mac, release]
+    permissions:
+      contents: write
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7
         with:
           name: mac
           path: dist
@@ -96,18 +100,21 @@ jobs:
 
   release:
     needs: [windows]
+    permissions:
+      contents: write
+      actions: read
     runs-on: windows-latest
     timeout-minutes: 330      # 2 x 2 hours of waiting for signing approval, plus the build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7
         with:
           name: win-x64
           path: dist/x64
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7
         with:
           name: win-x86
           path: dist/x86
@@ -121,7 +128,7 @@ jobs:
       - name: Hand OhKey.exe to code signing
         id: unsigned-exe
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
         with:
           name: unsigned-exe
           path: |
@@ -129,7 +136,7 @@ jobs:
             dist/x86/OhKey.exe
       - name: Sign OhKey.exe
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb  # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -145,7 +152,8 @@ jobs:
       # 2. portable zips, source zip and one Setup for all Windows PCs
       - name: One installer for all Windows PCs + zips
         run: |
-          python -m pip install pillow
+          python -m pip install --require-hashes -r .github/build/windows.txt
+          if ($LASTEXITCODE -ne 0) { throw "could not install the build packages" }
           python tests/site_icons.py
           if ($LASTEXITCODE -ne 0) { throw "web site icons differ from the program's" }
           choco install innosetup --no-progress -y
@@ -199,13 +207,13 @@ jobs:
       - name: Hand the Setup to code signing
         id: unsigned-setup
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
         with:
           name: unsigned-setup
           path: dist/OhKey-Setup-v*.exe
       - name: Sign the Setup
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb  # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -256,7 +264,7 @@ jobs:
           exit 0
       - name: Keep the files (manual runs)
         if: "!startsWith(github.ref, 'refs/tags/v')"
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
         with:
           name: OhKey-release
           path: dist/OhKey-*
