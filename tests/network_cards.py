@@ -39,6 +39,17 @@ for kind, metric in (("wifi", nw.SECOND), ("lan", nw.FIRST)):
 assert nw.info([("Ethernet", 5, True, "lan")])["choice"] == "auto"              # a very fast card: Windows' own 5
 assert nw.info([cable, ("Wi-Fi", 50, True, "wifi")])["choice"] == "auto"      # Windows' own 50 is not a choice
 if sys.platform == "win32":
+    import subprocess
+    fake = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import ohkey_network as n; print(n._SYS32)"
+                           % os.path.dirname(os.path.abspath(nw.__file__))], env={**os.environ, "SystemRoot": os.environ["SystemRoot"],
+                           "windir": "C:\\fake"}, capture_output=True, text=True).stdout.strip()
+    os.environ["SystemRoot"], real = "C:\\fake", os.environ["SystemRoot"]
+    try:
+        assert nw._system_dir() == nw._SYS32 == fake, (nw._system_dir(), nw._SYS32, fake)      # a changed setting is ignored
+    finally:
+        os.environ["SystemRoot"] = real
+    assert os.path.isfile(nw._NETSH) and os.path.isfile(os.path.join(nw._SYS32, "cmd.exe")), nw._SYS32
+    print("system folder:", nw._SYS32)
     print("cards:", nw._cards())
     print("found:", nw.interfaces())
     assert nw._cards(), "no network card could be read from Windows"
