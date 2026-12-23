@@ -199,5 +199,10 @@
  "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key 的 GitHub 页面和 Discord 链接将显示在这里。",
  "Windows notification": "Windows 通知",
  "Oh!Key v{v} is out (you have v{cur}).": "Oh!Key v{v} 已发布（你用的是 v{cur}）。",
- "Update now? It takes about half a minute and Oh!Key starts again by itself.": "现在更新吗？大约需要半分钟，Oh!Key 会自动重新启动。"
+ "Update now? It takes about half a minute and Oh!Key starts again by itself.": "现在更新吗？大约需要半分钟，Oh!Key 会自动重新启动。",
+ "Korean": "韩文",
+ "Japanese": "日文",
+ "Chinese (Pinyin)": "中文（拼音）",
+ "New, still being tried out. Typed {typed} in English and meant {meant}? Press {key} right after the word. Oh!Key deletes it, turns on the {name} input method of Windows and types the same keys again. Nothing is changed by itself: many words are good English and good {name}.": "新功能，仍在试用。用英文键盘打了 {typed}，其实想打 {meant}？打完后立即按 {key}。Oh!Key 会删除它，打开 Windows 的{name}输入法，再打一遍相同的按键。不会自动更改，因为很多词在英文和{name}中都成立。",
+ "Windows has no {name} keyboard yet. Add it in the Windows language settings.": "Windows 还没有{name}键盘。请在 Windows 语言设置中添加。"
 }

@@ -39,4 +39,6 @@ for code, cases in CASES.items():
 en.set_pair("")
 assert THAI == [(w, en.convert(w), en.decide(w)) for w, _c, _d in THAI] and len(en.T2E) == len(en.THAI_MAPS[1])
 assert ohkey_pairs.code_of("ru-en") == "ru" and ohkey_pairs.code_of("th-en") == ohkey_pairs.code_of("xx") == ohkey_pairs.code_of("") == ""
+assert [ohkey_pairs.ime_of(x) for x in ("ko-en", "ja-en", "zh-en", "th-en", "ru-en", "")] == ["ko", "ja", "zh", "", "", ""]
+assert [ohkey_pairs.retype_part(x) for x in ("ok nihao", "ok nihao ", "nihao", "123", "", "ok \uc548")] == ["nihao", "nihao ", "nihao", "", "", ""]
 print("RESULT: PASS")

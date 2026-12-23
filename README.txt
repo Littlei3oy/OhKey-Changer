@@ -1,4 +1,4 @@
-Oh!Key v4.2 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.21 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -96,6 +96,25 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.21 (not released yet)
+  - Korean, Japanese and Chinese (Pinyin), new and being tried out: Settings > Typing languages. Typed "nihao" in English? Press
+    Shift+Backspace right after it: Oh!Key deletes it, turns on the input method of Windows and types the same keys again.
+    WHY: these languages are typed through an input method, so changing letter for letter cannot work. Oh!Key does not do it
+    by itself, because "women", "can" and "me" are good English and good pinyin.
+  - Fixed: in Notepad and other classic text boxes the space before a word could disappear ("hello" typed in Thai).
+    WHY: such a box refuses a tone mark without a consonant, but Oh!Key counted it and deleted one letter too many.
+  - Tools > Not in use shows only tools you can turn on. WHY: the list was full of "Coming soon" cards nobody could use.
+  - Version numbers have two digits after the dot from now on (4.21, 4.22). WHY: easier to put in order.
+
+  ภาษาไทย
+  - เกาหลี ญี่ปุ่น และจีน (พินอิน) ใหม่ กำลังลองใช้: ตั้งค่า > ภาษาที่พิมพ์ พิมพ์ "nihao" ไปเป็นอังกฤษ กด Shift+Backspace ทันที
+    Oh!Key จะลบคำเดิม เปิดตัวช่วยพิมพ์ของ Windows แล้วพิมพ์ปุ่มเดิมซ้ำให้
+    ทำไม: ภาษาเหล่านี้พิมพ์ผ่านตัวช่วยพิมพ์ แก้ทีละตัวอักษรไม่ได้ และไม่แก้เองเพราะ "women", "can", "me" ถูกทั้งอังกฤษและพินอิน
+  - แก้แล้ว: ใน Notepad และช่องพิมพ์แบบเก่า ช่องว่างหน้าคำอาจหายไป (พิมพ์ hello ตอนแป้นเป็นไทย)
+    ทำไม: ช่องแบบนี้ไม่รับวรรณยุกต์ที่ไม่มีพยัญชนะ แต่ Oh!Key ยังนับ จึงลบเกินไปหนึ่งตัว
+  - เครื่องมือ > ไม่ได้ใช้ แสดงเฉพาะอันที่กดเปิดได้ ทำไม: เดิมเต็มไปด้วย "เร็วๆ นี้" ที่ไม่มีใครใช้ได้
+  - เลขรุ่นมีสองหลักหลังจุดตั้งแต่รุ่นนี้ (4.21, 4.22) ทำไม: เรียงลำดับง่ายกว่า
 
 v4.2 (23 Dec 2026)
   - Safer: OhKey.exe can no longer write down every word, only the words it fixes. Its update address is built in. Programs of

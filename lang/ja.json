@@ -199,5 +199,10 @@
  "Links to the Oh!Key GitHub page and Discord will be here.": "Oh!Key の GitHub ページと Discord へのリンクがここに表示されます。",
  "Windows notification": "Windows の通知",
  "Oh!Key v{v} is out (you have v{cur}).": "Oh!Key v{v} が出ました（今は v{cur}）。",
- "Update now? It takes about half a minute and Oh!Key starts again by itself.": "今すぐ更新しますか？30秒ほどで終わり、Oh!Key は自動で再起動します。"
+ "Update now? It takes about half a minute and Oh!Key starts again by itself.": "今すぐ更新しますか？30秒ほどで終わり、Oh!Key は自動で再起動します。",
+ "Korean": "韓国語",
+ "Japanese": "日本語",
+ "Chinese (Pinyin)": "中国語（ピンイン）",
+ "New, still being tried out. Typed {typed} in English and meant {meant}? Press {key} right after the word. Oh!Key deletes it, turns on the {name} input method of Windows and types the same keys again. Nothing is changed by itself: many words are good English and good {name}.": "新機能（お試し中）。英語のまま {typed} と打ったけれど {meant} のつもりだった？ 単語の直後に {key} を押すと、Oh!Key がその文字を消し、Windows の{name}入力をオンにして同じキーを打ち直します。英語としても{name}としても正しい単語が多いため、自動では変えません。",
+ "Windows has no {name} keyboard yet. Add it in the Windows language settings.": "Windows に{name}キーボードがまだありません。Windows の言語設定で追加してください。"
 }

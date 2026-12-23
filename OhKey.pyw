@@ -71,6 +71,9 @@ def use_pair():
     """Settings > Layouts: the chosen pair of languages, with the keys of the keyboard that is really installed"""
     if IS_WIN:
         import ohkey_pairs
+        if S.ime:                                      # an input method: nothing is fixed while typing, no key map needed
+            set_pair("", None)
+            return
         lang, klid = ohkey_pairs.PAIRS[S.pair][1:3] if S.pair else (0x041E, "0000041E")
         use_layout(lang, klid)
         set_pair(S.pair, layout_chars() if S.pair else None)
@@ -261,6 +264,36 @@ def auto_on_space(end=" "):
     return True
 
 
+def ime_fix():
+    """the fix key with Chinese, Japanese or Korean chosen. True = the key was ours"""
+    import ohkey_pairs
+    name, lang, mode = ohkey_pairs.IMES[S.ime][:3]
+    if S.ime_busy:                                   # the key is held down: once is enough
+        return True
+    seg = ohkey_pairs.retype_part(S.buf)
+    if not seg or password_field() or ime_on(lang):  # already in that language: a normal Backspace
+        return False
+    if not layout_installed(lang):
+        Q.put(("note", tr("Windows has no {name} keyboard yet. Add it in the Windows language settings.", name=tr(name))))
+        return True
+    S.ime_busy, S.buf, S.lay, S.last_auto = True, "", "", ""
+    release_shift()
+
+    def work():
+        try:
+            done = ime_retype(lang, mode, seg)
+            log("MANUAL" if done else "SKIP", seg.strip(), "", "input method " + S.ime)
+            if done:
+                counted(seg)
+        except Exception:
+            traceback.print_exc()
+        finally:
+            time.sleep(0.3)
+            S.ime_busy = False
+    threading.Thread(target=work, daemon=True).start()     # it waits for Windows: never in the keyboard hook
+    return True
+
+
 def manual_convert():
     t = S.buf.rstrip()
     if not t:
@@ -347,9 +380,14 @@ def on_keydown(vk, alt, packet=None):
     if combo == S.hot.get("PauseKey"):
         Q.put(("toggle",))
         return True
-    if active() and combo == S.hot.get("SelectKey"):
+    if active() and combo == S.hot.get("SelectKey") and not S.ime:
         Q.put(("selection",))
         return True
+    if S.ime and active() and combo == S.hot.get("FixKey"):
+        if ime_fix():
+            return True
+        S.buf = S.buf[:-1]
+        return False
     if active() and combo == S.hot.get("FixKey"):
         manual_convert()
         return True
@@ -380,6 +418,11 @@ def on_keydown(vk, alt, packet=None):
     if ctrl or alt or down(0x5B) or down(0x5C):
         S.buf = ""
         S.force_thai = False
+        return False
+    if S.ime:                                        # only remember the word for the fix key, never change it unasked
+        ch = None if packet is not None else vk_char(vk, shift)
+        S.buf = (S.buf + ch)[-200:] if ch else ""
+        S.lay = "e" * len(S.buf)
         return False
     if vk == 0x0D and S.mode == "Auto" and not password_field() and auto_on_space(end=""):
         return True                                  # last word before Enter fixed (e.g. chat messages)
@@ -503,9 +546,9 @@ def watch_thread():
                 last_files = time.time()
             if now != last_stamps:                   # Settings window saved something -> use it
                 last_stamps = now
-                old_mode, old_pair = S.mode, S.pair
+                old_mode, old_pair = S.mode, (S.pair, S.ime)
                 load_config()
-                if S.pair != old_pair:
+                if (S.pair, S.ime) != old_pair:
                     S.buf = S.lay = S.last_auto = ""
                     use_pair()
                 load_hotkeys()

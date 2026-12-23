@@ -527,5 +527,10 @@
  "Windows allows only an administrator to change the network order, so it asks for permission when you change it. Looking at this page needs no permission.": "Windows กำหนดให้ใช้สิทธิ์ผู้ดูแล (admin) ในการเปลี่ยนลำดับเน็ต จึงถามขออนุญาตตอนคุณกดเปลี่ยน แค่เปิดดูหน้านี้ไม่ต้องใช้",
  "Audio": "เสียง",
  "MP3 volume": "ปรับเพลง ให้ดังเท่ากัน",
- "Make every MP3 song equally loud, without losing quality. The original files are not changed.": "ทำให้เพลง MP3 ทุกเพลงดังเท่ากัน ไม่เสียคุณภาพ และไม่แก้ไฟล์เดิม"
+ "Make every MP3 song equally loud, without losing quality. The original files are not changed.": "ทำให้เพลง MP3 ทุกเพลงดังเท่ากัน ไม่เสียคุณภาพ และไม่แก้ไฟล์เดิม",
+ "Korean": "เกาหลี",
+ "Japanese": "ญี่ปุ่น",
+ "Chinese (Pinyin)": "จีน (พินอิน)",
+ "New, still being tried out. Typed {typed} in English and meant {meant}? Press {key} right after the word. Oh!Key deletes it, turns on the {name} input method of Windows and types the same keys again. Nothing is changed by itself: many words are good English and good {name}.": "ใหม่ ยังอยู่ในช่วงลองใช้ พิมพ์ {typed} เป็นอังกฤษ แต่ตั้งใจพิมพ์ {meant}? กด {key} ทันทีหลังคำนั้น Oh!Key จะลบคำเดิม เปิดตัวช่วยพิมพ์{name}ของ Windows แล้วพิมพ์ปุ่มเดิมซ้ำให้ จะไม่แก้เอง เพราะหลายคำใช้ได้ทั้งภาษาอังกฤษและ{name}",
+ "Windows has no {name} keyboard yet. Add it in the Windows language settings.": "Windows ยังไม่มีแป้น{name} เพิ่มได้ในการตั้งค่าภาษาของ Windows"
 }

@@ -45,7 +45,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "4.2"
+VERSION = "4.21"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -188,6 +188,8 @@ class S:   # shared state (buffer is only touched by the hook thread)
     buf = ""
     lay = ""               # per character of buf: "t" typed on the Thai layout, "e" on English
     pair = ""              # "" = Thai <-> English; "ru", "uk", "ar", "he" = that language instead (ohkey_pairs.py)
+    ime_busy = False
+    ime = ""               # "ko", "ja", "zh": the fix key types the word again through the input method (ohkey_pairs.IMES)
     pair_words = set()     # My words in that language
     last_auto = ""
     pending_learn = ""
@@ -229,6 +231,7 @@ def load_config():
     S.th_maxlen = max((len(w) for w in S.th_dict), default=1)
     import ohkey_pairs
     S.pair = ohkey_pairs.code_of(ini_get("LayoutPair", "th-en")) if _sys.platform == "win32" else ""
+    S.ime = ohkey_pairs.ime_of(ini_get("LayoutPair", "th-en")) if _sys.platform == "win32" else ""
     S.pair_words = load_words(user_words_file(S.pair)) if S.pair else set()
     S.en_sorted = sorted(S.en_dict | S.eng)
     S.th_sorted = sorted(S.th_dict)

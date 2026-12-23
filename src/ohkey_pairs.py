@@ -26,6 +26,28 @@ for _c, _p in PAIRS.items():
     assert len(_p[4]) == len(ENG), _c
 
 
+# Languages typed through an input method of Windows (IME). Oh!Key does not convert these itself: when the person presses the
+# fix key, it deletes the English letters, turns the input method on and presses the same keys again, so the input method's
+# own words come up. Never by itself: "women", "can" and "me" are good English and good pinyin.
+# code: name, Windows language, conversion mode to add, a word typed in English, what it becomes
+IMES = {
+    "ko": ("Korean", 0x0412, 0x01, "dkssud", "\uc548\ub155"),
+    "ja": ("Japanese", 0x0411, 0x19, "konnichiha", "\u3053\u3093\u306b\u3061\u306f"),   # hiragana, typed in roman letters
+    "zh": ("Chinese (Pinyin)", 0x0804, 0x01, "nihao", "\u4f60\u597d"),
+}
+
+
+def ime_of(setting):
+    c = (setting or "").split("-")[0]
+    return c if c in IMES else ""
+
+
+def retype_part(buf):
+    """the end of what was typed that goes through the input method again: the last word, with the spaces after it"""
+    m = re.search(r"[!-~]+ *$", buf or "")
+    return m.group(0) if m and re.search(r"[A-Za-z]", m.group(0)) else ""
+
+
 def code_of(setting):
     """"ru-en" -> "ru"; "" for Thai or anything unknown"""
     c = (setting or "").split("-")[0]

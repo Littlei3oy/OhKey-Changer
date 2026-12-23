@@ -278,6 +278,62 @@ def layout_chars():
     return out
 
 
+imm32 = ctypes.WinDLL("imm32")
+imm32.ImmGetDefaultIMEWnd.restype = wt.HWND
+imm32.ImmGetDefaultIMEWnd.argtypes = [wt.HWND]
+
+
+def _ime(hwnd, what, value=0):
+    """ask or tell the input method of that window (WM_IME_CONTROL); None = no answer"""
+    w, r = imm32.ImmGetDefaultIMEWnd(hwnd), ctypes.c_size_t()
+    ok = w and user32.SendMessageTimeoutW(w, 0x0283, what, value, 2, 200, ctypes.byref(r))
+    return r.value if ok else None
+
+
+def ime_on(lang):
+    """the window in front already writes with this input method"""
+    h = input_hwnd()
+    now = (user32.GetKeyboardLayout(user32.GetWindowThreadProcessId(h, None)) or 0) & 0xFFFF
+    return now == lang and bool(_ime(h, 5)) and bool((_ime(h, 1) or 0) & 1)
+
+
+def ime_retype(lang, mode, seg):
+    """delete seg (typed in English), turn the input method on and press the same keys again. When Windows does not
+    turn it on, the letters are put back as they were. True = done"""
+    keys = seg.rstrip(" ")
+    vks = {c: (vk, i) for vk, pair in VK_CHARS.items() for i, c in enumerate(pair)}
+    vks.update({chr(vk + 32 * (1 - i)): (vk, i) for vk in range(0x41, 0x5B) for i in (0, 1)})
+    hkl = next((h for h in installed_layouts() if h & 0xFFFF == lang), None)
+    if not hkl or any(c not in vks for c in keys):
+        return False
+    h = input_hwnd()
+    tid = user32.GetWindowThreadProcessId(h, None)
+    send_bs(len(seg))
+    if ((user32.GetKeyboardLayout(tid) or 0) & 0xFFFF) != lang:
+        user32.PostMessageW(h, 0x0050, 0, hkl)
+    end, ok = time.time() + 2.5, False
+    while time.time() < end and not ok:
+        time.sleep(0.05)
+        if ((user32.GetKeyboardLayout(tid) or 0) & 0xFFFF) == lang:
+            _ime(h, 6, 1)                                     # open
+            _ime(h, 2, ((_ime(h, 1) or 0) | mode) & ~(2 if mode == 0x19 else 0))    # 2 = katakana
+            time.sleep(0.15)
+            ok = ime_on(lang)
+    if input_hwnd() != h:                                     # the person went to another window: type nothing there
+        return False
+    if not ok:
+        send_text(seg)
+        return False
+    caps = bool(user32.GetKeyState(0x14) & 1)
+    for c in keys:
+        vk, up = vks[c]
+        shift = bool(up) != (caps and c.isalpha())
+        send(([_ki(0x10)] if shift else []) + [_ki(vk, user32.MapVirtualKeyW(vk, 0)), _ki(vk, user32.MapVirtualKeyW(vk, 0), KEYUP)]
+             + ([_ki(0x10, 0, KEYUP)] if shift else []))
+        time.sleep(0.012)
+    return True
+
+
 def fg_is_thai():
     """the program in front uses the other keyboard of the pair (Thai, or the chosen language)"""
     tid = user32.GetWindowThreadProcessId(input_hwnd(), None)
@@ -789,7 +845,7 @@ def fg_fullscreen():
         return False
 
 
-EXPORTS = ["on_screen", "use_layout", "layout_chars", "layout_installed", "fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
+EXPORTS = ["ime_on", "ime_retype", "on_screen", "use_layout", "layout_chars", "layout_installed", "fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",
