@@ -1,0 +1,154 @@
+"""Pictures for the GitHub page, taken from the real program on a real Windows (Actions > Release > Run workflow >
+"pictures"). Batteries and network cards are made-up examples. The pictures go to shots/ and, as base64, to the log."""
+import base64
+import ctypes
+import importlib.machinery
+import importlib.util
+import io
+import os
+import subprocess
+import sys
+import time
+import tkinter as tk
+from ctypes import wintypes as wt
+
+from PIL import Image, ImageGrab
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "shots")
+INI = os.path.join(ROOT, "OhKey.ini")
+u = ctypes.windll.user32
+ctypes.windll.shcore.SetProcessDpiAwareness(1)
+
+
+def ini(lang, **more):
+    d = {"Language": lang, "Mode": "Auto", "ToolsOn": "qr,volume,awake,network,mouse,battery", "ToolsPinned": "qr,battery,awake,network,mouse",
+         "PopupStyle": "cursor", "ReadRemoteKeys": "1", "PauseFullscreen": "0", "AutoStartSet": "1", "UpdateSource": "folder", **more}
+    with open(INI, "w", encoding="utf-8") as f:
+        f.write("[General]\n" + "".join("%s=%s\n" % x for x in d.items()))
+
+
+def out(name, data):
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, name), "wb") as f:
+        f.write(data)
+    b = base64.b64encode(data).decode()
+    print("PICTURE %s %d" % (name, len(b)))
+    for i in range(0, len(b), 4000):
+        print("PIC|%s|%s" % (name, b[i:i + 4000]))
+
+
+def frame(hwnd):
+    r = wt.RECT()
+    ctypes.windll.dwmapi.DwmGetWindowAttribute(wt.HWND(hwnd), 9, ctypes.byref(r), ctypes.sizeof(r))
+    return r.left, r.top, r.right, r.bottom
+
+
+def png(img):
+    b = io.BytesIO()
+    img.save(b, "PNG", optimize=True)
+    return b.getvalue()
+
+
+def pages(lang):
+    """one Settings page in one process: python screenshots.py page <lang> <page>"""
+    want = sys.argv[3]
+    more = {"awake": {"AwakeOn": "1", "AwakeWhen": "daily", "AwakeTimes": "09:00-12:00,13:00-17:00"},
+            "mouse": {"MouseMap": "0x05:0xA2+0x43,0x06:0xA2+0x56"}}.get(want, {})
+    ini(lang, SettingsGoTo=want + "@1", **more)
+    loader = importlib.machinery.SourceFileLoader("ohkey_app", os.path.join(ROOT, "OhKey.pyw"))
+    app = importlib.util.module_from_spec(importlib.util.spec_from_loader("ohkey_app", loader))
+    sys.modules["ohkey_app"] = app
+    loader.exec_module(app)
+    import ohkey_battery as bt
+    import ohkey_network as nw
+    import ohkey_settings
+    bt.reload = lambda: None
+    bt.summary = lambda: [("Office mouse", {"main": {"pct": 62}}, True, 0), ("Keyboard", {"main": {"pct": 18}}, True, 0),
+                          ("Earbuds", {"left": {"pct": 80}, "right": {"pct": 76}, "case": {"pct": 50}}, True, 0)]
+    nw.interfaces = lambda: [("Ethernet", 3, True, "lan"), ("Wi-Fi", 100, True, "wifi")]
+
+    def loop(root, *_a):
+        root.attributes("-topmost", True)
+        end = time.time() + 4
+        while time.time() < end:
+            root.update()
+            time.sleep(0.03)
+        hwnd = u.GetParent(root.winfo_id())
+        out("%s-%s.png" % (want, lang), png(ImageGrab.grab(frame(hwnd))))
+        root.destroy()
+    tk.Tk.mainloop = tk.Misc.mainloop = loop
+    ohkey_settings.run(app)
+
+
+def key(vk, shift=False):
+    for v, up in ([(0x10, 0)] if shift else []) + [(vk, 0), (vk, 2)] + ([(0x10, 2)] if shift else []):
+        u.keybd_event(v, u.MapVirtualKeyW(v, 0), up, 0)
+
+
+def demo():
+    """a plain text window, the real Oh!Key running, and keys pressed one by one"""
+    ini("en", ShowFixes="1")
+    app = subprocess.Popen([sys.executable, os.path.join(ROOT, "OhKey.pyw"), "--autostart"], cwd=ROOT)
+    time.sleep(12)
+    root = tk.Tk()
+    root.title("Notes")
+    root.geometry("640x210+120+120")
+    t = tk.Text(root, font=("Leelawadee UI", 26), padx=20, pady=16, bd=0, wrap="word")
+    t.pack(fill="both", expand=True)
+    root.attributes("-topmost", True)
+    root.update()
+    hwnd = u.GetParent(root.winfo_id())
+    u.keybd_event(0x12, 0, 0, 0)
+    u.keybd_event(0x12, 0, 2, 0)
+    u.SetForegroundWindow(hwnd)
+    t.focus_force()
+    shots, state = [], {"next": 0.0}
+    box = frame(hwnd)
+    box = (box[0], box[1], box[2], box[3] + 70)
+
+    def run(sec):
+        end = time.time() + sec
+        while time.time() < end:
+            root.update()
+            if time.time() >= state["next"]:
+                shots.append((time.time(), ImageGrab.grab(box)))
+                state["next"] = time.time() + 0.09
+            time.sleep(0.004)
+    vks = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, "-": 0xBD, " ": 0x20}
+    run(0.8)
+    for text in ("l;ylfu8iy[ ", "hello "):                         # hello: still on the Thai keyboard after the first fix
+        for c in text:
+            key(vks.get(c) or ord(c.upper()))
+            run(0.17)
+        run(1.6)
+    got = t.get("1.0", "end-1c")
+    print("DEMO TEXT", ascii(got))
+    app.kill()
+    t0 = shots[0][0]
+    imgs, times = [], []
+    for when, im in shots:
+        im = im.convert("RGB")
+        if imgs and im.tobytes() == imgs[-1].tobytes():
+            continue
+        imgs.append(im)
+        times.append(when - t0)
+    dur = [int(1000 * (b - a)) for a, b in zip(times, times[1:])] + [1800]
+    pal = imgs[len(imgs) // 2].quantize(64)
+    b = io.BytesIO()
+    q = [i.quantize(palette=pal, dither=Image.Dither.NONE) for i in imgs]
+    q[0].save(b, "GIF", save_all=True, append_images=q[1:], duration=dur, loop=0, optimize=True)
+    out("demo.gif", b.getvalue())
+    root.destroy()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["page"]:
+        pages(sys.argv[2])
+    elif sys.argv[1:2] == ["demo"]:
+        demo()
+    else:
+        subprocess.run([sys.executable, __file__, "demo"], timeout=120)
+        for lang in ("en", "th"):
+            for name in ("tools", "awake", "battery", "network", "mouse", "general"):
+                subprocess.run([sys.executable, __file__, "page", lang, name], timeout=60)
