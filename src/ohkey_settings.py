@@ -589,7 +589,7 @@ def choice_rows(parent, font, options, current, pick):
         on_click(r, lambda v=value: pick(v))
 
 
-def choice_chips(parent, font, options, current, pick):
+def choice_chips(parent, font, options, current, pick, tr=tr):
     """the same for short choices, side by side: [(value, label)]; the chosen one is filled and ticked"""
     fam, size = font
     row = tk.Frame(parent, bg=parent.cget("bg"))
@@ -1598,13 +1598,13 @@ def general_view(app, f, root, font, languages):
                 app.ini_set("Language", code)
                 RESTART["again"] = True              # reopen this window in the new language
                 root.destroy()
-        choice_chips(r, font, [(k, languages[k]) for k in codes], now if now in codes else codes[0], set_lang)
-        tk.Label(box, text=tr("When a word is in the wrong language"), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        choice_chips(r, font, [(k, languages[k]) for k in codes], now if now in codes else codes[0], set_lang, tr=str)     # each language in its own words
+        tk.Label(box, text=tr("When I type in the wrong language"), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
         modes = tk.Frame(box, bg="#F3F4F6")
         modes.pack(fill="x", pady=(0, 10))
-        choice_rows(modes, font, [("Auto", "Fix it by itself", ""),
-                                  ("Manual", "Only when I press a key", tr("{key} fixes the last word.", key=fix_key)),
-                                  ("Off", "Do not fix", tr("The tools keep working. {key} turns fixing off and on again, in any program.", key=pause_key))],
+        choice_rows(modes, font, [("Auto", "Fix it automatically", ""),
+                                  ("Manual", tr("Fix it only when I press {key}", key=fix_key), ""),
+                                  ("Off", "Do nothing", tr("Your tools still work. Press {key} any time to switch fixing on or off.", key=pause_key))],
                     mode if mode in ("Manual", "Off") else "Auto", set_mode)
         switches(section(box, font, "Fixing"), [
             ini_row("LiveFix", "Fix while typing", "Off = wait until Space, then fix the whole word"),
