@@ -65,6 +65,11 @@ three = [("Ethernet", 50, True, "lan", 5, False), ("Ethernet 2", 36, True, "lan"
 assert nw.info(three)["choice"] == "wifi" and nw.info(three)["using"] == "wifi", nw.info(three)
 two = nw.info(three[:1], [("Ethernet", "lan", 50), ("Wi-Fi", "wifi", 5), ("Ethernet 2", "lan", 36)])
 assert two["choice"] == "wifi" and two["away"] == [("Wi-Fi", "wifi", 5), ("Ethernet 2", "lan", 36)], two
+# the same computer with the Wi-Fi taken out: its saved 5 still wins
+out = nw.info([three[0], three[1]], [("Ethernet", "lan", 50), ("Wi-Fi", "wifi", 5), ("Ethernet 2", "lan", 36)])
+assert out["choice"] == "wifi" and out["using"] == "lan" and not out["weak"], out
+assert nw.info([L(25, a=True)], [("Wi-Fi", "wifi", 5)])["choice"] == "wifi"
+assert nw.info([L(25, a=True)], [])["choice"] == "auto"
 assert nw.info([L(50)])["weak"] and not nw.info([L(100)])["weak"] and not nw.info([L(3)])["weak"]
 assert not nw.info([L(50), W(5)])["weak"] and not nw.info([L(25, a=True)])["weak"]
 if sys.platform == "win32":

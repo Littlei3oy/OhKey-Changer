@@ -144,16 +144,20 @@ def info(rows=None, away=None):
     for _name, metric, connected, kind, *rest in rows:
         kinds[kind].append((metric, connected, rest[1] if len(rest) > 1 else None))
     have = {k: any(c for _m, c, _a in v) if v else None for k, v in kinds.items()}
+    every = {k: v + [(n, False, False) for name, kind, n in away if kind == k and name not in here] for k, v in kinds.items()}
+    choice = _choice(kinds)
+    if choice == "own" or (choice == "auto" and any(a is False for v in every.values() for _m, _c, a in v)):
+        choice = _choice(every)                         # the number saved for a card that is away decides it
     live = sorted((m, k) for k, v in kinds.items() for m, c, _a in v if c)
-    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": _choice(kinds), "weak": _weak(kinds),
+    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": choice, "weak": _weak(choice, every),
             "away": [c for c in away if c[0] not in here],
             "cards": [(r[0], r[3], r[2], r[1], r[5] if len(r) > 5 else None) for r in rows],
             "own": sorted({(k, m) for k, v in kinds.items() for m, _c, a in v
                            if a is False and m not in (FIRST, SECOND, OLD_FIRST, OLD_SECOND)})}
 
 
-def _weak(kinds):
-    if _choice(kinds) not in ("lan", "wifi") or all(kinds.values()):
+def _weak(choice, kinds):
+    if choice not in ("lan", "wifi") or all(kinds.values()):
         return False                                    # both cards are here: their numbers are compared as they are
     return any(a is False and 15 <= m <= 75 for v in kinds.values() for m, _c, a in v)
 
