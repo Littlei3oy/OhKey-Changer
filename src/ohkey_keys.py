@@ -122,3 +122,21 @@ def keys_text(keys):
     if is_steps(keys):
         return "  \u203a  ".join(keys_text(s) for s in keys)
     return " + ".join(key_off_name(v) for v in keys)
+
+
+def kept_by_edit(before, typed):
+    """what a classic Windows text box (Notepad, many dialogs) keeps of the Thai letters typed: a tone mark or a vowel
+    above / below with no consonant under it never appears there. "hello" typed in Thai starts with such a mark"""
+    out = before[-1:]
+    skip = len(out)
+    for c in typed:
+        last = out[-1:]
+        if c in "\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e47":                  # needs a consonant, or a consonant with a vowel
+            ok = "\u0e01" <= last <= "\u0e2e" or last != "" and last in "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39"
+        elif c in "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e3a":
+            ok = "\u0e01" <= last <= "\u0e2e"
+        else:
+            ok = True
+        if ok:
+            out += c
+    return out[skip:]

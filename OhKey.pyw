@@ -127,7 +127,7 @@ def word_start():
 
 def apply_fix(p, old, conv, keep_layout=False):
     """screen: delete the old text after position p (already typed), type conv; update buffer"""
-    send_bs(len(old))
+    send_bs(on_screen(S.buf[:p + 1], old))
     send_text(conv)
     S.fixed_in_run = not conv.endswith((" ", "\n")) and conv != ""
     S.buf = (S.buf[:p + 1] + conv)[-200:]
@@ -283,7 +283,7 @@ def manual_convert():
         Q.put(("learn_fix", seg.strip()))        # a miss: fixed by hand twice -> Oh!Key fixes it by itself
     S.last_auto = ""
     release_shift()
-    send_bs(len(seg))
+    send_bs(on_screen(S.buf[:len(S.buf) - len(seg)], seg))
     send_text(conv)
     S.buf = S.buf[:len(S.buf) - len(seg)] + conv
     S.lay = S.lay[:len(S.buf) - len(conv)] + lay_of(conv)

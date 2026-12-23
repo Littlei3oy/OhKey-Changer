@@ -120,6 +120,38 @@ def send_bs(n):
     send([x for _ in range(n) for x in (_ki(0x08), _ki(0x08, 0, KEYUP))])
 
 
+def on_screen(before, typed):
+    """how many letters of `typed` are really in the text box: what has to be deleted. A classic Windows text box
+    refuses a Thai mark without a consonant; deleting it anyway took the space before the word (found in Notepad, v4.2)"""
+    from ohkey_keys import kept_by_edit
+    kept = kept_by_edit(before, typed)
+    if kept == typed:
+        return len(typed)
+    try:
+        h, name = input_hwnd(), ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(h, name, 64)
+        if "edit" not in name.value.lower():
+            return len(typed)
+
+        def ask(msg, w=0, l=None):                         # never wait for a program that hangs
+            r = ctypes.c_size_t()
+            ok = user32.SendMessageTimeoutW(h, msg, w, l, 2, 60, ctypes.byref(r))
+            return r.value if ok else None
+        n = ask(0x000E)                                    # WM_GETTEXTLENGTH
+        if n is None or n > 60000:
+            return len(typed)
+        buf = ctypes.create_unicode_buffer(n + 1)
+        ask(0x000D, n + 1, ctypes.cast(buf, ctypes.c_void_p))
+        caret = ((ask(0x00B0) or 0) >> 16) & 0xFFFF         # EM_GETSEL
+        return len(kept) if not buf.value[:caret].endswith(typed) and buf.value[:caret].endswith(kept) else len(typed)
+    except Exception:
+        traceback.print_exc()
+        return len(typed)
+
+
+user32.SendMessageTimeoutW.argtypes = [wt.HWND, wt.UINT, ctypes.c_size_t, ctypes.c_void_p, wt.UINT, wt.UINT, ctypes.c_void_p]
+
+
 def release_shift():
     send([_ki(vk, 0, KEYUP) for vk in (0xA0, 0xA1, 0x10) if user32.GetAsyncKeyState(vk) & 0x8000])
 
@@ -757,7 +789,7 @@ def fg_fullscreen():
         return False
 
 
-EXPORTS = ["use_layout", "layout_chars", "layout_installed", "fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
+EXPORTS = ["on_screen", "use_layout", "layout_chars", "layout_installed", "fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",
