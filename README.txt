@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.95 (not released yet)
+v3.95 (23 Dec 2026)
   - A tool that needs administrator rights now says so: a shield on its card, before you turn it on, and a line on its
     page that says when. Today that is only Network priority, and only when you change the order.
     WHY: a Windows permission box you did not expect looks alarming, and on an office computer you may not have the
