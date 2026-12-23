@@ -1154,7 +1154,7 @@ def main():
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(T("Tools..."), open_tools_page),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem(update_label, do_update, visible=lambda _: bool(S.update) or UPDATE["busy"]),
+        pystray.MenuItem(update_label, lambda i, _: menu_update(i, show_notice)),
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Report a wrong fix..."), report_wrong_fix),
         pystray.Menu.SEPARATOR,

@@ -119,6 +119,7 @@ def check_file(path, url):
 def find_update():
     """newest version newer than this one -> (version tuple, zip path or URL); None if up to date"""
     best = None
+    CHECKED["error"] = False
     try:
         if S.update_src == "github" and S.update_repo:
             # "Also get test versions" (Settings > Updates): pre-releases count too, so the owner can try a
@@ -148,13 +149,14 @@ def find_update():
                                                                     or (vtuple(m.group(1)) == best[0] and f.lower().endswith(".exe"))):
                     best = (vtuple(m.group(1)), os.path.join(S.update_dir, f))
     except Exception as e:
+        CHECKED["error"] = True
         _sys.stderr.write(f"{datetime.now():%H:%M:%S} update check failed: {type(e).__name__}: {e}\n")
         return S.update            # keep last known result when offline
     S.update = best
     return best
 
 
-CHECKED = {"at": 0.0, "busy": False}
+CHECKED = {"at": 0.0, "busy": False, "error": False}      # error: the last check could not reach the source
 
 
 def check_soon(every=600):
@@ -198,7 +200,7 @@ def is_test(v):
 
 def update_label(_):
     if UPDATE["busy"]:
-        return "Updating..."
+        return tr("Updating...")
     if not S.update:
         return tr("Check for updates")
     if S.update[0] < vtuple(VERSION):
@@ -296,6 +298,40 @@ def _update_job(icon):
                 icon.update_menu()
             except Exception:
                 pass
+
+
+def menu_update(icon, notice):
+    """right-click > "Check for updates": looks where Settings > Updates says (finished versions, test versions too,
+    or a folder) and tells the result. It never installs by itself: when a new version is known the same line reads
+    "Update to vX", and that one installs"""
+    if UPDATE["busy"] or CHECKED["busy"]:
+        return
+    if S.update or (S.update_src != "github" and not S.update_dir):      # known already / the folder must be chosen first
+        do_update(icon, None)
+        return
+
+    def job():
+        try:
+            CHECKED["at"] = time.time()
+            up = find_update()
+            if CHECKED["error"]:
+                notice(tr("Could not check right now (no internet?). Try again later."))
+            elif up and up[0] > vtuple(VERSION):
+                ini_set("UpdateAsked", vstr(up[0]))              # told now: not a second time by the 6-hour check
+                icon.update_menu()                               # the line changed to "Update to vX"
+                notice(tr("New version v{v} available\nClick the Oh!Key icon, then Update", v=vstr(up[0])))
+            else:
+                if up:
+                    icon.update_menu()                           # "Go back to vX"
+                where = source_label(None) if S.update_src != "github" else \
+                    tr("Test versions included") if ini_get("UpdateTest", "0") == "1" else ""
+                notice(tr("Up to date (v{v}).", v=VERSION) + ("\n" + where if where else ""))
+        except Exception as e:
+            _sys.stderr.write(f"update check: {e!r}\n")
+        finally:
+            CHECKED["busy"] = False
+    CHECKED["busy"] = True
+    threading.Thread(target=job, daemon=True).start()
 
 
 def do_update(icon, _):

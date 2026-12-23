@@ -1,4 +1,4 @@
-Oh!Key v3.99 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.0 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,24 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.0 (not released yet)
+  - Right-click the Oh!Key icon > Check for updates. It looks where Settings > Updates says (test versions too, if ticked)
+    and tells the result. A new version is installed only when you then choose Update.
+    WHY: the line appeared only after Oh!Key had found a version by itself, so checking meant opening Settings.
+  - Settings > Updates: the Update button no longer appears in the place of "Check again".
+    WHY: a click on "Check again" could land on Update and start it.
+  - No internet: the check says so. WHY: it said "You have the newest version".
+  - Panel: a long device name no longer runs into its battery bar. Tools: a fast turn of the mouse wheel scrolls further.
+
+  ภาษาไทย
+  - คลิกขวาที่ไอคอน Oh!Key > ตรวจหาอัปเดต โดยตรวจตามที่เลือกไว้ใน Settings > Updates (รวมรุ่นทดสอบถ้าติ๊กไว้) แล้วบอกผล
+    จะติดตั้งเมื่อคุณกดอัปเดตเองเท่านั้น
+    ทำไม: เดิมบรรทัดนี้ขึ้นเฉพาะตอนที่ Oh!Key เจอรุ่นใหม่เอง จะตรวจเองต้องเข้า Settings
+  - Settings > Updates: ปุ่มอัปเดตไม่ขึ้นมาแทนที่ปุ่ม "ตรวจอีกครั้ง" แล้ว
+    ทำไม: กดตรวจอยู่ดีๆ อาจไปโดนปุ่มอัปเดต
+  - ถ้าไม่มีเน็ตจะบอกว่าตรวจไม่ได้ ทำไม: เดิมบอกว่าเป็นรุ่นล่าสุดแล้ว
+  - หน้าต่างเล็ก: ชื่ออุปกรณ์ยาวๆ ไม่ทับแถบแบตแล้ว และหน้าเครื่องมือหมุนล้อเมาส์เร็วๆ เลื่อนได้ไกลขึ้น
 
 v3.99 (23 Dec 2026)
   - Network priority is simpler: one card at the top with each connection, its number and which one is in use. The same

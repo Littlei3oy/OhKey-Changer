@@ -9,6 +9,7 @@ Clicking anywhere else closes it. It runs in the Tk thread of the popup boxes (b
 import queue
 import re
 import tkinter as tk
+from tkinter import font as tkfont
 import time
 
 PANEL = queue.Queue()           # "toggle" from the tray icon
@@ -328,7 +329,13 @@ class Panel:
             line = tk.Frame(c, bg=CARD)
             line.pack(fill="x", pady=(6, 0))
             short = re.sub(r"\s*\([0-9A-Fa-f]{4}\)$", "", name)      # Galaxy Buds Live (D587) -> Galaxy Buds Live
-            tk.Label(line, text=short, bg=CARD, fg=INK if fresh else GREY, font=(fam, 9), width=14, anchor="w").pack(side="left")
+            f9 = tkfont.Font(root=line, font=(fam, 9))                # a long name ends in ... and never touches the bar
+            room = f9.measure("0") * 14
+            if f9.measure(short) > room:
+                while short and f9.measure(short + "\u2026") > room:
+                    short = short[:-1]
+                short = short.rstrip() + "\u2026"
+            tk.Label(line, text=short, bg=CARD, fg=INK if fresh else GREY, font=(fam, 9), width=14, anchor="w").pack(side="left", padx=(0, 6))
             order = [k for k in ("main", "left", "right", "case") if k in parts]
             box = tk.Frame(line, bg=CARD)
             box.pack(side="left", fill="x", expand=True)

@@ -1048,7 +1048,9 @@ def tools_page(app, f, root, font):
 
     def wheel(e):
         if cv.winfo_ismapped():
-            cv.yview_scroll(-1 if (e.delta > 0 or getattr(e, "num", 0) == 4) else 1, "units")
+            # a fast turn comes as one event with a bigger number: scroll that much
+            n = max(1, abs(int(e.delta)) // 120)
+            cv.yview_scroll(-n if (e.delta > 0 or getattr(e, "num", 0) == 4) else n, "units")
     for ev in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
         root.bind_all(ev, wheel, add="+")
 
@@ -1640,9 +1642,9 @@ def run(app):
     _ttk.Label(u, textvariable=status).pack(anchor="w", pady=(0, 8))
     urow = ttk.Frame(u)
     urow.pack(anchor="w", pady=(0, 4))
-    upd_btn = _ttk.Button(urow, text=tr("Update now"))
     chk_btn = _ttk.Button(urow, text=tr("Check again"))
-    chk_btn.pack(side="left")
+    chk_btn.pack(side="left")                    # stays where it is: Update comes after it, never under the mouse
+    upd_btn = _ttk.Button(urow, text=tr("Update now"))
     hint(u, "Oh!Key also checks by itself at start and every 6 hours, and tells you once when a new version is out.")
     found = {"v": None}
 
@@ -1664,7 +1666,7 @@ def run(app):
             upd_btn.configure(text=tr("Go back to v{v}", v=app.vstr(up[0])) if back else
                               tr("Try v{v} (test version)", v=app.vstr(up[0])) if app.is_test(up[0]) else
                               tr("Update to v{v}", v=app.vstr(up[0])))
-            upd_btn.pack(side="left", padx=(0, 8), before=chk_btn)
+            upd_btn.pack(side="left", padx=(8, 0))
         else:
             status.set(tr("You have the newest version."))
             upd_btn.pack_forget()
@@ -1677,7 +1679,8 @@ def run(app):
             try:
                 app.load_config()
                 up = app.find_update()
-                root.after(0, lambda: show_result(up))
+                bad = app.CHECKED["error"]           # no answer is not the same as "newest version"
+                root.after(0, lambda: show_result(None if bad else up, bad))
             except Exception as e:
                 err = e
                 root.after(0, lambda: show_result(None, err))
