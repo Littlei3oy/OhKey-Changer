@@ -66,6 +66,8 @@ jobs:
         run: python tests/update_menu.py
       - name: What Oh!Key changed can be put back
         run: python tests/put_back.py
+      - name: Web site languages are complete
+        run: python tests/site_languages.py
       - name: Other language pairs
         run: python tests/pairs.py
       - name: Mouse buttons, keys in a row
