@@ -36,6 +36,7 @@ for kind, metric in (("wifi", nw.SECOND), ("lan", nw.FIRST)):
     for auto in (25, 35, 50, 75):
         i = nw.info(after + [("Wi-Fi", auto, True, "wifi")])
         assert i["choice"] == kind and i["using"] == kind, (kind, auto, i)
+assert nw.info([("Ethernet", 5, True, "lan")])["choice"] == "auto"              # a very fast card: Windows' own 5
 assert nw.info([cable, ("Wi-Fi", 50, True, "wifi")])["choice"] == "auto"      # Windows' own 50 is not a choice
 if sys.platform == "win32":
     print("cards:", nw._cards())

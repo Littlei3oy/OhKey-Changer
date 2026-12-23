@@ -8,8 +8,9 @@ import sys
 import tempfile
 
 READY = sys.platform == "win32"
-FIRST, SECOND = 5, 100                                 # the numbers this tool writes. Windows' own are 25-75, so
-OLD_SECOND = 50                                        # 100 loses to any card added later (v3.92 and before: 50)
+FIRST, SECOND = 3, 100                                 # the numbers this tool writes. Windows' own are 5-75, so
+OLD_FIRST, OLD_SECOND = 5, 50                          # a choice is never mistaken for Windows' own number, and 100
+                                                       # loses to any card added later (v3.92 and before: 5 and 50)
 _NO_WINDOW = 0x08000000
 
 
@@ -92,7 +93,7 @@ def info(rows=None):
         ms = {m for m, _c in kinds[k]}
         if ms == {FIRST}:
             says.add(k)
-        elif ms == {SECOND} or (ms == {OLD_SECOND} and {m for m, _c in kinds[other]} == {FIRST}):
+        elif ms == {SECOND} or (ms == {OLD_SECOND} and {m for m, _c in kinds[other]} == {OLD_FIRST}):
             says.add(other)
     choice = says.pop() if len(says) == 1 else "auto"
     return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": choice}
