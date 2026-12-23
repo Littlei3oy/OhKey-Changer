@@ -24,6 +24,7 @@ w.switch_layout = lambda th: state.__setitem__("thai", th)
 w.password_field = lambda: False
 w.fg_exe = lambda: "notepad.exe"
 w.send_bs = lambda n: OUT.__setitem__(slice(len(OUT)-n if n else len(OUT), len(OUT)), [])
+w.on_screen = lambda before, typed: len(typed)
 w.send_text = lambda t: OUT.extend(t)
 w.send_enter = lambda: OUT.append("\n")
 w.release_shift = lambda: None
