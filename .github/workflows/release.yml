@@ -240,6 +240,13 @@ jobs:
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $files --clobber        # run again: new files, his Latest choice is kept
+            if ($LASTEXITCODE -ne 0) { throw "could not add the files to $tag" }
+            # the owner only presses Publish: an empty "what changed" box is filled in here. Text he wrote stays,
+            # and nothing else about the release is touched
+            $body = gh release view $tag --json body --jq .body
+            if ([string]::IsNullOrWhiteSpace(($body -join ""))) {
+              gh release edit $tag --notes-file "docs/releases/$tag.md"
+            }
           } else {
             gh release create $tag $files --prerelease --verify-tag --title $tag --notes-file "docs/releases/$tag.md"
           }

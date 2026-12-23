@@ -23,7 +23,9 @@ w = read(".github/workflows/release.yml")
 creates = re.findall(r"gh release create.*", w)
 if len(creates) != 1 or "--prerelease" not in creates[0]:
     bad.append("release.yml: a new version must be created once, with --prerelease")
-if re.search(r"action-gh-release|gh release edit|--latest|make_latest", w):
+edits = re.findall(r"gh release edit.*", w)               # only the text, never test version / Latest
+if re.search(r"action-gh-release|--latest|make_latest", w) or \
+        any(not re.fullmatch(r'gh release edit \$tag --notes-file "docs/releases/\$tag\.md"', e.strip()) for e in edits):
     bad.append("release.yml: the build may not decide what is Latest (only the owner does)")
 
 notes = f"docs/releases/v{v}.md"
