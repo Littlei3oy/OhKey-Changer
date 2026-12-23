@@ -38,7 +38,7 @@
  "Settings...": "设置...",
  "Update": "更新",
  "Report a wrong fix...": "报告修正错误...",
- "Exit Oh!Key": "退出 Oh!Key",
+ "Exit": "退出",
  "Uninstall Oh!Key...": "卸载 Oh!Key...",
  "Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.": "密码框：Oh!Key 会跳过\n浏览器中无法判断 - 输入密码前请按 {key}。",
  "[{key}] to undo.": "[{key}] 撤销。",

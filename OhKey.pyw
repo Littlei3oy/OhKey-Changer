@@ -1158,7 +1158,7 @@ def main():
         pystray.MenuItem(T("Settings..."), open_settings),
         pystray.MenuItem(T("Report a wrong fix..."), report_wrong_fix),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem(T("Exit Oh!Key"), on_quit),
+        pystray.MenuItem(T("Exit"), on_quit),
     )
     S.icon = pystray.Icon("OhKey", make_icon(S.mode), tooltip(), menu)
 

@@ -38,7 +38,7 @@
  "Settings...": "設定...",
  "Update": "更新",
  "Report a wrong fix...": "誤った修正を報告...",
- "Exit Oh!Key": "Oh!Key を終了",
+ "Exit": "終了",
  "Uninstall Oh!Key...": "Oh!Key をアンインストール...",
  "Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.": "パスワード欄：Oh!Key はスキップします\nブラウザーでは判別できません - パスワード入力前に {key} を押してください。",
  "[{key}] to undo.": "[{key}] で元に戻す。",

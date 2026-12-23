@@ -1,4 +1,4 @@
-Oh!Key v4.0 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.1 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,12 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.1 (not released yet)
+  - Right-click menu: "Exit Oh!Key" is now "Exit". WHY: the menu already starts with the name.
+
+  ภาษาไทย
+  - เมนูคลิกขวา: "ปิด Oh!Key" เหลือแค่ "ออก" ทำไม: บรรทัดบนสุดของเมนูบอกชื่ออยู่แล้ว
 
 v4.0 (23 Dec 2026)
   - Right-click the Oh!Key icon > Check for updates. It looks where Settings > Updates says (test versions too, if ticked)

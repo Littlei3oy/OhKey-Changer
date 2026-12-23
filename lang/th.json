@@ -38,7 +38,7 @@
  "Settings...": "ตั้งค่า...",
  "Update": "อัปเดต",
  "Report a wrong fix...": "รายงานคำที่แก้ผิด...",
- "Exit Oh!Key": "ปิด Oh!Key",
+ "Exit": "ออก",
  "Uninstall Oh!Key...": "ถอนการติดตั้ง Oh!Key...",
  "Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.": "ช่องรหัสผ่าน: Oh!Key ข้ามให้\nในเบราว์เซอร์แยกไม่ออก - กด {key} ก่อนพิมพ์รหัสผ่าน",
  "[{key}] to undo.": "[{key}] เพื่อย้อนกลับ",
