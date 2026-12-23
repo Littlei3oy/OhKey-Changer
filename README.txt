@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.96 (not released yet)
+v3.96 (23 Dec 2026)
   - Changing the network order is safer: the commands go straight to Windows, with no file in between.
     WHY: the commands that need administrator rights went through a small file in the Temp folder. Another
     program on the computer could have changed that file while the Windows permission box was open.
