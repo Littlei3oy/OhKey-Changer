@@ -618,11 +618,11 @@ def network_view(app, f, root, font, back):
         if msg:
             tk.Label(box, text=msg, bg=BG, fg="#B45309", font=(fam, size, "bold"), wraplength=560,
                      justify="left").pack(anchor="w", pady=(6, 0))
-        tk.Label(box, text=tr("When you change it, Windows asks for permission: press Yes. On an office computer it may ask for the IT department's password."), bg=BG, fg=GREY,
+        tk.Label(box, text=tr("When you change it, Windows asks for permission. Check that the publisher is Microsoft Windows, then press Yes. If it says anything else, press No. On an office computer it may ask for the IT department's password."), bg=BG, fg=GREY,
                  font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
     def pick(kind):
-        show(tr("Changing... press Yes in the Windows box."), busy=True)
+        show(tr("Changing... press Yes if the Windows box says Microsoft Windows."), busy=True)
         page.update_idletasks()
         if not nw.set_first(kind):
             show(tr("Not changed: Windows needs a Yes to change it."))
