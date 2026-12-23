@@ -102,43 +102,48 @@ def demo(code="th"):
     ini("en", ShowFixes="1", LayoutPair=code + "-en")
     app = subprocess.Popen([sys.executable, os.path.join(ROOT, "OhKey.pyw"), "--autostart"], cwd=ROOT)
     time.sleep(12)
-    root = tk.Tk()
-    root.title("Notes")
-    root.geometry("640x210+120+120")
-    t = tk.Text(root, font=("Leelawadee UI" if code == "th" else "Segoe UI", 26), padx=20, pady=16, bd=0, wrap="word")
-    t.pack(fill="both", expand=True)
-    root.attributes("-topmost", True)
-    root.update()
-    hwnd = u.GetParent(root.winfo_id())
-    x, y = t.winfo_rootx() + 300, t.winfo_rooty() + 120             # a real click gives the window the keyboard
-    u.SetCursorPos(x, y)
+    import winreg
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Notepad") as k:        # the real Notepad, big letters
+        winreg.SetValueEx(k, "lfFaceName", 0, winreg.REG_SZ, "Leelawadee UI" if code == "th" else "Segoe UI")
+        winreg.SetValueEx(k, "iPointSize", 0, winreg.REG_DWORD, 260)
+        winreg.SetValueEx(k, "StatusBar", 0, winreg.REG_DWORD, 0)
+    note = subprocess.Popen(["notepad.exe"])
+    time.sleep(3)
+    u.FindWindowW.restype = u.FindWindowExW.restype = wt.HWND
+    u.FindWindowExW.argtypes = [wt.HWND, wt.HWND, wt.LPCWSTR, wt.LPCWSTR]
+    u.SendMessageW.argtypes = [wt.HWND, wt.UINT, ctypes.c_size_t, ctypes.c_void_p]
+    hwnd = u.FindWindowW("Notepad", None)
+    edit = u.FindWindowExW(hwnd, None, "Edit", None)
+    u.MoveWindow(hwnd, 120, 120, 650, 250, True)
+    u.SetForegroundWindow(hwnd)
+    u.SetCursorPos(520, 300)                                        # a real click gives the window the keyboard
     u.mouse_event(2, 0, 0, 0, 0)
     u.mouse_event(4, 0, 0, 0, 0)
-    root.update()
-    u.SetCursorPos(t.winfo_rootx() + 230, t.winfo_rooty() + 70)     # the popup comes at the pointer here: under the text
-    t.focus_force()
+    u.SetCursorPos(900, 600)
+    time.sleep(0.5)
     shots, state = [], {"next": 0.0}
     box = frame(hwnd)
 
     def run(sec):
         end = time.time() + sec
         while time.time() < end:
-            root.update()
             if time.time() >= state["next"]:
                 shots.append((time.time(), ImageGrab.grab(box)))
                 state["next"] = time.time() + 0.09
             time.sleep(0.004)
     vks = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, "-": 0xBD, " ": 0x20}
     run(0.8)
-    for text in texts:                         # hello: still on the Thai keyboard after the first fix
+    for text in texts:                         # hello: still on the other keyboard after the first fix
         for c in text:
             key(vks.get(c) or ord(c.upper()))
             run(0.17)
         run(1.6)
-    got = t.get("1.0", "end-1c")
+    buf = ctypes.create_unicode_buffer(200)
+    u.SendMessageW(edit, 0x000D, 200, ctypes.cast(buf, ctypes.c_void_p))
+    got = buf.value
     app.kill()
+    note.kill()
     print("DEMO", code, "OK" if got == want else "WRONG", ascii(got))
-    app.kill()
     t0 = shots[0][0]
     imgs, times = [], []
     for when, im in shots:
@@ -153,7 +158,6 @@ def demo(code="th"):
     q = [i.quantize(palette=pal, dither=Image.Dither.NONE) for i in imgs]
     q[0].save(b, "GIF", save_all=True, append_images=q[1:], duration=dur, loop=0, optimize=True)
     out("demo.gif" if code == "th" else "demo-%s.gif" % code, b.getvalue())
-    root.destroy()
 
 
 def step(*a):
