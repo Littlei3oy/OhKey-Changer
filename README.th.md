@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="../../releases/latest">ดาวน์โหลด</a> · <a href="https://ohkey-tools.pages.dev/?lang=th">เครื่องมือเว็บฟรี</a> · <a href="../../issues">ถามหรือแจ้งปัญหา</a></p>
 
-<p align="center"><img src="docs/media/demo.gif" width="642" alt="พิมพ์ l;ylfu8iy[ แล้วกลายเป็น สวัสดีครับ จากนั้นพิมพ์ hello ทั้งที่แป้นยังเป็นไทย ก็ได้ hello"></p>
+<p align="center"><img src="docs/media/demo.gif" width="636" alt="พิมพ์ l;ylfu8iy[ แล้วกลายเป็น สวัสดีครับ จากนั้นพิมพ์ hello ทั้งที่แป้นยังเป็นไทย ก็ได้ hello"></p>
 
 <p align="center"><sub>บันทึกจาก Windows จริง ปุ่มที่กดคือ <code>l;ylfu8iy[</code> และ <code>hello</code> โดยไม่ได้กดเปลี่ยนภาษาเลย</sub></p>
 
