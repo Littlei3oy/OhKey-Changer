@@ -114,6 +114,9 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
 - One language per screen (English, or the chosen interface language - `lang/*.json`).
   Exception (owner, 23 Dec 2026): a tool's **name** stays English when people have no everyday word for it in that
   language (Network priority, Macropad Setup). Its description is always in the chosen language.
+- **English is the original** (owner, 23 Dec 2026): every text is written in English first and must be clear by itself to someone
+  who has never seen Oh!Key. The other languages say the same thing after it. Say what happens, not the term for it
+  ("Stop fixing", not "Pause"; "wrong language", not "wrong layout"), and never two names for one thing.
 - Help explains; it never changes a setting by itself.
 - **Easy for the person who wants it, out of the way for the person who does not** (owner, 23 Dec 2026). A new option
   starts as it worked before, needs no answer, and its details (a calendar, days, numbers) show only after it is chosen.

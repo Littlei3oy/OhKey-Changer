@@ -242,7 +242,7 @@ def key_dialog(parent, app, src=None, dst=(), on_ok=None):
 def keys_off_page(app, f, hint):
     """turn keys off or make them work as another key 
     (e.g. a broken key). Saved in OhKey.ini as KeyMap; the running Oh!Key applies it at once."""
-    hint(f, "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). Works at once, even while Oh!Key is paused.")
+    hint(f, "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). It also works while fixing is off.")
     m = app.parse_keymap(app.ini_get("KeyMap", ""), app.ini_get("BlockKeys", ""))
     tv = ttk.Treeview(f, columns=("src", "dst"), show="headings", height=8, selectmode="browse")
     tv.heading("src", text=tr("Key"))
@@ -1607,8 +1607,8 @@ def general_view(app, f, root, font, languages):
                                   ("Off", "Do nothing", tr("Your tools still work. Press {key} any time to switch fixing on or off.", key=pause_key))],
                     mode if mode in ("Manual", "Off") else "Auto", set_mode)
         switches(section(box, font, "Fixing"), [
-            ini_row("LiveFix", "Fix while typing", "Off = wait until Space, then fix the whole word"),
-            ini_row("LearnFromUndo", "Learn when I undo a fix", "Undo right after a fix = never change that word again"),
+            ini_row("LiveFix", "Fix while typing", "Off: the word is fixed when you press Space"),
+            ini_row("LearnFromUndo", "Learn when I undo a fix", "That word is never changed again"),
             ini_row("ReadRemoteKeys", "Work through remote desktop", "AnyDesk, TeamViewer, RustDesk... Turn off if a macro program gets fixed by mistake.")])
         switches(section(box, font, "This computer"), ([
             ini_row("BlockCapsLock", "Turn off the Caps Lock key", "Need it? Press Alt+CapsLock", default="0")] if app.IS_WIN else []) + [auto_start()])
@@ -1692,12 +1692,12 @@ def run(app):
     general_view(app, page("General"), root, font, LANGUAGES)
 
     # ---------------- Layouts (which two keyboard languages Oh!Key fixes between) ----------------
-    lay = page("Layouts")
-    hint(lay, "Oh!Key fixes text typed with the wrong one of two keyboard layouts. Choose the pair you use.")
+    lay = page("Typing languages")
+    hint(lay, "Choose the two languages you type in. Oh!Key fixes words typed in the wrong one.")
     import ohkey_pairs
     pairs = [("th-en", "Thai (Kedmanee)", True)] + [(c + "-en", p[0], app.IS_WIN) for c, p in ohkey_pairs.PAIRS.items()] + [("lo-en", "Lao", False)]
     pair = tk.StringVar(value=app.ini_get("LayoutPair", "th-en"))
-    pbox = ttk.LabelFrame(lay, text="Fix typing between", padding=PAD)
+    pbox = ttk.LabelFrame(lay, text="I type in", padding=PAD)
     pbox.pack(fill="x", pady=(0, PAD))
     about = ttk.Frame(lay)
 
@@ -1740,13 +1740,13 @@ def run(app):
 
     # ---------------- Keys off ----------------
     if app.IS_WIN:
-        keys_off_page(app, page("Keys"), hint)
+        keys_off_page(app, page("Change keys"), hint)
 
     # ---------------- Words ----------------
     w = page("Words")
     lists = (("ignore_words.txt", "Never change", "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here."),
-             ("instant_words.txt", "Always fix", "Target words fixed right away when typed in the wrong layout, even short ones (www, ok)."),
-             (None, "My words", "Real words in the language you choose: Oh!Key never changes them into the other layout. Adds to the built-in word lists - names, slang, new words."))
+             ("instant_words.txt", "Always fix", "Words to fix right away, even short ones (www, ok)."),
+             (None, "My words", "Real words Oh!Key does not know yet, such as names, slang and new words. It never changes them."))
     pair_langs = {c + "-en": ["en", c] for c in ohkey_pairs.PAIRS}
     lang_names = {"en": "English", "th": "Thai", **{c: p[0] for c, p in ohkey_pairs.PAIRS.items()}}
     wnb = ttk.Notebook(w)
@@ -1858,7 +1858,7 @@ def run(app):
     arefresh()
 
     # ---------------- Hotkeys ----------------
-    h = page("Hotkeys")
+    h = page("Shortcuts")
     hint(h, tr("Click Change, then press the new keys (hold Ctrl, Alt, Shift or {win} + one key). Esc = cancel.",
                win="Cmd" if app.IS_MAC else "Win"))
     hk_vars = {}
@@ -1869,7 +1869,7 @@ def run(app):
     def capture(name, var, btn):
         btn.configure(text=tr("Press keys..."))
         win = tk.Toplevel(root)
-        win.title(tr("New hotkey"))
+        win.title(tr("New shortcut"))
         win.transient(root)
         win.grab_set()
         _ttk.Label(win, text=tr("Press the new key for: {what}\n(Esc = cancel)", what=tr(app.HOTKEY_LABEL[name])),
@@ -1930,7 +1930,7 @@ def run(app):
         b = ttk.Button(grid, text="Change")
         b.configure(command=lambda n=name, v=var, b=b: capture(n, v, b))
         b.grid(row=r, column=2, sticky="w")
-    ttk.Label(h, text="Pause / resume also: right-click the tray icon > Pause.", style="Hint.TLabel").pack(anchor="w", pady=(10, 0))
+    ttk.Label(h, text="You can also right-click the Oh!Key icon > Stop fixing.", style="Hint.TLabel").pack(anchor="w", pady=(10, 0))
 
     def reset_keys():
         for n, d in app.HOTKEY_DEFAULTS.items():
@@ -1942,7 +1942,7 @@ def run(app):
         ttk.Label(h, text="Caps Lock keys (Windows, fixed - cannot be changed)").pack(anchor="w")
         cg = ttk.Frame(h)
         cg.pack(fill="x", pady=(4, 4))
-        rows = [("Ctrl+CapsLock", "pause / resume"),
+        rows = [("Ctrl+CapsLock", "switch fixing on or off"),
                 ("Alt+CapsLock", "real Caps Lock, when the Caps Lock key is turned off (Settings > General)")]
         for r, (k, what) in enumerate(rows):
             _ttk.Label(cg, text=k, width=16).grid(row=r, column=0, sticky="w", pady=2)
@@ -2062,7 +2062,7 @@ def run(app):
         _ttk.Button(l, text=tr("Uninstall Oh!Key..."),
                     command=lambda: app.ini_set("SettingsAction", "uninstall@%d" % time.time())).pack(anchor="w", pady=(0, PAD))
     ttk.Label(l, text="Log (for testing)").pack(anchor="w")
-    levels = [tr("Off"), tr("Conversions only"), tr("Every word (testing only - includes passwords)")]
+    levels = [tr("Off"), tr("Fixes only"), tr("Every word (testing only - includes passwords)")]
     lv = ttk.Combobox(l, values=levels, state="readonly", width=44)
     try:
         lv.current(int(app.ini_get("LogLevel", "0")))

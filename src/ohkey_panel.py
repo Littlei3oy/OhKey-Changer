@@ -123,7 +123,7 @@ class Panel:
         txt.pack(side="left", fill="x", expand=True)
         tk.Label(txt, text=a["head"](), bg=CARD, fg=INK, font=(fam, 11, "bold"), anchor="w").pack(fill="x")
         tk.Label(txt, text=a["count"](), bg=CARD, fg=GREY, font=(fam, 9), anchor="w").pack(fill="x")
-        self._button(top, tr("Resume") if paused else tr("Pause"), lambda: self._do(a["pause"]),
+        self._button(top, tr("Start fixing") if paused else tr("Stop fixing"), lambda: self._do(a["pause"]),
                      dark=paused).pack(side="right")
         seg = tk.Frame(body, bg=BG, padx=3, pady=3, cursor="hand2")
         seg.pack(fill="x", padx=16, pady=(0, 4))

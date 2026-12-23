@@ -46,7 +46,7 @@ Linux is not supported.
 - **Mixed text**: in `ไปเปิดexcel` only the part that is wrong is changed.
 - **Learns from you**: a wrong fix? Press `Shift+Backspace` or click the popup. That word is never changed again.
 - **Knows when to stay quiet**: password boxes in Windows programs, full-screen games and remote desktops are left alone.
-  A browser does not say which box is a password, so press `Ctrl+Alt+Z` to pause first.
+  A browser does not say which box is a password, so press `Ctrl+Alt+Z` to stop fixing first.
 
 ### A pocket knife for your computer
 The main blade is the typing fix: you use it every day without thinking about it. The others stay folded until you need one.
@@ -77,7 +77,7 @@ The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
 ## What it cannot do
 
 - Other languages as well as Thai. Russian, Ukrainian, Arabic and Hebrew ↔ English are new and being tried out
-  (**Settings → Layouts**): they are fixed on Space or Enter, not while you type.
+  (**Settings → Typing languages**): they are fixed on Space or Enter, not while you type.
 - Two-letter words that are real in both languages (`me` / `ทำ`): it leaves them. `Shift+Backspace` changes the last word.
 - See password boxes inside a browser (see above).
 

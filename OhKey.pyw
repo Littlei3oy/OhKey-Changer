@@ -640,12 +640,12 @@ def learn_word(w):
         traceback.print_exc()
 
 
-HOTKEY_LABEL = {"PauseKey": "pause / resume", "FixKey": "fix / undo the last word", "SelectKey": "fix selected text"}
+HOTKEY_LABEL = {"PauseKey": "switch fixing on or off", "FixKey": "fix the last word, or undo a fix", "SelectKey": "fix selected text"}
 
 
 def finish_capture(name, combo):
     if not combo:
-        tray_msg(tr("Hotkey not changed"), 2.5)
+        tray_msg(tr("Shortcut not changed"), 2.5)
         return
     others = [n for n, c in S.hot.items() if n != name and c == combo]
     if others:
@@ -809,7 +809,7 @@ def bubble_loop():
 def head_line(_=None):
     """what Oh!Key is doing right now (top of the tray menu and of the panel)"""
     if S.mode == "Off":
-        return tr("Oh!Key: paused")
+        return tr("Oh!Key: not fixing")
     return tr("Oh!Key: Auto") if S.mode == "Auto" else tr("Oh!Key: Manual")      # what each mode does: the line
                                                                                   # under the panel's switch
 
@@ -943,7 +943,7 @@ def set_mode(m):
         ini_set("LastMode", m)
     ini_set("Mode", m)
     refresh_tray()
-    tray_msg(tr("Paused\nPress {key} again to resume (or right-click the icon > Pause)", key=pause_text()) if m == "Off"
+    tray_msg(tr("Fixing is off\nPress {key} to switch it on again (or right-click the icon > Start fixing)", key=pause_text()) if m == "Off"
              else tr("Mode: {mode}", mode=tr(m)), 2.5)
 
 
@@ -962,10 +962,10 @@ def autostart_default():
                 dl = _sys.argv[i + 1] if len(_sys.argv) > i + 1 else ""
                 msgbox(tr("Oh!Key is installed and running.") + "\n\n" + tr("Installed in:\n{path}", path=BASE) + "\n\n"
                        + (tr("You can delete the downloaded file:\n{path}", path=dl) + "\n\n" if dl else "")
-                       + tr("{key} = pause (e.g. before passwords)", key=pause_text()) + "\n"
+                       + tr("{key} = stop or start fixing (e.g. before passwords)", key=pause_text()) + "\n"
                        + tr("Tray icon (purple keyboard next to the clock) = settings, Open Oh!Key folder, Uninstall"))
             else:
-                tray_msg(tr("Oh!Key is ON - fixes wrong-layout typing") + "\n" + tr("{key} = pause (e.g. before passwords)", key=pause_text())
+                tray_msg(tr("Oh!Key is on and fixes words typed in the wrong language") + "\n" + tr("{key} = stop or start fixing (e.g. before passwords)", key=pause_text())
                          + "\n" + tr("Start with Windows is on (tray menu to change)"), 6)
         elif autostart_on() and not in_temp:
             make_startup_link()                   # refresh target in case the folder moved
@@ -1150,8 +1150,8 @@ def main():
     menu = pystray.Menu(
         pystray.MenuItem(head_line, about),
         pystray.MenuItem(status_line, None, enabled=False),
-        pystray.MenuItem(lambda _: (tr("Paused - click to resume") if S.mode == "Off" else tr("Pause")) + f"\t{pause_text()}",
-                         lambda i, _: Q.put(("toggle",)), checked=lambda _: S.mode == "Off"),
+        pystray.MenuItem(lambda _: (tr("Start fixing") if S.mode == "Off" else tr("Stop fixing")) + f"\t{pause_text()}",
+                         lambda i, _: Q.put(("toggle",))),
         pystray.MenuItem(lambda _: tr("Fix only when I press {key}", key=hotkey_text(S.hot.get("FixKey"))), toggle_manual,
                          checked=lambda _: (S.last_mode if S.mode == "Off" else S.mode) == "Manual"),
         pystray.MenuItem(T("Settings"), left_click, default=True, visible=False),   # left click = the home panel
