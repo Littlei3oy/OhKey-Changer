@@ -14,6 +14,9 @@
 .panel h2{font-size:16px;margin:0 0 12px}
 .drop{display:block;width:100%;border:2px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-muted);padding:30px 16px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
 .drop b{display:block;font-size:17px;margin-bottom:4px}
+.more{margin:12px 0 0}
+.more span{color:var(--ink-secondary);font-size:14px;margin-left:6px}
+.n small{display:block;color:var(--ink-secondary);font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
 .drop span{color:var(--ink-secondary);font-size:14px}
 .drop.over,.drop:hover{border-color:var(--teal);background:var(--teal-soft)}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
@@ -52,9 +55,11 @@
 
 <div class="panel">
   <button class="drop" id="drop" type="button">
-    <b data-en="Choose MP3 files" data-th="เลือกไฟล์ MP3">Choose MP3 files</b>
-    <span data-en="or drop them here, as many as you like" data-th="หรือลากมาวางตรงนี้ กี่ไฟล์ก็ได้">or drop them here, as many as you like</span>
+    <b data-en="Drop songs or a whole folder here" data-th="ลากเพลงหรือทั้งโฟลเดอร์มาวางตรงนี้">Drop songs or a whole folder here</b>
+    <span data-en="or click to choose MP3 files. Folders inside a folder are included." data-th="หรือกดเพื่อเลือกไฟล์ MP3 โฟลเดอร์ย่อยข้างในรวมให้ด้วย">or click to choose MP3 files. Folders inside a folder are included.</span>
   </button>
+  <p class="more"><button class="btn alt" id="dirbtn" type="button" data-en="Choose a folder..." data-th="เลือกทั้งโฟลเดอร์...">Choose a folder...</button> <span id="note" role="status"></span></p>
+  <input id="pickdir" type="file" webkitdirectory hidden>
   <input id="pick" type="file" accept=".mp3,audio/mpeg" multiple hidden>
 </div>
 
@@ -216,27 +221,64 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
 
   $("drop").onclick = function () { $("pick").click(); };
   $("pick").onchange = function () { add(this.files); this.value = ""; };
+  $("dirbtn").onclick = function () { $("pickdir").click(); };
+  $("pickdir").onchange = function () {
+    add(Array.prototype.map.call(this.files, function (f) { return { file: f, dir: f.webkitRelativePath.split("/").slice(0, -1) }; }));
+    this.value = "";
+  };
+  if (!("webkitdirectory" in $("pickdir"))) $("dirbtn").hidden = true;      // phones
   ["dragover", "dragleave", "drop"].forEach(function (n) {
     document.addEventListener(n, function (e) {
       e.preventDefault();
       $("drop").classList.toggle("over", n === "dragover");
-      if (n === "drop") add(e.dataTransfer.files);
+      if (n === "drop") dropped(e.dataTransfer);
     });
   });
   $("levels").onchange = function () { stop(); $("done").textContent = ""; draw(); };
   $("clear").onclick = function () { stop(); round++; songs = []; $("done").textContent = ""; draw(); };
   player.onended = function () { stop(); draw(); };
 
+  /* a dropped folder: every MP3 in it and in the folders inside it. The entries must be taken at once, the browser
+     forgets them after the drop */
+  async function dropped(data) {
+    var mine = round, found = [], failed = 0;
+    var tops = Array.prototype.map.call(data.items || [], function (i) { return i.webkitGetAsEntry && i.webkitGetAsEntry(); }).filter(Boolean);
+    if (!tops.some(function (t) { return t.isDirectory; })) return add(data.files);
+    $("note").textContent = T("Looking for songs...", "กำลังหาเพลง...");
+    async function walk(entry, dir) {
+      try {
+        if (entry.isFile) { found.push({ file: await new Promise(function (ok, no) { entry.file(ok, no); }), dir: dir }); return; }
+        var r = entry.createReader(), some;
+        do {                                                                // gives at most 100 at a time
+          some = await new Promise(function (ok, no) { r.readEntries(ok, no); });
+          for (var x of some) await walk(x, dir.concat(entry.name));
+        } while (some.length);
+      } catch (e) { failed++; }
+    }
+    for (var t of tops) await walk(t, []);
+    if (mine !== round) return;
+    add(found);
+    if (failed) $("note").textContent += T(" " + failed + " could not be read.", " อ่านไม่ได้ " + failed + " รายการ");
+  }
+  var OURS = ["Same volume", "ดังเท่ากัน"];                                  // where this page saves: never take its own songs again
   function add(files) {
-    var mine = round;
+    var mine = round, before = songs.length, inFolder = 0;
     $("done").textContent = "";
-    Array.prototype.forEach.call(files, function (f) {
-      if (songs.some(function (s) { return s.file.name === f.name && s.file.size === f.size; })) return;
-      var s = { file: f, state: "wait" };
+    Array.prototype.map.call(files, function (x) { return x.dir ? x : { file: x, dir: [] }; }).sort(function (a, b) {
+      return a.dir.join("/").localeCompare(b.dir.join("/"), undefined, { numeric: true }) || a.file.name.localeCompare(b.file.name, undefined, { numeric: true });
+    }).forEach(function (x) {
+      var f = x.file, where = x.dir.join("/");
+      if (x.dir.length) {                                                   // a folder has covers, texts and hidden files too: not an error
+        inFolder++;
+        if (!/\.mp3$/i.test(f.name) || f.name[0] === "." || x.dir.some(function (d) { return OURS.indexOf(d) >= 0; })) return;
+      }
+      if (songs.some(function (s) { return s.file.name === f.name && s.file.size === f.size && s.dir.join("/") === where; })) return;
+      var s = { file: f, dir: x.dir, state: "wait" };
       songs.push(s);
       if (!/\.mp3$/i.test(f.name)) { s.state = "notmp3"; return; }
       queue = queue.then(function () { if (mine === round) return look(s); });   // one at a time: a decoded song is big
     });
+    $("note").textContent = inFolder && songs.length === before ? T("No new MP3 songs in this folder.", "ไม่พบเพลง MP3 ใหม่ในโฟลเดอร์นี้") : "";
     draw();
   }
   async function look(s) {
@@ -258,7 +300,7 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
     $("save").textContent = window.showDirectoryPicker ? T("Save to a folder...", "บันทึกลงโฟลเดอร์...") : T("Download the new files", "ดาวน์โหลดไฟล์ใหม่");
     var box = $("songs"); box.textContent = "";
     songs.forEach(function (s) {
-      var r = el("div", "song"), n = el("div", "n", s.file.name); n.title = s.file.name; r.append(n);
+      var r = el("div", "song"), n = el("div", "n", s.file.name); n.title = s.dir.concat(s.file.name).join("/"); if (s.dir.length) n.append(el("small", "", s.dir.join(" / "))); r.append(n);
       var bar = el("div", "bar"), does = el("div", "does"), ear = el("div");
       if (s.state === "ready") {
         s.p = MP3Volume.plan(s.m, target());
@@ -300,7 +342,7 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
     return new Blob([MP3Volume.shift(new Uint8Array(await s.file.arrayBuffer()), s.p.steps).data], { type: "audio/mpeg" });
   }
   $("save").onclick = async function () {
-    var ready = songs.filter(function (s) { return s.state === "ready"; }), dir = null, n = 0, bad = 0, name = T("Same volume", "ดังเท่ากัน");
+    var ready = songs.filter(function (s) { return s.state === "ready"; }), dir = null, n = 0, bad = 0, name = T(OURS[0], OURS[1]);
     if (window.showDirectoryPicker) {
       try { dir = await (await window.showDirectoryPicker({ mode: "readwrite" })).getDirectoryHandle(name, { create: true }); }   // its own folder: originals are never replaced
       catch (e) { if (e.name !== "AbortError") $("done").textContent = T("Could not write there. Choose another folder.", "บันทึกที่นี่ไม่ได้ เลือกโฟลเดอร์อื่น"); return; }
@@ -310,7 +352,11 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
       $("done").textContent = T("Saving ", "กำลังบันทึก ") + (n + bad + 1) + " / " + ready.length;
       try {
         var blob = await fresh(s);
-        if (dir) { var w = await (await dir.getFileHandle(s.file.name, { create: true })).createWritable(); await w.write(blob); await w.close(); }
+        if (dir) {
+          var into = dir;
+          for (var d of s.dir) into = await into.getDirectoryHandle(d, { create: true });     // same folders as before
+          var w = await (await into.getFileHandle(s.file.name, { create: true })).createWritable(); await w.write(blob); await w.close();
+        }
         else { var a = el("a"); a.href = URL.createObjectURL(blob); a.download = s.file.name; a.click(); setTimeout(URL.revokeObjectURL, 60000, a.href); await new Promise(function (r) { setTimeout(r, 300); }); }
         n++;
       } catch (e) { bad++; }

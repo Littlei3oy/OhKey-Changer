@@ -1,0 +1,58 @@
+name: Tidy releases
+# The owner presses this (Actions > Tidy releases > Run workflow). PRINCIPLES.md section 11.
+# Leaves only Latest and newer test versions on the Releases page. Older versions disappear from it with their files.
+# What stays: the tags (the code of every version) and the notes, in docs/releases/.
+# Without the word DELETE it only shows the list.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type DELETE to remove the old versions for good. Leave empty to only see the list. / พิมพ์ DELETE เพื่อลบรุ่นเก่าถาวร เว้นว่างไว้ = ดูรายการอย่างเดียว"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+      - name: Remove (or only list) the old versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          [[ "$latest" =~ ^v[0-9]+\.[0-9]+$ ]] || { echo "Unexpected Latest: $latest"; exit 1; }
+          gh api "repos/$REPO/releases/latest" --jq '.assets[].name' > files.txt
+          grep -q '^OhKey-Setup-.*\.exe$' files.txt || { echo "Latest $latest has no Setup file yet, nothing is removed"; exit 1; }
+          gh api --paginate "repos/$REPO/releases?per_page=100" --jq '.[] | [.tag_name, (.id|tostring)] | @tsv' > all.tsv
+          : > old.tsv
+          while IFS=$'\t' read -r tag id; do
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+$ ]] || continue
+            [ "$tag" != "$latest" ] || continue
+            [ "$(printf '%s\n%s\n' "$tag" "$latest" | sort -V | head -1)" = "$tag" ] || continue
+            if [ ! -s "docs/releases/$tag.md" ] && ! grep -q "^## $tag (" docs/releases/older.md; then
+              echo "KEPT $tag: its notes are not in docs/releases/"; continue
+            fi
+            printf '%s\t%s\n' "$tag" "$id" >> old.tsv
+          done < all.tsv
+          n=$(wc -l < old.tsv)
+          cut -f1 old.tsv
+          if [ "$CONFIRM" != "DELETE" ]; then
+            msg="Only a list, nothing was removed: $n versions older than $latest. / ดูรายการเท่านั้น ยังไม่ได้ลบ"
+          else
+            while IFS=$'\t' read -r tag id; do
+              gh api -X DELETE "repos/$REPO/releases/$id"     # the page and its files; the tag stays
+              echo "removed $tag"
+            done < old.tsv
+            msg="Removed $n versions older than $latest. / ลบแล้ว"
+          fi
+          echo "$msg"
+          { echo "$msg"; echo; sed 's/\t.*//; s/^/- /' old.tsv; } >> "$GITHUB_STEP_SUMMARY"

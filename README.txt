@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.99 (not released yet)
+v3.99 (23 Dec 2026)
   - Network priority is simpler: one card at the top with each connection, its number and which one is in use. The same
     thing is no longer said twice, the smallest number comes first, and the log appears only after a check or a change.
     WHY: the page said too much, and the number the computer is set to was at the very bottom.
