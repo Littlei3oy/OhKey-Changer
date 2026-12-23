@@ -454,3 +454,11 @@ a.card:hover .card-cta {
 .app-more:hover { background: var(--surface-muted); }
 .app-links a:focus-visible { outline: 2px solid #7C3AED; outline-offset: 2px; }
 @media (max-width: 760px) { .app { grid-template-columns: 1fr; padding: 22px 20px; } }
+.demo-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.demo-pick button { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.demo-pick button:hover { background: var(--surface-muted); }
+.demo-pick button[aria-pressed="true"] { background: #0F172A; border-color: #0F172A; color: #fff; }
+.demo-pick button:focus-visible { outline: 2px solid #7C3AED; outline-offset: 2px; }
+.app-demo small { display: block; margin-top: 8px; color: var(--ink-secondary); font-size: 13.5px; }
+.app code { background: var(--surface-muted); padding: 1px 6px; border-radius: 5px; }
