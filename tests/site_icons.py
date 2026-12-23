@@ -8,15 +8,17 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageStat
 import ohkey_icon
 
 
 def same(im, tool):
     want = ohkey_icon.tool_picture(tool, 144)
     im = im.convert("RGB")
-    diff = max(hi for _lo, hi in ImageChops.difference(im, want).getextrema()) if im.size == want.size else 255
-    return diff <= 12                                    # another Pillow version may round a little differently
+    if im.size != want.size:
+        return False
+    return max(ImageStat.Stat(ImageChops.difference(im, want)).mean) < 3    # edges round a little differently in
+                                                         # another Pillow version; another picture is 10 or more
 
 
 def read(p):
@@ -30,6 +32,8 @@ if not same(Image.open(io.BytesIO(base64.b64decode(data))), "macropad"):
     bad.append("macropad page")
 home = read("site/index.html")
 bad += [t + " on the home page" for t in ("qr", "macropad") if f'assets/tools/{t}.png' not in home]
+if same(ohkey_icon.tool_picture("mouse", 144), "macropad") or same(Image.new("RGB", (144, 144), "#2563EB"), "mouse"):
+    bad.append("this test can't tell two icons apart")
 if bad:
     sys.exit("old icon on the web site, run python src/ohkey_icon.py: " + ", ".join(bad))
 print("RESULT: PASS")
