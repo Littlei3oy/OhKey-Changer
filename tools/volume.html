@@ -14,6 +14,8 @@
 .panel h2{font-size:16px;margin:0 0 12px}
 .drop{display:block;width:100%;border:2px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-muted);padding:30px 16px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
 .drop b{display:block;font-size:17px;margin-bottom:4px}
+.levels label input[type=number]{width:76px;height:32px;margin:4px 2px 0 0;font:inherit;font-size:15px;padding:4px 8px;border:1px solid var(--border-strong);border-radius:6px}
+.does b{font-variant-numeric:tabular-nums}
 .more{margin:12px 0 0}
 .more span{color:var(--ink-secondary);font-size:14px;margin-left:6px}
 .n small{display:block;color:var(--ink-secondary);font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
@@ -22,7 +24,7 @@
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .levels label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:11px 13px;cursor:pointer}
 .levels label:has(input:checked){border:2px solid var(--teal);padding:10px 12px;background:#F0FDFA}
-.levels input{accent-color:var(--teal);margin-top:4px;width:16px;height:16px}
+.levels input{accent-color:var(--teal);margin-top:4px;width:16px;height:16px;flex:none}
 .levels b{display:block;font-size:15px}.levels small{color:var(--ink-secondary);font-size:13px;line-height:1.45;display:block}
 .song{display:grid;grid-template-columns:minmax(0,1fr) 170px 190px auto;gap:6px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--border)}
 .song:first-child{border-top:0}
@@ -66,16 +68,18 @@
 <div class="panel" id="work" hidden>
   <h2 data-en="How loud?" data-th="อยากให้ดังแค่ไหน">How loud?</h2>
   <div class="levels" id="levels">
-    <label><input type="radio" name="lv" value="-18" checked><span><b data-en="Normal (recommended)" data-th="ปกติ (แนะนำ)">Normal (recommended)</b>
+    <label><input type="radio" name="lv" value="89" checked><span><b data-en="Normal: 89 dB (recommended)" data-th="ปกติ: 89 dB (แนะนำ)">Normal: 89 dB (recommended)</b>
       <small data-en="Every song really ends up equally loud." data-th="ทุกเพลงดังเท่ากันได้จริง">Every song really ends up equally loud.</small></span></label>
-    <label><input type="radio" name="lv" value="-14"><span><b data-en="Louder" data-th="ดังขึ้น">Louder</b>
+    <label><input type="radio" name="lv" value="93"><span><b data-en="Louder: 93 dB" data-th="ดังขึ้น: 93 dB">Louder: 93 dB</b>
       <small data-en="For cars and small speakers. A few songs may stay a little quieter, so they never crackle." data-th="สำหรับในรถหรือลำโพงเล็ก บางเพลงอาจเบากว่าเพื่อนนิดหน่อย เพราะกันไม่ให้เสียงแตก">For cars and small speakers.</small></span></label>
+    <label><input type="radio" name="lv" value="own" id="own"><span><b data-en="Your own number" data-th="กำหนดเอง">Your own number</b>
+      <small><input type="number" id="ownval" min="75" max="105" step="0.5" value="91" aria-label="dB"> dB <span data-en="(75 to 105, higher is louder)" data-th="(75 ถึง 105 เลขมากคือดังกว่า)">(75 to 105, higher is louder)</span></small></span></label>
   </div>
 </div>
 
 <div class="panel" id="list" hidden>
   <h2 id="count"></h2>
-  <p class="key"><span data-en="Grey bar = how loud it is now" data-th="แถบเทา = ความดังตอนนี้">Grey bar = how loud it is now</span><span data-en="Black line = how loud it will be" data-th="เส้นดำ = ความดังที่จะได้">Black line = how loud it will be</span></p>
+  <p class="key"><span data-en="Numbers: now → after (dB, higher is louder)" data-th="ตัวเลข: ตอนนี้ → หลังปรับ (dB เลขมากคือดังกว่า)">Numbers: now → after (dB, higher is louder)</span><span data-en="Volume moves in steps of 1.5 dB, so songs end up within 0.8 dB of the number you choose, unless they would crackle." data-th="ปรับได้ทีละ 1.5 dB ผลจึงห่างจากเลขที่เลือกไม่เกิน 0.8 dB ยกเว้นเพลงที่ดังกว่านี้แล้วเสียงจะแตก">Volume moves in steps of 1.5 dB.</span></p>
   <div id="songs"></div>
   <div class="end">
     <button class="btn" id="save" type="button" disabled></button>
@@ -217,7 +221,14 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
   function T(en, t) { return th ? t : en; }
   var $ = function (id) { return document.getElementById(id); };
   var songs = [], queue = Promise.resolve(), player = new Audio(), playing = null, round = 0;
-  var target = function () { return +document.querySelector("input[name=lv]:checked").value; };
+  /* People see dB the way older volume programs show it: 89 = normal. 89 dB is the same as -18 LUFS (the unit of
+     measure()), so the two differ by 107 */
+  var DB = 107;
+  function goal() {
+    var v = document.querySelector("input[name=lv]:checked").value;
+    return v === "own" ? Math.max(75, Math.min(105, parseFloat($("ownval").value) || 89)) : +v;
+  }
+  var target = function () { return goal() - DB; };
 
   $("drop").onclick = function () { $("pick").click(); };
   $("pick").onchange = function () { add(this.files); this.value = ""; };
@@ -234,6 +245,9 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
       if (n === "drop") dropped(e.dataTransfer);
     });
   });
+  $("ownval").oninput = function () { $("own").checked = true; stop(); $("done").textContent = ""; draw(); };
+  $("ownval").onblur = function () { this.value = goal0(this.value); };
+  function goal0(v) { return Math.max(75, Math.min(105, parseFloat(v) || 89)); }
   $("levels").onchange = function () { stop(); $("done").textContent = ""; draw(); };
   $("clear").onclick = function () { stop(); round++; songs = []; $("done").textContent = ""; draw(); };
   player.onended = function () { stop(); draw(); };
@@ -295,7 +309,7 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
     $("work").hidden = $("list").hidden = !songs.length;
     var ready = songs.filter(function (s) { return s.state === "ready"; }), busy = songs.some(function (s) { return s.state === "wait" || s.state === "busy"; });
     var n = songs.filter(function (s) { return s.state !== "notmp3"; }).length;
-    $("count").textContent = n + T(n === 1 ? " song" : " songs", " เพลง") + (busy ? T(" - listening...", " - กำลังวัดความดัง...") : "");
+    $("count").textContent = n + T(n === 1 ? " song" : " songs", " เพลง") + (busy ? T(" - listening...", " - กำลังวัดความดัง...") : T(" - all to " + goal() + " dB", " - ปรับให้อยู่ที่ " + goal() + " dB"));
     $("save").disabled = busy || !ready.length;
     $("save").textContent = window.showDirectoryPicker ? T("Save to a folder...", "บันทึกลงโฟลเดอร์...") : T("Download the new files", "ดาวน์โหลดไฟล์ใหม่");
     var box = $("songs"); box.textContent = "";
@@ -306,8 +320,10 @@ if (typeof module !== "undefined") module.exports = MP3Volume;
         s.p = MP3Volume.plan(s.m, target());
         var pct = function (l) { return Math.max(3, Math.min(100, (l + 36) / 32 * 100)) + "%"; };
         var i = el("i"); i.style.width = pct(s.m.lufs); var u = el("u"); u.style.left = pct(s.m.lufs + s.p.steps * 1.5); bar.append(i, u);
-        var db = Math.abs(s.p.steps * 1.5);
-        does.textContent = !s.p.steps ? (s.p.held ? T("Stays as it is, or it would crackle", "คงเดิม ถ้าดังกว่านี้เสียงจะแตก") : T("\u2713 Already right", "\u2713 พอดีแล้ว"))
+        var db = Math.abs(s.p.steps * 1.5), now = s.m.lufs + DB;
+        does.append(el("b", "", now.toFixed(1) + " → " + (now + s.p.steps * 1.5).toFixed(1) + " dB"), el("br"));
+        var says = document.createTextNode(""); does.append(says);
+        says.textContent = !s.p.steps ? (s.p.held ? T("Stays as it is, or it would crackle", "คงเดิม ถ้าดังกว่านี้เสียงจะแตก") : T("\u2713 Already right", "\u2713 พอดีแล้ว"))
           : s.p.steps < 0 ? T("Too loud: turned down " + db + " dB", "ดังไป: จะเบาลง " + db + " dB")
           : T("Too quiet: turned up " + db + " dB", "เบาไป: จะดังขึ้น " + db + " dB") + (s.p.held ? T(" (the most without crackling)", " (มากสุดที่เสียงไม่แตก)") : "");
         does.className = "does" + (s.p.held ? " warn" : s.p.steps ? "" : " ok");
