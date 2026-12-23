@@ -21,9 +21,26 @@ THA = "_ๅ/-ภถุึคตจขชๆไำพะัีรนยบลฃ�
 assert len(ENG) == len(THA)
 E2T = dict(zip(ENG, THA))
 T2E = {t: e for e, t in E2T.items() if "฀" <= t <= "๿"}
+THAI_MAPS = dict(E2T), dict(T2E)
+PAIR = {"now": None}                                 # None = Thai <-> English; else an ohkey_pairs.Pair
+
+
+def set_pair(code, real=None):
+    """use another language pair ("" = Thai). real = the key map read from Windows"""
+    import ohkey_pairs
+    if (PAIR["now"].code if PAIR["now"] else "") == code:
+        return
+    p = ohkey_pairs.Pair(code, real, en_zipf, lambda w: _freq(code).get(w, 0.0)) if code else None
+    for old, new in zip((E2T, T2E), (p.e2t, p.t2e) if p else THAI_MAPS):
+        old.clear()
+        old.update(new)
+    PAIR["now"] = p
 
 
 def has_thai(s):
+    """has letters of the other language: Thai, or the one of the chosen pair"""
+    if PAIR["now"]:
+        return PAIR["now"].is_other(s)
     return any("฀" <= c <= "๿" for c in s)
 
 
@@ -31,6 +48,8 @@ DIGIT_ROW = {"ๅ": "1", "/": "2", "-": "3", "ภ": "4", "ถ": "5", "ุ": "6",
 
 
 def convert(s):
+    if PAIR["now"]:
+        return PAIR["now"].convert(s)
     if len(s) >= 2 and has_thai(s) and all(c in DIGIT_ROW or c in ".," for c in s):
         return "".join(DIGIT_ROW.get(c, c) for c in s)        # /ค -> 28 (number keys on the Thai layout)
     nt = sum("฀" <= c <= "๿" for c in s)
@@ -365,7 +384,7 @@ FREQ_TABLE = {"th": None, "en": None}
 
 
 def _freq(code):
-    if FREQ_TABLE[code] is None:
+    if FREQ_TABLE.get(code) is None:
         t = {}
         try:
             with open(os.path.join(BASE, "dict", code + "_freq.txt"), encoding="utf-8") as f:
@@ -401,6 +420,13 @@ def decide(w):
         return True, "learned-fix"
     if "://" in w or "@" in w or "\\" in w:
         return False, "url/email/path"
+    if PAIR["now"]:                                   # another pair than Thai: ohkey_pairs.py
+        conv = PAIR["now"].convert(w).lower()
+        if w.lower() in S.pair_words or w.lower() in S.eng:
+            return False, "my-words"
+        if conv in S.instant or conv in S.pair_words or conv in S.eng:
+            return True, "my-words"
+        return PAIR["now"].decide(w)
     conv = convert(w)
     if has_thai(w):                                   # typed on Thai layout - meant English?
         if conv.lower() in S.instant and len(conv) >= 2:   # Always-fix list wins over Thai words: ok typed on Thai keys = นา

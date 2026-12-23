@@ -10,6 +10,19 @@ w.start_listener(lambda *a, **k: False, lambda: None)
 time.sleep(2)
 assert w.H["kb"], "no keyboard hook"
 print("hook_check:", repr(w.hook_check()))
+# Settings > Layouts: our key maps are the same as the real Windows keyboards
+import ohkey_pairs                                               # noqa: E402
+
+wrong = []
+for code, (name, lang, klid, _letters, _keys) in ohkey_pairs.PAIRS.items():
+    w.use_layout(lang, klid)
+    assert (w.LAYOUT["hkl"] or 0) & 0xFFFF == lang, (name, w.LAYOUT)
+    real, ours = w.layout_chars(), ohkey_pairs.key_map(code)
+    diff = {k: (ours[k], v) for k, v in real.items() if ours[k] != v}
+    print(ascii((name, len(real), diff)))
+    wrong += [(code, k) for k in diff if k.isalpha() or k in ";',.[]`"]
+assert not wrong, wrong
+w.use_layout(0x041E, "0000041E")
 # Tools > Mouse buttons: a real side-button click goes through the hook and comes out as the chosen keys
 sent, real = [], w.send
 w.send = lambda inputs: (sent.append([(i.u.ki.wVk, bool(i.u.ki.dwFlags & 2)) for i in inputs]), real(inputs))

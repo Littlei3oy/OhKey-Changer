@@ -163,6 +163,8 @@ class S:   # shared state (buffer is only touched by the hook thread)
     update = None          # (version tuple, zip path) when a newer zip is found
     buf = ""
     lay = ""               # per character of buf: "t" typed on the Thai layout, "e" on English
+    pair = ""              # "" = Thai <-> English; "ru", "uk", "ar", "he" = that language instead (ohkey_pairs.py)
+    pair_words = set()     # My words in that language
     last_auto = ""
     pending_learn = ""
     forced_switch_tried = False
@@ -199,6 +201,9 @@ def load_config():
     S.en_dict = load_words(os.path.join("dict", "en_words.txt"))
     S.th_dict = load_words(os.path.join("dict", "th_words.txt")) | load_words(user_words_file("th"))
     S.th_maxlen = max((len(w) for w in S.th_dict), default=1)
+    import ohkey_pairs
+    S.pair = ohkey_pairs.code_of(ini_get("LayoutPair", "th-en")) if _sys.platform == "win32" else ""
+    S.pair_words = load_words(user_words_file(S.pair)) if S.pair else set()
     S.en_sorted = sorted(S.en_dict | S.eng)
     S.th_sorted = sorted(S.th_dict)
     S.live = ini_get("LiveFix", "1") != "0"

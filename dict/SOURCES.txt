@@ -5,5 +5,7 @@ th_words.txt - Thai word list "words_th.txt" from PyThaiNLP (https://github.com/
 en_words.txt - 40,000 most frequent English words from wordfreq by Robyn Speer
                (https://github.com/rspeer/wordfreq), data licensed CC BY-SA 4.0
                (https://creativecommons.org/licenses/by-sa/4.0/). Filtered to plain a-z words.
+ru_freq.txt, uk_freq.txt, ar_freq.txt, he_freq.txt - the 50,000 most frequent Russian, Ukrainian, Arabic and Hebrew
+               words, also from wordfreq, data licensed CC BY-SA 4.0. Filtered to plain words of that alphabet.
 
 These files are replaced on every update. Put your own words in the *.txt lists in Settings > Words.

@@ -1655,22 +1655,41 @@ def run(app):
     # ---------------- Layouts (which two keyboard languages Oh!Key fixes between) ----------------
     lay = page("Layouts")
     hint(lay, "Oh!Key fixes text typed with the wrong one of two keyboard layouts. Choose the pair you use.")
-    pairs = [("th-en", ("Thai (Kedmanee)", "English (US)"), True),
-             ("lo-en", ("Lao", "English (US)"), False),
-             ("ru-en", ("Russian", "English (US)"), False),
-             ("ar-en", ("Arabic", "English (US)"), False),
-             ("he-en", ("Hebrew", "English (US)"), False)]
+    import ohkey_pairs
+    pairs = [("th-en", "Thai (Kedmanee)", True)] + [(c + "-en", p[0], app.IS_WIN) for c, p in ohkey_pairs.PAIRS.items()] + [("lo-en", "Lao", False)]
     pair = tk.StringVar(value=app.ini_get("LayoutPair", "th-en"))
     pbox = ttk.LabelFrame(lay, text="Fix typing between", padding=PAD)
     pbox.pack(fill="x", pady=(0, PAD))
-    for code, label, ready in pairs:
-        label = tr(label[0]) + "  \u2194  " + tr(label[1])
+    about = ttk.Frame(lay)
+
+    def pair_note():
+        """what this choice means, and only then what is missing for it"""
+        for x in about.winfo_children():
+            x.destroy()
+        code = ohkey_pairs.code_of(pair.get())
+        if not code:
+            return
+        name = tr(ohkey_pairs.PAIRS[code][0])
+        hint(about, tr("New, still being tried out. {name} is fixed when you press Space or Enter, not while you type. "
+                       "Wrong fix? Press {key} and Oh!Key remembers the word.",
+                       name=name, key=app.hotkey_text(app.parse_hotkey(app.ini_get("FixKey", "")) or app.parse_hotkey(app.HOTKEY_DEFAULTS["FixKey"]))))
+        if app.IS_WIN and not app.layout_installed(ohkey_pairs.PAIRS[code][1]):
+            tk.Label(about, text=tr("Windows has no {name} keyboard yet. Add it, then come back here.", name=name), fg="#B45309",
+                     bg=_ttk.Style(root).lookup("TFrame", "background") or "#F0F0F0", font=font, wraplength=600, justify="left").pack(anchor="w")
+            ttk.Button(about, text="Open the Windows language settings", command=lambda: os.startfile("ms-settings:regionlanguage")).pack(anchor="w", pady=(6, 0))
+
+    def set_pair(code):
+        app.ini_set("LayoutPair", code)
+        pair_note()
+    for code, name, ready in pairs:
+        label = tr(name) + "  \u2194  " + tr("English (US)")
         rb = _ttk.Radiobutton(pbox, text=label + ("" if ready else "   " + tr("(coming soon)")), value=code,
-                              variable=pair, command=lambda c=code: app.ini_set("LayoutPair", c))
+                              variable=pair, command=lambda c=code: set_pair(c))
         rb.pack(anchor="w", pady=2)
         if not ready:
             rb.state(["disabled"])
-    hint(lay, "More pairs are coming. A new pair needs its keyboard map and a word list for that language.")
+    about.pack(fill="x")
+    pair_note()
 
     # ---------------- Popups ----------------
     pp = page("Popups")
@@ -1689,8 +1708,8 @@ def run(app):
     lists = (("ignore_words.txt", "Never change", "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here."),
              ("instant_words.txt", "Always fix", "Target words fixed right away when typed in the wrong layout, even short ones (www, ok)."),
              (None, "My words", "Real words in the language you choose: Oh!Key never changes them into the other layout. Adds to the built-in word lists - names, slang, new words."))
-    pair_langs = {"th-en": ["en", "th"], "lo-en": ["en", "lo"], "ru-en": ["en", "ru"], "ar-en": ["en", "ar"], "he-en": ["en", "he"]}
-    lang_names = {"en": "English", "th": "Thai", "lo": "Lao", "ru": "Russian", "ar": "Arabic", "he": "Hebrew"}
+    pair_langs = {c + "-en": ["en", c] for c in ohkey_pairs.PAIRS}
+    lang_names = {"en": "English", "th": "Thai", **{c: p[0] for c, p in ohkey_pairs.PAIRS.items()}}
     wnb = ttk.Notebook(w)
     wnb.pack(fill="both", expand=True)
 

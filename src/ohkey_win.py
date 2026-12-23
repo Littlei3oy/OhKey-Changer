@@ -89,7 +89,6 @@ kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
 kernel32.QueryFullProcessImageNameW.argtypes = [ctypes.c_void_p, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
 kernel32.CreateMutexW.restype = ctypes.c_void_p
 
-HKL_TH = user32.LoadKeyboardLayoutW("0000041E", 0)
 HKL_EN = user32.LoadKeyboardLayoutW("00000409", 0)
 WM_REINSTALL = 0x8001
 WM_QUIT = 0x0012
@@ -137,6 +136,9 @@ class GUITHREADINFO(ctypes.Structure):
                 ("hwndCaret", wt.HWND), ("rcCaret", wt.RECT)]
 
 
+user32.GetKeyboardLayoutList.argtypes = [ctypes.c_int, ctypes.c_void_p]
+user32.MapVirtualKeyExW.argtypes = [wt.UINT, wt.UINT, ctypes.c_void_p]
+user32.ToUnicodeEx.argtypes = [wt.UINT, wt.UINT, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, wt.UINT, ctypes.c_void_p]
 user32.GetGUIThreadInfo.argtypes = [wt.DWORD, ctypes.POINTER(GUITHREADINFO)]
 
 
@@ -202,13 +204,54 @@ def password_field():
         return False
 
 
+LAYOUT = {"lang": 0x041E, "hkl": None}                # the other keyboard of the pair: Thai unless Settings > Layouts says so
+
+
+def installed_layouts():
+    """the keyboards this person has in Windows, as handles; the low 16 bits are the language"""
+    n = user32.GetKeyboardLayoutList(0, None)
+    arr = (ctypes.c_void_p * n)()
+    user32.GetKeyboardLayoutList(n, arr)
+    return [h or 0 for h in arr]
+
+
+def layout_installed(lang):
+    return any(h & 0xFFFF == lang for h in installed_layouts())
+
+
+def use_layout(lang, klid):
+    """work between English and this keyboard: the one that is installed for the language, else Windows' standard one"""
+    LAYOUT["lang"] = lang
+    own = [h for h in installed_layouts() if h & 0xFFFF == lang] if lang != 0x041E else []
+    LAYOUT["hkl"] = own[0] if own else user32.LoadKeyboardLayoutW(klid, 0)
+
+
+def layout_chars():
+    """{US character: what the same key types on that keyboard}, asked from Windows. Accent keys are left out"""
+    out, hkl = {}, LAYOUT["hkl"]
+    keys = {vk: pair for vk, pair in VK_CHARS.items() if vk != 0x20}
+    keys.update({vk: (chr(vk).lower(), chr(vk)) for vk in range(0x41, 0x5B)})
+    en = HKL_EN
+    for vk, pair in keys.items():
+        scan = user32.MapVirtualKeyExW(vk, 0, en)            # the key in the same place, whatever the language calls it
+        other = user32.MapVirtualKeyExW(scan, 1, hkl) or vk
+        for shift, us in enumerate(pair):
+            state, buf = (ctypes.c_ubyte * 256)(), ctypes.create_unicode_buffer(8)
+            state[0x10] = state[0xA0] = 0x80 if shift else 0
+            n = user32.ToUnicodeEx(other, scan, state, buf, 8, 4, hkl)   # 4 = do not disturb what is being typed
+            if n > 0 and buf.value[:n].isprintable():
+                out[us] = buf.value[:n]
+    return out
+
+
 def fg_is_thai():
+    """the program in front uses the other keyboard of the pair (Thai, or the chosen language)"""
     tid = user32.GetWindowThreadProcessId(input_hwnd(), None)
-    return ((user32.GetKeyboardLayout(tid) or 0) & 0xFFFF) == 0x041E
+    return ((user32.GetKeyboardLayout(tid) or 0) & 0xFFFF) == LAYOUT["lang"]
 
 
 def switch_layout(thai):
-    user32.PostMessageW(input_hwnd(), 0x0050, 0, HKL_TH if thai else HKL_EN)
+    user32.PostMessageW(input_hwnd(), 0x0050, 0, LAYOUT["hkl"] if thai else HKL_EN)
 
 
 def fg_exe():
@@ -711,7 +754,7 @@ def fg_fullscreen():
         return False
 
 
-EXPORTS = ["fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
+EXPORTS = ["use_layout", "layout_chars", "layout_installed", "fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
            "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",

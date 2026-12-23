@@ -59,6 +59,8 @@ jobs:
         run: python tests/awake_days.py
       - name: Check for updates test
         run: python tests/update_menu.py
+      - name: Other language pairs
+        run: python tests/pairs.py
       - name: Mouse buttons, keys in a row
         run: python tests/mouse_steps.py
       - name: Mixed-layout words test

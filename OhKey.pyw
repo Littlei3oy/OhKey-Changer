@@ -67,6 +67,18 @@ from ohkey_update import *    # noqa: F401,F403  update check / download / insta
 import ohkey_tools            # noqa: E402  Tools menu: links to the free web tools
 
 
+def use_pair():
+    """Settings > Layouts: the chosen pair of languages, with the keys of the keyboard that is really installed"""
+    if IS_WIN:
+        import ohkey_pairs
+        lang, klid = ohkey_pairs.PAIRS[S.pair][1:3] if S.pair else (0x041E, "0000041E")
+        use_layout(lang, klid)
+        set_pair(S.pair, layout_chars() if S.pair else None)
+
+
+use_pair()
+
+
 # ---------------- work queue: Q lives in ohkey_core.py ----------------
 
 
@@ -153,9 +165,33 @@ def thai_continued():
     return "", "", -1, ""
 
 
+def pair_on_space(end):
+    """auto_on_space for the pairs other than Thai: the whole word is fixed or left alone"""
+    word_start()                                     # keeps S.lay as long as S.buf
+    p = S.buf.rfind(" ")
+    word = S.buf[p + 1:]
+    if not word or len(set(S.lay[p + 1:])) > 1:      # the keyboard was changed inside the word: on purpose
+        return False
+    ok, why = should_convert(word)
+    conv = convert(word)
+    log("AUTO" if ok else "SKIP", word, conv, why)
+    if not ok:
+        return False
+    Q.put(("hint", "fix", tr("Fixed: {old} -> {new}\nWrong? Press {key} to undo. Oh!Key will remember.", old=word, new=conv, key=hotkey_text(S.hot.get('FixKey')))))
+    apply_fix(p, word, conv + end)
+    S.force_thai = False
+    S.last_auto = conv + end
+    if not end:
+        send_enter()
+        S.buf, S.lay, S.last_auto = "", "", ""
+    return True
+
+
 def auto_on_space(end=" "):
     """called when Space (end=" ") or Enter (end="") is pressed in Auto mode; True = key was handled:
     the fix is typed, then the space - or the Enter key - is sent after it"""
+    if PAIR["now"]:
+        return pair_on_space(end)
     p = word_start()
     word = S.buf[p + 1:]
     if not word:
@@ -348,7 +384,7 @@ def on_keydown(vk, alt, packet=None):
     if vk == 0x0D and S.mode == "Auto" and not password_field() and auto_on_space(end=""):
         return True                                  # last word before Enter fixed (e.g. chat messages)
     if packet is not None:                           # remote desktop typed a character: take it as it is
-        th_char = "\u0e00" <= packet <= "\u0e7f"
+        th_char = has_thai(packet)
         ch = T2E.get(packet, packet) if th_char else packet
         if not (ch.isprintable() and len(ch) == 1 and (ch.isascii() or th_char)):
             S.buf, S.last_auto = "", ""
@@ -385,7 +421,7 @@ def on_keydown(vk, alt, packet=None):
     th_now = S.packet_thai if S.packet_thai is not None else fg_is_thai()
     typed = E2T.get(ch, ch) if th_now else ch
     lay_now = "t" if th_now else "e"
-    if ch != " " and S.mode == "Auto" and not password_field():
+    if ch != " " and S.mode == "Auto" and not PAIR["now"] and not password_field():
         word_start()                                 # sync S.lay
         p = S.buf.rfind(" ") if (not S.lay or S.lay[-1] != lay_now) else word_start()
         if S.lay and S.lay[-1] != lay_now:
@@ -467,8 +503,11 @@ def watch_thread():
                 last_files = time.time()
             if now != last_stamps:                   # Settings window saved something -> use it
                 last_stamps = now
-                old_mode = S.mode
+                old_mode, old_pair = S.mode, S.pair
                 load_config()
+                if S.pair != old_pair:
+                    S.buf = S.lay = S.last_auto = ""
+                    use_pair()
                 load_hotkeys()
                 upd = ini_get("UpdateNow", "")
                 if upd and upd != getattr(S, "update_seen", "") and S.icon and not UPDATE["busy"]:
