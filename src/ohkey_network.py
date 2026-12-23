@@ -71,14 +71,31 @@ def _cards():
     return out
 
 
+def is_auto(idx):
+    """does Windows itself choose the number of this card? True / False (somebody set it, with any program),
+    None = could not be read. No administrator needed"""
+    try:
+        import ctypes
+        api = ctypes.windll.iphlpapi
+        row = (ctypes.c_ubyte * 512)()                         # MIB_IPINTERFACE_ROW is 168 bytes
+        api.InitializeIpInterfaceEntry(row)
+        row[0:2] = (2).to_bytes(2, "little")                   # Family: IPv4
+        row[16:20] = idx.to_bytes(4, "little")                 # InterfaceIndex
+        if api.GetIpInterfaceEntry(row):
+            return None
+        return bool(row[44])                                   # UseAutomaticMetric
+    except Exception:
+        return None
+
+
 def interfaces():
-    """[(name, metric, connected, "lan" / "wifi", Windows' number for the card)] of the real network cards"""
+    """[(name, metric, connected, "lan" / "wifi", Windows' number for the card, is_auto)] of the real network cards"""
     try:
         out = subprocess.run(["netsh", "interface", "ipv4", "show", "interfaces"], capture_output=True,
                              encoding="oem", errors="replace", creationflags=_NO_WINDOW, timeout=10).stdout
     except Exception:
         return []
-    return parse(out, _cards())
+    return [r + (is_auto(r[4]),) for r in parse(out, _cards())]
 
 
 def parse(out, cards):
@@ -95,23 +112,44 @@ def info(rows=None):
     """what the page shows, in words people know:
     lan / wifi: True connected, False not connected, None = this computer has none
     using: "lan" / "wifi" / "" - the one Windows uses now
-    choice: "lan" / "wifi" / "auto" - what was chosen here (read back from Windows, so it is always true)"""
+    choice: "lan" / "wifi" / "auto" - the order now, read back from Windows, so it is always true. It also counts
+        when it was set with another program. "own" = somebody set numbers, but which one wins is not certain yet
+    own: [("lan" / "wifi", number)] set by something other than this tool"""
     rows = interfaces() if rows is None else rows
     kinds = {"lan": [], "wifi": []}
-    for _name, metric, connected, kind, *_ in rows:
-        kinds[kind].append((metric, connected))
-    have = {k: any(c for _m, c in v) if v else None for k, v in kinds.items()}
-    live = sorted((m, k) for k, v in kinds.items() for m, c in v if c)
-    # one card is enough to know the choice: it was made before the other one was plugged in
+    for _name, metric, connected, kind, *rest in rows:
+        kinds[kind].append((metric, connected, rest[1] if len(rest) > 1 else None))
+    have = {k: any(c for _m, c, _a in v) if v else None for k, v in kinds.items()}
+    live = sorted((m, k) for k, v in kinds.items() for m, c, _a in v if c)
+    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": _choice(kinds),
+            "own": sorted({(k, m) for k, v in kinds.items() for m, _c, a in v
+                           if a is False and m not in (FIRST, SECOND, OLD_FIRST, OLD_SECOND)})}
+
+
+def _choice(kinds):
+    every = [a for v in kinds.values() for _m, _c, a in v]
+    if every and all(a is True for a in every):
+        return "auto"
+    # the numbers this tool writes. One card is enough to know: it was chosen before the other one was plugged in
     says = set()
     for k, other in (("lan", "wifi"), ("wifi", "lan")):
-        ms = {m for m, _c in kinds[k]}
-        if ms == {FIRST}:
+        ms = {m for m, _c, a in kinds[k] if a is not True}
+        theirs = {m for m, _c, _a in kinds[other]}
+        sure = False in [a for _m, _c, a in kinds[k]]           # certainly set by somebody, not Windows' own 5 or 50
+        if ms == {FIRST} or (sure and ms == {OLD_FIRST}):
             says.add(k)
-        elif ms == {SECOND} or (ms == {OLD_SECOND} and {m for m, _c in kinds[other]} == {OLD_FIRST}):
+        elif ms == {SECOND} or (ms == {OLD_SECOND} and (theirs == {OLD_FIRST} or (sure and not theirs))):
             says.add(other)
-    choice = says.pop() if len(says) == 1 else "auto"
-    return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": choice}
+    if len(says) == 1:
+        return says.pop()
+    if False not in every:
+        return "auto"
+    # set with another program: who wins? A card that is away gets its number from Windows later (15-75)
+    low, high = {}, {}
+    for k, v in kinds.items():
+        spans = [(m, m) if c or a is False else (15, 75) for m, c, a in v] or [(15, 75)]
+        low[k], high[k] = min(a for a, _b in spans), min(b for _a, b in spans)
+    return "lan" if high["lan"] < low["wifi"] else "wifi" if high["wifi"] < low["lan"] else "own"
 
 
 def commands(kind, rows):
@@ -119,7 +157,7 @@ def commands(kind, rows):
     last, so a USB Wi-Fi plugged in later lands on the right side by itself, with no new permission.
     IPv6 gets the same order (Windows prefers it when a network has it)"""
     lines = []
-    for _name, _m, _c, card, idx in rows:
+    for _name, _m, _c, card, idx, *_ in rows:
         val = "automatic" if kind == "auto" else str(FIRST if card == kind else SECOND)
         for ip in ("ipv4", "ipv6"):
             lines.append("%s interface %s set interface %d metric=%s" % (_NETSH, ip, idx, val))

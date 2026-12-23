@@ -603,6 +603,10 @@ def network_view(app, f, root, font, back):
             ("lan", "Cable (LAN) first", "Usually steadier: games, video calls, big downloads."),
             ("wifi", "Wi-Fi first", "When the cable goes to another network, e.g. an office network without internet."),
         ], i["choice"], lambda k: None if busy or k == i["choice"] else pick(k))
+        if i["own"]:
+            tk.Label(box, text=tr("The order was set with another program ({list}; the lower number goes first). It stays until you choose here.",
+                                  list=", ".join("%s: %d" % (tr(NAMES[k]), m) for k, m in i["own"])), bg=BG, fg="#1D4ED8",
+                     font=(fam, size), wraplength=560, justify="left").pack(anchor="w", pady=(4, 0))
         missing = "wifi" if i["wifi"] is None else "lan" if i["lan"] is None else ""
         if missing:
             tk.Label(box, text=tr("This computer has no Wi-Fi right now. You can still choose: it is used as soon as you plug one in.")

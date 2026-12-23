@@ -1,4 +1,4 @@
-Oh!Key v3.97 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.98 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -100,7 +100,15 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.97 (not released yet)
+v3.98 (not released yet)
+  - Network priority shows an order that was set with another program, and says so.
+    WHY: it knew only its own numbers and wrongly said "Let Windows choose" on such a computer.
+
+  ภาษาไทย
+  - Network priority แสดงลำดับที่ตั้งไว้ด้วยวิธีอื่นได้ถูกต้อง และบอกว่าไม่ได้ตั้งจาก Oh!Key
+    ทำไม: เดิมรู้จักเฉพาะเลขที่ตัวเองตั้ง จึงขึ้นว่า "ให้ Windows เลือกเอง" ทั้งที่เครื่องนั้นตั้งลำดับไว้แล้ว
+
+v3.97 (23 Dec 2026)
   - Network priority finds the Windows programs it runs as administrator more safely: it asks Windows itself.
     WHY: v3.96 read the folder from a setting that another program could change before starting Oh!Key.
   - Network priority says what the real Windows box looks like: publisher Microsoft Windows. Anything else: press No.

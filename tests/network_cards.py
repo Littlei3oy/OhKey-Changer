@@ -26,7 +26,7 @@ Idx     Met         MTU          State                Name
 """
 rows = nw.parse(OUT, {"Office": (None, PCI), "Home net": (2, PCI), "Ethernet 3": (None, "ROOT\\NET\\0000")})
 assert rows == [("Office", 5, True, "lan", 12), ("Home net", 50, False, "wifi", 15)], rows
-assert nw.info(rows) == {"lan": True, "wifi": False, "using": "lan", "choice": "lan"}, nw.info(rows)
+assert nw.info(rows) == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
 # chosen with only the cable there, then a USB Wi-Fi is plugged in with Windows' own number (25-75)
 cable = ("Ethernet", 25, True, "lan", 12)
 assert nw.info([cable])["choice"] == "auto"
@@ -40,6 +40,16 @@ for kind, metric in (("wifi", nw.SECOND), ("lan", nw.FIRST)):
         assert i["choice"] == kind and i["using"] == kind, (kind, auto, i)
 assert nw.info([("Ethernet", 5, True, "lan")])["choice"] == "auto"              # a very fast card: Windows' own 5
 assert nw.info([cable, ("Wi-Fi", 50, True, "wifi")])["choice"] == "auto"      # Windows' own 50 is not a choice
+# Windows also says who set the number (True = Windows itself): an order made with another program is shown too
+L, W = (lambda m, c=True, a=False: ("Ethernet", m, c, "lan", 12, a)), (lambda m, c=True, a=False: ("Wi-Fi", m, c, "wifi", 15, a))
+for want, own, cards in [
+        ("auto", [], [L(25, a=True), W(35, a=True)]), ("auto", [], [L(5, a=True)]), ("auto", [], [L(5, a=True), W(50, a=True)]),
+        ("lan", [("lan", 10)], [L(10)]), ("lan", [("lan", 10)], [L(10), W(5, False, True)]),       # Wi-Fi off: its 5 means nothing
+        ("lan", [("lan", 10), ("wifi", 20)], [L(10), W(20)]), ("wifi", [("wifi", 1)], [L(25, a=True), W(1)]),
+        ("wifi", [("lan", 200)], [L(200)]), ("own", [("lan", 30)], [L(30)]), ("lan", [("lan", 30)], [L(30), W(35, a=True)]),
+        ("lan", [], [L(5)]), ("wifi", [], [L(50)]), ("lan", [], [L(5), W(50)]), ("lan", [], [L(3)]), ("wifi", [], [L(100), W(3, False)])]:
+    got = nw.info(cards)
+    assert (got["choice"], got["own"]) == (want, own), (cards, got)
 if sys.platform == "win32":
     import subprocess
     fake = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import ohkey_network as n; print(n._SYS32)"
@@ -69,4 +79,11 @@ if sys.platform == "win32":
             assert got == [True], (kind, got)
             print(kind, nw.interfaces())
             assert nw.info()["choice"] == kind, (kind, nw.info())
+            assert {r[5] for r in nw.interfaces()} == {kind == "auto"}, nw.interfaces()
+        idx = nw.interfaces()[0][4]                   # now with another program, as people do
+        subprocess.run([nw._NETSH, "interface", "ipv4", "set", "interface", str(idx), "metric=10"], check=True)
+        time.sleep(1)
+        print("set outside:", nw.interfaces(), nw.info())
+        assert nw.info()["choice"] == nw.interfaces()[0][3] and nw.info()["own"], nw.info()
+        subprocess.run([nw._NETSH, "interface", "ipv4", "set", "interface", str(idx), "metric=automatic"], check=True)
 print("RESULT: PASS")
