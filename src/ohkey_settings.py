@@ -663,13 +663,17 @@ def network_view(app, f, root, font, back):
         c.pack(fill="x", pady=(0, 14))
         c.columnconfigure(2, weight=1)
         rows = []
+        every = [x[1] for x in i["cards"] + i["away"]]
+
+        def label(kind, name):                       # two cables: Windows' own name tells them apart
+            return tr(NAMES[kind]) + (" (%s)" % name if every.count(kind) > 1 else "")
         for name, kind, on, number, auto in i["cards"]:
             used = on and kind == i["using"]
             who = "" if auto is None else tr("chosen by Windows") if auto else tr("set by you or a program")
-            rows.append((tr(NAMES[kind]), tr("number {n}", n=number) + (" (%s)" % who if who else ""),
+            rows.append((label(kind, name), tr("number {n}", n=number) + (" (%s)" % who if who else ""),
                          tr("in use now") if used else tr("connected") if on else tr("not connected"), used))
-        rows += [(tr(NAMES[kind]), tr("number {n}", n=number) + " (%s)" % tr("set by you or a program"),
-                  tr("not plugged in: {name}", name=name), False) for name, kind, number in i["away"]]
+        rows += [(label(kind, name), tr("number {n}", n=number) + " (%s)" % tr("set by you or a program"),
+                  tr("not plugged in"), False) for name, kind, number in i["away"]]
         rows += [(tr(NAMES[k]), tr("no number set"), tr("not in this computer now"), False) for k in ("lan", "wifi")
                  if i[k] is None and k not in [a[1] for a in i["away"]]]
         for n, (what, number, now, used) in enumerate(rows):

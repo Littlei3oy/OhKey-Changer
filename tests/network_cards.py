@@ -60,6 +60,11 @@ SAVED = """
 saved = nw.remembered(SAVED, {"Ethernet": (None, PCI), "USB net": (2, USB)})
 assert saved == [("Ethernet", "lan", 50), ("USB net", "wifi", 10)], saved
 assert nw.info([L(50)], saved)["away"] == [("USB net", "wifi", 10)]
+# his other computer: two cables and a Wi-Fi, set with his own older program
+three = [("Ethernet", 50, True, "lan", 5, False), ("Ethernet 2", 36, True, "lan", 6, False), ("Wi-Fi", 5, True, "wifi", 7, False)]
+assert nw.info(three)["choice"] == "wifi" and nw.info(three)["using"] == "wifi", nw.info(three)
+two = nw.info(three[:1], [("Ethernet", "lan", 50), ("Wi-Fi", "wifi", 5), ("Ethernet 2", "lan", 36)])
+assert two["choice"] == "wifi" and two["away"] == [("Wi-Fi", "wifi", 5), ("Ethernet 2", "lan", 36)], two
 assert nw.info([L(50)])["weak"] and not nw.info([L(100)])["weak"] and not nw.info([L(3)])["weak"]
 assert not nw.info([L(50), W(5)])["weak"] and not nw.info([L(25, a=True)])["weak"]
 if sys.platform == "win32":
