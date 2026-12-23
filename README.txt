@@ -100,7 +100,7 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v3.93 (not released yet)
+v3.93 (23 Dec 2026)
   - Device batteries shows by itself when you click the Oh!Key icon, as soon as the tool is on. No star to press;
     a switch on its card and on its page shows or hides it. Hidden, it keeps its place, and low-battery warnings still come.
     WHY: it is something you look at, not something you open, so having to add it to Quick access first made no sense.
@@ -110,15 +110,23 @@ v3.93 (not released yet)
   - It finds network cards by what Windows says they are, not by their name, and leaves out VPN and virtual ones; the
     order also covers IPv6. WHY: a renamed card, or Windows in another language, could be missed, and IPv6 traffic
     kept its old order.
+  - New icons for Mouse buttons and Macropad Setup, and every tool icon now has smooth edges.
+    WHY: the lines were thin and jagged, and at small sizes it was hard to see what they were.
+  - In Thai, Network priority and Macropad Setup keep their English names; the descriptions are in Thai.
+    WHY: there is no everyday Thai word for them, so the Thai names were harder to understand, not easier.
 
   ภาษาไทย
   - แบตอุปกรณ์แสดงเองเมื่อคลิกไอคอน Oh!Key ทันทีที่เปิดเครื่องมือ ไม่ต้องกดดาว มีสวิตช์แสดง/ซ่อนที่การ์ดและในหน้าของมัน
     ซ่อนแล้วลำดับเดิมไม่หาย และยังเตือนแบตต่ำตามปกติ
     ทำไม: แบตเป็นสิ่งที่ไว้ดู ไม่ใช่สิ่งที่ต้องกดเปิด จึงไม่ควรต้องเพิ่มเข้าเข้าถึงด่วนก่อน
-  - ลำดับเน็ต: เลือกไว้ล่วงหน้าได้ เครื่องที่มีแค่สายแลนเลือก "ใช้ Wi-Fi ก่อน" ไว้ พอเสียบตัวรับ Wi-Fi ทีหลังจะใช้ก่อนให้เอง
+  - Network priority: เลือกไว้ล่วงหน้าได้ เครื่องที่มีแค่สายแลนเลือก "ใช้ Wi-Fi ก่อน" ไว้ พอเสียบตัวรับ Wi-Fi ทีหลังจะใช้ก่อนให้เอง
     ทำไม: v3.92 บอกว่าไม่มีอะไรต้องเลือก จึงเตรียมไว้ก่อนไม่ได้ เช่น เผื่อวันไฟดับ
   - หาการ์ดเน็ตจากชนิดที่ Windows บอก ไม่ใช่จากชื่อ ไม่นับ VPN กับการ์ดเสมือน และจัดลำดับ IPv6 ด้วย
     ทำไม: การ์ดที่เปลี่ยนชื่อหรือ Windows ภาษาอื่นอาจหาไม่เจอ และเน็ตแบบ IPv6 ยังใช้ลำดับเดิม
+  - ไอคอนใหม่ของปุ่มเมาส์และ Macropad Setup และไอคอนเครื่องมือทุกอันขอบเรียบแล้ว
+    ทำไม: เส้นบางและขอบหยัก ขนาดเล็กแล้วดูไม่ออกว่าเป็นอะไร
+  - หน้าภาษาไทยใช้ชื่ออังกฤษกับ Network priority และ Macropad Setup ส่วนคำอธิบายเป็นไทย
+    ทำไม: ไม่มีคำไทยที่คนใช้กันจริง ชื่อไทยเดิมจึงเข้าใจยากกว่า
 
 v3.92 (23 Dec 2026)
   - Replaces v3.91, which was withdrawn: it went out to everyone before it was tried.

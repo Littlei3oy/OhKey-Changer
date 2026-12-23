@@ -107,6 +107,8 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
 ## 7. The interface
 
 - One language per screen (English, or the chosen interface language - `lang/*.json`).
+  Exception (owner, 23 Dec 2026): a tool's **name** stays English when people have no everyday word for it in that
+  language (Network priority, Macropad Setup). Its description is always in the chosen language.
 - Help explains; it never changes a setting by itself.
 - Settings are few and plain; anything technical has a sensible default and no switch.
 - Nothing pops up to ask for anything (donations, ratings, accounts).
@@ -115,6 +117,7 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
   "keep awake"). Test: show it small (36 px) to someone who has not read the name - if they
   can't guess the tool, redraw it. Each tool has its own colour; no two icons may be mistaken for each other
   or for a common app icon (e.g. a grid of squares reads as a calendar). Owner's rule, 23 Dec 2026.
+  Icons are drawn big and scaled down (`_Pen` in ohkey_icon.py), never straight on the screen: smooth edges at 24 px.
 - Every tool page answers three questions without a click, for someone who has never seen it (owner, 23 Dec 2026,
   after Keep awake and the network page in v3.91): **what is going on now** (top line, kept true by itself),
   **what is chosen** (marked; never a row of buttons that all look the same), and **who each choice is for**.

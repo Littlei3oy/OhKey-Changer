@@ -64,110 +64,151 @@ def save_ico(path):
     imgs[-1].save(path, sizes=[(i.width, i.height) for i in imgs], append_images=imgs[:-1])
 
 
-def tool_icon(tk, parent, tool_id, size, bg_outer):
-    """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
-    if tool_id == "network":
-        return _network_icon(tk, parent, size, bg_outer)
-    if tool_id == "awake":
-        return _awake_icon(tk, parent, size, bg_outer)
-    if tool_id == "mouse":
-        return _mouse_icon(tk, parent, size, bg_outer)
-    if tool_id == "macropad":
-        return _macropad_icon(tk, parent, size, bg_outer)
-    if tool_id == "battery":
-        return _battery_icon(tk, parent, size, bg_outer)
-    if tool_id != "qr":
-        return None
-    s = size / 36.0
-    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#7C3AED", outline="")
-    W = "#FFFFFF"
+# ---- tool icons: drawn 16x too big on a 36-unit grid and scaled down, so edges are smooth at 24 px (before v3.93
+# they were drawn straight on the screen, with jagged edges)
+_K = 16
+_W, _Y = "#FFFFFF", "#FCD34D"
 
-    def eye(x, y):                                   # a corner square of a QR code: ring + middle
-        c.create_rectangle(x * s, y * s, (x + 10) * s, (y + 10) * s, outline=W, width=max(2, round(2 * s)))
-        c.create_rectangle((x + 3.5) * s, (y + 3.5) * s, (x + 6.5) * s, (y + 6.5) * s, fill=W, outline="")
-    eye(6, 6); eye(20, 6); eye(6, 20)
+
+class _Pen:
+    """shapes in 36-unit coordinates on one big picture"""
+
+    def __init__(self, bg=None):
+        n = 36 * _K
+        self.im = Image.new("RGBA", (n, n), bg or (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.im)
+
+    @staticmethod
+    def _px(b):
+        return [v * _K for v in b]
+
+    def rect(self, x0, y0, x1, y1, fill, r=0):
+        self.d.rounded_rectangle(self._px((x0, y0, x1, y1)), r * _K, fill=fill)
+
+    def frame(self, x0, y0, x1, y1, w, fill, inside):
+        self.rect(x0, y0, x1, y1, fill)
+        self.rect(x0 + w, y0 + w, x1 - w, y1 - w, inside)
+
+    def oval(self, x0, y0, x1, y1, fill):
+        self.d.ellipse(self._px((x0, y0, x1, y1)), fill=fill)
+
+    def line(self, pts, w, fill):
+        self.d.line(self._px(pts), fill=fill, width=int(w * _K), joint="curve")
+
+    def arc(self, x0, y0, x1, y1, a, b, w, fill):
+        self.d.arc(self._px((x0, y0, x1, y1)), a, b, fill=fill, width=int(w * _K))
+
+    def fan(self, cx, cy, r, fill):                         # a quarter circle pointing up (Wi-Fi)
+        self.d.pieslice(self._px((cx - r, cy - r, cx + r, cy + r)), 225, 315, fill=fill)
+
+
+def _qr():
+    """the three corner squares of a QR code and some dots"""
+    bg = "#7C3AED"
+    p = _Pen(bg)
+    for x, y in ((6, 6), (20, 6), (6, 20)):
+        p.frame(x - 1, y - 1, x + 11, y + 11, 2, _W, bg)
+        p.rect(x + 3.5, y + 3.5, x + 6.5, y + 6.5, _W)
     for x, y in ((21, 21), (26, 21), (21, 26), (26, 26), (23.5, 23.5), (28, 28)):
-        c.create_rectangle(x * s, y * s, (x + 2.5) * s, (y + 2.5) * s, fill=W, outline="")
-    return c
+        p.rect(x, y, x + 2.5, y + 2.5, _W)
+    return p.im
 
 
-def _battery_icon(tk, parent, size, bg_outer):
+def _battery():
     """a battery lying down, a bit over half full"""
-    s = size / 36.0
-    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#16A34A", outline="")
-    c.create_rectangle(7 * s, 11 * s, 27 * s, 25 * s, outline="#FFFFFF", width=max(2, round(2 * s)))
-    c.create_rectangle(28 * s, 15 * s, 30.5 * s, 21 * s, fill="#FFFFFF", outline="")
-    c.create_rectangle(10 * s, 14 * s, 20 * s, 22 * s, fill="#FFFFFF", outline="")
-    return c
+    bg = "#16A34A"
+    p = _Pen(bg)
+    p.frame(6, 10, 28, 26, 2, _W, bg)
+    p.rect(28, 15, 31, 21, _W)
+    p.rect(10, 14, 20, 22, _W)
+    return p.im
 
 
-def _macropad_icon(tk, parent, size, bg_outer):
-    """a macropad: body with its cable, three knobs (with a pointer) over three big keys -
-    fewer, bigger parts so it does not read as a calendar"""
-    s = size / 36.0
-    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#0F9488", outline="")
-    W = "#FFFFFF"
-    w = max(2, round(1.8 * s))
-    c.create_rectangle(5 * s, 9 * s, 31 * s, 31 * s, outline=W, width=w)
-    c.create_line(18 * s, 9 * s, 18 * s, 4 * s, fill=W, width=w)
-    for i, cx in enumerate((11, 18, 25)):
-        c.create_oval((cx - 2.6) * s, 10.9 * s, (cx + 2.6) * s, 16.1 * s, outline=W, width=max(1, round(1.5 * s)))
-        c.create_line(cx * s, 13.5 * s, cx * s, 11.2 * s, fill=W, width=max(1, round(1.3 * s)))
-        c.create_rectangle((8.5 + i * 7) * s, 20 * s, (13.5 + i * 7) * s, 27 * s, fill=W, outline="")
-    return c
+def _macropad():
+    """a macropad on its cable: four keys (one coloured) and a big knob (owner's pick, 23 Dec 2026)"""
+    bg = "#0F9488"
+    p = _Pen(bg)
+    p.line((18, 1, 18, 8), 2.4, _W)
+    p.rect(2, 7, 34, 33, _W, 3.5)
+    for row in range(2):
+        for col in range(2):
+            x, y = 5 + col * 7.6, 10.5 + row * 10
+            p.rect(x, y, x + 6.2, y + 8.5, _Y if row + col == 0 else bg, 1.3)
+    p.oval(20.5, 13.5, 32, 25, bg)
+    p.line((26.2, 19, 26.2, 14.5), 2, _W)
+    return p.im
 
 
-def _mouse_icon(tk, parent, size, bg_outer):
-    """a mouse seen from above with its two side buttons marked"""
-    s = size / 36.0
-    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill="#2563EB", outline="")
-    W = "#FFFFFF"
-    c.create_oval(11 * s, 6 * s, 25 * s, 30 * s, outline=W, width=max(2, round(2 * s)))
-    c.create_line(18 * s, 7 * s, 18 * s, 15 * s, fill=W, width=max(1, round(1.6 * s)))
-    c.create_rectangle(16.8 * s, 10 * s, 19.2 * s, 14 * s, fill=W, outline="")        # wheel
-    c.create_rectangle(7.5 * s, 14 * s, 10.5 * s, 17.5 * s, fill="#FCD34D", outline="")   # side buttons
-    c.create_rectangle(7.5 * s, 19 * s, 10.5 * s, 22.5 * s, fill="#FCD34D", outline="")
-    return c
+def _mouse():
+    """a tilted mouse with its two side buttons in yellow (owner's pick, 23 Dec 2026)"""
+    bg = "#2563EB"
+    m = _Pen()
+    for y in (13.5, 20):
+        m.rect(6, y, 14, y + 5.3, _Y, 1.6)
+    m.rect(9, 2.5, 28, 33.5, _W, 9.5)
+    m.line((18.5, 2.5, 18.5, 15), 1.5, bg)
+    m.rect(16.5, 6, 20.5, 13, bg, 2)
+    m.arc(9, 8, 28, 21, 20, 160, 1.4, bg)
+    im = Image.new("RGBA", m.im.size, bg)
+    im.alpha_composite(m.im.rotate(-18, Image.BICUBIC, translate=(_K // 2, 0)))
+    return im
 
 
-def _awake_icon(tk, parent, size, bg_outer):
+def _awake():
     """a hot cup of coffee whose body is a screen (frame + dark inside), on a saucer: the computer stays awake"""
     import math
-    s = size / 36.0
-    BG, W = "#B45309", "#FFFFFF"
-    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill=BG, outline="")
-    c.create_rectangle(7 * s, 15 * s, 25 * s, 29 * s, fill=W, outline="")
-    c.create_rectangle(9.6 * s, 17.6 * s, 22.4 * s, 26.4 * s, fill=BG, outline="")
-    c.create_arc(21.5 * s, 16.5 * s, 30.5 * s, 25.5 * s, start=-90, extent=180, style="arc", outline=W, width=max(2, round(2.4 * s)))
-    c.create_rectangle(5 * s, 30.2 * s, 27 * s, 31.8 * s, fill=W, outline="")
+    bg = "#B45309"
+    p = _Pen(bg)
+    p.arc(20.3, 15.3, 31.7, 26.7, -90, 90, 2.4, _W)
+    p.frame(7, 15, 25, 29, 2.6, _W, bg)
+    p.rect(5, 30.2, 27, 31.8, _W)
     for x in (12.5, 19.5):
         pts = []
-        for t in range(11):
-            pts += [(x + 1.3 * math.sin(t / 10 * math.pi * 2)) * s, (12 - t * 0.65) * s]
-        c.create_line(*pts, fill=W, width=max(1, round(1.8 * s)), smooth=True)
-    return c
+        for t in range(31):
+            pts += [x + 1.3 * math.sin(t / 30 * math.pi * 2), 12 - t / 3 * 0.65]
+        p.line(pts, 1.8, _W)
+    return p.im
 
-def _network_icon(tk, parent, size, bg_outer):
+
+def _network():
     """a big Wi-Fi sign with a network cable plug in front of it: cable or Wi-Fi, which goes first"""
-    s = size / 36.0
-    BG, W, Y = "#0369A1", "#FFFFFF", "#FCD34D"
-    c = tk.Canvas(parent, width=size, height=size, bg=bg_outer, highlightthickness=0)
-    c.create_rectangle(0, 0, size, size, fill=BG, outline="")
+    bg = "#0369A1"
+    p = _Pen(bg)
     cx, cy, k = 15, 24, 1.25                              # Wi-Fi: two filled bands and a dot
     for r1, r2 in ((14, 10.2), (8.2, 4.6)):
-        c.create_arc((cx - r1 * k) * s, (cy - r1 * k) * s, (cx + r1 * k) * s, (cy + r1 * k) * s, start=45, extent=90, fill=W, outline="")
-        c.create_arc((cx - r2 * k) * s, (cy - r2 * k) * s, (cx + r2 * k) * s, (cy + r2 * k) * s, start=45, extent=90, fill=BG, outline="")
-    c.create_oval((cx - 2.4 * k) * s, (cy - 2.4 * k) * s, (cx + 2.4 * k) * s, (cy + 2.4 * k) * s, fill=W, outline="")
+        p.fan(cx, cy, r1 * k, _W)
+        p.fan(cx, cy, r2 * k, bg)
+    p.oval(cx - 2.4 * k, cy - 2.4 * k, cx + 2.4 * k, cy + 2.4 * k, _W)
     x, y, g = 18, 16, 1.4                                 # cable plug in front, with a gap round it
-    c.create_rectangle((x - g) * s, (y - g) * s, (x + 12 + g) * s, (y + 9 + g) * s, fill=BG, outline="")
-    c.create_rectangle((x + 3.5 - g) * s, (y + 9) * s, (x + 8.5 + g) * s, (y + 14) * s, fill=BG, outline="")
-    c.create_rectangle(x * s, y * s, (x + 12) * s, (y + 9) * s, fill=Y, outline="")
-    c.create_rectangle((x + 3.5) * s, (y + 9) * s, (x + 8.5) * s, (y + 14) * s, fill=Y, outline="")
+    p.rect(x - g, y - g, x + 12 + g, y + 9 + g, bg)
+    p.rect(x + 3.5 - g, y + 9, x + 8.5 + g, y + 14, bg)
+    p.rect(x, y, x + 12, y + 9, _Y)
+    p.rect(x + 3.5, y + 9, x + 8.5, y + 14, _Y)
     for i in range(3):
-        c.create_rectangle((x + 2.5 + i * 2.8) * s, (y + 2) * s, (x + 4 + i * 2.8) * s, (y + 5) * s, fill=BG, outline="")
-    return c
+        p.rect(x + 2.5 + i * 2.8, y + 2, x + 4 + i * 2.8, y + 5, bg)
+    return p.im
+
+
+_TOOL_ICONS = {"qr": _qr, "battery": _battery, "macropad": _macropad, "mouse": _mouse, "awake": _awake, "network": _network}
+_DRAWN = {}                                              # (tool, size) -> picture, drawn once
+
+
+def tool_picture(tool_id, size):
+    """the icon as a picture, or None when the tool has none"""
+    if tool_id not in _TOOL_ICONS:
+        return None
+    if (tool_id, size) not in _DRAWN:
+        _DRAWN[tool_id, size] = _TOOL_ICONS[tool_id]().convert("RGB").resize((size, size), Image.LANCZOS)
+    return _DRAWN[tool_id, size]
+
+
+def tool_icon(tk, parent, tool_id, size, bg_outer):
+    """a drawn icon for a tool (a font glyph looks different on every PC); None = no drawing, use the text badge"""
+    im = tool_picture(tool_id, size)
+    if im is None:
+        return None
+    from PIL import ImageTk
+    photo = ImageTk.PhotoImage(im, master=parent)
+    w = tk.Label(parent, image=photo, bg=bg_outer, bd=0, padx=0, pady=0, highlightthickness=0)
+    w.photo = photo                                      # Tk shows nothing once Python forgets the picture
+    return w
