@@ -215,3 +215,5 @@ Oh!Key reads every key, so one hole would hurt more than in most programs. `test
 - The build uses exact versions with checksums (`.github/requirements/*.txt`, actions by commit) and may only write to GitHub
   in the steps that publish. New versions of these: `uv pip compile`, then a test version as always.
 - A log that can hold passwords turns itself back down when Oh!Key starts.
+- Old versions with a known hole are not offered: once a fixed version is Latest, the owner removes the files of every
+  version that has the hole (the notes stay). A fallback version is kept only if it has no known hole.
