@@ -296,7 +296,7 @@ RESTART = {"again": False}
 
 
 TOOL_LOOK = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("IMG", "#0D9488"),
-             "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151"),
+             "QR": ("QR", "#7C3AED"), "Audio": ("\u266a", "#3730A3"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151"),
              "Computer": ("PC", "#B45309")}
 
 

@@ -442,5 +442,8 @@
  "All tools": "เครื่องมือทั้งหมด",
  "Needs administrator": "ใช้สิทธิ์ผู้ดูแล (admin)",
  "Needs administrator rights, only at the moment you change the order. Looking at this page does not.": "ต้องใช้สิทธิ์ผู้ดูแล (admin) เฉพาะตอนกดเปลี่ยนลำดับ แค่เปิดดูหน้านี้ไม่ต้องใช้",
- "When you change it, Windows asks for permission: press Yes. On an office computer it may ask for the IT department's password.": "ตอนเปลี่ยน Windows จะถามขออนุญาต ให้กด Yes (ใช่) คอมที่ทำงานอาจถามรหัสผ่านของฝ่าย IT"
+ "When you change it, Windows asks for permission: press Yes. On an office computer it may ask for the IT department's password.": "ตอนเปลี่ยน Windows จะถามขออนุญาต ให้กด Yes (ใช่) คอมที่ทำงานอาจถามรหัสผ่านของฝ่าย IT",
+ "Audio": "เสียง",
+ "MP3 volume": "ปรับเพลง ให้ดังเท่ากัน",
+ "Make every MP3 song equally loud, without losing quality. The original files are not changed.": "ทำให้เพลง MP3 ทุกเพลงดังเท่ากัน ไม่เสียคุณภาพ และไม่แก้ไฟล์เดิม"
 }

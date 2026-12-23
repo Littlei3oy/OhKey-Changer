@@ -11,7 +11,7 @@ from ohkey_core import ini_get, ini_set
 
 # Address of the tools website, e.g. "https://littlei3oy.github.io/ohkey-tools/". Empty = web tools hidden.
 TOOLS_URL = "https://ohkey-tools.pages.dev"   # Cloudflare Pages; a bought domain can later forward from here
-WEB_LIVE = {"qr"}                                 # web tools that exist on the site; the rest stay hidden
+WEB_LIVE = {"qr", "volume"}                           # web tools that exist on the site; the rest stay hidden
 
 # id, group, name, kind ("web" = page on TOOLS_URL, "local" = built in), one-line description
 # (English; translations in lang/*.json)
@@ -24,6 +24,7 @@ TOOLS = [
     ("image-resize", "Images", "Resize image", "web", "Make pictures smaller for chat, e-mail or the web."),
     ("image-convert", "Images", "Convert image (JPG, PNG, WEBP)", "web", "Change a picture to another file type."),
     ("qr", "QR", "QR code maker", "web", "Make a QR code for a link, PromptPay, a file, Wi-Fi or a contact card."),
+    ("volume", "Audio", "MP3 volume", "web", "Make every MP3 song equally loud, without losing quality. The original files are not changed."),
     ("year-convert", "Dates", "Thai year <-> Western year", "web", "Switch between the Buddhist year and the Western year."),
     ("workdays", "Dates", "Count working days", "web", "Count working days between two dates, without weekends."),
     ("battery", "Devices", "Device batteries", "local", "See the battery of your Bluetooth and Logitech mice, keyboards and headphones, and get a warning when one runs low."),

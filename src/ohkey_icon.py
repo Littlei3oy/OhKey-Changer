@@ -231,7 +231,21 @@ def sign(name, size, ink, bg):
     return _SIGNS[name](ink, bg).convert("RGB").resize((size, size), Image.LANCZOS)
 
 
-_TOOL_ICONS = {"qr": _qr, "battery": _battery, "macropad": _macropad, "mouse": _mouse, "awake": _awake, "network": _network}
+def _volume():
+    """a volume knob with a note on it: how loud songs are (owner's pick, 23 Dec 2026)"""
+    bg = "#3730A3"
+    p = _Pen(bg)
+    cx, cy = 18, 19.5
+    p.arc(cx - 16, cy - 16, cx + 16, cy + 16, 135, 405, 3.2, "#818CF8")
+    p.arc(cx - 16, cy - 16, cx + 16, cy + 16, 135, 320, 3.2, "#5EEAD4")
+    p.oval(cx - 11, cy - 11, cx + 11, cy + 11, _W)
+    p.oval(10.8, 21.2, 17.6, 26.6, bg)
+    p.line((16.5, 24, 16.5, 12), 2.3, bg)
+    p.d.polygon([(x * _K, y * _K) for x, y in ((15.4, 11), (24, 13.4), (24, 18), (15.4, 15.6))], fill=bg)
+    return p.im
+
+
+_TOOL_ICONS = {"volume": _volume, "qr": _qr, "battery": _battery, "macropad": _macropad, "mouse": _mouse, "awake": _awake, "network": _network}
 _DRAWN = {}                                              # (tool, size) -> picture, drawn once
 
 

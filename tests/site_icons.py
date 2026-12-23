@@ -31,7 +31,7 @@ data = re.search(r'id="toolIcon"[^>]*base64,([^"]+)"', read("tools/macropad-conf
 if not same(Image.open(io.BytesIO(base64.b64decode(data))), "macropad"):
     bad.append("macropad page")
 home = read("site/index.html")
-bad += [t + " on the home page" for t in ("qr", "macropad") if f'assets/tools/{t}.png' not in home]
+bad += [t + " on the home page" for t in ("qr", "macropad", "volume") if f'assets/tools/{t}.png' not in home]
 if same(ohkey_icon.tool_picture("mouse", 144), "macropad") or same(Image.new("RGB", (144, 144), "#2563EB"), "mouse"):
     bad.append("this test can't tell two icons apart")
 if bad:

@@ -105,11 +105,17 @@ v3.95 (not released yet)
     page that says when. Today that is only Network priority, and only when you change the order.
     WHY: a Windows permission box you did not expect looks alarming, and on an office computer you may not have the
     rights at all.
+  - New web tool: MP3 volume. Makes every song equally loud without losing quality; listen before and after, many files
+    at once. The files stay on your computer and the originals are not changed.
+    WHY: songs from different places are never equally loud, so you keep reaching for the volume.
 
   ภาษาไทย
   - เครื่องมือที่ต้องใช้สิทธิ์ผู้ดูแล (admin) จะบอกไว้เลย มีรูปโล่ที่การ์ดก่อนเปิดใช้ และในหน้าของมันบอกว่าใช้ตอนไหน
     ตอนนี้มีแค่ Network priority และใช้เฉพาะตอนเปลี่ยนลำดับ
     ทำไม: กล่องขออนุญาตของ Windows ที่ขึ้นมาโดยไม่รู้ล่วงหน้าทำให้ตกใจ และคอมที่ทำงานอาจไม่มีสิทธิ์นี้
+  - เครื่องมือเว็บใหม่: ปรับเพลงให้ดังเท่ากัน ไม่เสียคุณภาพ ฟังเทียบก่อนและหลังได้ ทำทีละหลายไฟล์ได้
+    ไฟล์อยู่ในเครื่องคุณ และไม่แก้ไฟล์เดิม
+    ทำไม: เพลงจากหลายที่ดังไม่เท่ากัน ต้องคอยปรับเสียงตลอด
 
 v3.94 (23 Dec 2026)
   - Update from the panel: click the Oh!Key icon, and when a new version is out there is one line with an
