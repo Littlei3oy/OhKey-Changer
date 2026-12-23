@@ -103,6 +103,8 @@ v4.1 (not released yet)
   - "Report a wrong fix..." is gone. WHY: nobody could tell what it was for, and the person using Oh!Key does not need it:
     undo a wrong fix (Shift+Backspace, or click the box) and Oh!Key never changes that word again. It was also the only thing
     that could send typed words out of the computer.
+  - Settings > Layouts: Russian, Ukrainian, Arabic and Hebrew with English (new, being tried out). Fixed on Space or Enter.
+    Thai works exactly as before. WHY: the same mistake happens on every computer with two keyboards.
   - Mouse buttons: one click can press several keys one after another, e.g. Ctrl+C, then Ctrl+V. Keys together (Alt+A+B)
     can also be picked from a list. WHY: some things take two shortcuts, and a list helps when a key cannot be pressed.
 
@@ -111,6 +113,8 @@ v4.1 (not released yet)
     "เครื่องมือ..." และ "ตั้งค่า..." ไม่มีจุดแล้ว ทำไม: จุดไม่ได้บอกอะไรใคร
   - เอา "รายงานคำที่แก้ผิด..." ออก ทำไม: ดูไม่ออกว่ามีไว้ทำอะไร และคนใช้ไม่จำเป็นต้องใช้ แค่ย้อนกลับคำที่แก้ผิด
     (Shift+Backspace หรือคลิกกล่อง) Oh!Key ก็จะไม่แก้คำนั้นอีก และมันเป็นอย่างเดียวที่ส่งคำที่พิมพ์ออกจากเครื่องได้
+  - ตั้งค่า > แป้นภาษา: รัสเซีย ยูเครน อาหรับ และฮีบรู คู่กับอังกฤษ (ใหม่ กำลังลองใช้) แก้ตอนกด Space หรือ Enter
+    ภาษาไทยทำงานเหมือนเดิม ทำไม: คอมที่มีสองแป้นภาษาพลาดแบบเดียวกันทุกที่
   - ปุ่มเมาส์: คลิกเดียวกดหลายปุ่มตามลำดับได้ เช่น Ctrl+C แล้ว Ctrl+V และปุ่มที่กดพร้อมกัน (Alt+A+B) เลือกจากรายการได้
     ทำไม: บางงานต้องใช้สองคีย์ลัด และรายการช่วยได้เมื่อกดปุ่มนั้นไม่ได้
 
