@@ -518,6 +518,7 @@
  "Fix it only when I press {key}": "แก้เฉพาะเมื่อฉันกด {key}",
  "Do nothing": "ไม่ต้องทำอะไร",
  "Your tools still work. Press {key} any time to switch fixing on or off.": "เครื่องมืออื่นยังทำงาน กด {key} เมื่อไรก็ได้เพื่อเปิดหรือปิดการแก้คำ",
+ "Fixing is off": "ปิดการแก้คำอยู่",
  "Needs administrator": "ใช้สิทธิ์ผู้ดูแล (admin)",
  "Windows allows only an administrator to change the network order, so it asks for permission when you change it. Looking at this page needs no permission.": "Windows กำหนดให้ใช้สิทธิ์ผู้ดูแล (admin) ในการเปลี่ยนลำดับเน็ต จึงถามขออนุญาตตอนคุณกดเปลี่ยน แค่เปิดดูหน้านี้ไม่ต้องใช้",
  "Audio": "เสียง",

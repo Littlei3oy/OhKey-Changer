@@ -88,15 +88,24 @@ def key(vk, shift=False):
         u.keybd_event(v, u.MapVirtualKeyW(v, 0), up, 0)
 
 
-def demo():
+# language: the keys pressed (hello comes while the keyboard is still in the other language), and the text it must become
+DEMOS = {"th": (("l;ylfu8iy[ ", "hello "), "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35\u0e04\u0e23\u0e31\u0e1a hello "),
+         "ru": (("ghbdtn ", "vbh ", "hello "), "\u043f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440 hello "),
+         "uk": (("ghbdsn ", "lzre. ", "hello "), "\u043f\u0440\u0438\u0432\u0456\u0442 \u0434\u044f\u043a\u0443\u044e hello "),
+         "ar": (("lvpfh ", "a;vh ", "hello "), "\u0645\u0631\u062d\u0628\u0627 \u0634\u0643\u0631\u0627 hello "),
+         "he": (("akuo ", ",usv ", "hello "), "\u05e9\u05dc\u05d5\u05dd \u05ea\u05d5\u05d3\u05d4 hello ")}
+
+
+def demo(code="th"):
     """a plain text window, the real Oh!Key running, and keys pressed one by one"""
-    ini("en", ShowFixes="1")
+    texts, want = DEMOS[code]
+    ini("en", ShowFixes="1", LayoutPair=code + "-en")
     app = subprocess.Popen([sys.executable, os.path.join(ROOT, "OhKey.pyw"), "--autostart"], cwd=ROOT)
     time.sleep(12)
     root = tk.Tk()
     root.title("Notes")
     root.geometry("640x210+120+120")
-    t = tk.Text(root, font=("Leelawadee UI", 26), padx=20, pady=16, bd=0, wrap="word")
+    t = tk.Text(root, font=("Leelawadee UI" if code == "th" else "Segoe UI", 26), padx=20, pady=16, bd=0, wrap="word")
     t.pack(fill="both", expand=True)
     root.attributes("-topmost", True)
     root.update()
@@ -121,14 +130,14 @@ def demo():
             time.sleep(0.004)
     vks = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, "-": 0xBD, " ": 0x20}
     run(0.8)
-    for text in ("l;ylfu8iy[ ", "hello "):                         # hello: still on the Thai keyboard after the first fix
+    for text in texts:                         # hello: still on the Thai keyboard after the first fix
         for c in text:
             key(vks.get(c) or ord(c.upper()))
             run(0.17)
         run(1.6)
     got = t.get("1.0", "end-1c")
     app.kill()
-    print("DEMO TEXT", ascii(got))
+    print("DEMO", code, "OK" if got == want else "WRONG", ascii(got))
     app.kill()
     t0 = shots[0][0]
     imgs, times = [], []
@@ -143,7 +152,7 @@ def demo():
     b = io.BytesIO()
     q = [i.quantize(palette=pal, dither=Image.Dither.NONE) for i in imgs]
     q[0].save(b, "GIF", save_all=True, append_images=q[1:], duration=dur, loop=0, optimize=True)
-    out("demo.gif", b.getvalue())
+    out("demo.gif" if code == "th" else "demo-%s.gif" % code, b.getvalue())
     root.destroy()
 
 
@@ -159,9 +168,10 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["page"]:
         pages(sys.argv[2])
     elif sys.argv[1:2] == ["demo"]:
-        demo()
+        demo(*sys.argv[2:])
     else:
         for lang in ("en", "th"):
             for name in ("tools", "awake", "battery", "network", "mouse", "general"):
                 step("page", lang, name)
-        step("demo")
+        for code in DEMOS:
+            step("demo", code)

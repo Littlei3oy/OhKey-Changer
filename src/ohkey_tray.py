@@ -34,7 +34,7 @@ def make_icon(mode):
 
 
 def tooltip():
-    return f"{APP} - " + (tr("Paused") if S.mode == "Off" else tr(S.mode)) + (f" [LOG {S.log_level}]" if S.log_level else "")
+    return f"{APP} - " + (tr("Fixing is off") if S.mode == "Off" else tr(S.mode)) + (f" [LOG {S.log_level}]" if S.log_level else "")
 
 
 def refresh_tray():
