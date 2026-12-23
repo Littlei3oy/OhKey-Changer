@@ -2,6 +2,8 @@
 Windows it also reads this computer's real cards. Prints RESULT: PASS or exits with an error."""
 import os
 import sys
+import threading
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 import ohkey_network as nw
@@ -57,8 +59,14 @@ if sys.platform == "win32":
         import subprocess
         assert nw.interfaces(), "Windows is online but no card was found"
         for kind in ("wifi", "lan", "auto"):
-            # the same line the tool gives to Windows, as administrator
-            subprocess.run('"%s" /d /c %s' % (os.path.join(nw._SYS32, "cmd.exe"), " & ".join(nw.commands(kind, nw.interfaces()))))
+            # exactly what the button does, with the administrator request (this computer says Yes by itself)
+            got = []
+            threading.Thread(target=lambda: got.append(nw.set_first(kind)), daemon=True).start()
+            end = time.time() + 60
+            while time.time() < end and not (got and nw.info()["choice"] == kind):
+                time.sleep(0.5)
+            print("button:", kind, got, "after %.1f s" % (time.time() - end + 60))
+            assert got == [True], (kind, got)
             print(kind, nw.interfaces())
             assert nw.info()["choice"] == kind, (kind, nw.info())
 print("RESULT: PASS")
