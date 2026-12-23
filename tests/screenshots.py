@@ -99,9 +99,12 @@ def demo():
     root.attributes("-topmost", True)
     root.update()
     hwnd = u.GetParent(root.winfo_id())
-    u.keybd_event(0x12, 0, 0, 0)
-    u.keybd_event(0x12, 0, 2, 0)
-    u.SetForegroundWindow(hwnd)
+    x, y = t.winfo_rootx() + 300, t.winfo_rooty() + 120             # a real click gives the window the keyboard
+    u.SetCursorPos(x, y)
+    u.mouse_event(2, 0, 0, 0, 0)
+    u.mouse_event(4, 0, 0, 0, 0)
+    root.update()
+    u.SetCursorPos(x + 600, y + 400)
     t.focus_force()
     shots, state = [], {"next": 0.0}
     box = frame(hwnd)
@@ -123,6 +126,7 @@ def demo():
             run(0.17)
         run(1.6)
     got = t.get("1.0", "end-1c")
+    app.kill()
     print("DEMO TEXT", ascii(got))
     app.kill()
     t0 = shots[0][0]
@@ -142,13 +146,21 @@ def demo():
     root.destroy()
 
 
+def step(*a):
+    print("==", *a, flush=True)
+    try:
+        subprocess.run([sys.executable, "-u", __file__, *a], timeout=70)
+    except subprocess.TimeoutExpired:
+        print("timed out", flush=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["page"]:
         pages(sys.argv[2])
     elif sys.argv[1:2] == ["demo"]:
         demo()
     else:
-        subprocess.run([sys.executable, __file__, "demo"], timeout=120)
         for lang in ("en", "th"):
             for name in ("tools", "awake", "battery", "network", "mouse", "general"):
-                subprocess.run([sys.executable, __file__, "page", lang, name], timeout=60)
+                step("page", lang, name)
+        step("demo")
