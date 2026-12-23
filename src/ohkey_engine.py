@@ -248,7 +248,7 @@ def en_punct(w, conv):
     """an English word with signs around it (do? first: "it"): on the Thai layout those signs are letters, so it can look like
     the start of Thai (do? = กนฦ). It stays, unless the keys are a Thai word as they are (mew, = ทำไม). v4.22"""
     m = PUNCT_WORD.fullmatch(w)
-    return bool(m) and len(m.group(1)) > 1 and (en_known(m.group(1)) or en_known(m.group(1).split("'")[0]) and "'" in m.group(1)) and (conv not in S.th_dict or w[-1] in ",.?!" and en_zipf(m.group(1)) >= max(4.5, th_zipf(conv)))        # ok, stays, not นาม
+    return bool(m) and len(m.group(1)) > 1 and (en_known(m.group(1)) or en_known(m.group(1).split("'")[0]) and "'" in m.group(1)) and (conv not in S.th_dict or w[-1] in ",.?!" and en_zipf(m.group(1)) >= max(4.5, th_zipf(conv) + (0.3 if SHORT_FORM > 9 else 0)))     # go, is not เนม
 
 
 JOINED = re.compile(r"""["'(\[]*([A-Za-z0-9]+(?:[-/._:+&=][A-Za-z0-9]+)+)[.,!?:;'")\]]*""")
@@ -555,7 +555,7 @@ def en_zipf(w):
 
 
 # Two changes that need the owner's yes first (PRINCIPLES 0): each breaks a written rule. Off until then.
-SHORT_FORM = 99.0        # 2.5 = cfo, ivf, spf typed on the English layout stay English (raises one limit of the quality gate, 3.06 -> 3.35)
+SHORT_FORM = 99.0        # 2.5 = cfo, ivf, spf and "ok," typed on the English layout stay English (raises one limit of the quality gate, 3.06 -> 3.35)
 LOOK_BACK = False        # True = "fu ,kd" becomes "ดี มาก": two letters are fixed when the next word turns out to be Thai (rule 3.3)
 LOOKS = {"live": 4.5, "space": 2.0, "split": 4.0, "english": -4.0}                              # tuned on English slips and unknown Thai (docs/BENCHMARK.md)
 MODEL_CODE = re.compile(r"[a-z]\d{3,5}|[a-z]{2,4}\d{2,5}")   # a model or code: m751, mx103, gt7100 (not ทุจ = m60)
@@ -652,7 +652,7 @@ def decide(w):
     if len(w) == 3 and w.isalpha() and en_zipf(w) >= SHORT_FORM and conv not in S.instant:
         return False, "short form"                    # cfo, ivf, spf, cid: real text comes first; แรก with a space after it is rare
     if w[-1] in ",.?!" and conv in S.th_dict and en_punct(w, conv):
-        return False, "english-word+punct"            # ok, go, an, are far more common than นาม เนม ฟืม
+        return False, "english-word+punct"            # go, an, are far more common than เนม ฟืม
     if FREQ["on"] and len(w) >= 3 and has_thai(conv) and thai_valid(conv):   # never on 2 letters: df, dy, dx, cd...
         zt, ze = th_zipf(conv), en_zipf(w)
         if zt >= FREQ["min"] and zt - ze >= (FREQ["th_margin"] if ze < 3.5 else 2.0):   # common Thai word, rare as English

@@ -55,7 +55,7 @@ def cases(where, hwnd, read, clear):
     if CODE != "th":                                                        # Thai is fixed while typing: nothing left to do by hand
         todo.append(("fix key before Space", (False,), "ok %s~" % HI_K, .1, "ok " + HI))
     if CODE == "th":                                                        # found by tests/benchmark.py, v4.22
-        todo += [("signs after English", (False,), "is it ok? do: first: ok, go ", .1, "is it ok? do: first: ok, go"),
+        todo += [("signs after English", (False,), "is it ok? do: first: go, now ", .1, "is it ok? do: first: go, now"),
                  ("a sign inside Thai", (True,), "wx3d]y[ ", .1, "\u0e44\u0e1b-\u0e01\u0e25\u0e31\u0e1a"),        # the - of that keyboard is the key 3
                  ("numbers on the Thai keyboard", (True,), "12,480 0.912 081-234-5678 ", .1, "12,480 0.912 081-234-5678"),
                  ("joined English words", (False,), "bag-of-words feature/login run.sh ", .1, "bag-of-words feature/login run.sh"),

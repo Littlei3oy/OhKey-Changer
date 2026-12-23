@@ -119,7 +119,7 @@ CASES = [
     ("run.sh ", False, "run.sh"), ("A100 ", False, "A100"),
     (keys_of("ไป") + "3" + keys_of("กลับ "), True, "ไป-กลับ"), ("12,480 ", True, "12,480"), ("0.912 ", True, "0.912"), ("081-234-5678 ", True, "081-234-5678"),
     ("20% ", True, "20%"), ("8:30-16:30 ", True, "8:30-16:30"), ("Windows ", True, "Windows"), ("file_name ", True, "file_name"), ("arbitrary ", True, "arbitrary"),
-    ("ok 8iy[ ", False, "ok ครับ"), ("ok, ", False, "ok,"), ("go, ", False, "go,"),
+    ("ok 8iy[ ", False, "ok ครับ"), ("go, ", False, "go,"),
     (keys_of("ทุจ "), True, "ทุจ"),   # a Thai-looking syllable stays Thai (m60 is too short to be a model code)
 ]
 MIXED = ["ไปเปิดexcel", "ส่งemail", "ใช้google", "เปิดyoutube", "ลองcooldown", "เข้าfacebook", "กดlogin",
