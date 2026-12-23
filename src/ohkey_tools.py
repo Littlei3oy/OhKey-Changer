@@ -33,10 +33,10 @@ TOOLS = [
     ("awake", "Computer", "Keep awake", "local", "Stop the computer from going to sleep, for a while or until you turn it off. The screen can stay on too."),
 ]
 
-# tools that are there to be looked at, not opened: they show when the Oh!Key icon is clicked as soon as they are
-# on, above Quick access and not part of it, with a show / hide switch instead of a star (owner, 23 Dec 2026).
-# OhKey.ini: ToolsHidden
-AUTO_SHOW = ("battery",)
+# One rule for every tool (owner, 23 Dec 2026): the star puts its icon in Quick access. Tools in STATUS also have
+# something live to show; that is a card above Quick access with its own show / hide switch, on from the start.
+# OhKey.ini: ToolsPinned = the stars in order, ToolsHidden = status cards switched off
+STATUS = ("battery", "macropad")
 
 # local tools: id -> function that opens it. A local tool with no entry here is not shown.
 LOCAL = {}
@@ -73,10 +73,15 @@ def is_on(tool_id):
 
 
 def is_pinned(tool_id):
-    """it shows when the Oh!Key icon is clicked"""
-    if tool_id in AUTO_SHOW:
-        return is_on(tool_id) and tool_id not in _ids("ToolsHidden")
     return tool_id in _ids("ToolsPinned")
+
+
+def status_shown(tool_id):
+    return tool_id in STATUS and is_on(tool_id) and tool_id not in _ids("ToolsHidden")
+
+
+def set_status(tool_id, on):
+    _set("ToolsHidden", tool_id, not on)
 
 
 def _set(key, tool_id, on):
@@ -85,16 +90,12 @@ def _set(key, tool_id, on):
 
 def set_on(tool_id, on):
     _set("ToolsOn", tool_id, on)
-    if tool_id in AUTO_SHOW:
-        _set("ToolsHidden", tool_id, False)          # turned on again: it shows again
-    elif not on:
+    if not on:
         _set("ToolsPinned", tool_id, False)          # a tool that is off is not pinned either
+        _set("ToolsHidden", tool_id, False)          # turned on again: it starts as new
 
 
 def set_pinned(tool_id, on):
-    if tool_id in AUTO_SHOW:
-        _set("ToolsHidden", tool_id, not on)
-        return
     _set("ToolsPinned", tool_id, on)
     if on:
         _set("ToolsOn", tool_id, True)
@@ -118,12 +119,13 @@ def shown():
 def pinned():
     """Quick access tools, in the order the person chose (the panel shows exactly this order)"""
     by_id = {t[0]: t for t in shown()}
-    return [by_id[i] for i in _ids("ToolsPinned") if i in by_id and i not in AUTO_SHOW]
+    return [by_id[i] for i in _ids("ToolsPinned") if i in by_id]
 
 
 def status_tools():
-    """tools that show by themselves above Quick access (they are not in it: no star, no order to set)"""
-    return [t for t in shown() if t[0] in AUTO_SHOW and is_pinned(t[0])]
+    """the live cards above Quick access"""
+    by_id = {t[0]: t for t in shown()}
+    return [by_id[i] for i in STATUS if i in by_id and status_shown(i)]
 
 
 def groups(tools=None):

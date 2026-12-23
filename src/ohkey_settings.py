@@ -526,7 +526,7 @@ def choice_chips(parent, font, options, current, pick):
         on_click(b, lambda v=value: pick(v))
 
 
-SHOW_IN_PANEL = "Show when I click the Oh!Key icon"
+SHOW_IN_PANEL = "Show status when I click the Oh!Key icon"
 
 
 def switch_row(parent, font, title, note, on, flip, wrap=400):
@@ -746,9 +746,9 @@ def battery_view(app, f, root, font, back):
     ttk.Checkbutton(names, text=tr("Hide devices that are not connected"), variable=hv,
                     command=lambda: (app.ini_set("BatteryHideAway", "1" if hv.get() else "0"), draw(False))).pack(anchor="w", pady=(2, 0))
     import ohkey_tools
-    panel_v = tk.BooleanVar(value=ohkey_tools.is_pinned("battery"))
+    panel_v = tk.BooleanVar(value=ohkey_tools.status_shown("battery"))
     ttk.Checkbutton(names, text=SHOW_IN_PANEL, variable=panel_v,
-                    command=lambda: ohkey_tools.set_pinned("battery", panel_v.get())).pack(anchor="w", pady=(2, 0))
+                    command=lambda: ohkey_tools.set_status("battery", panel_v.get())).pack(anchor="w", pady=(2, 0))
     foot = tk.Label(page, text="", bg=BG)            # placeholder, packed at the bottom below
     wrap = tk.Frame(page, bg=BG)
     wrap.pack(fill="both", expand=True)
@@ -1018,10 +1018,7 @@ def tools_page(app, f, root, font):
 
     def more_menu(btn, tool_id):
         m = tk.Menu(root, tearoff=0)
-        if tool_id in ohkey_tools.AUTO_SHOW:
-            label = tr("Hide when I click the Oh!Key icon") if ohkey_tools.is_pinned(tool_id) else tr(SHOW_IN_PANEL)
-        else:
-            label = tr("Remove from Quick access") if ohkey_tools.is_pinned(tool_id) else tr("Add to Quick access")
+        label = tr("Remove from Quick access") if ohkey_tools.is_pinned(tool_id) else tr("Add to Quick access")
         m.add_command(label=label,
                       command=lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
         if ohkey_tools.is_pinned(tool_id):
@@ -1100,12 +1097,12 @@ def tools_page(app, f, root, font):
                  wraplength=270).pack(anchor="w", fill="x")
         if on and ok and tool_id == "macropad":
             macropad_extra(c)
-        if on and ok and tool_id in ohkey_tools.AUTO_SHOW:       # nothing to star: it shows by itself, or is hidden here
+        if on and ok and tool_id in ohkey_tools.STATUS:          # its live card in the panel; the star is a separate thing
             sw = tk.Frame(c, bg=CARD)
             sw.pack(fill="x", pady=(10, 0))
-            vis = ohkey_tools.is_pinned(tool_id)
+            vis = ohkey_tools.status_shown(tool_id)
             switch_row(sw, (fam, size - 1), SHOW_IN_PANEL, "", vis,
-                       lambda: change(ohkey_tools.set_pinned, tool_id, not vis), wrap=170)
+                       lambda: change(ohkey_tools.set_status, tool_id, not vis), wrap=170)
         row = tk.Frame(c, bg=CARD)
         row.pack(side="bottom", fill="x", pady=(12, 0))           # buttons line up at the bottom of every card
         if on:
@@ -1115,8 +1112,7 @@ def tools_page(app, f, root, font):
             pinned = ohkey_tools.is_pinned(tool_id)
             pin = flat_button(row, "\u2605" if pinned else "\u2606",
                               lambda: change(ohkey_tools.set_pinned, tool_id, not ohkey_tools.is_pinned(tool_id)))
-            if tool_id not in ohkey_tools.AUTO_SHOW:
-                pin.pack(side="left", padx=(6, 0))
+            pin.pack(side="left", padx=(6, 0))
             more = flat_button(row, "\u22ef", lambda: None)
             more.bind("<Button-1>", lambda _e: more_menu(more, tool_id))
             more.pack(side="left", padx=(6, 0))

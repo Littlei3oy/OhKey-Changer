@@ -189,6 +189,39 @@ def _network():
     return p.im
 
 
+def _gear(ink, bg):
+    """settings: a gear with eight teeth"""
+    import math
+    p = _Pen(bg)
+    for i in range(8):
+        a = i * math.pi / 4
+        c, s = math.cos(a), math.sin(a)
+        pts = [(18 + r * c - w * s, 18 + r * s + w * c) for r, w in ((9, 3.6), (15.5, 2.5), (15.5, -2.5), (9, -3.6))]
+        p.d.polygon([(x * _K, y * _K) for x, y in pts], fill=ink)
+    p.oval(6.5, 6.5, 29.5, 29.5, ink)
+    p.oval(12.7, 12.7, 23.3, 23.3, bg)
+    return p.im
+
+
+def _all_tools(ink, bg):
+    """all tools: four tiles, the last one tilted (four straight ones read as a window or a calendar)"""
+    p = _Pen(bg)
+    for x, y in ((4, 5), (4, 19), (18, 19)):
+        p.rect(x, y, x + 12, y + 12, ink, 2.4)
+    t = _Pen()
+    t.rect(12.7, 12.7, 23.3, 23.3, ink, 2.2)
+    p.im.alpha_composite(t.im.rotate(45, Image.BICUBIC, translate=(int(7.2 * _K), int(-7.2 * _K))))
+    return p.im
+
+
+_SIGNS = {"settings": _gear, "tools": _all_tools}
+
+
+def sign(name, size, ink, bg):
+    """a one-colour sign for a button ("settings", "tools"), as a picture"""
+    return _SIGNS[name](ink, bg).convert("RGB").resize((size, size), Image.LANCZOS)
+
+
 _TOOL_ICONS = {"qr": _qr, "battery": _battery, "macropad": _macropad, "mouse": _mouse, "awake": _awake, "network": _network}
 _DRAWN = {}                                              # (tool, size) -> picture, drawn once
 

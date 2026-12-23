@@ -1,9 +1,8 @@
 """Left click on the tray icon: Oh!Key's small home panel, next to the clock (like Windows' own panels).
 
 Top: what Oh!Key is doing, Pause, Auto / only when I press the fix key.
-Middle: Quick access, in exactly the order chosen in Settings > Tools (one order for everything, v3.92).
-Above it, on its own: Device batteries (shows by itself while the tool is on, or is hidden with its switch).
-In Quick access, Macropad (live information) is a card as wide as the panel; the others are small icons, side by side until the next card. Too many: the middle scrolls.
+Middle: live cards (Device batteries, Macropad; each has a show / hide switch in Settings > Tools), then Quick
+access: every starred tool as an icon, in the order chosen there. Too many: the middle scrolls.
 Bottom: All tools... / Settings...
 Clicking anywhere else closes it. It runs in the Tk thread of the popup boxes (bubble_loop).
 """
@@ -17,18 +16,6 @@ BG, CARD, INK, GREY, BLUE, LINE = "#F3F4F6", "#FFFFFF", "#111827", "#6B7280", "#
 TOOL_COLORS = {"Text": ("Aa", "#2563EB"), "PDF": ("PDF", "#DC2626"), "Images": ("IMG", "#0D9488"),
                "QR": ("QR", "#7C3AED"), "Dates": ("31", "#D97706"), "Devices": ("\u2328", "#374151"),
              "Computer": ("PC", "#B45309")}
-LIVE = ("macropad",)            # tools that show live information get a card
-
-
-def runs(tools):
-    """Quick access in the chosen order: [(True, [live tool])] = a card, [(False, [tool, ...])] = icons side by side"""
-    out = []
-    for t in tools:
-        live = t[0] in LIVE
-        if live or not out or out[-1][0]:
-            out.append((live, []))
-        out[-1][1].append(t)
-    return out
 
 
 def work_area():
@@ -164,19 +151,16 @@ class Panel:
         mid = tk.Frame(cv, bg=BG, padx=12, pady=10)
         cv.create_window(0, 0, window=mid, anchor="nw", width=380)
         cv.pack(side="left", fill="both", expand=True)
-        status = a["status"]()                        # batteries: to look at, above Quick access and not part of it
+        status = a["status"]()                        # live information, above Quick access
         for t in status:
-            self._battery_card(mid, t)
+            (self._battery_card if t[0] == "battery" else self._macropad_card)(mid, t)
         pinned = a["pinned"]()                        # [(id, group, name)]
         if pinned:
             tk.Label(mid, text=tr("Quick access"), bg=BG, fg=GREY, font=(fam, 8, "bold")).pack(anchor="w", padx=4, pady=(0, 6))
-        for live, icons in runs(pinned):
-            if live:
-                self._macropad_card(mid, icons[0])
-                continue
+        if pinned:
             grid = tk.Frame(mid, bg=CARD, padx=6, pady=8)
             grid.pack(fill="x", pady=(0, 8))
-            for i, (tid, group, name) in enumerate(icons):
+            for i, (tid, group, name) in enumerate(pinned):
                 glyph, color = TOOL_COLORS.get(group, ("\u2022", "#374151"))
                 cell = tk.Frame(grid, bg=CARD, cursor="hand2", width=66, height=70)
                 cell.grid(row=i // 5, column=i % 5, padx=1, pady=2)
@@ -198,10 +182,10 @@ class Panel:
                      font=(fam, 9), wraplength=320, justify="left").pack(anchor="w", padx=4, pady=6)
 
         # ---- bottom links
-        foot = tk.Frame(body, bg=CARD, padx=16, pady=8)
+        foot = tk.Frame(body, bg=CARD, padx=10, pady=6)
         foot.pack(fill="x")
-        self._link(foot, tr("All tools..."), lambda: self._do(a["tools"])).pack(side="left")
-        self._link(foot, tr("Settings..."), lambda: self._do(a["settings"])).pack(side="right")
+        self._sign(foot, "tools", tr("All tools"), a["tools"], "w").pack(side="left")
+        self._sign(foot, "settings", tr("Settings"), a["settings"], "e").pack(side="right")
 
         a["check_update"]()                              # asks again in the background if the last answer is old
         shown = self._news(news)
@@ -298,9 +282,27 @@ class Panel:
         b.bind("<Button-1>", lambda _e: cmd())
         return b
 
-    def _link(self, parent, text, cmd):
-        b = tk.Label(parent, text=text, bg=parent.cget("bg"), fg=BLUE, cursor="hand2", font=(self.fam, 9))
-        b.bind("<Button-1>", lambda _e: cmd())
+    def _sign(self, parent, name, text, cmd, side):
+        """a sign instead of words, like Windows' own panels; its name shows above it when the mouse is on it"""
+        from PIL import ImageTk
+        import ohkey_icon
+        pics = [ImageTk.PhotoImage(ohkey_icon.sign(name, 20, "#374151", bg), master=self.win) for bg in (CARD, "#E5E7EB")]
+        b = tk.Label(parent, image=pics[0], bg=CARD, cursor="hand2", padx=8, pady=8, width=36, height=32)
+        b.pics, tip = pics, {}
+
+        def enter(_e):
+            b.configure(image=pics[1], bg="#E5E7EB")
+            t = tip["w"] = tk.Label(self.win, text=text, bg=INK, fg="#FFFFFF", font=(self.fam, 9), padx=8, pady=3)
+            x = b.winfo_rootx() - self.win.winfo_rootx() + (0 if side == "w" else b.winfo_width())
+            t.place(x=x, y=b.winfo_rooty() - self.win.winfo_rooty() - 4, anchor="s" + side)
+
+        def leave(_e):
+            b.configure(image=pics[0], bg=CARD)
+            if tip.get("w"):
+                tip.pop("w").destroy()
+        b.bind("<Enter>", enter)
+        b.bind("<Leave>", leave)
+        b.bind("<Button-1>", lambda _e: self._do(cmd))
         return b
 
     def _card(self, parent, title, alert=None):

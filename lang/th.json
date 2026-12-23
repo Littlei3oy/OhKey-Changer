@@ -399,8 +399,7 @@
  "Macropad Setup": "Macropad Setup",
  "Quick access": "เข้าถึงด่วน",
  "Add to Quick access": "เพิ่มไปที่เข้าถึงด่วน",
- "Show when I click the Oh!Key icon": "แสดงเมื่อคลิกไอคอน Oh!Key",
- "Hide when I click the Oh!Key icon": "ซ่อนเมื่อคลิกไอคอน Oh!Key",
+ "Show status when I click the Oh!Key icon": "แสดงสถานะเมื่อคลิกไอคอน Oh!Key",
  "Remove from Quick access": "เอาออกจากเข้าถึงด่วน",
  "Move earlier in Quick access": "เลื่อนขึ้นในเข้าถึงด่วน",
  "Move later in Quick access": "เลื่อนลงในเข้าถึงด่วน",
@@ -441,5 +440,6 @@
  "This computer has no cable (LAN) right now. You can still choose: it is used as soon as you plug one in.": "ตอนนี้เครื่องนี้ไม่มีสายแลน แต่เลือกไว้ก่อนได้ พอเสียบสายแลนจะใช้ตามที่เลือกทันที",
  "v{v} is ready (test version)": "v{v} พร้อมแล้ว (เวอร์ชันทดสอบ)",
  "v{v} is ready": "v{v} พร้อมแล้ว",
- "New version v{v} available\nClick the Oh!Key icon, then Update": "มีเวอร์ชันใหม่ v{v}\nคลิกไอคอน Oh!Key แล้วกดอัปเดต"
+ "New version v{v} available\nClick the Oh!Key icon, then Update": "มีเวอร์ชันใหม่ v{v}\nคลิกไอคอน Oh!Key แล้วกดอัปเดต",
+ "All tools": "เครื่องมือทั้งหมด"
 }
