@@ -667,13 +667,17 @@ def network_view(app, f, root, font, back):
 
         def label(kind, name):                       # two cables: Windows' own name tells them apart
             return tr(NAMES[kind]) + (" (%s)" % name if every.count(kind) > 1 else "")
-        for name, kind, on, number, auto in i["cards"]:
-            used = on and kind == i["using"]
+        # smallest number first, the order Windows uses them in; only the first connected one is in use
+        every_card = sorted([(number, 0, name, kind, on, auto) for name, kind, on, number, auto in i["cards"]] +
+                            [(number, 1, name, kind, None, False) for name, kind, number in i["away"]], key=lambda x: x[:3])
+        first = next((x for x in every_card if x[4]), None)
+        for x in every_card:
+            number, _away, name, kind, on, auto = x
+            used = x is first
             who = "" if auto is None else tr("chosen by Windows") if auto else tr("set by you or a program")
             rows.append((label(kind, name), tr("number {n}", n=number) + (" (%s)" % who if who else ""),
-                         tr("in use now") if used else tr("connected") if on else tr("not connected"), used))
-        rows += [(label(kind, name), tr("number {n}", n=number) + " (%s)" % tr("set by you or a program"),
-                  tr("not plugged in"), False) for name, kind, number in i["away"]]
+                         tr("in use now") if used else tr("connected") if on else
+                         tr("not plugged in") if on is None else tr("not connected"), used))
         rows += [(tr(NAMES[k]), tr("no number set"), tr("not in this computer now"), False) for k in ("lan", "wifi")
                  if i[k] is None and k not in [a[1] for a in i["away"]]]
         for n, (what, number, now, used) in enumerate(rows):
