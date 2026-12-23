@@ -668,7 +668,10 @@ def network_view(app, f, root, font, back):
             who = "" if auto is None else tr("chosen by Windows") if auto else tr("set by you or a program")
             rows.append((tr(NAMES[kind]), tr("number {n}", n=number) + (" (%s)" % who if who else ""),
                          tr("in use now") if used else tr("connected") if on else tr("not connected"), used))
-        rows += [(tr(NAMES[k]), "\u2013", tr("not in this computer now"), False) for k in ("lan", "wifi") if i[k] is None]
+        rows += [(tr(NAMES[kind]), tr("number {n}", n=number) + " (%s)" % tr("set by you or a program"),
+                  tr("not plugged in: {name}", name=name), False) for name, kind, number in i["away"]]
+        rows += [(tr(NAMES[k]), tr("no number set"), tr("not in this computer now"), False) for k in ("lan", "wifi")
+                 if i[k] is None and k not in [a[1] for a in i["away"]]]
         for n, (what, number, now, used) in enumerate(rows):
             for col, (text, bold, ink) in enumerate([(what, True, "#111827"), (number, False, "#111827"),
                                                      (("\u2713 " if used else "") + now, used, "#15803D" if used else GREY)]):

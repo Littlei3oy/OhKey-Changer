@@ -26,7 +26,7 @@ Idx     Met         MTU          State                Name
 """
 rows = nw.parse(OUT, {"Office": (None, PCI), "Home net": (2, PCI), "Ethernet 3": (None, "ROOT\\NET\\0000")})
 assert rows == [("Office", 5, True, "lan", 12), ("Home net", 50, False, "wifi", 15)], rows
-assert {k: v for k, v in nw.info(rows).items() if k not in ("cards", "weak")} == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
+assert {k: v for k, v in nw.info(rows).items() if k not in ("cards", "weak", "away")} == {"lan": True, "wifi": False, "using": "lan", "choice": "lan", "own": []}, nw.info(rows)
 # chosen with only the cable there, then a USB Wi-Fi is plugged in with Windows' own number (25-75)
 cable = ("Ethernet", 25, True, "lan", 12)
 assert nw.info([cable])["choice"] == "auto"
@@ -50,6 +50,16 @@ for want, own, cards in [
         ("lan", [], [L(5)]), ("wifi", [], [L(50)]), ("lan", [], [L(5), W(50)]), ("lan", [], [L(3)]), ("wifi", [], [L(100), W(3, False)])]:
     got = nw.info(cards)
     assert (got["choice"], got["own"]) == (want, own), (cards, got)
+# real answer of the owner's computer (23 Dec 2026), plus a USB Wi-Fi that was taken out
+SAVED = """
+  0     Default     Default  disconnected  Ethernet (Kernel Debugger)
+  0          50     Default  disconnected  Ethernet
+  0     Default     Default  disconnected  Bluetooth Network Connection
+  0          10     Default  disconnected  USB net
+"""
+saved = nw.remembered(SAVED, {"Ethernet": (None, PCI), "USB net": (2, USB)})
+assert saved == [("Ethernet", "lan", 50), ("USB net", "wifi", 10)], saved
+assert nw.info([L(50)], saved)["away"] == [("USB net", "wifi", 10)]
 assert nw.info([L(50)])["weak"] and not nw.info([L(100)])["weak"] and not nw.info([L(3)])["weak"]
 assert not nw.info([L(50), W(5)])["weak"] and not nw.info([L(25, a=True)])["weak"]
 if sys.platform == "win32":
@@ -87,5 +97,7 @@ if sys.platform == "win32":
         time.sleep(1)
         print("set outside:", nw.interfaces(), nw.info())
         assert nw.info()["choice"] == nw.interfaces()[0][3] and nw.info()["own"], nw.info()
+        print("saved:", nw.remembered())
+        assert (nw.interfaces()[0][0], nw.interfaces()[0][3], 10) in nw.remembered() and not nw.info()["away"], nw.remembered()
         subprocess.run([nw._NETSH, "interface", "ipv4", "set", "interface", str(idx), "metric=automatic"], check=True)
 print("RESULT: PASS")

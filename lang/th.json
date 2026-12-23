@@ -459,6 +459,8 @@
  "not in this computer now": "ตอนนี้ไม่มีในเครื่อง",
  "The lower number is used first.": "เลขน้อยใช้ก่อน",
  "Before you press Yes, check that the publisher is Microsoft Windows. An office computer may ask for the IT department's password.": "ก่อนกด Yes ดูให้ผู้เผยแพร่เป็น Microsoft Windows คอมที่ทำงานอาจถามรหัสผ่านของฝ่าย IT",
+ "no number set": "ยังไม่เคยตั้งเลข",
+ "not plugged in: {name}": "ไม่ได้เสียบอยู่: {name}",
  "Needs administrator": "ใช้สิทธิ์ผู้ดูแล (admin)",
  "Windows allows only an administrator to change the network order, so it asks for permission when you change it. Looking at this page needs no permission.": "Windows กำหนดให้ใช้สิทธิ์ผู้ดูแล (admin) ในการเปลี่ยนลำดับเน็ต จึงถามขออนุญาตตอนคุณกดเปลี่ยน แค่เปิดดูหน้านี้ไม่ต้องใช้",
  "Audio": "เสียง",

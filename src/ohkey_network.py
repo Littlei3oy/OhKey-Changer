@@ -91,11 +91,30 @@ def is_auto(idx):
 def interfaces():
     """[(name, metric, connected, "lan" / "wifi", Windows' number for the card, is_auto)] of the real network cards"""
     try:
-        out = subprocess.run(["netsh", "interface", "ipv4", "show", "interfaces"], capture_output=True,
+        out = subprocess.run([_NETSH, "interface", "ipv4", "show", "interfaces"], capture_output=True,
                              encoding="oem", errors="replace", creationflags=_NO_WINDOW, timeout=10).stdout
     except Exception:
         return []
     return [r + (is_auto(r[4]),) for r in parse(out, _cards())]
+
+
+def remembered(out=None, cards=None):
+    """[(name, "lan" / "wifi", number)] every number Windows has saved, also for a card that is not plugged in now
+    (the list in interfaces() has only the cards that are here). Reading needs no administrator"""
+    if out is None:
+        try:
+            out = subprocess.run([_NETSH, "interface", "ipv4", "show", "interfaces", "store=persistent"], capture_output=True,
+                                 encoding="oem", errors="replace", creationflags=_NO_WINDOW, timeout=10).stdout
+        except Exception:
+            return []
+    cards = _cards() if cards is None else cards
+    rows = []
+    for line in out.splitlines():
+        m = re.match(r"\s*\d+\s+(\d+)\s+\S+\s+\S+\s+(.+?)\s*$", line)       # "Default" = no number was set
+        kind = m and kind_of(m.group(2), *cards.get(m.group(2), ()))
+        if kind:
+            rows.append((m.group(2), kind, int(m.group(1))))
+    return rows
 
 
 def parse(out, cards):
@@ -108,22 +127,26 @@ def parse(out, cards):
     return rows
 
 
-def info(rows=None):
+def info(rows=None, away=None):
     """what the page shows, in words people know:
     lan / wifi: True connected, False not connected, None = this computer has none
     using: "lan" / "wifi" / "" - the one Windows uses now
     choice: "lan" / "wifi" / "auto" - the order now, read back from Windows, so it is always true. It also counts
         when it was set with another program. "own" = somebody set numbers, but which one wins is not certain yet
     weak: a choice was made, but with a number that a card added later could beat (Windows gives 15-75)
+    away: [(name, "lan" / "wifi", number)] cards that are not plugged in now, with the number saved for them
     cards: [(name, "lan" / "wifi", connected, number, is_auto)]
     own: [("lan" / "wifi", number)] set by something other than this tool"""
+    away = remembered() if rows is None else away or []
     rows = interfaces() if rows is None else rows
+    here = {r[0] for r in rows}
     kinds = {"lan": [], "wifi": []}
     for _name, metric, connected, kind, *rest in rows:
         kinds[kind].append((metric, connected, rest[1] if len(rest) > 1 else None))
     have = {k: any(c for _m, c, _a in v) if v else None for k, v in kinds.items()}
     live = sorted((m, k) for k, v in kinds.items() for m, c, _a in v if c)
     return {"lan": have["lan"], "wifi": have["wifi"], "using": live[0][1] if live else "", "choice": _choice(kinds), "weak": _weak(kinds),
+            "away": [c for c in away if c[0] not in here],
             "cards": [(r[0], r[3], r[2], r[1], r[5] if len(r) > 5 else None) for r in rows],
             "own": sorted({(k, m) for k, v in kinds.items() for m, _c, a in v
                            if a is False and m not in (FIRST, SECOND, OLD_FIRST, OLD_SECOND)})}

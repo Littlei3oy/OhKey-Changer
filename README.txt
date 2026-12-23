@@ -104,6 +104,8 @@ v3.99 (not released yet)
   - Network priority is simpler: one card at the top with each connection, its number and which one is in use. The same
     thing is no longer said twice, and the log appears only after a check or a change.
     WHY: the page said too much, and the number the computer is set to was at the very bottom.
+  - It also shows the number saved for a card that is not plugged in now, and says when no number was ever set.
+    WHY: Windows lists only the cards that are plugged in, so a USB Wi-Fi disappeared from the page with its number.
   - When the number set earlier could lose to a new network card, the page says so. Press the same choice again to fix it.
     WHY: older versions of Oh!Key and other programs wrote 50. Windows can give a new card a lower number than that, or a higher one.
 
@@ -111,6 +113,8 @@ v3.99 (not released yet)
   - Network priority อ่านง่ายขึ้น: มีกรอบเดียวด้านบน บอกการ์ดแต่ละแบบ เลขที่ตั้งไว้ และอันไหนใช้อยู่ ตัดข้อความซ้ำออก
     และบันทึกจะขึ้นเมื่อกดเช็กหรือเปลี่ยนแล้วเท่านั้น
     ทำไม: เดิมหน้านี้บอกหลายเรื่องเกินไป และเลขที่ตั้งไว้อยู่ล่างสุด
+  - แสดงเลขของการ์ดที่ไม่ได้เสียบอยู่ด้วย และบอกถ้ายังไม่เคยตั้งเลข
+    ทำไม: Windows บอกเฉพาะการ์ดที่เสียบอยู่ พอถอด USB Wi-Fi เลขของมันจึงหายไปจากหน้านี้
   - ถ้าเลขที่ตั้งไว้เดิมอาจแพ้การ์ดเน็ตตัวใหม่ หน้านี้จะบอก กดตัวเลือกเดิมซ้ำเพื่อแก้ได้
     ทำไม: Oh!Key รุ่นเก่าและโปรแกรมอื่นตั้งไว้ที่ 50 ซึ่ง Windows อาจให้เลขการ์ดใหม่น้อยกว่าหรือมากกว่านั้นก็ได้
 
