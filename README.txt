@@ -97,13 +97,15 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
-v4.21 (not released yet)
+v4.21 (24 Dec 2026)
   - Korean, Japanese and Chinese (Pinyin), new and being tried out: Settings > Typing languages. Typed "nihao" in English? Press
     Shift+Backspace right after it: Oh!Key deletes it, turns on the input method of Windows and types the same keys again.
     WHY: these languages are typed through an input method, so changing letter for letter cannot work. Oh!Key does not do it
     by itself, because "women", "can" and "me" are good English and good pinyin.
   - Fixed: in Notepad and other classic text boxes the space before a word could disappear ("hello" typed in Thai).
     WHY: such a box refuses a tone mark without a consonant, but Oh!Key counted it and deleted one letter too many.
+  - Settings > General: after you choose another language the window stays on that page, in the same place.
+    WHY: it could jump to a tool, and a wrong choice was hard to change back in a language you cannot read.
   - Tools > Not in use shows only tools you can turn on. WHY: the list was full of "Coming soon" cards nobody could use.
   - Version numbers have two digits after the dot from now on (4.21, 4.22). WHY: easier to put in order.
 
@@ -113,6 +115,8 @@ v4.21 (not released yet)
     ทำไม: ภาษาเหล่านี้พิมพ์ผ่านตัวช่วยพิมพ์ แก้ทีละตัวอักษรไม่ได้ และไม่แก้เองเพราะ "women", "can", "me" ถูกทั้งอังกฤษและพินอิน
   - แก้แล้ว: ใน Notepad และช่องพิมพ์แบบเก่า ช่องว่างหน้าคำอาจหายไป (พิมพ์ hello ตอนแป้นเป็นไทย)
     ทำไม: ช่องแบบนี้ไม่รับวรรณยุกต์ที่ไม่มีพยัญชนะ แต่ Oh!Key ยังนับ จึงลบเกินไปหนึ่งตัว
+  - ตั้งค่า > ทั่วไป: เลือกภาษาแล้วยังอยู่หน้าเดิม ตำแหน่งเดิม
+    ทำไม: เดิมอาจเด้งไปหน้าเครื่องมือ ถ้าเลือกผิดเป็นภาษาที่อ่านไม่ออกจะเปลี่ยนกลับยาก
   - เครื่องมือ > ไม่ได้ใช้ แสดงเฉพาะอันที่กดเปิดได้ ทำไม: เดิมเต็มไปด้วย "เร็วๆ นี้" ที่ไม่มีใครใช้ได้
   - เลขรุ่นมีสองหลักหลังจุดตั้งแต่รุ่นนี้ (4.21, 4.22) ทำไม: เรียงลำดับง่ายกว่า
 

@@ -54,6 +54,7 @@ def pages(lang):
     """one Settings page in one process: python screenshots.py page <lang> <page>"""
     want = sys.argv[3]
     more = {"awake": {"AwakeOn": "1", "AwakeWhen": "daily", "AwakeTimes": "09:00-12:00,13:00-17:00"},
+            "typing languages": {"LayoutPair": "ko-en"},
             "mouse": {"MouseMap": "0x05:0xA2+0x43,0x06:0xA2+0x56"}}.get(want, {})
     ini(lang, SettingsGoTo=want + "@1", **more)
     loader = importlib.machinery.SourceFileLoader("ohkey_app", os.path.join(ROOT, "OhKey.pyw"))
@@ -77,7 +78,7 @@ def pages(lang):
             root.update()
             time.sleep(0.03)
         hwnd = u.GetParent(root.winfo_id())
-        out("%s-%s.png" % (want, lang), png(ImageGrab.grab(frame(hwnd))))
+        out("%s-%s.png" % (want.replace(" ", "-"), lang), png(ImageGrab.grab(frame(hwnd))))
         root.destroy()
     tk.Tk.mainloop = tk.Misc.mainloop = loop
     ohkey_settings.run(app)
@@ -175,7 +176,7 @@ if __name__ == "__main__":
         demo(*sys.argv[2:])
     else:
         for lang in ("en", "th"):
-            for name in ("tools", "awake", "battery", "network", "mouse", "general"):
+            for name in ("tools", "awake", "battery", "network", "mouse", "general", "typing languages"):
                 step("page", lang, name)
         for code in DEMOS:
             step("demo", code)

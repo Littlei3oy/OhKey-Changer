@@ -1626,7 +1626,9 @@ def general_view(app, f, root, font, languages):
         def set_lang(code):
             if code != now:
                 app.ini_set("Language", code)
-                RESTART["again"] = True              # reopen this window in the new language
+                app.ini_set("SettingsGoTo", "")      # stay on General, whatever page this window was opened with:
+                RESTART["at"] = root.geometry()      # a wrong language must be easy to change back (owner, 24 Dec)
+                RESTART["again"] = True              # reopen this window in the new language, in the same place
                 root.destroy()
         choice_chips(r, font, [(k, languages[k]) for k in codes], now if now in codes else codes[0], set_lang, tr=str)     # each language in its own words
         tk.Label(box, text=tr("When I type in the wrong language"), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
@@ -1655,7 +1657,7 @@ def run(app):
     root = tk.Tk()
     app.window_icon(root)                            # Oh!Key icon on this window and its dialogs
     root.title(f"{app.APP} - " + tr("Settings"))
-    root.geometry("860x660")
+    root.geometry(RESTART.pop("at", None) or "860x660")
     root.minsize(640, 480)
     try:
         root.tk.call("tk", "scaling", root.winfo_fpixels("1i") / 72.0)
