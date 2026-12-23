@@ -471,7 +471,24 @@ def tool_page(f, font, tool_id, name, back):
     tk.Label(t, text=tr(name), bg=BG, fg="#111827", font=(fam, size + 5, "bold")).pack(anchor="w")
     state = tk.Label(t, bg=BG, fg="#4B5563", font=(fam, size + 1, "bold"), wraplength=520, justify="left")
     state.pack(anchor="w")
+    import ohkey_tools
+    if tool_id in ohkey_tools.ADMIN:
+        admin_line(page, (fam, size), tr(ohkey_tools.ADMIN[tool_id]), wrap=520).pack(anchor="w", pady=(0, 12))
     return page, state
+
+
+def admin_line(parent, font, text, pad=(10, 6), wrap=0):
+    """a shield and a text: this needs administrator rights"""
+    from PIL import ImageTk
+    import ohkey_icon
+    bg, ink = "#FFFBEB", "#92400E"
+    f = tk.Frame(parent, bg=bg, highlightthickness=1, highlightbackground="#FCD34D", padx=pad[0], pady=pad[1])
+    pic = ImageTk.PhotoImage(ohkey_icon.sign("shield", 14, "#B45309", bg), master=parent)
+    i = tk.Label(f, image=pic, bg=bg, bd=0)
+    i.photo = pic
+    i.pack(side="left", padx=(0, 5))
+    tk.Label(f, text=text, bg=bg, fg=ink, font=font, wraplength=wrap, justify="left", bd=0).pack(side="left")
+    return f
 
 
 def on_click(w, cmd):
@@ -601,7 +618,7 @@ def network_view(app, f, root, font, back):
         if msg:
             tk.Label(box, text=msg, bg=BG, fg="#B45309", font=(fam, size, "bold"), wraplength=560,
                      justify="left").pack(anchor="w", pady=(6, 0))
-        tk.Label(box, text=tr("When you change it, Windows asks for permission: press Yes."), bg=BG, fg=GREY,
+        tk.Label(box, text=tr("When you change it, Windows asks for permission: press Yes. On an office computer it may ask for the IT department's password."), bg=BG, fg=GREY,
                  font=(fam, size - 1), wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
     def pick(kind):
@@ -1087,9 +1104,13 @@ def tools_page(app, f, root, font):
                  anchor="w", justify="left", wraplength=210).pack(anchor="w")
         tk.Label(names, text=tr(group), bg=CARD, fg=GREY, font=(fam, size - 1), anchor="w").pack(anchor="w")
         badge = tr("Coming soon") if not ok else tr("In Oh!Key") if kind == "local" else tr("Opens in your browser")
-        tk.Label(c, text=badge.upper(), bg=CARD, fg="#6B7280" if not ok else BLUE, font=(fam, size - 2),
+        badges = tk.Frame(c, bg=CARD)
+        badges.pack(anchor="w", pady=(10, 6))
+        tk.Label(badges, text=badge.upper(), bg=CARD, fg="#6B7280" if not ok else BLUE, font=(fam, size - 2),
                  highlightthickness=1, highlightbackground="#9CA3AF" if not ok else "#93C5FD",
-                 padx=6, pady=1).pack(anchor="w", pady=(10, 6))
+                 padx=6, pady=1).pack(side="left")
+        if tool_id in ohkey_tools.ADMIN:
+            admin_line(badges, (fam, size - 2), tr("Needs administrator"), pad=(6, 1)).pack(side="left", padx=(6, 0))
         tk.Label(c, text=tr(desc), bg=CARD, fg="#374151", font=(fam, size), anchor="w", justify="left",
                  wraplength=270).pack(anchor="w", fill="x")
         if on and ok and tool_id == "macropad":

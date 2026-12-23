@@ -425,7 +425,6 @@
  "Wi-Fi first": "ใช้ Wi-Fi ก่อน",
  "When the cable goes to another network, e.g. an office network without internet.": "เมื่อสายแลนต่อกับเครือข่ายอื่น เช่น เครือข่ายที่ทำงานที่ออกเน็ตไม่ได้",
  "Only {name} is connected now, so it is used. Your choice counts when both are connected.": "ตอนนี้ต่ออยู่แค่{name} จึงใช้อันนี้ ที่เลือกไว้จะมีผลเมื่อต่อทั้งสองอย่าง",
- "When you change it, Windows asks for permission: press Yes.": "ตอนเปลี่ยน Windows จะถามขออนุญาต ให้กด Yes (ใช่)",
  "Changing... press Yes in the Windows box.": "กำลังเปลี่ยน... กด Yes (ใช่) ในกล่องของ Windows",
  "Not changed: Windows needs a Yes to change it.": "ยังไม่ได้เปลี่ยน: ต้องกด Yes (ใช่) ในกล่องของ Windows ก่อน",
  "Not changed. Please try again.": "ยังไม่ได้เปลี่ยน ลองอีกครั้ง",
@@ -440,5 +439,8 @@
  "v{v} is ready (test version)": "v{v} พร้อมแล้ว (เวอร์ชันทดสอบ)",
  "v{v} is ready": "v{v} พร้อมแล้ว",
  "New version v{v} available\nClick the Oh!Key icon, then Update": "มีเวอร์ชันใหม่ v{v}\nคลิกไอคอน Oh!Key แล้วกดอัปเดต",
- "All tools": "เครื่องมือทั้งหมด"
+ "All tools": "เครื่องมือทั้งหมด",
+ "Needs administrator": "ใช้สิทธิ์ผู้ดูแล (admin)",
+ "Needs administrator rights, only at the moment you change the order. Looking at this page does not.": "ต้องใช้สิทธิ์ผู้ดูแล (admin) เฉพาะตอนกดเปลี่ยนลำดับ แค่เปิดดูหน้านี้ไม่ต้องใช้",
+ "When you change it, Windows asks for permission: press Yes. On an office computer it may ask for the IT department's password.": "ตอนเปลี่ยน Windows จะถามขออนุญาต ให้กด Yes (ใช่) คอมที่ทำงานอาจถามรหัสผ่านของฝ่าย IT"
 }

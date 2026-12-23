@@ -125,6 +125,9 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
   it counts (v3.92 hid it, and people could not prepare). No file names, numbers or terms that need explaining.
   Use `tool_page`, `switch_row`, `choice_rows`, `choice_chips` in ohkey_settings.py.
 
+- A tool that asks for administrator rights says so **before it is turned on** (a shield on its card) and on its page,
+  with when it needs them (`ADMIN` in ohkey_tools.py). Oh!Key itself never needs them. Owner's rule, 23 Dec 2026.
+
 
 ## 8. Installing and updating
 

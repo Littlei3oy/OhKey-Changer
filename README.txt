@@ -1,4 +1,4 @@
-Oh!Key v3.94 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v3.95 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
         (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
@@ -99,6 +99,17 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v3.95 (not released yet)
+  - A tool that needs administrator rights now says so: a shield on its card, before you turn it on, and a line on its
+    page that says when. Today that is only Network priority, and only when you change the order.
+    WHY: a Windows permission box you did not expect looks alarming, and on an office computer you may not have the
+    rights at all.
+
+  ภาษาไทย
+  - เครื่องมือที่ต้องใช้สิทธิ์ผู้ดูแล (admin) จะบอกไว้เลย มีรูปโล่ที่การ์ดก่อนเปิดใช้ และในหน้าของมันบอกว่าใช้ตอนไหน
+    ตอนนี้มีแค่ Network priority และใช้เฉพาะตอนเปลี่ยนลำดับ
+    ทำไม: กล่องขออนุญาตของ Windows ที่ขึ้นมาโดยไม่รู้ล่วงหน้าทำให้ตกใจ และคอมที่ทำงานอาจไม่มีสิทธิ์นี้
 
 v3.94 (23 Dec 2026)
   - Update from the panel: click the Oh!Key icon, and when a new version is out there is one line with an

@@ -214,7 +214,16 @@ def _all_tools(ink, bg):
     return p.im
 
 
-_SIGNS = {"settings": _gear, "tools": _all_tools}
+def _shield(ink, bg):
+    """administrator rights: a shield"""
+    p = _Pen(bg)
+    pts = [(18, 3), (31, 7.5), (31, 17), (28.5, 24), (24, 29.5), (18, 33), (12, 29.5), (7.5, 24), (5, 17), (5, 7.5)]
+    p.d.polygon([(x * _K, y * _K) for x, y in pts], fill=ink)
+    p.line((11.5, 18, 16.3, 23, 25, 13), 3.6, bg)
+    return p.im
+
+
+_SIGNS = {"shield": _shield, "settings": _gear, "tools": _all_tools}
 
 
 def sign(name, size, ink, bg):

@@ -50,6 +50,13 @@ for p in ["src/ohkey_settings.py"] + ["lang/" + f for f in os.listdir(os.path.jo
     if re.search(r"(?i)autohotkey|\\.ahk", read(p)):    # old notes in README.txt may keep it
         bad.append(f"{p}: names another program")
 
+tools = read("src/ohkey_tools.py")                       # a tool that asks for administrator rights must say so
+listed = set(re.findall(r'"(\w+)":', re.search(r"^ADMIN = \{(.*?)\}", tools, re.S | re.M).group(1)))
+asks = {f for f in os.listdir(os.path.join(ROOT, "src")) if f.endswith(".py") and '"runas"' in read("src/" + f)}
+asks |= {"OhKey.pyw"} if '"runas"' in read("OhKey.pyw") else set()
+if asks != {f"ohkey_{t}.py" for t in listed}:
+    bad.append(f"ohkey_tools.ADMIN lists {sorted(listed)}, but these ask for administrator rights: {sorted(asks)}")
+
 for b in bad:
     print("BAD ", b)
 print("RESULT:", "FAIL" if bad else "PASS")
