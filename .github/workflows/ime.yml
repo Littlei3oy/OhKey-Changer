@@ -26,4 +26,5 @@ jobs:
           foreach ($l in "${{ matrix.lang }}") { $t=Get-Date; Add-WindowsCapability -Online -Name "Language.Basic~~~$l~0.0.1.0" | Out-String | Write-Host; "$l $((Get-Date)-$t)" }
           Set-WinUserLanguageList -LanguageList en-US,${{ matrix.lang }} -Force
           Get-WinUserLanguageList | Out-String | Write-Host
+      - run: python -u tests/screenshots.py demo $("${{ matrix.lang }}".Substring(0,2))
       - run: python -u tests/ime_real.py $("${{ matrix.lang }}".Substring(0,2))

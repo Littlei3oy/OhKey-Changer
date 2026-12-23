@@ -89,23 +89,29 @@ def key(vk, shift=False):
         u.keybd_event(v, u.MapVirtualKeyW(v, 0), up, 0)
 
 
-# language: the keys pressed (hello comes while the keyboard is still in the other language), and the text it must become
-DEMOS = {"th": (("l;ylfu8iy[ ", "hello "), "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35\u0e04\u0e23\u0e31\u0e1a hello "),
-         "ru": (("ghbdtn ", "vbh ", "hello "), "\u043f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440 hello "),
-         "uk": (("ghbdsn ", "lzre. ", "hello "), "\u043f\u0440\u0438\u0432\u0456\u0442 \u0434\u044f\u043a\u0443\u044e hello "),
-         "ar": (("lvpfh ", "a;vh ", "hello "), "\u0645\u0631\u062d\u0628\u0627 \u0634\u0643\u0631\u0627 hello "),
-         "he": (("akuo ", ",usv ", "hello "), "\u05e9\u05dc\u05d5\u05dd \u05ea\u05d5\u05d3\u05d4 hello ")}
+# the same story in every language (owner, 24 Dec): "hello" typed right is left alone, then a greeting typed on the wrong
+# keyboard. Language: the keys, what they must become, the font. Korean, Japanese and Chinese need the language in Windows
+# (.github/workflows/ime.yml) and the fix key.
+DEMOS = {"th": ("l;ylfu", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35", "Leelawadee UI"),
+         "ru": ("ghbdtn", "\u043f\u0440\u0438\u0432\u0435\u0442", "Segoe UI"),
+         "uk": ("ghbdsn", "\u043f\u0440\u0438\u0432\u0456\u0442", "Segoe UI"),
+         "ar": ("lvpfh", "\u0645\u0631\u062d\u0628\u0627", "Segoe UI"),
+         "he": ("akuo", "\u05e9\u05dc\u05d5\u05dd", "Segoe UI"),
+         "ko": ("dkssud", "\uc548\ub155", "Malgun Gothic"),
+         "ja": ("konnichiha", "\u3053\u3093\u306b\u3061\u306f", "Yu Gothic UI"),
+         "zh": ("nihao", "\u4f60\u597d", "Microsoft YaHei UI")}
+IME_END = {"ko": (0x20,), "ja": (0x20, 0x0D), "zh": (0x20,)}         # choose the word, as the person does
 
 
 def demo(code="th"):
     """a plain text window, the real Oh!Key running, and keys pressed one by one"""
-    texts, want = DEMOS[code]
+    typed, meant, face = DEMOS[code]
     ini("en", ShowFixes="1", LayoutPair=code + "-en")
     app = subprocess.Popen([sys.executable, os.path.join(ROOT, "OhKey.pyw"), "--autostart"], cwd=ROOT)
     time.sleep(12)
     import winreg
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Notepad") as k:        # the real Notepad, big letters
-        winreg.SetValueEx(k, "lfFaceName", 0, winreg.REG_SZ, "Leelawadee UI" if code == "th" else "Segoe UI")
+        winreg.SetValueEx(k, "lfFaceName", 0, winreg.REG_SZ, face)
         winreg.SetValueEx(k, "iPointSize", 0, winreg.REG_DWORD, 260)
         winreg.SetValueEx(k, "StatusBar", 0, winreg.REG_DWORD, 0)
     note = subprocess.Popen(["notepad.exe"])
@@ -115,13 +121,16 @@ def demo(code="th"):
     u.SendMessageW.argtypes = [wt.HWND, wt.UINT, ctypes.c_size_t, ctypes.c_void_p]
     hwnd = u.FindWindowW("Notepad", None)
     edit = u.FindWindowExW(hwnd, None, "Edit", None)
-    u.MoveWindow(hwnd, 120, 120, 650, 250, True)
+    u.MoveWindow(hwnd, 120, 120, 650, 280, True)
     u.SetForegroundWindow(hwnd)
     u.SetCursorPos(520, 300)                                        # a real click gives the window the keyboard
     u.mouse_event(2, 0, 0, 0, 0)
     u.mouse_event(4, 0, 0, 0, 0)
     u.SetCursorPos(900, 600)
-    time.sleep(0.5)
+    u.LoadKeyboardLayoutW.restype = ctypes.c_void_p
+    u.PostMessageW.argtypes = [wt.HWND, wt.UINT, ctypes.c_size_t, ctypes.c_void_p]
+    u.PostMessageW(edit, 0x50, 0, u.LoadKeyboardLayoutW("00000409", 0))        # start in English
+    time.sleep(1)
     shots, state = [], {"next": 0.0}
     box = frame(hwnd)
 
@@ -134,17 +143,27 @@ def demo(code="th"):
             time.sleep(0.004)
     vks = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, "-": 0xBD, " ": 0x20}
     run(0.8)
-    for text in texts:                         # hello: still on the other keyboard after the first fix
-        for c in text:
-            key(vks.get(c) or ord(c.upper()))
-            run(0.17)
-        run(1.6)
+    for c in "hello " + typed + ("" if code in IME_END else " "):
+        key(vks.get(c) or ord(c.upper()))
+        run(0.17 if c != " " else 0.5)
+    if code in IME_END:
+        run(0.7)
+        u.keybd_event(0x10, 42, 0, 0)                               # Shift+Backspace
+        time.sleep(0.06)
+        key(8)
+        time.sleep(0.03)
+        u.keybd_event(0x10, 42, 2, 0)
+        run(2.4)
+        for vk in IME_END[code]:
+            key(vk)
+            run(0.7)
+    run(1.6)
     buf = ctypes.create_unicode_buffer(200)
     u.SendMessageW(edit, 0x000D, 200, ctypes.cast(buf, ctypes.c_void_p))
     got = buf.value
     app.kill()
     note.kill()
-    print("DEMO", code, "OK" if got == want else "WRONG", ascii(got))
+    print("DEMO", code, "OK" if got.strip() == "hello " + meant else "WRONG", ascii(got))
     t0 = shots[0][0]
     imgs, times = [], []
     for when, im in shots:
@@ -178,5 +197,5 @@ if __name__ == "__main__":
         for lang in ("en", "th"):
             for name in ("tools", "awake", "battery", "network", "mouse", "general", "typing languages"):
                 step("page", lang, name)
-        for code in DEMOS:
+        for code in [c for c in DEMOS if c not in IME_END]:
             step("demo", code)
