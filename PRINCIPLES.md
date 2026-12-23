@@ -110,6 +110,9 @@ text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - writ
   Exception (owner, 23 Dec 2026): a tool's **name** stays English when people have no everyday word for it in that
   language (Network priority, Macropad Setup). Its description is always in the chosen language.
 - Help explains; it never changes a setting by itself.
+- **Easy for the person who wants it, out of the way for the person who does not** (owner, 23 Dec 2026). A new option
+  starts as it worked before, needs no answer, and its details (a calendar, days, numbers) show only after it is chosen.
+  Think of real cases first: Keep awake offered weekdays, but people may want it for one day of the whole year.
 - Settings are few and plain; anything technical has a sensible default and no switch.
 - Nothing pops up to ask for anything (donations, ratings, accounts).
 - Every tool has a drawn icon (`ohkey_icon.tool_icon`) that says what it is at a glance, with no text:
