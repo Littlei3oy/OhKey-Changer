@@ -44,6 +44,10 @@ for p in ["src/ohkey_tools.py", "src/ohkey_settings.py", "src/ohkey_panel.py", "
 for f in os.listdir(os.path.join(ROOT, "lang")):
     json.loads(read("lang/" + f))
 
+for p in ["src/ohkey_settings.py"] + ["lang/" + f for f in os.listdir(os.path.join(ROOT, "lang"))]:
+    if re.search(r"(?i)autohotkey|\\.ahk", read(p)):    # old notes in README.txt may keep it
+        bad.append(f"{p}: names another program")
+
 for b in bad:
     print("BAD ", b)
 print("RESULT:", "FAIL" if bad else "PASS")

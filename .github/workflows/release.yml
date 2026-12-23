@@ -144,6 +144,8 @@ jobs:
       - name: One installer for all Windows PCs + zips
         run: |
           python -m pip install pillow
+          python tests/site_icons.py
+          if ($LASTEXITCODE -ne 0) { throw "web site icons differ from the program's" }
           choco install innosetup --no-progress -y
           python build.py --setup-only
       - name: Update test - Setup run the way Update runs it starts Oh!Key again

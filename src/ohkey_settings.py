@@ -240,8 +240,8 @@ def key_dialog(parent, app, src=None, dst=(), on_ok=None):
 
 
 def keys_off_page(app, f, hint):
-    """turn keys off or make them work as another key (replaces AutoHotkey scripts like
-    disable_ctrl_right.ahk). Saved in OhKey.ini as KeyMap; the running Oh!Key applies it at once."""
+    """turn keys off or make them work as another key 
+    (e.g. a broken key). Saved in OhKey.ini as KeyMap; the running Oh!Key applies it at once."""
     hint(f, "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). Works at once, even while Oh!Key is paused.")
     m = app.parse_keymap(app.ini_get("KeyMap", ""), app.ini_get("BlockKeys", ""))
     tv = ttk.Treeview(f, columns=("src", "dst"), show="headings", height=8, selectmode="browse")
@@ -289,9 +289,6 @@ def keys_off_page(app, f, hint):
     ttk.Button(row, text="+ Add key", command=lambda: key_dialog(f, app, on_ok=put)).pack(side="left")
     ttk.Button(row, text="Change", command=edit).pack(side="left", padx=(8, 0))
     ttk.Button(row, text="Remove (key works normally)", command=remove).pack(side="left", padx=(8, 0))
-    hint(f, "")
-    hint(f, "Replaces AutoHotkey scripts such as disable_ctrl_right.ahk: close the old script and remove it from the Startup folder, or both will run.")
-    ttk.Button(f, text="Open the Startup folder", command=lambda: os.startfile("shell:startup")).pack(anchor="w")
     refresh()
 
 

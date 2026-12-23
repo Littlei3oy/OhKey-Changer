@@ -97,7 +97,6 @@
  "+ add a key from the list": "+ 从列表添加按键",
  "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). Works at once, even while Oh!Key is paused.": "关闭坏掉的按键，或让一个键作为另一个键或多个键组合（如 Ctrl + C）使用。立即生效，Oh!Key 暂停时也有效。",
  "No keys set yet - press + Add key": "还没有设置按键 - 点击 + 添加按键",
- "Replaces AutoHotkey scripts such as disable_ctrl_right.ahk: close the old script and remove it from the Startup folder, or both will run.": "可替代 AutoHotkey 脚本，例如 disable_ctrl_right.ahk：关闭旧脚本并从“启动”文件夹中移除，否则两者会同时运行。",
  "General": "常规",
  "Fix while typing": "边输入边修正",
  "Off = wait until Space, then fix the whole word": "关闭 = 等按空格后再修正整个词",

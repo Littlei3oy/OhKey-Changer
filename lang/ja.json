@@ -97,7 +97,6 @@
  "+ add a key from the list": "+ リストからキーを追加",
  "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). Works at once, even while Oh!Key is paused.": "壊れたキーを無効にしたり、キーを別のキーや複数キーの組み合わせ（例：Ctrl + C）として使えます。すぐに反映され、Oh!Key の一時停止中も有効です。",
  "No keys set yet - press + Add key": "まだキーが設定されていません - + キーを追加 を押してください",
- "Replaces AutoHotkey scripts such as disable_ctrl_right.ahk: close the old script and remove it from the Startup folder, or both will run.": "disable_ctrl_right.ahk などの AutoHotkey スクリプトの代わりになります：古いスクリプトを閉じてスタートアップフォルダーから外してください。そうしないと両方が動きます。",
  "General": "一般",
  "Fix while typing": "入力中に修正",
  "Off = wait until Space, then fix the whole word": "オフ = スペースを押してから単語全体を修正",

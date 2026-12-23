@@ -97,7 +97,6 @@
  "+ add a key from the list": "+ thêm phím từ danh sách",
  "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). Works at once, even while Oh!Key is paused.": "Tắt phím bị hỏng, hoặc cho một phím hoạt động như phím khác hay tổ hợp nhiều phím (vd. Ctrl + C). Có hiệu lực ngay, kể cả khi Oh!Key tạm dừng.",
  "No keys set yet - press + Add key": "Chưa đặt phím nào - nhấn + Thêm phím",
- "Replaces AutoHotkey scripts such as disable_ctrl_right.ahk: close the old script and remove it from the Startup folder, or both will run.": "Thay cho script AutoHotkey như disable_ctrl_right.ahk: đóng script cũ và gỡ khỏi thư mục Startup, nếu không cả hai sẽ cùng chạy.",
  "General": "Chung",
  "Fix while typing": "Sửa trong khi gõ",
  "Off = wait until Space, then fix the whole word": "Tắt = đợi nhấn Space rồi sửa cả từ",

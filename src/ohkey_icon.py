@@ -241,7 +241,24 @@ def tool_icon(tk, parent, tool_id, size, bg_outer):
     if im is None:
         return None
     from PIL import ImageTk
+    big = Image.new("L", (size * 8, size * 8), 0)          # rounded corners, the same as on the web site
+    ImageDraw.Draw(big).rounded_rectangle((0, 0, size * 8 - 1, size * 8 - 1), radius=size * 8 * 0.22, fill=255)
+    im = Image.composite(im, Image.new("RGB", im.size, bg_outer), big.resize(im.size, Image.LANCZOS))
     photo = ImageTk.PhotoImage(im, master=parent)
     w = tk.Label(parent, image=photo, bg=bg_outer, bd=0, padx=0, pady=0, highlightthickness=0)
     w.photo = photo                                      # Tk shows nothing once Python forgets the picture
     return w
+
+
+def save_site_icons(folder):
+    """the same icons for the Tools web site (site/assets/tools/<tool>.png), so app and web never differ:
+    run  python src/ohkey_icon.py  after changing a tool icon (tests/site_icons.py checks it)"""
+    import os
+    os.makedirs(folder, exist_ok=True)
+    for tool_id in _TOOL_ICONS:
+        tool_picture(tool_id, 144).save(os.path.join(folder, tool_id + ".png"), optimize=True)
+
+
+if __name__ == "__main__":
+    import os
+    save_site_icons(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "assets", "tools"))

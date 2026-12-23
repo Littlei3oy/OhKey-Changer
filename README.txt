@@ -112,6 +112,9 @@ v3.94 (23 Dec 2026)
     WHY: some tools had a star and some did not, and a starred tool was sometimes an icon and sometimes a card.
   - At the bottom of that panel, All tools and Settings are now signs (tiles and a gear). Point at one to see its name.
     WHY: two blue links looked like a web page, not like a finished app.
+  - The Tools web site shows the same icons as the program, and the program's icons got the same rounded corners.
+    WHY: the web site still had its own, older drawings, so the same tool looked like two different ones.
+  - Settings > Keys no longer talks about scripts and the Startup folder. WHY: most people do not know what they are.
 
   ภาษาไทย
   - อัปเดตจากหน้าต่างไอคอนได้เลย: คลิกไอคอน Oh!Key ถ้ามีเวอร์ชันใหม่จะมีหนึ่งบรรทัดพร้อมปุ่มอัปเดต และ Oh!Key จะเช็กเวอร์ชันใหม่ตอนเปิดหน้าต่างนี้ด้วย (ไม่เกิน 10 นาทีครั้ง)
@@ -123,6 +126,9 @@ v3.94 (23 Dec 2026)
     ทำไม: บางเครื่องมือมีดาว บางอันไม่มี และกดดาวแล้วบางอันเป็นไอคอน บางอันเป็นการ์ด
   - ด้านล่างของหน้าต่างนั้น เครื่องมือทั้งหมดและตั้งค่าเปลี่ยนเป็นรูป (ช่องสี่เหลี่ยมและเฟือง) ชี้เมาส์แล้วชื่อจะขึ้น
     ทำไม: ลิงก์สีฟ้าสองอันดูเหมือนหน้าเว็บ ไม่เหมือนแอปที่เรียบร้อย
+  - เว็บเครื่องมือใช้ไอคอนเดียวกับในโปรแกรมแล้ว และไอคอนในโปรแกรมมุมโค้งเหมือนบนเว็บ
+    ทำไม: เว็บยังใช้รูปเก่าของตัวเอง เครื่องมือเดียวกันจึงดูเหมือนคนละอัน
+  - หน้าเปลี่ยน/ปิดปุ่มไม่พูดถึงสคริปต์กับโฟลเดอร์ Startup แล้ว ทำไม: คนส่วนใหญ่ไม่รู้ว่าคืออะไร
 
 v3.93 (23 Dec 2026)
   - Device batteries shows by itself when you click the Oh!Key icon, as soon as the tool is on. No star to press;

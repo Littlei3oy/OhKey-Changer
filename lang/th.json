@@ -96,7 +96,6 @@
  "+ add a key from the list": "+ เพิ่มปุ่มจากรายการ",
  "Turn off a broken key, or make a key work as another key or several keys together (e.g. Ctrl + C). Works at once, even while Oh!Key is paused.": "ปิดปุ่มที่เสีย หรือให้ปุ่มหนึ่งทำงานเป็นปุ่มอื่นหรือหลายปุ่มพร้อมกัน (เช่น Ctrl + C) มีผลทันที และยังทำงานตอน Oh!Key หยุดชั่วคราว",
  "No keys set yet - press + Add key": "ยังไม่ได้ตั้งปุ่มไหน - กด + เพิ่มปุ่ม",
- "Replaces AutoHotkey scripts such as disable_ctrl_right.ahk: close the old script and remove it from the Startup folder, or both will run.": "ใช้แทนสคริปต์ AutoHotkey เดิมได้ (เช่น disable_ctrl_right.ahk): ปิดสคริปต์เดิมแล้วเอาออกจากโฟลเดอร์ Startup ไม่งั้นทั้งสองตัวจะทำงานซ้อนกัน",
  "General": "ทั่วไป",
  "Fix while typing": "แก้ระหว่างพิมพ์",
  "Off = wait until Space, then fix the whole word": "ปิด = รอกด Space แล้วค่อยแก้ทั้งคำ",
