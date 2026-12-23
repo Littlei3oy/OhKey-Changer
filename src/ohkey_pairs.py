@@ -1,5 +1,5 @@
 """Oh!Key: other language pairs than Thai <-> English (Settings > Layouts; OhKey.ini LayoutPair = "ru-en").
-One simple rule for all of them, on Space or Enter: the word is fixed when it means nothing (or next to nothing) as it
+One simple rule for all of them (Korean adds one, reads_korean), on Space or Enter: the word is fixed when it means nothing (or next to nothing) as it
 is, and is a real word on the other keyboard. No spelling rules and no fixing while typing: those exist only for Thai,
 in ohkey_engine.py, which this file does not change. tests/pairs.py checks the rule and tests/hook_smoke.py the key
 maps against the real Windows keyboards."""
@@ -22,36 +22,100 @@ PAIRS = {
     "he": ("Hebrew", 0x040D, "0000040d", "\u05d0-\u05ea",
            ";1234567890-=/'קראטוןםפ][\\שדגכעיחלךף,זסבהנמצתץ.~!@#$%^&*)(_+QWERTYUIOP}{|ASDFGHJKL:\"ZXCVBNM><?"),
 }
+PAIRS_KO = re.compile("[\u3131-\u3163\uac00-\ud7a3]")
+
+
+# Korean: a key types one part of a letter (jamo), and the parts make a block: d k s = \uc548. Windows does this with an input
+# method; the rule has one answer only, so Oh!Key does the same and types the finished blocks.
+_KO = "\u3141\u3160\u314a\u3147\u3137\u3139\u314e\u3157\u3151\u3153\u314f\u3163\u3161\u315c\u3150\u3154\u3142\u3131\u3134\u3145\u3155\u314d\u3148\u314c\u315b\u314b"   # a..z
+_KO_UP = {"E": "\u3138", "O": "\u3152", "P": "\u3156", "Q": "\u3143", "R": "\u3132", "T": "\u3146", "W": "\u3149"}
+LEADS = "\u3131\u3132\u3134\u3137\u3138\u3139\u3141\u3142\u3143\u3145\u3146\u3147\u3148\u3149\u314a\u314b\u314c\u314d\u314e"
+VOWELS = "".join(chr(c) for c in range(0x314f, 0x3164))
+TAILS = " \u3131\u3132\u3133\u3134\u3135\u3136\u3137\u3139\u313a\u313b\u313c\u313d\u313e\u313f\u3140\u3141\u3142\u3144\u3145\u3146\u3147\u3148\u314a\u314b\u314c\u314d\u314e"
+TWO = {a + b: c for a, b, c in (                                        # two keys, one part
+    "\u3157\u314f\u3158", "\u3157\u3150\u3159", "\u3157\u3163\u315a", "\u315c\u3153\u315d", "\u315c\u3154\u315e", "\u315c\u3163\u315f", "\u3161\u3163\u3162",
+    "\u3131\u3145\u3133", "\u3134\u3148\u3135", "\u3134\u314e\u3136", "\u3139\u3131\u313a", "\u3139\u3141\u313b", "\u3139\u3142\u313c", "\u3139\u3145\u313d",
+    "\u3139\u314c\u313e", "\u3139\u314d\u313f", "\u3139\u314e\u3140", "\u3142\u3145\u3144")}
+SPLIT = {c: ab for ab, c in TWO.items()}
+PAIRS["ko"] = ("Korean", 0x0412, "00000412", "\u3131-\u3163\uac00-\ud7a3",
+               [dict(zip("abcdefghijklmnopqrstuvwxyz", _KO), **_KO_UP).get(c) or
+                (_KO[ord(c) - 65] if "A" <= c <= "Z" else c) for c in ENG])
+
 for _c, _p in PAIRS.items():
     assert len(_p[4]) == len(ENG), _c
 
 
-# Languages typed through an input method of Windows (IME). Oh!Key does not convert these itself: when the person presses the
-# fix key, it deletes the English letters, turns the input method on and presses the same keys again, so the input method's
-# own words come up. Never by itself: "women", "can" and "me" are good English and good pinyin.
-# code: name, Windows language, conversion mode to add, a word typed in English, what it becomes
-IMES = {
-    "ko": ("Korean", 0x0412, 0x01, "dkssud", "\uc548\ub155"),
-    "ja": ("Japanese", 0x0411, 0x19, "konnichiha", "\u3053\u3093\u306b\u3061\u306f"),   # hiragana, typed in roman letters
-    "zh": ("Chinese (Pinyin)", 0x0804, 0x01, "nihao", "\u4f60\u597d"),
-}
+def compose(jamo):
+    """the parts, one per key, as Korean blocks - the way the Windows input method puts them together"""
+    out, lead, vowel, tail = [], "", "", ""
+
+    def done():
+        nonlocal lead, vowel, tail
+        if lead and vowel:
+            out.append(chr(0xAC00 + (LEADS.index(lead) * 21 + VOWELS.index(vowel)) * 28 + (TAILS.index(tail) if tail else 0)))
+        elif lead or vowel:
+            out.append(lead or vowel)
+        lead = vowel = tail = ""
+    for c in jamo:
+        if c in VOWELS:
+            if tail:                                     # the last part belongs to the next block after all
+                a, b = SPLIT.get(tail, ("", tail))
+                tail = a
+                done()
+                lead, vowel = b, c
+            elif vowel and vowel + c in TWO:
+                vowel = TWO[vowel + c]
+            elif vowel:
+                done()
+                vowel = c
+            else:
+                vowel = c
+        elif c in LEADS:
+            if lead and vowel and not tail and c in TAILS:
+                tail = c
+            elif tail and tail + c in TWO:
+                tail = TWO[tail + c]
+            else:
+                done()
+                lead = c
+        else:
+            done()
+            out.append(c)
+    done()
+    return "".join(out)
 
 
-def ime_of(setting):
-    c = (setting or "").split("-")[0]
-    return c if c in IMES else ""
-
-
-def retype_part(buf):
-    """the end of what was typed that goes through the input method again: the last word, with the spaces after it"""
-    m = re.search(r"[!-~]+ *$", buf or "")
-    return m.group(0) if m and re.search(r"[A-Za-z]", m.group(0)) else ""
+def jamo_of(text):
+    """Korean blocks -> one part per key"""
+    out = []
+    for c in text:
+        n = ord(c) - 0xAC00
+        for x in ((LEADS[n // 588], VOWELS[n % 588 // 28], TAILS[n % 28].strip()) if 0 <= n < 11172 else (c,)):
+            out.extend(SPLIT.get(x, x))
+    return "".join(out)
 
 
 def code_of(setting):
     """"ru-en" -> "ru"; "" for Thai or anything unknown"""
     c = (setting or "").split("-")[0]
     return c if c in PAIRS else ""
+
+
+RETIRED = ("ja-en", "zh-en")          # tried in v4.21 only: Oh!Key rests with these, it does not turn into Thai
+
+
+def on_screen_ko(typed):
+    """how many characters the keys of a Korean word really are in the text"""
+    return len(compose(typed))
+
+
+def erase_ko(buf, composing):
+    """(buf, composing) after Backspace: the block being typed loses one part, a finished block goes as a whole"""
+    b = compose(buf)
+    if composing and b and PAIRS_KO.match(b[-1]):
+        left = jamo_of(b[-1])[:-1]
+        return b[:-1] + left, bool(left)
+    return b[:-1], False
 
 
 def key_map(code, real=None):
@@ -67,13 +131,16 @@ class Pair:
         self.code, self.name, self.langid = code, PAIRS[code][0], PAIRS[code][1]
         self.e2t = key_map(code, real)
         self.t2e = {}
-        for e, t in self.e2t.items():
+        for e, t in sorted(self.e2t.items(), key=lambda x: x[0].isupper()) if code == "ko" else self.e2t.items():
+            if code == "ko" and t in self.t2e:               # most keys type the same with Shift: the small letter
+                continue
             if e.lower() in "abcdefghijklmnopqrstuvwxyz" or t not in self.t2e:       # letters win over signs
                 self.t2e[t] = e
         self.letter = re.compile("[%s]" % PAIRS[code][3])
         self.word = re.compile("[%s]+(?:['\"\u2019-][%s]+)*['\"]?" % (PAIRS[code][3], PAIRS[code][3]))
         self.long = [t for t in self.t2e if len(t) > 1]      # Arabic: one key types two letters
         self.en_zipf, self.other_zipf = en_zipf, zipf
+        self.korean = code == "ko"
 
     def is_other(self, s):
         return bool(self.letter.search(s))
@@ -84,6 +151,8 @@ class Pair:
 
     def back(self, s):
         """typed on the other keyboard -> the US keys. Two letters may be one key or two: the real English word wins"""
+        if self.korean:
+            return "".join(self.t2e.get(c, c) for c in jamo_of(s))
         parts = []
         i = 0
         while i < len(s):
@@ -103,17 +172,22 @@ class Pair:
         other = len(self.letter.findall(s))
         if other and other >= sum(c.isascii() and c.isalpha() for c in s):
             return self.back(s)
-        return "".join(self.e2t.get(c, c) for c in s)
+        out = "".join(self.e2t.get(c, c) for c in s)
+        return compose(out) if self.korean else out
 
     def decide(self, w):
         """(convert?, reason) for a finished word"""
+        if self.korean and self.is_other(w):
+            w = compose(w)
+            if self.real(strip(w)[1]):
+                return False, "korean word"
         if "://" in w or "@" in w or "\\" in w or re.search(r"\d", w):
             return False, "url/email/number"
         if re.search(r"(.)\1\1", w):
             return False, "repeat"
         conv = self.convert(w)
         a, b = strip(w)[1], strip(conv)[1]
-        if len(b) < 2:
+        if len(b) < (1 if self.korean and len(a) > 1 else 2):
             return False, "short"
         if self.is_other(w):
             if not re.fullmatch(r"[A-Za-z]+(?:'[A-Za-z]+)?", b):
@@ -127,9 +201,29 @@ class Pair:
             now, then = self.en_zipf(a), self.zipf(b)
             if a.isupper() and len(a) < 6:                   # PDF, NASA
                 return False, "acronym"
+        if self.korean and not self.is_other(w):
+            return self.reads_korean(b, now), "korean"
         if now and len(a) > 1:                               # one letter is no word when the sign next to it is a letter too
             return then >= (5.5 if len(b) < 3 else 4.5) and then - now >= (2.4 if len(b) < 3 else 2.0), "freq"
         return then >= {2: 5.0, 3: 4.0}.get(len(b), 2.5), "word"
+
+
+    def real(self, w):
+        """a Korean word as it stands: never changed, even when the same keys are a common English word"""
+        w = compose(w)
+        z = self.zipf(w) if self.is_other(w) else 0
+        return z >= 3.5 and (len(w) == 1 or self.en_zipf(self.back(w)) - z < 1.8)       # "work" typed in Korean is a rare word too
+
+    def reads_korean(self, b, now):
+        """b = the word as Korean blocks, now = how common the same letters are as an English word"""
+        if not re.fullmatch("[\uac00-\ud7a3]+", b):               # a part left over: not Korean
+            return False
+        then = self.zipf(b)
+        if not then and len(b) > 2:                          # word + ending (Korean writes them together): both known
+            then = max([min(self.zipf(b[:i]), self.zipf(b[i:])) - 0.5 for i in range(1, len(b))])
+        if now:
+            return then >= 4.5 and then - now >= 1.6
+        return then >= {1: 3.5, 2: 2.5, 3: 2.0}.get(len(b), 1.5)
 
 
 def strip(s):

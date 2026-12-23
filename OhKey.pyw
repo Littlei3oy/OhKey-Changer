@@ -71,12 +71,9 @@ def use_pair():
     """Settings > Layouts: the chosen pair of languages, with the keys of the keyboard that is really installed"""
     if IS_WIN:
         import ohkey_pairs
-        if S.ime:                                      # an input method: nothing is fixed while typing, no key map needed
-            set_pair("", None)
-            return
         lang, klid = ohkey_pairs.PAIRS[S.pair][1:3] if S.pair else (0x041E, "0000041E")
         use_layout(lang, klid)
-        set_pair(S.pair, layout_chars() if S.pair else None)
+        set_pair(S.pair, layout_chars() if S.pair and S.pair != "ko" else None)
 
 
 use_pair()
@@ -110,7 +107,7 @@ def should_convert(w):
 
 # ---------------- hook logic (runs in the hook thread; must stay fast) ----------------
 def active():
-    return S.mode != "Off" and not S.excluded and not S.in_game
+    return S.mode != "Off" and not S.excluded and not S.in_game and not S.retired
 
 
 def lay_of(text):
@@ -181,6 +178,17 @@ def pair_on_space(end):
     if not ok:
         return False
     Q.put(("hint", "fix", tr("Fixed: {old} -> {new}\nWrong? Press {key} to undo. Oh!Key will remember.", old=word, new=conv, key=hotkey_text(S.hot.get('FixKey')))))
+    if korean():
+        korean_type(shown("", word), conv + end, enter=not end)
+        S.buf = (S.buf[:p + 1] + conv + end)[-200:]
+        S.lay = (S.lay[:p + 1] + lay_of(conv + end))[-200:]
+        counted(conv)
+        if S.show_fixes:
+            Q.put(("fixed", __import__("ohkey_pairs").compose(word), conv))
+        S.last_auto = conv + end
+        if not end:
+            S.buf, S.lay, S.last_auto = "", "", ""
+        return True
     apply_fix(p, word, conv + end)
     S.force_thai = False
     S.last_auto = conv + end
@@ -264,34 +272,56 @@ def auto_on_space(end=" "):
     return True
 
 
-def ime_fix():
-    """the fix key with Chinese, Japanese or Korean chosen. True = the key was ours"""
-    import ohkey_pairs
-    name, lang, mode = ohkey_pairs.IMES[S.ime][:3]
-    if S.ime_busy:                                   # the key is held down: once is enough
-        return True
-    seg = ohkey_pairs.retype_part(S.buf)
-    if not seg or password_field() or ime_on(lang):  # already in that language: a normal Backspace
-        return False
-    if not layout_installed(lang):
-        Q.put(("note", tr("Windows has no {name} keyboard yet. Add it in the Windows language settings.", name=tr(name))))
-        return True
-    S.ime_busy, S.buf, S.lay, S.last_auto = True, "", "", ""
-    release_shift()
+def korean():
+    return PAIR["now"] is not None and PAIR["now"].korean
+
+
+def shown(before, typed):
+    """how many characters of `typed` are on screen"""
+    if korean():
+        import ohkey_pairs
+        return ohkey_pairs.on_screen_ko(typed)
+    return on_screen(before, typed)
+
+
+KO_JOBS = []
+
+
+def korean_type(n, conv, enter=False):
+    """delete n characters, type conv, and switch the Korean input method. Windows needs a moment for that, so it happens
+    outside the keyboard hook; keys pressed meanwhile wait and are played back in order"""
+    KO_JOBS.append((n, conv, enter, fg_is_thai()))
+    S.ime_open = False
+    if S.ime_busy:                                   # a key played back asked for it: the thread below is still there
+        return
+    S.ime_keys, S.ime_busy = [], True
+
+    def one(n, conv, enter, was_ko):
+        if was_ko:                                   # a block still being put together: a space finishes it, and goes too
+            send_space()
+            time.sleep(0.03)
+        send_bs(n + (1 if was_ko else 0))
+        if not has_thai(conv):
+            ime_set(False)
+        send_text(conv)
+        if enter:
+            send_enter()
+        if has_thai(conv) and not ime_set(True):
+            log("SKIP", conv, "", "the Korean input method did not switch on")
 
     def work():
-        try:
-            done = ime_retype(lang, mode, seg)
-            log("MANUAL" if done else "SKIP", seg.strip(), "", "input method " + S.ime)
-            if done:
-                counted(seg)
-        except Exception:
-            traceback.print_exc()
-        finally:
-            time.sleep(0.3)
-            S.ime_busy = False
-    threading.Thread(target=work, daemon=True).start()     # it waits for Windows: never in the keyboard hook
-    return True
+        while True:
+            try:
+                while KO_JOBS or S.ime_keys:
+                    if KO_JOBS:
+                        one(*KO_JOBS.pop(0))
+                    else:
+                        replay(*S.ime_keys.pop(0))
+                S.ime_busy = False
+                return
+            except Exception:
+                traceback.print_exc()
+    threading.Thread(target=work, daemon=True).start()
 
 
 def manual_convert():
@@ -316,14 +346,18 @@ def manual_convert():
         Q.put(("learn_fix", seg.strip()))        # a miss: fixed by hand twice -> Oh!Key fixes it by itself
     S.last_auto = ""
     release_shift()
-    send_bs(on_screen(S.buf[:len(S.buf) - len(seg)], seg))
-    send_text(conv)
+    if korean():
+        korean_type(shown("", seg), conv)
+    else:
+        send_bs(on_screen(S.buf[:len(S.buf) - len(seg)], seg))
+        send_text(conv)
     S.buf = S.buf[:len(S.buf) - len(seg)] + conv
     S.lay = S.lay[:len(S.buf) - len(conv)] + lay_of(conv)
-    switch_layout(has_thai(conv))
+    if not korean():
+        switch_layout(has_thai(conv))
     counted(conv)
     if S.show_fixes:
-        Q.put(("fixed", seg, conv.strip(), True))
+        Q.put(("fixed", __import__("ohkey_pairs").compose(seg) if korean() else seg, conv.strip(), True))
 
 
 # ---------------- hotkeys: parsing lives in ohkey_keys.py ----------------
@@ -360,14 +394,16 @@ def pause_text():
     return hotkey_text(S.hot.get("PauseKey"))
 
 
-def on_keydown(vk, alt, packet=None):
+def on_keydown(vk, alt, packet=None, again=False):
     """return True to block the key. packet = a character a remote-desktop app sent directly (VK_PACKET)"""
     if S.fg_changed:
         S.fg_changed, S.buf, S.last_auto = False, "", ""
     shift, ctrl = down(0x10), down(0x11)
     if vk in MODIFIERS and vk != 0x14:              # Caps Lock goes on: it has its own keys below
         return False
-    if S.ime_busy and vk == 0x08:                    # the fix key is still held down and repeats, now without Shift
+    if S.ime_busy and not again and packet is None and not (ctrl or alt or down(0x5B) or down(0x5C)):
+        if vk != 0x08 or S.ime_keys:                 # Backspace first = the fix key still held down: only once
+            S.ime_keys.append((vk, shift))
         return True
     combo = (held_mods(alt), vk)
     if S.capture:                                    # "Change ..." waits for the new key combination
@@ -382,14 +418,9 @@ def on_keydown(vk, alt, packet=None):
     if combo == S.hot.get("PauseKey"):
         Q.put(("toggle",))
         return True
-    if active() and combo == S.hot.get("SelectKey") and not S.ime:
+    if active() and combo == S.hot.get("SelectKey"):
         Q.put(("selection",))
         return True
-    if S.ime and active() and combo == S.hot.get("FixKey"):
-        if ime_fix():
-            return True
-        S.buf = S.buf[:-1]
-        return False
     if active() and combo == S.hot.get("FixKey"):
         manual_convert()
         return True
@@ -413,18 +444,17 @@ def on_keydown(vk, alt, packet=None):
         return False
     if vk == 0x08:                                   # Backspace
         S.pending_learn = ""                         # deleting the undone word: don't learn it
-        S.buf = "" if ctrl else S.buf[:-1]
+        if korean() and not ctrl:
+            import ohkey_pairs
+            S.buf, S.ime_open = ohkey_pairs.erase_ko(S.buf, S.ime_open)
+        else:
+            S.buf = "" if ctrl else S.buf[:-1]
         S.lay = "" if ctrl else S.lay[:len(S.buf)]   # keep the layout record in step with the text
         return False
     confirm_learn()
     if ctrl or alt or down(0x5B) or down(0x5C):
         S.buf = ""
         S.force_thai = False
-        return False
-    if S.ime:                                        # only remember the word for the fix key, never change it unasked
-        ch = None if packet is not None else vk_char(vk, shift)
-        S.buf = (S.buf + ch)[-200:] if ch else ""
-        S.lay = "e" * len(S.buf)
         return False
     if vk == 0x0D and S.mode == "Auto" and not password_field() and auto_on_space(end=""):
         return True                                  # last word before Enter fixed (e.g. chat messages)
@@ -438,6 +468,8 @@ def on_keydown(vk, alt, packet=None):
     else:
         ch = vk_char(vk, shift)
         S.packet_thai = None
+    if korean() and vk == 0x15:                                   # the Korean/English key: ask Windows again at the next letter
+        ime_forget()
     if ch is None:                                   # arrows, Enter, Tab, numpad ... -> start over
         S.buf, S.last_auto = "", ""
         S.force_thai = False
@@ -465,6 +497,7 @@ def on_keydown(vk, alt, packet=None):
         S.last_auto = ""
     th_now = S.packet_thai if S.packet_thai is not None else fg_is_thai()
     typed = E2T.get(ch, ch) if th_now else ch
+    S.ime_open = korean() and has_thai(typed)
     lay_now = "t" if th_now else "e"
     if ch != " " and S.mode == "Auto" and not PAIR["now"] and not password_field():
         word_start()                                 # sync S.lay
@@ -548,9 +581,9 @@ def watch_thread():
                 last_files = time.time()
             if now != last_stamps:                   # Settings window saved something -> use it
                 last_stamps = now
-                old_mode, old_pair = S.mode, (S.pair, S.ime)
+                old_mode, old_pair = S.mode, S.pair
                 load_config()
-                if (S.pair, S.ime) != old_pair:
+                if S.pair != old_pair:
                     S.buf = S.lay = S.last_auto = ""
                     use_pair()
                 load_hotkeys()

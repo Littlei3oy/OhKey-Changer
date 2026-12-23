@@ -15,6 +15,8 @@ import ohkey_pairs                                               # noqa: E402
 
 wrong = []
 for code, (name, lang, klid, _letters, _keys) in ohkey_pairs.PAIRS.items():
+    if code == "ko":                                            # an input method: Windows gives no letters per key
+        continue
     w.use_layout(lang, klid)
     assert (w.LAYOUT["hkl"] or 0) & 0xFFFF == lang, (name, w.LAYOUT)
     real, ours = w.layout_chars(), ohkey_pairs.key_map(code)

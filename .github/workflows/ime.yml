@@ -1,5 +1,5 @@
-name: Input methods (Korean, Japanese, Chinese)
-# By hand only: installs each language on a real Windows (10 to 15 minutes) and tries the fix key in Notepad and Chrome.
+name: Korean on a real Windows
+# By hand only: installs Korean on a real Windows (10 to 15 minutes) and types in Notepad and Chrome.
 on:
   workflow_dispatch:
 permissions:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [ko-KR, ja-JP, zh-CN]
+        lang: [ko-KR]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
@@ -27,4 +27,4 @@ jobs:
           Set-WinUserLanguageList -LanguageList en-US,${{ matrix.lang }} -Force
           Get-WinUserLanguageList | Out-String | Write-Host
       - run: python -u tests/screenshots.py demo $("${{ matrix.lang }}".Substring(0,2))
-      - run: python -u tests/ime_real.py $("${{ matrix.lang }}".Substring(0,2))
+      - run: python -u tests/ime_real.py

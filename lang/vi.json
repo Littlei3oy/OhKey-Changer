@@ -201,8 +201,5 @@
  "Oh!Key v{v} is out (you have v{cur}).": "Đã có Oh!Key v{v} (bạn đang dùng v{cur}).",
  "Update now? It takes about half a minute and Oh!Key starts again by itself.": "Cập nhật ngay? Mất khoảng nửa phút, Oh!Key sẽ tự khởi động lại.",
  "Korean": "Tiếng Hàn",
- "Japanese": "Tiếng Nhật",
- "Chinese (Pinyin)": "Tiếng Trung (bính âm)",
- "New, still being tried out. Typed {typed} in English and meant {meant}? Press {key} right after the word. Oh!Key deletes it, turns on the {name} input method of Windows and types the same keys again. Nothing is changed by itself: many words are good English and good {name}.": "Mới, đang thử nghiệm. Bạn gõ {typed} bằng bàn phím tiếng Anh nhưng muốn gõ {meant}? Nhấn {key} ngay sau từ đó. Oh!Key xóa nó, bật bộ gõ {name} của Windows rồi gõ lại đúng các phím đó. Không tự thay đổi gì, vì nhiều từ đúng cả trong tiếng Anh lẫn {name}.",
  "Windows has no {name} keyboard yet. Add it in the Windows language settings.": "Windows chưa có bàn phím {name}. Hãy thêm trong cài đặt ngôn ngữ của Windows."
 }

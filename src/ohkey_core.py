@@ -189,7 +189,9 @@ class S:   # shared state (buffer is only touched by the hook thread)
     lay = ""               # per character of buf: "t" typed on the Thai layout, "e" on English
     pair = ""              # "" = Thai <-> English; "ru", "uk", "ar", "he" = that language instead (ohkey_pairs.py)
     ime_busy = False
-    ime = ""               # "ko", "ja", "zh": the fix key types the word again through the input method (ohkey_pairs.IMES)
+    ime_keys = []          # Korean: keys pressed while a fix is being typed, played back after it
+    ime_open = False       # Korean: the last block is still being put together
+    retired = False
     pair_words = set()     # My words in that language
     last_auto = ""
     pending_learn = ""
@@ -231,7 +233,7 @@ def load_config():
     S.th_maxlen = max((len(w) for w in S.th_dict), default=1)
     import ohkey_pairs
     S.pair = ohkey_pairs.code_of(ini_get("LayoutPair", "th-en")) if _sys.platform == "win32" else ""
-    S.ime = ohkey_pairs.ime_of(ini_get("LayoutPair", "th-en")) if _sys.platform == "win32" else ""
+    S.retired = _sys.platform == "win32" and ini_get("LayoutPair", "") in ohkey_pairs.RETIRED
     S.pair_words = load_words(user_words_file(S.pair)) if S.pair else set()
     S.en_sorted = sorted(S.en_dict | S.eng)
     S.th_sorted = sorted(S.th_dict)

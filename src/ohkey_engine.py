@@ -412,7 +412,7 @@ MODEL_CODE = re.compile(r"[a-z]\d{3,5}|[a-z]{2,4}\d{2,5}")   # a model or code: 
 def decide(w):
     """(convert?, reason) for a finished word - checked when Space is pressed in Auto mode.
     Pure: looks only at the text and the word lists (the password check is done by the caller)."""
-    if len(w) < 2 or w.lower() in S.ignore:
+    if len(w) < 2 and not (PAIR["now"] and PAIR["now"].korean and "\uac00" <= w <= "\ud7a3") or w.lower() in S.ignore:
         return False, "short/ignored"
     if HELD.search(w):                                # wwwwww: a key held down (a game, not typing)
         return False, "held-key"
@@ -424,6 +424,8 @@ def decide(w):
         conv = PAIR["now"].convert(w).lower()
         if w.lower() in S.pair_words or w.lower() in S.eng:
             return False, "my-words"
+        if PAIR["now"].korean and PAIR["now"].real(w):    # before the Always-fix list, which is made for Thai: "so" = \ub0b4
+            return False, "korean word"
         if conv in S.instant or conv in S.pair_words or conv in S.eng:
             return True, "my-words"
         return PAIR["now"].decide(w)

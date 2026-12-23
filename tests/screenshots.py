@@ -98,17 +98,14 @@ def key(vk, shift=False):
 
 
 # the same story in every language (owner, 24 Dec): "hello" typed right is left alone, then a greeting typed on the wrong
-# keyboard. Language: the keys, what they must become, the font. Korean, Japanese and Chinese need the language in Windows
-# (.github/workflows/ime.yml) and the fix key.
+# keyboard. Language: the keys, what they must become, the font. Korean needs the language in Windows
+# (.github/workflows/ime.yml).
 DEMOS = {"th": ("l;ylfu", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35", "Leelawadee UI"),
          "ru": ("ghbdtn", "\u043f\u0440\u0438\u0432\u0435\u0442", "Segoe UI"),
          "uk": ("ghbdsn", "\u043f\u0440\u0438\u0432\u0456\u0442", "Segoe UI"),
          "ar": ("lvpfh", "\u0645\u0631\u062d\u0628\u0627", "Segoe UI"),
          "he": ("akuo", "\u05e9\u05dc\u05d5\u05dd", "Segoe UI"),
-         "ko": ("dkssud", "\uc548\ub155", "Malgun Gothic"),
-         "ja": ("konnichiha", "\u3053\u3093\u306b\u3061\u306f", "Yu Gothic UI"),
-         "zh": ("nihao", "\u4f60\u597d", "Microsoft YaHei UI")}
-IME_END = {"ko": (0x20,), "ja": (0x20, 0x0D), "zh": (0x20,)}         # choose the word, as the person does
+         "ko": ("dkssud", "\uc548\ub155", "Malgun Gothic")}
 
 
 def demo(code="th"):
@@ -152,20 +149,9 @@ def demo(code="th"):
             time.sleep(0.004)
     vks = {";": 0xBA, "[": 0xDB, "]": 0xDD, "'": 0xDE, ",": 0xBC, ".": 0xBE, "/": 0xBF, "-": 0xBD, " ": 0x20}
     run(0.8)
-    for c in "hello " + typed + ("" if code in IME_END else " "):
+    for c in "hello " + typed + " ":
         key(vks.get(c) or ord(c.upper()))
         run(0.17 if c != " " else 0.5)
-    if code in IME_END:
-        run(0.7)
-        u.keybd_event(0x10, 42, 0, 0)                               # Shift+Backspace
-        time.sleep(0.06)
-        key(8)
-        time.sleep(0.03)
-        u.keybd_event(0x10, 42, 2, 0)
-        run(2.4)
-        for vk in IME_END[code]:
-            key(vk)
-            run(0.7)
     run(1.6)
     buf = ctypes.create_unicode_buffer(200)
     u.SendMessageW(edit, 0x000D, 200, ctypes.cast(buf, ctypes.c_void_p))
@@ -206,5 +192,5 @@ if __name__ == "__main__":
         for lang in ("en", "th"):
             for name in ("tools", "awake", "battery", "network", "mouse", "general", "typing languages"):
                 step("page", lang, name)
-        for code in [c for c in DEMOS if c not in IME_END]:
+        for code in [c for c in DEMOS if c != "ko"]:
             step("demo", code)
