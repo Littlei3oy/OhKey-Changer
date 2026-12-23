@@ -39,10 +39,11 @@ layout. What you type is not sent anywhere, unless you choose to report a wrong 
 Logging is off by default; if you turn it on, the log stays on your computer.
 
 It uses the network only for:
-- **Update check:** at start and every 6 hours it asks GitHub
+- **Update check:** at start, every 6 hours, and when you open the Oh!Key window (at most every 10 minutes) it asks GitHub
   (`api.github.com/repos/Littlei3oy/OhKey-Changer/releases/latest`) for the newest version.
   Turn it off: Settings > Updates > Advanced > "Test versions from a folder".
-- **Update:** when you click Update, it downloads the new Setup from GitHub Releases.
+- **Update:** when you click Update, it downloads the new Setup from GitHub Releases
+  and checks it against the SHA-256 GitHub gives for that file. If they differ, the file is deleted and nothing runs.
 - **Report a wrong fix:** only when you choose it - it opens a GitHub issue page in your browser,
   filled in with up to 15 recent wrong fixes from your log (time, app, typed text, result). GitHub receives
   that text when the page opens; it becomes public only if you press Submit, and you can edit it first.

@@ -5,12 +5,13 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 READY = sys.platform == "win32"
 FIRST, SECOND = 3, 100                                 # the numbers this tool writes. Windows' own are 5-75, so
 OLD_FIRST, OLD_SECOND = 5, 50                          # a choice is never mistaken for Windows' own number, and 100
                                                        # loses to any card added later (v3.92 and before: 5 and 50)
+_SYS32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")     # full paths: never a program of the same name elsewhere
+_NETSH = os.path.join(_SYS32, "netsh.exe")
 _NO_WINDOW = 0x08000000
 
 
@@ -57,7 +58,7 @@ def _cards():
 
 
 def interfaces():
-    """[(name, metric, connected, "lan" / "wifi")] of the real network cards, from netsh"""
+    """[(name, metric, connected, "lan" / "wifi", Windows' number for the card)] of the real network cards"""
     try:
         out = subprocess.run(["netsh", "interface", "ipv4", "show", "interfaces"], capture_output=True,
                              encoding="oem", errors="replace", creationflags=_NO_WINDOW, timeout=10).stdout
@@ -69,10 +70,10 @@ def interfaces():
 def parse(out, cards):
     rows = []
     for line in out.splitlines():
-        m = re.match(r"\s*\d+\s+(\d+)\s+\d+\s+(\S+)\s+(.+?)\s*$", line)
-        kind = m and kind_of(m.group(3), *cards.get(m.group(3), ()))
+        m = re.match(r"\s*(\d+)\s+(\d+)\s+\d+\s+(\S+)\s+(.+?)\s*$", line)
+        kind = m and kind_of(m.group(4), *cards.get(m.group(4), ()))
         if kind:
-            rows.append((m.group(3), int(m.group(1)), m.group(2).lower() == "connected", kind))
+            rows.append((m.group(4), int(m.group(2)), m.group(3).lower() == "connected", kind, int(m.group(1))))
     return rows
 
 
@@ -83,7 +84,7 @@ def info(rows=None):
     choice: "lan" / "wifi" / "auto" - what was chosen here (read back from Windows, so it is always true)"""
     rows = interfaces() if rows is None else rows
     kinds = {"lan": [], "wifi": []}
-    for _name, metric, connected, kind in rows:
+    for _name, metric, connected, kind, *_ in rows:
         kinds[kind].append((metric, connected))
     have = {k: any(c for _m, c in v) if v else None for k, v in kinds.items()}
     live = sorted((m, k) for k, v in kinds.items() for m, c in v if c)
@@ -103,11 +104,11 @@ def commands(kind, rows):
     """the netsh lines for one choice. Works with only one kind of card too: the cable alone is put first or
     last, so a USB Wi-Fi plugged in later lands on the right side by itself, with no new permission.
     IPv6 gets the same order (Windows prefers it when a network has it)"""
-    lines = ["@echo off"]
-    for name, _m, _c, card in rows:
+    lines = []
+    for _name, _m, _c, card, idx in rows:
         val = "automatic" if kind == "auto" else str(FIRST if card == kind else SECOND)
         for ip in ("ipv4", "ipv6"):
-            lines.append('netsh interface %s set interface "%s" metric=%s >nul 2>&1' % (ip, name, val))
+            lines.append("%s interface %s set interface %d metric=%s" % (_NETSH, ip, idx, val))
     return lines
 
 
@@ -117,10 +118,10 @@ def set_first(kind):
     rows = interfaces()
     if not rows:
         return False
-    lines = commands(kind, rows)
-    bat = os.path.join(tempfile.gettempdir(), "ohkey_network_order.bat")
-    with open(bat, "w", encoding="mbcs" if READY else "utf-8") as f:
-        f.write("\r\n".join(lines) + "\r\n")
+    # The commands go straight to Windows with the request. Never through a file in the Temp folder: another program
+    # could change that file while the permission box is open, and would then run as administrator (v3.91-v3.95).
+    # Card numbers, not names: a name could hold characters that mean something to cmd.
     import ctypes
-    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", '/c "%s"' % bat, None, 0)
+    cmd = os.path.join(_SYS32, "cmd.exe")
+    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", cmd, "/d /c " + " & ".join(commands(kind, rows)), _SYS32, 0)
     return r > 32

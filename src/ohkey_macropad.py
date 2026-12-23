@@ -342,7 +342,7 @@ def _server():
             if self.path != "/save" or not self._ok_origin():
                 return self._send(403, "", "text/plain")
             n = int(self.headers.get("Content-Length") or 0)
-            if n > 200_000:
+            if not 0 <= n <= 200_000:
                 return self._send(413, "", "text/plain")
             ok, msg = save_and_apply(self.rfile.read(n).decode("utf-8", "replace"))
             import json

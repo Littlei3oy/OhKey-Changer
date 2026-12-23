@@ -1226,8 +1226,13 @@ $("btnOpenYaml").onclick=async()=>{
     } else $("fileIn").click();
   }catch(e){ if(e.name!=="AbortError") log("เปิดไม่สำเร็จ: "+e.message,"e"); }
 };
+/* a .json file can come from someone else: numbers must be numbers, and text may only be a plain word (no page code) */
+function onlyPlain(k,v){
+  if(typeof v==="string"&&!/^[\w .+-]*$/.test(v)||!/^[\w-]*$/.test(k)||k==="__proto__") throw new Error("ค่าในไฟล์ผิดรูปแบบ");
+  return v;
+}
 function loadText(t,name){
-  try{ const st=name.endsWith(".json")?JSON.parse(t):parseYaml(t); if(!st.layers) throw new Error("ไม่มี layers");
+  try{ const st=name.endsWith(".json")?JSON.parse(t,onlyPlain):parseYaml(t); if(!st.layers) throw new Error("ไม่มี layers");
     state=st; save(); cur.slot=null; renderAll(); log(`เปิด ${name} แล้ว`,"o"); }
   catch(e){ log("ไฟล์ไม่ถูกต้อง: "+e.message,"e"); }
 }
