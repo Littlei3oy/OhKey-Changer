@@ -1530,6 +1530,94 @@ def tools_page(app, f, root, font):
 
 
 
+def card_page(root, f):
+    """a Settings page in the look of the tools: light grey behind white cards. -> the frame to put the cards in"""
+    BG = "#F3F4F6"
+    f.configure(style="Tools.TFrame")
+    _ttk.Style(root).configure("Tools.TFrame", background=BG)
+    for w in f.winfo_children():                     # the title was made for the plain background
+        w.configure(bg=BG)
+    return scroll_box(f, BG)
+
+
+def section(box, font, title):
+    """a small heading and a white card under it"""
+    fam, size = font
+    tk.Label(box, text=tr(title), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+    c = tk.Frame(box, bg="#FFFFFF", highlightthickness=1, highlightbackground="#E5E7EB", padx=14, pady=4)
+    c.pack(fill="x", pady=(0, 16))
+    return c
+
+
+def general_view(app, f, root, font, languages):
+    """Settings > General: what Oh!Key does now (one of three), then switches, then the program itself"""
+    fam, size = font
+    box = card_page(root, f)
+    pause_key = app.hotkey_text(app.parse_hotkey(app.ini_get("PauseKey", app.HOTKEY_DEFAULTS["PauseKey"])))
+    fix_key = app.hotkey_text(app.parse_hotkey(app.ini_get("FixKey", app.HOTKEY_DEFAULTS["FixKey"])))
+
+    def set_mode(m):
+        if m != "Off":
+            app.ini_set("LastMode", m)
+        app.ini_set("Mode", m)
+        draw()
+
+    def switches(card, rows):
+        for n, (title, note, on, flip) in enumerate(rows):
+            if n:
+                tk.Frame(card, bg="#E5E7EB", height=1).pack(fill="x")
+            r = tk.Frame(card, bg="#FFFFFF", pady=8)
+            r.pack(fill="x")
+            switch_row(r, font, title, note, on, flip, wrap=430)
+
+    def ini_row(key, title, note, default="1"):
+        on = app.ini_get(key, default) != "0"
+        return title, note, on, lambda: (app.ini_set(key, "0" if on else "1"), draw())
+
+    def auto_start():
+        on = app.autostart_on()
+
+        def flip():
+            app.autostart_disable() if on else app.make_startup_link()
+            app.ini_set("AutoStartSet", "1")
+            draw()
+        return app.AUTOSTART_LABEL, "", on, flip
+
+    def draw():
+        at = box.view.yview()[0]
+        for w in box.winfo_children():
+            w.destroy()
+        mode = app.ini_get("Mode", "Auto").capitalize()
+        tk.Label(box, text=tr("When a word is in the wrong language"), bg="#F3F4F6", fg="#374151", font=(fam, size, "bold")).pack(anchor="w", pady=(0, 6))
+        modes = tk.Frame(box, bg="#F3F4F6")
+        modes.pack(fill="x", pady=(0, 10))
+        choice_rows(modes, font, [("Auto", "Fix it by itself", ""),
+                                  ("Manual", "Only when I press a key", tr("{key} fixes the last word.", key=fix_key)),
+                                  ("Off", "Paused", tr("{key} pauses and resumes from anywhere.", key=pause_key))],
+                    mode if mode in ("Manual", "Off") else "Auto", set_mode)
+        switches(section(box, font, "Fixing"), [
+            ini_row("LiveFix", "Fix while typing", "Off = wait until Space, then fix the whole word"),
+            ini_row("LearnFromUndo", "Learn when I undo a fix", "Undo right after a fix = never change that word again"),
+            ini_row("ReadRemoteKeys", "Work through remote desktop", "AnyDesk, TeamViewer, RustDesk... Turn off if a macro program gets fixed by mistake.")])
+        switches(section(box, font, "This computer"), ([
+            ini_row("BlockCapsLock", "Turn off the Caps Lock key", "Need it? Press Alt+CapsLock", default="0")] if app.IS_WIN else []) + [auto_start()])
+        c = section(box, font, "Language")
+        r = tk.Frame(c, bg="#FFFFFF", pady=8)
+        r.pack(fill="x")
+        codes = list(languages)
+        now = app.ini_get("Language", "en")
+
+        def set_lang(code):
+            if code != now:
+                app.ini_set("Language", code)
+                RESTART["again"] = True              # reopen this window in the new language
+                root.destroy()
+        choice_chips(r, font, [(k, languages[k]) for k in codes], now if now in codes else codes[0], set_lang)
+        box.update_idletasks()
+        box.view.yview_moveto(at)
+    draw()
+
+
 def run(app):
     """app = the main Oh!Key module (its settings helpers and platform functions)"""
     from ohkey_lang import set_language
@@ -1594,39 +1682,6 @@ def run(app):
     def hint(parent, text):
         _ttk.Label(parent, text=tr(text) if text.strip() else text, style="Hint.TLabel", wraplength=600, justify="left").pack(anchor="w", pady=(0, 8))
 
-    # ---------------- General ----------------
-    g = page("General")
-    lrow = ttk.Frame(g)
-    lrow.pack(fill="x", pady=(0, PAD))
-    ttk.Label(lrow, text="Language").pack(side="left")
-    codes = list(LANGUAGES)
-    lang = ttk.Combobox(lrow, state="readonly", width=18, values=[LANGUAGES[c] for c in codes])
-    cur_lang = app.ini_get("Language", "en")
-    lang.current(codes.index(cur_lang) if cur_lang in codes else 0)
-
-    def set_lang(_e):
-        app.ini_set("Language", codes[lang.current()])
-        RESTART["again"] = True                     # reopen this window in the new language
-        root.destroy()
-    lang.bind("<<ComboboxSelected>>", set_lang)
-    lang.pack(side="left", padx=(10, 0))
-    cur = app.ini_get("Mode", "Auto").capitalize()
-    last = app.ini_get("LastMode", "Auto").capitalize()
-    mode = tk.StringVar(value=cur if cur in ("Auto", "Manual") else (last if last in ("Auto", "Manual") else "Auto"))
-    paused = tk.BooleanVar(value=cur == "Off")
-
-    def set_mode():
-        app.ini_set("LastMode", mode.get())
-        app.ini_set("Mode", "Off" if paused.get() else mode.get())
-    box = ttk.LabelFrame(g, text="Mode", padding=PAD)
-    box.pack(fill="x", pady=(0, PAD))
-    for value, label in (("Auto", "Auto - fix wrong-layout words by itself"),
-                         ("Manual", "Manual - only when I press a hotkey")):
-        ttk.Radiobutton(box, text=label, value=value, variable=mode, command=set_mode).pack(anchor="w", pady=2)
-    pause_key = app.hotkey_text(app.parse_hotkey(app.ini_get("PauseKey", app.HOTKEY_DEFAULTS["PauseKey"])))
-    _ttk.Checkbutton(g, text=tr("Paused ({key}, or right-click the tray icon > Pause)", key=pause_key), variable=paused,
-                    command=set_mode).pack(anchor="w", pady=(0, 8))
-
     def check(parent, key, label, note, default="1"):
         v = tk.BooleanVar(value=app.ini_get(key, default) != "0")
         ttk.Checkbutton(parent, text=label, variable=v,
@@ -1634,23 +1689,8 @@ def run(app):
         if note:
             _ttk.Label(parent, text=tr(note), style="Hint.TLabel", wraplength=560, justify="left").pack(anchor="w", padx=(24, 0), pady=(0, 6))
 
-    if app.IS_WIN:
-        check(g, "BlockCapsLock", "Turn off the Caps Lock key", "Stops Caps Lock switching on by accident. Need it? Press Alt+CapsLock", default="0")
-    check(g, "LiveFix", "Fix while typing", "Off = wait until Space, then fix the whole word")
-    check(g, "LearnFromUndo", "Learn when I undo a fix", "Undo right after a fix = never change that word again")
-
-    check(g, "ReadRemoteKeys", "Work when I use this computer through remote desktop",
-          "AnyDesk, TeamViewer, RustDesk, Windows Remote Desktop... (turn off if a macro program gets fixed by mistake)")
-
-    auto = tk.BooleanVar(value=app.autostart_on())
-
-    def toggle_auto():
-        if auto.get():
-            app.make_startup_link()
-        else:
-            app.autostart_disable()
-        app.ini_set("AutoStartSet", "1")
-    ttk.Checkbutton(g, text=app.AUTOSTART_LABEL, variable=auto, command=toggle_auto).pack(anchor="w", pady=(4, 0))
+    # ---------------- General ----------------
+    general_view(app, page("General"), root, font, LANGUAGES)
 
     # ---------------- Layouts (which two keyboard languages Oh!Key fixes between) ----------------
     lay = page("Layouts")
