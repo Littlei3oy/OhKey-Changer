@@ -3,6 +3,7 @@ Prints RESULT: PASS or exits with an error."""
 import hashlib
 import os
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -77,6 +78,9 @@ for f in os.listdir(os.path.join(ROOT, ".github/workflows")):
     for use in re.findall(r"uses: (\S+)", w):
         if not re.search(r"@[0-9a-f]{40}$", use):
             bad.append(f"{f}: {use} is not fixed to a commit")
+    for need in re.findall(r"-r (\S+\.txt)", w):
+        if subprocess.run(["git", "ls-files", "--error-unmatch", need], cwd=ROOT, capture_output=True).returncode:
+            bad.append(f"{f}: {need} is not in the repository")
     for line in re.findall(r"pip install.*", w):
         if "--require-hashes" not in line:
             bad.append(f"{f}: {line} installs without checksums")

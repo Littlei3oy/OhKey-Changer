@@ -212,6 +212,6 @@ Oh!Key reads every key, so one hole would hurt more than in most programs. `test
 - Commands that run as administrator go to Windows directly, never through a file others can change (v3.91-v3.95 did).
 - An update runs only when it comes from this project's Releases and matches GitHub's SHA-256.
 - The local macropad page answers only this computer, and only our own page.
-- The build uses exact versions with checksums (`.github/build/*.txt`, actions by commit) and may only write to GitHub
+- The build uses exact versions with checksums (`.github/requirements/*.txt`, actions by commit) and may only write to GitHub
   in the steps that publish. New versions of these: `uv pip compile`, then a test version as always.
 - A log that can hold passwords turns itself back down when Oh!Key starts.
