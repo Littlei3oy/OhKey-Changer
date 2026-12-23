@@ -1,104 +1,121 @@
-<p align="center"><img src="docs/icon.png" width="128" alt=""></p>
+<p align="center"><img src="docs/icon.png" width="96" alt=""></p>
 
 <h1 align="center">Oh!Key</h1>
 
-<p align="center">Fixes text typed with the wrong keyboard layout - automatically.<br>
-แก้คำที่พิมพ์ผิดแป้นภาษาให้อัตโนมัติ</p>
+<p align="center"><b>Typed a whole line before you saw the keyboard was in the wrong language? Oh!Key fixes it while you type.</b><br>
+Thai ↔ English, for Windows. Free, no ads, no account.</p>
 
-<p align="center"><b><a href="../../releases/latest">Download for Windows · macOS</a></b> &nbsp;·&nbsp; free, no ads, what you type stays on your computer</p>
+<p align="center">
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Littlei3oy/OhKey-Changer?label=download&color=0F9488" alt="Download the latest version"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/Littlei3oy/OhKey-Changer?color=7C3AED" alt="MIT license"></a>
+<img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0369A1" alt="Windows 10 and 11">
+</p>
 
----
+<p align="center"><a href="README.th.md">อ่านภาษาไทย</a> · <a href="../../releases/latest">Download</a> · <a href="https://ohkey-tools.pages.dev">Free web tools</a> · <a href="../../issues">Ask or report a problem</a></p>
 
-You type `l;ylfu` and meant `สวัสดี`? Oh!Key notices and fixes it as you type, then switches the
-keyboard to the right language.
+<p align="center"><img src="docs/media/demo.gif" width="642" alt="Typing l;ylfu8iy[ turns into สวัสดีครับ, then hello typed on the Thai keyboard turns into hello"></p>
 
-## Download
+<p align="center"><sub>Real recording on Windows. The keys pressed were <code>l;ylfu8iy[</code> and <code>hello</code>; nobody touched the language key.</sub></p>
 
-Open **[Releases](../../releases/latest)** and pick your computer:
+## Install
 
-| Your computer | Download | |
-|---|---|---|
-| **Windows** 10 / 11 (64- or 32-bit) | `OhKey-Setup-vX.Y.exe` | Recommended - picks the right version by itself |
-| **macOS** (beta) | `OhKey-vX.Y-mac.dmg` | Open it, drag **Oh!Key** to Applications |
-| Windows, no install | `OhKey-Changer_vX.Y-exe-x64.zip` (`-x86` for 32-bit) | Portable: unzip and run OhKey.exe |
-| Any computer with Python | `OhKey-Changer_vX.Y.zip` | For developers: `pythonw OhKey.pyw` |
+1. Download **`OhKey-Setup-vX.Y.exe`** from **[Releases](../../releases/latest)** and open it.
+2. Windows may say *"Windows protected your PC"*, because Oh!Key is not code-signed yet. Click **More info → Run anyway**.
+3. Done. Oh!Key sits next to the clock. Try typing `l;ylfu`.
 
-Not sure if your Windows is 64-bit? Just take `OhKey-Setup` - it works it out for you.
+It needs no administrator rights to install. New versions: right-click the icon → **Check for updates**.
+Remove it in **Settings → Apps**, like any program.
 
-**Windows:** if it shows *"Windows protected your PC"*, click **More info → Run anyway** (Oh!Key is not
-code-signed yet). Oh!Key starts next to the clock. Updates: right-click the icon → **Update**.
-Uninstall from **Settings → Apps**, like any program.
+<details>
+<summary>macOS (beta), portable and Python versions</summary>
 
-**macOS:** the first time, right-click Oh!Key → **Open** (not signed yet), then allow it in
-**System Settings → Privacy & Security → Accessibility** and **Input Monitoring** so it can read keys.
-Linux is not supported yet.
+| Your computer | Download |
+|---|---|
+| macOS (beta) | `OhKey-vX.Y-mac.dmg`, when it is there. The first time: right-click Oh!Key → **Open**, then allow it in **System Settings → Privacy & Security → Accessibility** and **Input Monitoring** |
+| Windows, no install | `OhKey-Changer_vX.Y-exe-x64.zip` (`-x86` for 32-bit): unzip and run `OhKey.exe` |
+| Any computer with Python | `OhKey-Changer_vX.Y.zip`, then `pythonw OhKey.pyw` |
+
+Linux is not supported.
+</details>
 
 ## What it does
 
-- **Fixes wrong-layout typing** between Thai (Kedmanee) and English (US) - whole words, mixed
-  Thai + English (`ไปเปิดexcel`), and Thai that went on with the wrong layout mid-word.
-- **Learns**: undo a fix with `Shift+Backspace` and keep typing, and that word is never changed again.
-- **Keys**: turn a broken key off, or make one key work as another key or a combination
-  (`F1 → Ctrl + C`).
-- **Caps Lock**: optionally turn it off (Alt+CapsLock for real capitals).
-- **Popups**: a small note for each fix - Windows notification, Oh!Key's own box, or next to the cursor.
-- **Your words**: lists of words never to change, always to fix, and your own real words per language.
-- **Macropad keys** (optional, off until you turn it on in Settings → Tools): choose what each key and knob of
-  a small USB macropad does. Oh!Key sets it up again every time you plug it in. Windows only.
-- **Interface languages**: English, ไทย, 中文, 日本語, Tiếng Việt.
+### Fixes the wrong keyboard language
+- **While you type**, not after: the word is fixed and the keyboard switches, so the rest comes out right.
+- **Both ways**: `l;ylfu` → `สวัสดี`, and `้ำสสน` → `hello`.
+- **Mixed text**: in `ไปเปิดexcel` only the part that is wrong is changed.
+- **Learns from you**: a wrong fix? Press `Shift+Backspace` or click the popup. That word is never changed again.
+- **Knows when to stay quiet**: password boxes in Windows programs, full-screen games and remote desktops are left alone.
+  A browser does not say which box is a password, so press `Ctrl+Alt+Z` to pause first.
 
-## Privacy
+### Small tools, off until you want them
 
-Oh!Key reads the keys you press so it can fix them - so it is built to keep them to itself:
-no ads, no account, no telemetry. What you type stays on your computer, unless you choose
-**Report a wrong fix**: that opens a GitHub page filled in with your recent wrong fixes, which you can edit
-before you submit it. By itself, Oh!Key only checks this page for a new version (Settings → Updates).
-Logging is off by default and stays on your computer. Details: [Privacy](CODE_SIGNING_POLICY.md#privacy).
+| | |
+|---|---|
+| <img src="docs/media/awake-en.png" alt="Keep awake"><br>**Keep awake**: until you turn it off, daily at set times, only on one date, or every week | <img src="docs/media/battery-en.png" alt="Device batteries"><br>**Device batteries**: mice, keyboards and headphones in one place, with a warning before they run out |
+| <img src="docs/media/network-en.png" alt="Network priority"><br>**Network priority**: see and choose whether cable or Wi-Fi is used first | <img src="docs/media/mouse-en.png" alt="Mouse buttons"><br>**Mouse buttons**: side buttons that copy, paste or press any keys, in every program or only in some |
 
-## Build from source
+<sub>Real screenshots; the devices in them are examples.</sub>
 
-Windows, Python 3.12:
+Also: turn off a broken key or make it work as another one, stop Caps Lock, set up a CH57x macropad, and open
+the [web tools](https://ohkey-tools.pages.dev) (QR codes, equal MP3 volume).
+The program itself speaks English, ไทย, 中文, 日本語 and Tiếng Việt.
+
+## How it decides
+
+1. You press a key. Oh!Key looks at the word so far, on your computer only.
+2. It asks two questions: *is this a possible word as it is?* and *is it a word on the other keyboard?*
+3. It uses Thai spelling rules, word lists and how common each word is. Not sure means **no change**.
+4. Before every version, [a test](tests/eval.py) types the 4,000 most common words of each language. Weighted by how often people
+   use them, words typed right were changed **0% (English)** and **0.08% (Thai)** of the time; words typed on the wrong
+   keyboard were fixed **99.6% (English)** and **96.9% (Thai)** of the time.
+
+The rules are written down in [PRINCIPLES.md](PRINCIPLES.md).
+
+## What it cannot do
+
+- Other language pairs than Thai ↔ English. More are being tried out.
+- Two-letter words that are real in both languages (`me` / `ทำ`): it leaves them. `Shift+Backspace` changes the last word.
+- See password boxes inside a browser (see above).
+
+## Privacy and safety
+
+- **What you type stays on your computer.** No account, no ads, no usage data. The only exception is *Report a wrong fix*, when
+  you choose it: it opens a GitHub page with your recent wrong fixes for you to check.
+- The log is off by default and never leaves the computer.
+- The internet is used to look for a new version. A download is installed only if its SHA-256 is the one GitHub gives.
+- Everything is here to read, and every release is built by [GitHub Actions](../../actions) from this code.
+
+Details: [what Oh!Key sends](CODE_SIGNING_POLICY.md#privacy) · [report a security problem privately](SECURITY.md)
+
+## For developers
 
 ```
-pip install pyinstaller pystray pillow
-python build.py
+git clone https://github.com/Littlei3oy/OhKey-Changer
+cd OhKey-Changer
+python tests/eval.py        # must print PASS; works on any computer
+pythonw OhKey.pyw           # run it (Windows, Python 3.12)
 ```
 
-Gives `dist/OhKey.exe`, the update zips, and `dist/OhKey-Setup-vX.Y.exe` if
-[Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed. Or double-click `build_exe.bat`.
-Run without building: `pythonw OhKey.pyw`.
+| Folder | What is in it |
+|---|---|
+| `src/ohkey_engine.py` | the decision: is this word typed in the wrong language? |
+| `src/ohkey_win.py` | keyboard and mouse on Windows |
+| `src/ohkey_settings.py` | the Settings window and the pages of the tools |
+| `dict/`, `lang/` | word lists, and the texts in five languages |
+| `tools/`, `site/` | the web tools at [ohkey-tools.pages.dev](https://ohkey-tools.pages.dev) |
+| `tests/` | run on real Windows before every release |
 
-**Before changing how words are fixed:** read [PRINCIPLES.md](PRINCIPLES.md) and run
-`python tests/eval.py` - it must print `PASS` (works on any OS).
+Build: `pip install pyinstaller pystray pillow`, then `python build.py`.
+Read [PRINCIPLES.md](PRINCIPLES.md) before changing how words are fixed.
+**Translate:** copy a file in `lang/`, translate the right-hand side, and open a pull request.
 
-**Release:** set `VERSION` in `ohkey_core.py`, add a line to `README.txt`, then
-`git tag vX.Y && git push origin vX.Y` - GitHub Actions builds everything and publishes the release.
+## Credits and license
 
-## Help translate
-
-Interface texts are in `lang/<code>.json` (`"English": "your language"`). Copy one, translate the
-right-hand side, add the code to `LANGUAGES` in `ohkey_lang.py`, and open a pull request.
-A missing line falls back to English.
-
-## Code signing policy
-
-Downloads are not code-signed yet, so Windows may show a warning the first time (see [Download](#download)).
-
-See the [Code signing policy](CODE_SIGNING_POLICY.md) - which files are signed, who approves them, and what
-Oh!Key sends over the network.
-
-## ภาษาไทย
-
-Oh!Key แก้คำที่พิมพ์ผิดแป้น ไทย ↔ อังกฤษ ให้เองตอนพิมพ์ แล้วสลับแป้นให้ถูกภาษา
-ดาวน์โหลด `OhKey-Setup` จากหน้า [Releases](../../releases/latest) แล้วติดตั้ง (ถ้า Windows เตือน ให้กด
-More info → Run anyway) ไม่ต้องมี Python อัปเดตได้จากเมนูคลิกขวาไอคอน > Update
-ใช้ฟรี ไม่มีโฆษณา ไม่ส่งข้อมูลการพิมพ์ออกจากเครื่อง ยกเว้นเมื่อคุณเลือกแจ้งคำที่แก้ผิด (Report a wrong fix) เอง
-
-## Credits & license
-
-Oh!Key is MIT licensed ([LICENSE](LICENSE)). Word lists: Thai from
-[PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) (CC0), English from
-[wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) - see `dict/SOURCES.txt`.
+Oh!Key is [MIT licensed](LICENSE). Thai words: [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) (CC0).
+English words: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). See [dict/SOURCES.txt](dict/SOURCES.txt).
+What changed in each version, and why: [Releases](../../releases) and [README.txt](README.txt).
+[Code signing policy](CODE_SIGNING_POLICY.md)
 
 <!--
 ## Support / สนับสนุน

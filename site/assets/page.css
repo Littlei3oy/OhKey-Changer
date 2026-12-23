@@ -440,3 +440,17 @@ a.card:hover .card-cta {
     padding: 24px 20px;
   }
 }
+/* the Windows program, under the tools */
+.app { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: center; margin-top: 36px; padding: 28px 32px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.app h2 { margin: 12px 0 8px; font-size: 23px; line-height: 1.35; color: var(--ink); }
+.app p { margin: 0 0 18px; color: var(--ink-secondary); }
+.app img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+.app-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-links a { padding: 10px 16px; border-radius: 9px; font-weight: 700; text-decoration: none; }
+.app-get { background: #C2410C; color: #fff; }
+.app-get:hover { background: #9A3412; }
+.app-more { color: var(--ink); border: 1px solid var(--border); }
+.app-more:hover { background: var(--surface-muted); }
+.app-links a:focus-visible { outline: 2px solid #7C3AED; outline-offset: 2px; }
+@media (max-width: 760px) { .app { grid-template-columns: 1fr; padding: 22px 20px; } }

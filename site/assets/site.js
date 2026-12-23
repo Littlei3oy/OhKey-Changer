@@ -138,6 +138,8 @@
         '<a href="' + root + 'privacy/">' + t("privacy") + '</a>' +
         '<span>·</span>' +
         '<a href="https://github.com/Littlei3oy/OhKey-Changer/releases" target="_blank" rel="noopener">' + t("get") + '</a>' +
+        '<span>·</span>' +
+        '<a href="https://github.com/Littlei3oy/OhKey-Changer" target="_blank" rel="noopener">GitHub</a>' +
       '</div>' +
     '</div>';
   document.body.appendChild(foot);
