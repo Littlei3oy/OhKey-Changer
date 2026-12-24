@@ -97,16 +97,17 @@ The program itself speaks English, ไทย, 中文, 日本語 and Tiếng Vi�
 2. It asks two questions: *is this a possible word as it is?* and *is it a word on the other keyboard?*
 3. It uses word lists and how common each word is, and for Thai the spelling rules too. Not sure means **no change**.
 
-Before every version, tests type the most common words of each language. Weighted by how often people use them:
+A test types every word of our lists, about 50,000 in each language and 39,000 in English. First number: words of that language,
+second: English words. "Fixed" is weighted by how often people use a word:
 
 | Next to English | Wrong keyboard: fixed | Typed right: left alone |
 |---|---|---|
-| Thai ([4,000 words](tests/eval.py)) | 96.9% (Thai), 99.6% (English) | 99.92%, 100% |
-| Russian ([3,000 words](tests/pairs.py)) | 97.6%, 98.6% | 100% |
-| Ukrainian | 97.0%, 97.9% | 100% |
-| Arabic | 90.9%, 97.1% | 100% |
-| Hebrew | 91.7%, 92.5% | 100% |
-| Korean | 98.1%, 94.6% | 100% |
+| Thai | 96.1%, 99.5% | 99.95%, 100.00% |
+| Russian | 96.5%, 98.1% | 99.97%, 99.95% |
+| Ukrainian | 96.2%, 97.5% | 99.97%, 99.95% |
+| Arabic | 91.6%, 96.8% | 99.94%, 99.95% |
+| Hebrew | 92.5%, 92.9% | 99.96%, 99.83% |
+| Korean | 98.6%, 94.7% | 100.00%, 99.88% |
 
 The full results, also where Oh!Key is weak: **[docs/BENCHMARK.md](docs/BENCHMARK.md)**.
 

@@ -212,7 +212,9 @@ def risky_english(w, conv):
         return "repeat"                                   # (but เออออ / ไอออน are real Thai words)
     if re.search(r"[\x00-\x2d\x2f-\x7f]", conv):          # r2d2 -> พ/ก/ : result is not all Thai (dots ok: ส.ก.)
         return "not-all-thai"
-    if re.fullmatch(r"[A-Z][a-z]+", w) and conv not in S.th_dict and not (len(w) >= 7 and thai_valid(conv) and th_covered(conv) and th_pieces(conv) <= 2):   # Siriporn: looks like a name
+    if re.fullmatch(r"[A-Z][a-z]+", w) and conv not in S.th_dict and not (len(w) >= 7 and thai_valid(conv) and th_covered(conv) and th_pieces(conv) <= 2) \
+            and not (len(w) >= 5 and w[0] in "CF" and thai_valid(conv) and th_covered(conv) and looks_thai(w) > (-3.0 if w[0] == "C" else 0.5)):   # ฉันรัก, ฉากหนี
+        # Siriporn: looks like a name
         return "name-like"
     if w.lower() in KEY_RUNS:
         return "key-run"
@@ -341,6 +343,11 @@ def clear_name(w):
     return any(CAMEL.fullmatch(x) and len(x) >= 5 for x in parts) and all(CAMEL.fullmatch(x) or x.isupper() or en_known(x) for x in parts)
 
 
+def odd_case(w):
+    """capitals no one types: duD, iNFo, dpiI. HELLO, Hello and hELLO (Caps Lock) are fine"""
+    return not (w[1:].islower() or w.isupper() or w[1:].isupper() or CAMEL.fullmatch(w))
+
+
 def meant_english(conv):
     """keys pressed on the Thai layout that spell clear English with signs: (training "not" F1-score"""
     m = PUNCT_WORD.fullmatch(conv + ".")
@@ -453,7 +460,7 @@ def split_point(w, at_space=False):
             c = convert(suf)
             if slip and th_zipf(pre) < 3.0 or len(c) < 4 and (en_zipf(c) < 4.0 or c != c.lower() and c != c.upper() or th_zipf(pre) < 3.0 and not used_end(pre)):
                 continue
-            if has_thai(suf) and th_covered(pre) and re.fullmatch(r"[A-Za-z]+", c) and en_like(c) and check(suf)[0] \
+            if has_thai(suf) and th_covered(pre) and re.fullmatch(r"[A-Za-z]+", c) and en_like(c) and not odd_case(c) and check(suf)[0] \
                     and not thai_tail(suf, c):
                 return k
         for k in range(len(w) - 3, 1, -1):            # (old rule, for English parts not in the word list)
@@ -463,7 +470,7 @@ def split_point(w, at_space=False):
                 continue                              # this English part is only the end of a longer word
             if len(c) < 5 and not en_like(c) or len(c) < 4 and (en_zipf(c) < 4.0 or c != c.lower() and c != c.upper() or th_zipf(pre) < 3.0 and not used_end(pre)) or slip and th_zipf(pre) < 3.0:
                 continue                              # โอ + ๊ยย: a slip, not an English word
-            if not en_like(c) and not (c[1:].islower() and c.isalpha() and looks_thai(c.lower()) < -6.0):
+            if odd_case(c) or not en_like(c) and not (c[1:].islower() and c.isalpha() and re.search("[aeiouy]", c.lower()) and looks_thai(c.lower()) < -6.0):
                 continue                              # Thai with one key wrong (ระแื้น), not Thai + "itcnho"
             if has_thai(suf) and th_covered(pre) and check(suf)[0] and not thai_tail(suf, convert(suf)):
                 return k
@@ -595,7 +602,7 @@ def en_zipf(w):
 
 
 SHORT_FORM = 2.5         # owner, 24 Dec 2026: what may be a special term is left alone (cfo, ivf, spf). PRINCIPLES 3.3 and 5
-LOOKS = {"live": 4.5, "space": 2.0, "split": 4.0, "english": -4.0}                              # tuned on English slips and unknown Thai (docs/BENCHMARK.md)
+LOOKS = {"live": 4.5, "space": 2.0, "split": 4.0, "thai": 7.0, "thai+signs": 3.0, "english": -4.0}                              # tuned on English slips and unknown Thai (docs/BENCHMARK.md)
 MODEL_CODE = re.compile(r"[a-z]\d{3,5}|[a-z]{2,4}\d{2,5}")   # a model or code: m751, mx103, gt7100 (not ทุจ = m60)
 
 
@@ -655,7 +662,7 @@ def decide(w):
             return True, "model-code"
         if thai_run(w):
             return False, "thai-run"
-        en_ok = re.fullmatch(r"[A-Za-z]+(?:'[A-Za-z]+)?", conv) and en_like(conv)
+        en_ok = re.fullmatch(r"[A-Za-z]+(?:'[A-Za-z]+)?", conv) and en_like(conv) and not (thai_valid(w) and odd_case(conv))      # กีฏ is not duD
         if th_covered(w):                             # splits into Thai words
             if en_ok and len(conv) >= 3:
                 return True, "en-dict(beats thai split)"
@@ -673,7 +680,8 @@ def decide(w):
             return False, "thai-as-common"            # หนะ (2.8) is used at least as much as sot (2.7): keep Thai
         if en_ok:
             return True, "en-dict"
-        if meant_english(conv) and not th_covered(w) and not re.search("[a-z0-9][A-Z]", conv) and (not thai_valid(w) or looks_thai(re.sub("[^A-Za-z]", "", conv).lower()) < 0):
+        if meant_english(conv) and not th_covered(w) and not re.search("[a-z0-9][A-Z]", conv) \
+                and not (thai_valid(w) and re.search("=|[0-9][a-z]|[a-z][0-9]", conv)) and (not thai_valid(w) or looks_thai(re.sub("[^A-Za-z]", "", conv).lower()) < 0):
             return True, "en-dict+signs"
         if clear_name(conv) and len(conv) >= 8 and looks_thai(re.sub("[^A-Za-z]", "", conv).lower()) < LOOKS["english"] and not any(w[i:i + 4] in S.th_dict for i in range(len(w) - 3)):
             return True, "camel-case name"
@@ -740,5 +748,7 @@ def decide(w):
         return True, "capitals-inside"                # TyPPk = ธัญญา: a Thai name; English has no capitals in the middle of a word
     if len(w) >= 4 and not re.search("[aeiouy]", w, re.I):
         return True, "no-vowel"
+    if len(w) >= 4 and looks_thai(w) >= LOOKS["thai" if w.isalpha() else "thai+signs"]:
+        return True, "looks-thai"                     # ซานดรา, กอร์กอน: a name in no list, but the keys follow each other as in Thai
     return False, "no-signal"
 

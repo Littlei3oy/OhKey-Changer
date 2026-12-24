@@ -3,6 +3,7 @@ that runs on Windows, only the keyboard and the text box are replaced). Results:
 
     python tests/benchmark.py                 all languages (about 10 minutes)
     python tests/benchmark.py ru              one language
+    python tests/benchmark.py --words f       Thai words from a file, one per line, as the Royal Society dictionary (not kept here)
     python tests/benchmark.py th --article f  a Thai/English text file, typed by someone who never switches the keyboard
 
 Two questions for each language, because only both together say something:
@@ -191,9 +192,30 @@ def typed_ok(en, w, keys_of):
     return en.PAIR["now"].convert(keys_of(w)) == w                      # Arabic: some letter pairs have a key of their own
 
 
+def words(path):
+    """each line typed on the right keyboard, then on the wrong one"""
+    sys.argv = [sys.argv[0], ROOT]
+    sys.path.insert(0, HERE)
+    import sim
+    import ohkey_engine as en
+    for name in ("eng", "pair_words", "ignore", "always"):
+        if hasattr(sim.ok.S, name):
+            setattr(sim.ok.S, name, set())
+    sim.ok.S.learn = False
+    en.set_pair("")
+    with open(path, encoding="utf-8-sig") as f:
+        todo = sorted({x.strip() for x in f if re.fullmatch("[\u0e01-\u0e4e]+(?: [\u0e01-\u0e4e]+)*", x.strip()) and len(x.strip()) > 1})
+    for name, right in (("kept", True), ("fixed", False)):
+        bad = [(w, g) for w in todo for g in [sim.run("".join(en.T2E.get(c, c) for c in w) + " ", right)[:-1]] if g != w]
+        print("%s: %d of %d wrong, %d of them longer than 3 letters  %s" % (name, len(bad), len(todo), sum(len(w) > 3 for w, _ in bad), bad[:40]))
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     a = sys.argv[1:]
+    if "--words" in a:
+        words(a[a.index("--words") + 1])
+        sys.exit()
     if "--one" in a:
         one(a[1], a[3] if len(a) > 3 else "")
         sys.exit()

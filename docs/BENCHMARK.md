@@ -1,44 +1,65 @@
 # Typing benchmark, v4.22 (24 December 2026)
 
-ผลทดสอบการพิมพ์ ฉบับย่อภาษาไทยอยู่ท้ายหน้า
+ฉบับภาษาไทยอยู่ท้ายหน้า
 
-How well does Oh!Key fix a word typed on the wrong keyboard, and how often does it touch text that was right? Every number here can be
-made again on any computer with Python, no Windows needed:
+How well does Oh!Key fix a word typed on the wrong keyboard, and how often does it touch text that was right? Every number can be made
+again on any computer with Python, no Windows needed:
 
-    python tests/benchmark.py          (about 20 minutes)
+    python tests/benchmark.py          (about 25 minutes)
 
-Every key goes through the program's own key handling, one by one ([tests/sim.py](../tests/sim.py)). Only the keyboard and the text box
+Every key goes through the program's own key handling, one by one ([tests/sim.py](../tests/sim.py)); only the keyboard and the text box
 are replaced. Nothing the program learns from a person is used.
 
-**Both tables belong together.** A program that never fixes anything is perfect in the first one, and one that changes everything is
+**Tables 1 and 2 belong together.** A program that never fixes anything is perfect in the first, and one that changes everything is
 perfect in the second.
 
-## 1. Text typed right: how much was changed by mistake (0 is best)
+## Before and after: Thai and English, typed right but changed by mistake
 
-| Next to English | Its own words | Phrases of 2 to 4 words | English words | English words with signs (`do?` `"it"` `(ok)`) | English words with one key wrong |
-|---|---|---|---|---|---|
-| Thai | 37 of 60,960 | 0 of 20,000 | 18 of 39,089 | 323 of 273,623 | 132 of 15,000 |
-| Russian | 13 of 49,967 | 5 of 5,000 | 19 of 39,089 | 58 of 273,623 | 5 of 15,000 |
-| Ukrainian | 15 of 49,947 | 4 of 5,000 | 21 of 39,089 | 67 of 273,623 | 7 of 15,000 |
-| Arabic | 29 of 49,966 | 3 of 5,000 | 21 of 39,089 | 106 of 273,623 | 7 of 15,000 |
-| Hebrew | 20 of 49,973 | 7 of 5,000 | 70 of 39,089 | 366 of 273,623 | 43 of 15,000 |
-| Korean | 2 of 66,128 | 0 of 5,000 | 50 of 39,089 | 350 of 273,623 | 14 of 15,000 |
+| | v4.21 | v4.22 | of |
+|---|---|---|---|
+| Thai words | 37 | **32** | 60,960 |
+| Thai short forms after Thai (`ถาม สส`) | 21 | **0** | 148 |
+| Thai with one key wrong | 503 | **204** | 10,000 |
+| English words | 18 | **1** | 39,089 |
+| English words with signs (`do?` `first:`) | 8,544 | **63** | 273,623 |
+| English special terms (`cfo` `csv`) | 92 | **11** | 1,095 |
+| English words with one key wrong | 1,430 | **130** | 15,000 |
+
+What it cost: Thai words typed on the wrong keyboard and not fixed went from 322 to 397 of 60,960, because short special terms (`cid`, `cao`) are now left alone. English ones went from 425 to 308 of 39,089.
+
+## 1. Typed right: how much was changed by mistake (0 is best)
+
+| Next to English | Its own words | Phrases of 2 to 4 words | English words | English words with signs | English special terms | English words with one key wrong |
+|---|---|---|---|---|---|---|
+| Thai | 32 of 60,960 | 0 of 20,000 | 1 of 39,089 | 63 of 273,623 | 11 of 1,095 | 130 of 15,000 |
+| Russian | 13 of 49,967 | 5 of 5,000 | 18 of 39,089 | 56 of 273,623 | 0 of 1,095 | 5 of 15,000 |
+| Ukrainian | 15 of 49,947 | 4 of 5,000 | 20 of 39,089 | 65 of 273,623 | 0 of 1,095 | 7 of 15,000 |
+| Arabic | 29 of 49,966 | 3 of 5,000 | 21 of 39,089 | 106 of 273,623 | 0 of 1,095 | 7 of 15,000 |
+| Hebrew | 20 of 49,973 | 7 of 5,000 | 65 of 39,089 | 349 of 273,623 | 4 of 1,095 | 43 of 15,000 |
+| Korean | 2 of 66,128 | 0 of 5,000 | 47 of 39,089 | 335 of 273,623 | 0 of 1,095 | 14 of 15,000 |
 
 English sentences and chat (162 words), and code, web addresses and names (54): **0 changed** in every language. Thai sentences (16
 stretches) and Thai with English in it (52): **0 changed**. These texts are short, so 0 means "none found here", not "never".
 
-## 2. Text typed on the wrong keyboard: how much was not fixed (0 is best)
+Thai short forms typed alone, with nothing in front: 6 of 148 changed (นพ, ทพ, กพ, รร, กฟน, พรก: the keys are also or, mr, dr, ii, dao, rid).
+
+**The Royal Society dictionary (พจนานุกรม ฉบับราชบัณฑิตยสถาน 2554)**, 50,773 headwords and related spellings from five open copies of it, 1,540 of
+them not in the program's own list: 37 changed when typed right (35 have two or three letters or are such a word twice, two are damaged in the copy), 537 not fixed when typed
+on the wrong keyboard. Of 14,695 example phrases in the same dictionary, 7 changed. The word list itself is not kept here; run
+`python tests/benchmark.py --words FILE` with your own copy.
+
+## 2. Typed on the wrong keyboard: how much was not fixed (0 is best)
 
 | Next to English | Its own words | Right, by how often people use the word | English words | Right, by how often people use the word |
 |---|---|---|---|---|
-| Thai | 371 of 60,960 | 96.36% | 301 of 39,089 | 99.51% |
-| Russian | 1,323 of 49,967 | 97.55% | 2,468 of 39,089 | 98.11% |
-| Ukrainian | 1,447 of 49,947 | 97.06% | 2,470 of 39,089 | 97.53% |
-| Arabic | 3,395 of 49,966 | 91.68% | 2,490 of 39,089 | 96.78% |
-| Hebrew | 2,519 of 49,973 | 92.80% | 2,617 of 39,089 | 92.94% |
-| Korean | 205 of 66,128 | 98.64% | 2,473 of 39,089 | 94.73% |
+| Thai | 397 of 60,960 | 96.11% | 308 of 39,089 | 99.50% |
+| Russian | 1,333 of 49,967 | 96.51% | 2,468 of 39,089 | 98.11% |
+| Ukrainian | 1,457 of 49,947 | 96.20% | 2,470 of 39,089 | 97.53% |
+| Arabic | 3,412 of 49,966 | 91.56% | 2,490 of 39,089 | 96.78% |
+| Hebrew | 2,552 of 49,973 | 92.47% | 2,617 of 39,089 | 92.94% |
+| Korean | 212 of 66,128 | 98.61% | 2,473 of 39,089 | 94.73% |
 
-The 16 Thai sentences and the 52 words of Thai with English, typed by someone who never switches the keyboard: **all fixed**.
+The Thai sentences and the Thai with English, typed by someone who never switches the keyboard: **all fixed**.
 
 ## 3. On a real Windows
 
@@ -49,9 +70,10 @@ fix back, the fix key held down. **Every line came out exactly** (Actions > Real
 ## Where Oh!Key is still weak
 
 - **Two letters.** `me` is ทำ and `fu` is ดี on the Thai keyboard. Two letters are too short to be sure, so they stay as typed. This is most
-  of what is missing in the second table, in every language. Press Shift+Backspace.
+  of what is missing in table 2, in every language. Press Shift+Backspace.
 - **Short words that are real in both languages.** Typed on the Thai keyboard, นา becomes `ok` and ระ becomes `it`, because English is far
-  more common there. The other way, `cfo` becomes แดน.
+  more common there.
+- **Thai with one key wrong** still turns partly into English in about 2 of 100 cases.
 - **Arabic and Hebrew** are the weakest: many of their everyday words are two letters.
 - **A single digit** typed on the Thai keyboard (`5` = ถ) stays.
 - Outside Thai, only our tests have typed these languages, not yet people who speak them. Tell us in [Issues](../../../issues).
@@ -59,22 +81,29 @@ fix back, the fix key held down. **Every line came out exactly** (Actions > Real
 ## Where the words come from
 
 The lists in [dict/](../dict/SOURCES.txt): PyThaiNLP, wordfreq and FrequencyWords. The rules use the same lists, so names and new words are
-harder than these numbers show. That is why there is a column with words that are in no list (one key wrong). The sentences are ours, in
-[tests/texts/](../tests/texts/), not used to make the rules. "By how often people use the word" counts a common word more than a rare one.
+harder than these numbers show; the columns with one key wrong are words that are in no list. The special terms and the sentences are ours
+([tests/texts/](../tests/texts/)); many of the special terms are also in the program's own list. "By how often people use the word" counts a
+common word more than a rare one.
 
 ---
 
-## ภาษาไทย ฉบับย่อ
+# ภาษาไทย
 
-พิมพ์คำทั้งพจนานุกรมทีละปุ่มผ่านโค้ดจริงของโปรแกรม แล้วถามสองข้อ ซึ่งต้องดูคู่กันเสมอ
+พิมพ์คำทั้งพจนานุกรมทีละปุ่มผ่านโค้ดจริงของโปรแกรม แล้วนับว่า **พิมพ์ถูกอยู่แล้วแต่โดนแก้กี่คำ** (ยิ่งน้อยยิ่งดี)
 
-| ไทย-อังกฤษ | ผล |
-|---|---|
-| คำไทยที่พิมพ์ถูก แต่โดนแก้ | 37 of 60,960 |
-| วลีไทยที่พิมพ์ถูก แต่โดนแก้ | 0 of 20,000 |
-| คำอังกฤษที่พิมพ์ถูก แต่โดนแก้ | 18 of 39,089 |
-| คำอังกฤษที่พิมพ์ผิดหนึ่งตัว แล้วกลายเป็นไทย | 132 of 15,000 |
-| คำไทยที่พิมพ์ผิดแป้น แต่ไม่แก้ให้ | 371 of 60,960 |
-| คำอังกฤษที่พิมพ์ผิดแป้น แต่ไม่แก้ให้ | 301 of 39,089 |
+| | v4.21 | v4.22 | จากทั้งหมด |
+|---|---|---|---|
+| คำไทย | 37 | **32** | 60,960 |
+| ตัวย่อไทยในประโยค (`ถาม สส`) | 21 | **0** | 148 |
+| คำไทยที่พิมพ์พลาดหนึ่งปุ่ม | 503 | **204** | 10,000 |
+| คำอังกฤษ | 18 | **1** | 39,089 |
+| คำอังกฤษที่มีเครื่องหมาย (`do?` `first:`) | 8,544 | **63** | 273,623 |
+| ศัพท์เฉพาะอังกฤษ (`cfo` `csv`) | 92 | **11** | 1,095 |
+| คำอังกฤษที่พิมพ์พลาดหนึ่งปุ่ม | 1,430 | **130** | 15,000 |
 
-จุดที่ยังอ่อน: คำสองตัวอักษร (`me` = ทำ) คำสั้นที่ใช้ได้ทั้งสองภาษา ตัวเลขหลักเดียว และภาษาอาหรับกับฮีบรู
+พิมพ์ผิดแป้นแล้วยังไม่แก้ให้: คำไทย 397 จาก 60,960 คำ คำอังกฤษ 308 จาก 39,089 คำ
+
+- ศัพท์เฉพาะอย่าง `cfo` `ivf` หรือ สส สธ จะไม่โดนแตะ แลกกับคำไทยสั้นบางคำ เช่น แรก แฟน ที่พิมพ์ผิดแป้นเดี่ยวๆ ต้องกด Shift+Backspace เอง
+- คำจากพจนานุกรมราชบัณฑิตยสถาน 50,773 คำ: พิมพ์ถูกแล้วโดนแก้ 37 คำ พิมพ์ผิดแป้นแล้วไม่แก้ 537 คำ ตัวอย่างวลี 14,695 วลี โดนแก้ 7 วลี
+- ทดสอบโปรแกรมจริงใน Notepad และ Chrome บน Windows จริง ครบ 6 ภาษา ผ่านทุกบรรทัด
+- จุดที่ยังอ่อน: คำสองตัวอักษร (`me` = ทำ) คำสั้นที่ใช้ได้ทั้งสองภาษา ประโยคไทยที่พิมพ์พลาด (ประมาณ 2 ใน 100) ตัวเลขหลักเดียว และภาษาอาหรับกับฮีบรู
