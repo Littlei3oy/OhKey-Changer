@@ -22,7 +22,7 @@ perfect in the second.
 | Thai with one key wrong | 503 | **204** | 10,000 |
 | English words | 18 | **1** | 39,089 |
 | English words with signs (`do?` `first:`) | 8,544 | **63** | 273,623 |
-| English special terms (`cfo` `csv`) | 92 | **11** | 1,095 |
+| English special terms (`cfo` `csv`) | 92 | **10** | 1,095 |
 | English words with one key wrong | 1,430 | **130** | 15,000 |
 
 What it cost: Thai words typed on the wrong keyboard and not fixed went from 322 to 397 of 60,960, because short special terms (`cid`, `cao`) are now left alone. English ones went from 425 to 308 of 39,089.
@@ -31,7 +31,7 @@ What it cost: Thai words typed on the wrong keyboard and not fixed went from 322
 
 | Next to English | Its own words | Phrases of 2 to 4 words | English words | English words with signs | English special terms | English words with one key wrong |
 |---|---|---|---|---|---|---|
-| Thai | 32 of 60,960 | 0 of 20,000 | 1 of 39,089 | 63 of 273,623 | 11 of 1,095 | 130 of 15,000 |
+| Thai | 32 of 60,960 | 0 of 20,000 | 1 of 39,089 | 63 of 273,623 | 10 of 1,095 | 130 of 15,000 |
 | Russian | 13 of 49,967 | 5 of 5,000 | 18 of 39,089 | 56 of 273,623 | 0 of 1,095 | 5 of 15,000 |
 | Ukrainian | 15 of 49,947 | 4 of 5,000 | 20 of 39,089 | 65 of 273,623 | 0 of 1,095 | 7 of 15,000 |
 | Arabic | 29 of 49,966 | 3 of 5,000 | 21 of 39,089 | 106 of 273,623 | 0 of 1,095 | 7 of 15,000 |
@@ -43,10 +43,17 @@ stretches) and Thai with English in it (52): **0 changed**. These texts are shor
 
 Thai short forms typed alone, with nothing in front: 6 of 148 changed (นพ, ทพ, กพ, รร, กฟน, พรก: the keys are also or, mr, dr, ii, dao, rid).
 
-**The Royal Society dictionary (พจนานุกรม ฉบับราชบัณฑิตยสถาน 2554)**, 50,773 headwords and related spellings from five open copies of it, 1,540 of
-them not in the program's own list: 37 changed when typed right (35 have two or three letters or are such a word twice, two are damaged in the copy), 537 not fixed when typed
-on the wrong keyboard. Of 14,695 example phrases in the same dictionary, 7 changed. The word list itself is not kept here; run
-`python tests/benchmark.py --words FILE` with your own copy.
+**Words of the Royal Society dictionary** (พจนานุกรม ฉบับราชบัณฑิตยสถาน), collected from five open lists on the web, one of which adds foreign
+names: 50,773 words, 1,540 of them not in the program's own list.
+
+| | Changed by mistake (typed right) | Not fixed (wrong keyboard) |
+|---|---|---|
+| All words | 37 of 50,773 | 537 of 50,773 |
+| Only the words the program does not know | 3 of 1,540 | 148 of 1,540 |
+| Example phrases from the dictionary | 7 of 14,695 | 130 of 14,695 |
+
+Every single word that changed has two or three letters; two of the 37 are lines damaged in the lists. The words are not kept here. With a list
+of your own: `python tests/benchmark.py --words FILE`.
 
 ## 2. Typed on the wrong keyboard: how much was not fixed (0 is best)
 
@@ -98,7 +105,7 @@ common word more than a rare one.
 | คำไทยที่พิมพ์พลาดหนึ่งปุ่ม | 503 | **204** | 10,000 |
 | คำอังกฤษ | 18 | **1** | 39,089 |
 | คำอังกฤษที่มีเครื่องหมาย (`do?` `first:`) | 8,544 | **63** | 273,623 |
-| ศัพท์เฉพาะอังกฤษ (`cfo` `csv`) | 92 | **11** | 1,095 |
+| ศัพท์เฉพาะอังกฤษ (`cfo` `csv`) | 92 | **10** | 1,095 |
 | คำอังกฤษที่พิมพ์พลาดหนึ่งปุ่ม | 1,430 | **130** | 15,000 |
 
 พิมพ์ผิดแป้นแล้วยังไม่แก้ให้: คำไทย 397 จาก 60,960 คำ คำอังกฤษ 308 จาก 39,089 คำ

@@ -748,7 +748,7 @@ def decide(w):
         return True, "capitals-inside"                # TyPPk = ธัญญา: a Thai name; English has no capitals in the middle of a word
     if len(w) >= 4 and not re.search("[aeiouy]", w, re.I):
         return True, "no-vowel"
-    if len(w) >= 4 and looks_thai(w) >= LOOKS["thai" if w.isalpha() else "thai+signs"]:
+    if len(w) >= 4 and not (w[-1] in ",.?!:;" and w[:-1].isalpha()) and looks_thai(w) >= LOOKS["thai" if w.isalpha() else "thai+signs"]:
         return True, "looks-thai"                     # ซานดรา, กอร์กอน: a name in no list, but the keys follow each other as in Thai
     return False, "no-signal"
 
