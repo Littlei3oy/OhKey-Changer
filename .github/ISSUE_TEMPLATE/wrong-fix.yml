@@ -12,7 +12,7 @@ body:
     id: layout
     attributes:
       label: Keyboard layout while typing
-      options: ["English (US)", "Thai (Kedmanee)", "Not sure"]
+      options: ["English (US)", "Thai (Kedmanee)", "Russian", "Ukrainian", "Arabic", "Hebrew", "Korean", "Not sure"]
     validations: {required: true}
   - type: input
     id: got
@@ -30,4 +30,4 @@ body:
     id: version
     attributes:
       label: Oh!Key version and app you typed in
-      placeholder: "v3.52, Outlook"
+      placeholder: "v4.23, Outlook"

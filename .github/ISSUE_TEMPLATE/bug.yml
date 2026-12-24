@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Oh!Key version, Windows/macOS version
-      placeholder: "v3.52, Windows 11"
+      placeholder: "v4.23, Windows 11"
   - type: textarea
     id: log
     attributes:

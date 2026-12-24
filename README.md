@@ -89,7 +89,7 @@ Copy and paste with the side buttons, or press several keys with one click. In e
 
 Also: turn off a broken key or make it work as another one, stop Caps Lock, set up a CH57x macropad, and open
 the [web tools](https://ohkey-tools.pages.dev) (QR codes, equal MP3 volume).
-The program itself speaks English, ไทย, 中文, 日本語 and Tiếng Việt.
+The program itself speaks English and ไทย, and partly 中文, 日本語 and Tiếng Việt.
 
 ## How it decides
 
@@ -151,11 +151,17 @@ pythonw OhKey.pyw           # run it (Windows, Python 3.12)
 | `src/ohkey_settings.py` | the Settings window and the pages of the tools |
 | `dict/`, `lang/` | word lists, and the texts in five languages |
 | `tools/` | the Macropad page (the other [web tools](https://ohkey-tools.pages.dev) are a separate project) |
-| `tests/` | run on real Windows before every release |
+| `tests/` | the tests; most run on real Windows for every release, the typing in six languages and the word lists are started by hand |
 
 Build: `pip install pyinstaller pystray pillow`, then `python build.py`.
 Read [PRINCIPLES.md](PRINCIPLES.md) before changing how words are fixed.
-**Translate:** copy a file in `lang/`, translate the right-hand side, and open a pull request.
+**Want to help?** Reporting a wrong word is enough: [how to help](.github/CONTRIBUTING.md).
+
+## Who makes it
+
+One person, [Littlei3oy](https://github.com/Littlei3oy), who decides what goes in, tries it on his own computers and publishes every version.
+Most of the code is written with an AI, Claude, which is why that name stands on most commits. That is also why there are so many tests,
+and why the notes of each version say what changed and why.
 
 ## Credits and license
 
@@ -163,10 +169,3 @@ Oh!Key is [MIT licensed](LICENSE). Thai words: [PyThaiNLP](https://github.com/Py
 English words: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). See [dict/SOURCES.txt](dict/SOURCES.txt).
 What changed in each version, and why: [Releases](../../releases) and [README.txt](README.txt).
 [Code signing policy](CODE_SIGNING_POLICY.md)
-
-<!--
-## Support / สนับสนุน
-
-Oh!Key is free, with no ads and nothing sent from your computer.
-If you like it, see [DONATE.md](docs/DONATE.md). ใช้ฟรีตลอด ถ้าชอบ สนับสนุนได้ที่ [DONATE.md](docs/DONATE.md)
--->
