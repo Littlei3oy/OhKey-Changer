@@ -91,10 +91,28 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v4.23 (24 Dec 2026)
-  - Being tested. WHY each thing changed follows with the release.
+  - Password boxes of Windows programs are left alone completely, also by the fix key: nothing is kept, changed, shown or learned.
+    WHY: Shift+Backspace still worked there and could show the password in the popup or keep it in a word list on this computer.
+    Please look once in Settings > Words > "Learned fixes" (new) and "Never change", and delete a password if you find one.
+  - Updates: a file without a checksum from GitHub is deleted, not installed. Updates from a folder are gone.
+    WHY: both could run a file nobody had checked. To try a version early: "Also get test versions".
+  - New: Settings > Updates > "Look for new versions by itself". WHY: the folder was the only way to turn the check off.
+  - Settings cannot get lost when the Settings window and Oh!Key write at the same moment. WHY: they could overwrite each other.
+  - The Mac app notices new versions. WHY: it always said "newest version".
+  - The Macropad page loads no fonts from Google. WHY: opening it told Google your internet address.
+  - tests/guards.py tries each safety guard for real. WHY: some tests still passed when a guard was taken out.
 
   ภาษาไทย
-  - กำลังทดสอบ รายละเอียดว่าเปลี่ยนอะไรและทำไมจะมาพร้อมตัวจริง
+  - ช่องรหัสผ่านของโปรแกรม Windows จะไม่ถูกยุ่งเลย รวมถึงตอนกดปุ่มแก้: ไม่เก็บ ไม่แก้ ไม่โชว์ ไม่จำ
+    ทำไม: เดิม Shift+Backspace ยังทำงานในช่องนั้น รหัสอาจโชว์ในกล่องแจ้ง หรือถูกจำไว้ในรายการคำในเครื่องนี้
+    ช่วยดูหนึ่งครั้งที่ ตั้งค่า > รายการคำ > "แก้ที่จำไว้" (ใหม่) และ "ห้ามเปลี่ยน" ถ้าเจอรหัสผ่านให้ลบออก
+  - อัปเดต: ไฟล์ที่ GitHub ไม่มีค่าตรวจให้จะถูกลบ ไม่ติดตั้ง และเอาการอัปเดตจากโฟลเดอร์ออก
+    ทำไม: ทั้งสองทางอาจรันไฟล์ที่ไม่มีใครตรวจ ถ้าอยากลองรุ่นใหม่ก่อน ใช้ "รับเวอร์ชันทดสอบด้วย"
+  - ใหม่: ตั้งค่า > อัปเดต > "เช็กเวอร์ชันใหม่ให้เอง" ทำไม: เดิมโฟลเดอร์เป็นทางเดียวที่ปิดการเช็กได้
+  - ค่าที่ตั้งไว้ไม่หายเมื่อหน้าตั้งค่ากับ Oh!Key เขียนพร้อมกัน ทำไม: เดิมเขียนทับกันได้
+  - แอปบน Mac รู้ว่ามีเวอร์ชันใหม่ ทำไม: เดิมบอกว่าใหม่ล่าสุดเสมอ
+  - หน้า Macropad ไม่โหลดฟอนต์จาก Google ทำไม: การเปิดหน้านั้นทำให้ Google เห็นที่อยู่อินเทอร์เน็ตของคุณ
+  - tests/guards.py ลองตัวป้องกันแต่ละจุดจริงๆ ทำไม: เทสเดิมบางข้อยังผ่านทั้งที่ถอดตัวป้องกันออก
 
 v4.22 (24 Dec 2026)
   - Fewer wrong changes: English with signs (do? first:), joined words (bag-of-words, feature/login, run.sh), codes (A100), ไป-กลับ
