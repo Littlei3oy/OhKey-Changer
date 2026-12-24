@@ -39,14 +39,14 @@ layout. What you type is not sent anywhere.
 Logging is off by default; if you turn it on, the log stays on your computer.
 
 It uses the network only for:
-- **Update check:** at start, every 6 hours, and when you open the Oh!Key window (at most every 10 minutes) it asks GitHub
+- **Update check:** at start, every 6 hours, when you open the Oh!Key window (at most every 10 minutes) and when you open Settings it asks GitHub
   (`api.github.com/repos/Littlei3oy/OhKey-Changer/releases/latest`) for the newest version.
-  Turn it off: Settings > Updates > Advanced > "Test versions from a folder".
+  Turn it off: Settings > Updates > "Look for new versions by itself".
 - **Update:** when you click Update, it downloads the new Setup from GitHub Releases
-  and checks it against the SHA-256 GitHub gives for that file. If they differ, the file is deleted and nothing runs.
+  and checks it against the SHA-256 GitHub gives for that file. If they differ, or GitHub gives none, the file is deleted and nothing runs.
 - **v4.0 and older only:** "Report a wrong fix" in the right-click menu opens a GitHub issue page filled in with
   up to 15 recent wrong fixes from your log. It was taken out in v4.1.
 - **Links:** contact links and web pages open in your browser only when you click them.
 
 ## Uninstall
-Windows Settings > Apps > Oh!Key > Uninstall, or right-click the Oh!Key icon > Uninstall.
+Windows Settings > Apps > Oh!Key > Uninstall.

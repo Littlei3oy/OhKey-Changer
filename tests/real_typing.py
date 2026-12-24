@@ -94,6 +94,35 @@ def clear():
 u.MoveWindow(W, 100, 100, 700, 300, True); u.SetForegroundWindow(W); click(400, 330)
 cases("Notepad", E, text, clear)
 subprocess.run(["taskkill", "/f", "/im", "notepad.exe"], capture_output=True)
+
+
+def password_box():
+    """a standard password box of a Windows program: every key does what it always does, and nothing is learned (v4.23)"""
+    import threading
+    box = {}
+
+    def window():
+        u.CreateWindowExW.restype = wt.HWND
+        u.CreateWindowExW.argtypes = [wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD] + [ctypes.c_int] * 4 + [wt.HWND, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
+        box["h"] = u.CreateWindowExW(8, "EDIT", "", 0x10CF0000 | 0x20 | 0x80, 100, 100, 600, 200, None, None, None, None)     # ES_PASSWORD, on top
+        m = wt.MSG()
+        while u.GetMessageW(ctypes.byref(m), None, 0, 0) > 0:
+            u.TranslateMessage(ctypes.byref(m)); u.DispatchMessageW(ctypes.byref(m))
+    threading.Thread(target=window, daemon=True).start(); time.sleep(2)
+    h = box["h"]; u.SetForegroundWindow(h); click(400, 200); layout(h, False)
+    for turn, (keys, want) in enumerate([("l;ylfu ", "l;ylfu "), ("l;ylfu~", "l;"), ("l;ylfu~", "l;")]):       # ~ = the fix key held: four letters go
+        u.SendMessageW(h, 0xC, 0, ctypes.cast(ctypes.c_wchar_p(""), ctypes.c_void_p))
+        for c in keys: fix() if c == "~" else press(VKS.get(c) or ord(c.upper()), gap=.1)
+        time.sleep(1)
+        b = ctypes.create_unicode_buffer(100); u.SendMessageW(h, 0xD, 100, ctypes.cast(b, ctypes.c_void_p))
+        good.append(b.value == want); print("TYPED", CODE, "password box", turn, "OK" if good[-1] else "WRONG", ascii((b.value, want)), flush=True)
+    p = os.path.join(s.ROOT, "always_fix.txt")
+    good.append(not os.path.exists(p) or "l;ylfu" not in open(p, encoding="utf-8").read()); print("nothing learned:", good[-1], flush=True)
+    u.PostMessageW(h, 0x10, 0, None); time.sleep(1)
+
+
+if CODE == "th":
+    password_box()
 page = os.path.join(s.ROOT, "ime.html")
 open(page, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><title>T:</title><textarea autofocus style='width:95vw;height:80vh;font-size:30px' oninput=\"document.title='T:'+this.value\"></textarea>")
 

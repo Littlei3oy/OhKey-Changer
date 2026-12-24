@@ -43,7 +43,7 @@ When in doubt, do nothing. The person can always press the fix hotkey (Shift+Bac
 
 ## 3. How a word is decided (in this order)
 
-1. **Hard no**: password boxes, ignored apps, "Never change" words, URLs / e-mail / paths, numbers.
+1. **Hard no**: password boxes (also when the fix key is pressed: nothing is kept, changed, shown or learned), ignored apps, "Never change" words, URLs / e-mail / paths, numbers.
 2. **The person said so**: "Always fix" words win; words they undid and kept are never changed.
 3. **Both readings are real words** -> **word frequency decides** (Zipf scale, `dict/*_freq.txt`):
    the other reading wins only when it is clearly more common
@@ -227,13 +227,14 @@ A rule about *which word to change* goes in `ohkey_engine.py` and gets a line in
 
 ## 11. Security (owner asked, 23 Dec 2026)
 
-Oh!Key reads every key, so one hole would hurt more than in most programs. `tests/security_rules.py` checks these.
+Oh!Key reads every key, so one hole would hurt more than in most programs. `tests/security_rules.py` and `tests/guards.py` check these. A guard needs a
+test that makes it work and looks at the result: taking the guard out must make the test fail.
 - What people type never leaves the computer. A new address on the internet needs the owner's yes and a line in the
   privacy text.
 - Commands that run as administrator go to Windows directly, never through a file others can change (v3.91-v3.95 did). The path
   of the program comes from Windows itself, not from an environment setting (v3.96 used SystemRoot).
 - A tool that makes Windows ask for permission says what the real box shows (the publisher), not only "press Yes".
-- An update runs only when it comes from this project's Releases and matches GitHub's SHA-256.
+- An update runs only when it comes from this project's Releases and matches GitHub's SHA-256. No SHA-256 = no update.
 - The local macropad page answers only this computer, and only our own page.
 - The build uses exact versions with checksums (`.github/requirements/*.txt`, actions by commit) and may only write to GitHub
   in the steps that publish. New versions of these: `uv pip compile`, then a test version as always.

@@ -14,11 +14,9 @@ ReadRemoteKeys=1
 ; Apps where Oh!Key does nothing (exe names, comma separated)
 ; remote-desktop windows are excluded so Oh!Key on THIS computer does not fix what the remote computer fixes
 ExcludeApps=WindowsTerminal.exe,cmd.exe,powershell.exe,KeePass.exe,mstsc.exe,AnyDesk.exe,TeamViewer.exe,rustdesk.exe,vmconnect.exe
-; Updates (tray menu > Update). UpdateSource = github or folder
-UpdateSource=github
+; Look for new versions by itself (Settings > Updates). 0 = only when you press Check again
+UpdateCheck=
 UpdateRepo=Littlei3oy/OhKey-Changer
-; Used when UpdateSource=folder: folder with OhKey-Changer_vX.Y.zip files. Empty = ask on first update
-UpdateFolder=
 ; Set to 1 after Start with Windows was turned on the first time (or you changed it yourself)
 AutoStartSet=0
 ; Tips already shown once (fix, password). Clear to see them again

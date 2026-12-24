@@ -39,6 +39,10 @@ for p in SRC:
         if host.lower() not in allowed:
             bad.append(f"{p}: new internet address {host}")
 
+for p in ["tools/" + f for f in sorted(os.listdir(os.path.join(ROOT, "tools"))) if f.endswith((".html", ".js", ".css"))]:
+    if re.search(r"""(?:src=|url\(|@import|<link[^>]*href=)\s*["']?https?://""", read(p)):       # a link to click is fine
+        bad.append(f"{p}: loads something from another web site when it opens")
+
 # 3. updates: from this project only, and the file must match (the real functions, taken out of ohkey_update.py)
 u = read("src/ohkey_update.py")
 part = u[u.index("DIGESTS = {}"):u.index("def find_update():")]

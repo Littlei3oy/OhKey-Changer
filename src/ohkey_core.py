@@ -39,13 +39,15 @@ import os
 import queue
 import re
 import shutil
+import threading
+import time as _time
 import traceback
 from bisect import bisect_left
 from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "4.22"
+VERSION = "4.23"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -91,8 +93,72 @@ def ini_get(key, default):
     return default
 
 
+class IniLock:
+    """one writer at a time: Settings is a program of its own and writes the same file. Windows / macOS let go of the lock by
+    themselves when a program ends. No lock after 2 seconds: go on without it, a key press must never wait longer"""
+    inside = threading.Lock()
+
+    def __enter__(self):
+        self.mine, self.f = self.inside.acquire(timeout=2), None
+        end = _time.time() + 2
+        try:
+            self.f = open(INI + ".lock", "a+b")
+        except OSError:
+            return self
+        while _time.time() < end:
+            try:
+                self.f.seek(0)
+                if _sys.platform == "win32":
+                    import msvcrt
+                    msvcrt.locking(self.f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                _time.sleep(0.01)
+        return self
+
+    def __exit__(self, *_):
+        if self.f:
+            try:
+                self.f.seek(0)
+                if _sys.platform == "win32":
+                    import msvcrt
+                    msvcrt.locking(self.f.fileno(), msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass                                 # it was not ours (2 seconds were over)
+            self.f.close()
+        if self.mine:
+            self.inside.release()
+
+
+def _swap_in(path, text):
+    """write the whole new file next to the old one, then swap: nobody ever reads half a file"""
+    new = f"{path}.{os.getpid()}-{threading.get_ident()}.new"
+    with open(new, "w", encoding="utf-8") as f:
+        f.write(text)
+    for _ in range(50):
+        try:
+            os.replace(new, path)
+            return
+        except PermissionError:                      # Windows: somebody is reading the old file at this moment
+            _time.sleep(0.01)
+    with open(path, "w", encoding="utf-8") as f:     # a program that never lets go: the old way
+        f.write(text)
+    try:
+        os.remove(new)
+    except OSError:
+        pass
+
+
 def ini_set(key, value):
     """change one value, keep comments/layout of the file"""
+    with IniLock():
+        _ini_set(key, value)
+
+
+def _ini_set(key, value):
     try:
         with open(INI, encoding="utf-8-sig") as f:
             s = f.read()
@@ -105,8 +171,7 @@ def ini_set(key, value):
         s = re.sub(rf"(?mi)^([ \t]*{key}[ \t]*=).*$", lambda m: m.group(1) + str(value), s, count=1)
     else:
         s = s.rstrip("\n") + f"\n{key}={value}\n"
-    with open(INI, "w", encoding="utf-8") as f:
-        f.write(s)
+    _swap_in(INI, s)
 
 
 WORDS_DIR = os.path.join(BASE, "words")          # Settings > Words > My words: words/<language>.txt
@@ -243,24 +308,12 @@ def load_config():
     S.th_sorted = sorted(S.th_dict)
     S.live = ini_get("LiveFix", "1") != "0"
     S.learn = ini_get("LearnFromUndo", "1") != "0"
-    S.update_dir = ini_get("UpdateFolder", "")      # chosen by the user on first update (no fixed path)
-    if S.update_dir.startswith("["):                  # v2.5-2.10 bug read the next [Section] as the folder
-        S.update_dir = ""
     S.update_repo = ini_get("UpdateRepo", "").strip().strip("/")    # owner/repo on GitHub
     if FROZEN:                                         # another program must not be able to send updates elsewhere by
         S.update_repo = OWN_REPO                       # editing OhKey.ini
-    try:
-        with open(INI, encoding="utf-8-sig") as f:
-            own = f.read()
-    except FileNotFoundError:
-        own = ""
-    except OSError as e:
-        _sys.stderr.write(f"cannot read OhKey.ini: {e}\n")
-        own = ""
-    if not re.search(r"(?mi)^[ \t]*UpdateSource[ \t]*=", own) and S.update_dir:
-        S.update_src = "folder"                          # you already chose a folder (v2.5-2.6): keep it
-    else:
-        S.update_src = ini_get("UpdateSource", "github" if S.update_repo else "folder").lower()
+    # UpdateSource=folder (until v4.22) also meant "do not ask the internet": that wish stays
+    ask = ini_get("UpdateCheck", "")
+    S.update_check = ask != "0" and not (ask == "" and ini_get("UpdateSource", "").lower() == "folder")
 
 
 

@@ -1,4 +1,4 @@
-"""Oh!Key update: check GitHub Releases (or a folder), download, run the Setup or copy a zip, go back, restart.
+"""Oh!Key update: check GitHub Releases, download, run the Setup or copy a zip, go back, restart.
 Uses ohkey_core, ohkey_lang, the platform layer and ohkey_tray (for messages).
 PRINCIPLES.md 8: release file names, repo and install folder must never change."""
 import os
@@ -41,37 +41,6 @@ def vstr(t):
     return ".".join(map(str, t))
 
 
-def pick_update_folder():
-    """ask with the folder dialog; saved to OhKey.ini as UpdateFolder"""
-    d = choose_folder("Folder where new OhKey-Changer_vX.Y.zip files are kept", S.update_dir or os.path.dirname(BASE))
-    if not d:
-        return False
-    S.update_dir = os.path.normpath(d)
-    ini_set("UpdateFolder", S.update_dir)
-    S.update_src = "folder"
-    ini_set("UpdateSource", "folder")
-    return True
-
-
-def change_update_folder(icon, _):
-    def job():                                   # off the tray thread, so the menu never freezes
-        if pick_update_folder():
-            up = find_update()
-            icon.update_menu()
-            tray_msg(tr("Updates now come from folder:\n{path}", path=S.update_dir) + "\n"
-                     + (tr("Found v{v} - Update > Update to v{v}", v=vstr(up[0])) if up else tr("No newer zip than v{v} there", v=VERSION)))
-    threading.Thread(target=job, daemon=True).start()
-
-
-def use_github(icon, _):
-    if not S.update_repo:
-        tray_msg(tr("Set UpdateRepo=owner/repo in OhKey.ini first"))
-        return
-    S.update_src = "github"
-    ini_set("UpdateSource", "github")
-    threading.Thread(target=lambda: (find_update(), icon.update_menu()), daemon=True).start()
-
-
 def http_get(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": f"OhKey/{VERSION}", "Accept": "application/vnd.github+json"})
     return urllib.request.urlopen(req, timeout=timeout)
@@ -86,8 +55,8 @@ def zip_kind_ok(name):
         arch = "x64" if __import__("struct").calcsize("P") == 8 else "x86"
         return re.fullmatch(r"OhKey-Setup-v(\d+(?:\.\d+)*)\.exe", name, re.I) or \
             re.fullmatch(r"OhKey(?:-Changer)?_v(\d+(?:\.\d+)*)-exe(?:-%s)?\.zip" % arch, name, re.I)
-    if FROZEN:                 # Oh!Key.app: update by downloading the new .dmg (no self-update yet)
-        return None
+    if FROZEN:                 # Oh!Key.app: tells about the new .dmg and opens the download page (no self-update yet)
+        return re.fullmatch(r"OhKey-v(\d+(?:\.\d+)*)-mac\.dmg", name, re.I)
     return re.fullmatch(r"OhKey(?:-Changer)?_v(\d+(?:\.\d+)*)\.zip", name, re.I)
 
 
@@ -103,19 +72,23 @@ def _asset_url(a):
     return url
 
 
+class NotChecked(ValueError):
+    pass
+
+
 def check_file(path, url):
-    """the downloaded file must be exactly the one GitHub has; anything else is deleted and never run"""
+    """the downloaded file must be exactly the one GitHub has; anything else, and a file that cannot be compared, is deleted and never run"""
     want = DIGESTS.get(url, "")
     if not want.startswith("sha256:"):
-        _sys.stderr.write("update: GitHub gave no checksum for this file\n")
-        return
+        os.remove(path)
+        raise NotChecked("GitHub gave no checksum for this file")
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     if h.hexdigest() != want[7:]:
         os.remove(path)
-        raise ValueError("the downloaded file is damaged or was changed")
+        raise NotChecked("the downloaded file is damaged or was changed")
 
 
 def find_update():
@@ -123,7 +96,7 @@ def find_update():
     best = None
     CHECKED["error"] = False
     try:
-        if S.update_src == "github" and S.update_repo:
+        if S.update_repo:
             # "Also get test versions" (Settings > Updates): pre-releases count too, so the owner can try a
             # version through this same Update button before it is set as the latest release for everyone.
             test = ini_get("UpdateTest", "0") == "1"
@@ -144,12 +117,6 @@ def find_update():
                     # running a test version, and test versions are turned off again: offer the latest
                     # finished version, so trying a test version can always be undone with the same button
                     best = (ver, _asset_url(asset))
-        elif S.update_dir:
-            for f in os.listdir(S.update_dir):
-                m = zip_kind_ok(f)
-                if m and vtuple(m.group(1)) > vtuple(VERSION) and (not best or vtuple(m.group(1)) > best[0]
-                                                                    or (vtuple(m.group(1)) == best[0] and f.lower().endswith(".exe"))):
-                    best = (vtuple(m.group(1)), os.path.join(S.update_dir, f))
     except Exception as e:
         CHECKED["error"] = True
         _sys.stderr.write(f"{datetime.now():%H:%M:%S} update check failed: {type(e).__name__}: {e}\n")
@@ -164,7 +131,7 @@ CHECKED = {"at": 0.0, "busy": False, "error": False}      # error: the last chec
 def check_soon(every=600):
     """the panel was opened: ask again in the background, at most every 10 minutes. The menu is rebuilt only when
     the answer changed (PRINCIPLES.md section 9)"""
-    if CHECKED["busy"] or UPDATE["busy"] or time.time() - CHECKED["at"] < every:
+    if not S.update_check or CHECKED["busy"] or UPDATE["busy"] or time.time() - CHECKED["at"] < every:
         return
 
     def job():
@@ -213,9 +180,7 @@ def update_label(_):
 
 
 def source_label(_):
-    if S.update_src == "github" and S.update_repo:
-        return tr("Source: GitHub {repo}", repo=S.update_repo)
-    return tr("Source: folder {path}", path=S.update_dir or tr("(not set)"))
+    return tr("Source: GitHub {repo}", repo=S.update_repo)
 
 
 def _write(dest, data_src):
@@ -257,27 +222,24 @@ def _update_job(icon):
     UPDATE["busy"] = True
     icon.update_menu()
     try:
-        if S.update_src != "github" and not S.update_dir:
-            tray_msg(tr("Choose the folder that has the OhKey-Changer_vX.Y.zip files"))
-            if not pick_update_folder():
-                return
         up = find_update()
         if not up:
             tray_msg(tr("Up to date (v{v}).", v=VERSION) + f"\n{source_label(None)}")
             return
         src = up[1]
+        if not src.startswith("https://"):
+            raise NotChecked("updates come from GitHub only")
         if IS_MAC and FROZEN:                     # an .app cannot replace itself here: open the download page
             webbrowser.open(f"https://github.com/{S.update_repo}/releases/latest")
-            tray_msg(tr("v{v} is out - download OhKey-mac.zip and replace Oh!Key in Applications", v=vstr(up[0])))
+            tray_msg(tr("v{v} is out - download the .dmg and replace Oh!Key in Applications", v=vstr(up[0])))
             return
         setup = src.lower().split("?")[0].endswith(".exe")
-        if src.startswith("http"):
-            tray_msg(tr("Downloading v{v}...", v=vstr(up[0])))
-            tmp = os.path.join(tempfile.mkdtemp(prefix="OhKey-update-"), (f"OhKey-Setup-v{vstr(up[0])}.exe" if setup else f"OhKey-Changer_v{vstr(up[0])}.zip"))
-            with http_get(src, timeout=120) as r, open(tmp, "wb") as f:
-                shutil.copyfileobj(r, f)
-            check_file(tmp, src)
-            src = tmp
+        tray_msg(tr("Downloading v{v}...", v=vstr(up[0])))
+        tmp = os.path.join(tempfile.mkdtemp(prefix="OhKey-update-"), (f"OhKey-Setup-v{vstr(up[0])}.exe" if setup else f"OhKey-Changer_v{vstr(up[0])}.zip"))
+        with http_get(src, timeout=120) as r, open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f)
+        check_file(tmp, src)
+        src = tmp
         if setup:                                # the standard way: the installer updates us and starts us again
             _sys.stderr.write(f"updating to v{vstr(up[0])} with {src}\n")
             subprocess.Popen(f'"{system_file("cmd.exe")}" /d /c {system_file("ping.exe")} 127.0.0.1 -n 3 >nul & "{src}" /SILENT '
@@ -290,6 +252,9 @@ def _update_job(icon):
         apply_zip(src)
         _sys.stderr.write(f"updated to v{vstr(up[0])} from {up[1]} -> restarting\n")
         restart(icon)
+    except NotChecked as e:
+        _sys.stderr.write(f"update not installed: {e}\n")
+        tray_msg(tr("Not updated: the downloaded file could not be checked, so it was deleted. Try again later."))
     except Exception as e:
         traceback.print_exc()
         tray_msg(tr("Update failed: {err}\nSee logs\\error.txt", err=type(e).__name__))
@@ -303,12 +268,11 @@ def _update_job(icon):
 
 
 def menu_update(icon, notice):
-    """right-click > "Check for updates": looks where Settings > Updates says (finished versions, test versions too,
-    or a folder) and tells the result. It never installs by itself: when a new version is known the same line reads
+    """right-click > "Check for updates": looks where Settings > Updates says (finished versions, or test versions too) and tells the result. It never installs by itself: when a new version is known the same line reads
     "Update to vX", and that one installs"""
     if UPDATE["busy"] or CHECKED["busy"]:
         return
-    if S.update or (S.update_src != "github" and not S.update_dir):      # known already / the folder must be chosen first
+    if S.update:                                                         # known already
         do_update(icon, None)
         return
 
@@ -325,8 +289,7 @@ def menu_update(icon, notice):
             else:
                 if up:
                     icon.update_menu()                           # "Go back to vX"
-                where = source_label(None) if S.update_src != "github" else \
-                    tr("Test versions included") if ini_get("UpdateTest", "0") == "1" else ""
+                where = tr("Test versions included") if ini_get("UpdateTest", "0") == "1" else ""
                 notice(tr("Up to date (v{v}).", v=VERSION) + ("\n" + where if where else ""))
         except Exception as e:
             _sys.stderr.write(f"update check: {e!r}\n")
@@ -416,7 +379,7 @@ def update_watch(notice=None):
             break
         time.sleep(1)
     while True:
-        up = find_update()
+        up = find_update() if S.update_check else None
         if up and up[0] != told:
             told = up[0]
             if S.icon:

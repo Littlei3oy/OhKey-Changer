@@ -1,14 +1,10 @@
-Oh!Key v4.22 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.23 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
-Windows - easiest: download OhKey.exe alone and double-click it. It asks where to install
-        (suggested: %LocalAppData%\Programs\OhKey, or choose your own folder), adds a Start Menu
-        shortcut, turns on Start with Windows and starts. All its files stay in that one folder.
-        Then you can delete the downloaded OhKey.exe. Find the folder later: tray menu > Open Oh!Key folder.
-        (Windows SmartScreen may warn the first time: More info > Run anyway.)
-        Remove: tray menu > Uninstall Oh!Key...
-Zip:    or extract the zip anywhere and double-click "OhKey.exe" there (runs from that folder)
-        or "OhKey.pyw" if you have Python (first run installs libraries by itself, wait ~1 minute)
-        First run of OhKey.exe: if Windows SmartScreen warns, click "More info" > "Run anyway".
+Windows: download OhKey-Setup-vX.Y.exe and open it. No administrator rights needed. It starts with Windows.
+        (Windows SmartScreen may warn: More info > Run anyway.)
+        Remove: Windows Settings > Apps > Oh!Key > Uninstall.
+Zip:    or extract OhKey-Changer_vX.Y-exe-x64.zip anywhere and double-click "OhKey.exe" there (runs from that folder)
+        or the zip without "exe" and "OhKey.pyw" if you have Python (first run installs libraries by itself, ~1 minute)
 Use:    right-click the purple keyboard icon at bottom-right (if hidden, click ^ next to the clock)
         - Auto / Manual / Off mode
         - Start with Windows (ticked = on; turned on by itself the first time you open Oh!Key)
@@ -18,7 +14,7 @@ If it does not open, see logs\error.txt
 Before extracting: right-click the zip > Properties > tick Unblock > OK
 (stops Smart App Control blocking the files)
 
-macOS (experimental): download OhKey-Changer_vX.Y-mac.zip, unzip, drag Oh!Key to Applications,
+macOS (experimental): download OhKey-vX.Y-mac.dmg, open it, drag Oh!Key to Applications,
         right-click > Open the first time (Gatekeeper), then allow Accessibility + Input Monitoring.
         Hotkeys are the same; the icon sits in the menu bar at the top of the screen.
 
@@ -36,8 +32,8 @@ Version: hover over the tray icon, or the first line of the tray menu.
 Words it should not touch
   - Undo a wrong auto fix with Shift+Backspace right after it: Oh!Key learns that word and never
     changes it again (saved in ignore_words.txt; turn off with LearnFromUndo=0).
-  - Classic Windows password boxes are skipped automatically. In browsers it cannot tell a password
-    box, so press Ctrl+CapsLock before typing a password.
+  - Standard password boxes of Windows programs are left alone. In browsers and some newer programs it cannot
+    tell a password box, so press Ctrl+Alt+Z before typing a password.
   - Name-like words (Siriporn), repeated keys (kkkk), key runs (asdf) and codes (r2d2) are left alone.
 
 Auto mode fixes WHILE you type: as soon as the letters cannot be the layout you are typing in,
@@ -45,18 +41,15 @@ it converts and switches the keyboard language, so the rest of the word comes ou
 It checks once more when you press Space, using built-in dictionaries
 (dict\th_words.txt 62,000 Thai words, dict\en_words.txt 40,000 English words - see dict\SOURCES.txt).
 A real word in the language you typed it in is never converted.
-  Wrong conversion?  add the word to english_words.txt or ignore_words.txt
+  Wrong conversion?  Shift+Backspace right after it, or Settings > Words > Never change
   Short words to always convert (e.g. www): add the target word to instant_words.txt
   Then tray menu > Reload settings and word lists.
 
 Updating
-  Tray menu > Update > "Update to vX.Y": downloads the newest release from GitHub, copies it in and
-  restarts by itself. Oh!Key checks for new versions at start and every 6 hours.
-  Something wrong with a new version?  Update > Go back to previous version.
-  Folder instead of GitHub: Update > Get updates from a folder...
-  Folder way: put the new OhKey-Changer_vX.Y.zip in your update folder, then tray menu > Update > "Update to vX.Y".
-  The first time, Oh!Key asks you to pick that folder (change later: Update > Change update folder...). Oh!Key copies the new files and restarts itself (~2 seconds).
-  It also checks that folder at start and every 6 hours and tells you when a new zip is there.
+  Right-click the icon > Check for updates, or Settings > Updates. It downloads the new version from GitHub, compares it with
+  the checksum GitHub gives, installs it and starts again. Oh!Key looks for new versions at start and every 6 hours
+  (Settings > Updates > "Look for new versions by itself" turns that off).
+  Something wrong with a new version?  Settings > Updates > Go back.
   Manual way: exit Oh!Key, extract the new zip over the old Oh!Key folder.
   The zip only contains *.default files, so your OhKey.ini and *.txt lists are kept.
   Delete a file to reset it; it is recreated from .default on next start.
@@ -96,6 +89,12 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.23 (24 Dec 2026)
+  - Being tested. WHY each thing changed follows with the release.
+
+  ภาษาไทย
+  - กำลังทดสอบ รายละเอียดว่าเปลี่ยนอะไรและทำไมจะมาพร้อมตัวจริง
 
 v4.22 (24 Dec 2026)
   - Fewer wrong changes: English with signs (do? first:), joined words (bag-of-words, feature/login, run.sh), codes (A100), ไป-กลับ

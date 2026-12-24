@@ -23,7 +23,7 @@ ctypes.windll.shcore.SetProcessDpiAwareness(1)
 
 def ini(lang, **more):
     d = {"Language": lang, "Mode": "Auto", "ToolsOn": "qr,volume,awake,network,mouse,battery", "ToolsPinned": "qr,battery,awake,network,mouse",
-         "PopupStyle": "cursor", "ReadRemoteKeys": "1", "PauseFullscreen": "0", "AutoStartSet": "1", "UpdateSource": "folder", **more}
+         "PopupStyle": "cursor", "ReadRemoteKeys": "1", "PauseFullscreen": "0", "AutoStartSet": "1", "UpdateCheck": "0", **more}
     with open(INI, "w", encoding="utf-8") as f:
         f.write("[General]\n" + "".join("%s=%s\n" % x for x in d.items()))
 

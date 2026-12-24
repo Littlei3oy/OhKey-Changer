@@ -58,6 +58,8 @@ jobs:
         run: python tests/battery_full.py
       - name: Security rules (PRINCIPLES.md section 11)
         run: python tests/security_rules.py
+      - name: Safety guards, each one tried for real
+        run: python tests/guards.py
       - name: Keep awake days test
         run: python tests/awake_days.py
       - name: Check for updates test

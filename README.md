@@ -56,8 +56,8 @@ You choose one language next to English in **Settings → Typing languages**. Ea
 - **Mixed Thai and English**: in `ไปเปิดexcel` only the part that is wrong is changed.
 - **Learns from you**: when Oh!Key fixed a word by itself and it was wrong, press `Shift+Backspace` or click the popup.
   That word is never changed again.
-- **Knows when to stay quiet**: password boxes in Windows programs, full-screen games and remote desktops are left alone.
-  A browser does not say which box is a password, so press `Ctrl+Alt+Z` to stop fixing first.
+- **Knows when to stay quiet**: standard password boxes in Windows programs, full-screen games and remote desktops are left alone.
+  A browser, and some newer programs, do not say which box is a password, so press `Ctrl+Alt+Z` to stop fixing first.
 
 ### A pocket knife for your computer
 The main blade is the typing fix: you use it every day without thinking about it. The others stay folded until you need one.

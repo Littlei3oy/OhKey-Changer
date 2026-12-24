@@ -15,7 +15,7 @@ up.ini_get = lambda k, d="": ini.get(k, d)
 up.ini_set = lambda k, v: ini.__setitem__(k, v)
 up.do_update = lambda icon, _: installed.append(1)
 up.VERSION = "4.0"
-up.S.update_src, up.S.update_repo = "github", "o/r"
+up.S.update_repo, up.S.update_check = "o/r", True
 
 
 class Icon:

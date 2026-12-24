@@ -73,7 +73,7 @@ Name: "{userdesktop}\Oh!Key"; Filename: "{app}\OhKey.exe"; WorkingDir: "{app}"; 
 Filename: "{app}\OhKey.exe"; Description: "Start Oh!Key"; Flags: nowait postinstall
 
 [UninstallRun]
-Filename: "{cmd}"; Parameters: "/c taskkill /f /im OhKey.exe"; Flags: runhidden; RunOnceId: "StopOhKey"
+Filename: "{sys}\taskkill.exe"; Parameters: "/f /im OhKey.exe"; Flags: runhidden; RunOnceId: "StopOhKey"
 
 [UninstallDelete]
 ; the app's own files next to OhKey.exe (settings, word lists, logs) - removed with the program

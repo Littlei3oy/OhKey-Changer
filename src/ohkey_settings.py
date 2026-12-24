@@ -1778,6 +1778,7 @@ def run(app):
     w = page("Words")
     lists = (("ignore_words.txt", "Never change", "Words Oh!Key must never touch - names, codes, slang. Words you undo are added here."),
              ("instant_words.txt", "Always fix", "Words to fix right away, even short ones (www, ok)."),
+             ("always_fix.txt", "Learned fixes", "Words you fixed twice with the fix key, as you typed them. Oh!Key now fixes them by itself."),
              (None, "My words", "Real words Oh!Key does not know yet, such as names, slang and new words. It never changes them."))
     pair_langs = {c + "-en": ["en", c] for c in ohkey_pairs.PAIRS}
     lang_names = {"en": "English", "th": "Thai", **{c: p[0] for c, p in ohkey_pairs.PAIRS.items()}}
@@ -1992,7 +1993,10 @@ def run(app):
     chk_btn = _ttk.Button(urow, text=tr("Check again"))
     chk_btn.pack(side="left")                    # stays where it is: Update comes after it, never under the mouse
     upd_btn = _ttk.Button(urow, text=tr("Update now"))
-    hint(u, "Oh!Key also checks by itself at start and every 6 hours, and tells you once when a new version is out.")
+    auto = tk.BooleanVar(value=app.S.update_check)
+    ttk.Checkbutton(u, text=tr("Look for new versions by itself"), variable=auto,
+                    command=lambda: app.ini_set("UpdateCheck", "1" if auto.get() else "0")).pack(anchor="w", pady=(4, 0))
+    hint(u, "At start, every 6 hours and when you open this window. It tells you once when a new version is out. Unticked: only when you press Check again.")
     found = {"v": None}
 
     def show_result(up, err=None):
@@ -2039,34 +2043,17 @@ def run(app):
         status.set(tr("Updating... Oh!Key closes and starts again by itself in about half a minute."))
     upd_btn.configure(command=update_now)
     chk_btn.configure(command=check_now)
-    root.after(300, check_now)
+    if app.S.update_check:
+        root.after(300, check_now)
+    else:
+        status.set(tr("Press Check again to look for a new version."))
 
     # where updates come from: only for testing new versions before they are released
     adv = ttk.LabelFrame(u, text="Advanced (for testing)", padding=PAD)
     adv.pack(fill="x", pady=(18, 0))
-    src = tk.StringVar(value=app.ini_get("UpdateSource", "github").lower())
-    folder = tk.StringVar(value=app.ini_get("UpdateFolder", ""))
-    _ttk.Radiobutton(adv, text=tr("Normal updates (recommended)"), value="github", variable=src,
-                     command=lambda: (app.ini_set("UpdateSource", "github"), check_now())).pack(anchor="w")
     tv = tk.BooleanVar(value=app.ini_get("UpdateTest", "0") == "1")
     ttk.Checkbutton(adv, text=tr("Also get test versions (to try a version before everyone gets it)"), variable=tv,
-                    command=lambda: (app.ini_set("UpdateTest", "1" if tv.get() else "0"), check_now())).pack(anchor="w", padx=(22, 0))
-    frow = ttk.Frame(adv)
-    frow.pack(fill="x", pady=(4, 0))
-    ttk.Radiobutton(frow, text="Test versions from a folder:", value="folder", variable=src,
-                    command=lambda: (app.ini_set("UpdateSource", "folder"), check_now())).pack(side="left")
-    ttk.Label(frow, textvariable=folder, style="Hint.TLabel").pack(side="left", padx=6)
-
-    def browse():
-        d = filedialog.askdirectory(parent=root, title=tr("Folder with OhKey-Changer_vX.Y.zip files"),
-                                    initialdir=folder.get() or os.path.dirname(app.BASE))
-        if d:
-            folder.set(os.path.normpath(d))
-            app.ini_set("UpdateFolder", folder.get())
-            src.set("folder")
-            app.ini_set("UpdateSource", "folder")
-            check_now()
-    ttk.Button(frow, text="Change...", command=browse).pack(side="left")
+                    command=lambda: (app.ini_set("UpdateTest", "1" if tv.get() else "0"), check_now())).pack(anchor="w")
     prev = os.path.join(app.BASE, "previous")
     if os.path.isdir(prev):                          # moved here from the tray menu (v3.83)
         def go_back():

@@ -95,10 +95,19 @@ def counted(conv):
     S.last_fix = datetime.now().strftime("%H:%M")
 
 
+def in_password_box():
+    """a password box of a Windows program: nothing typed there is kept, changed, shown or learned (PRINCIPLES 3.1)"""
+    if not password_field():
+        return False
+    S.buf = S.lay = S.last_auto = S.pending_learn = ""
+    S.force_thai = S.fixed_in_run = S.ime_open = False
+    Q.put(("hint", "password", tr("Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.", key=pause_text())))
+    return True
+
+
 def should_convert(w):
     """decide() plus the one check that needs the screen: never touch a password box"""
-    if len(w) >= 2 and w.lower() not in S.ignore and password_field():
-        Q.put(("hint", "password", tr("Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.", key=pause_text())))
+    if in_password_box():
         return False, "password-field"
     if MARKS_TAIL.fullmatch(w):  # ี้ typed on its own: it finishes a Thai letter that is already
         return False, "thai-marks-only"           # on screen (typing inside a word after a click) - never English
@@ -446,6 +455,8 @@ def on_keydown(vk, alt, packet=None, again=False):
     if combo == S.hot.get("PauseKey"):
         Q.put(("toggle",))
         return True
+    if active() and combo in (S.hot.get("SelectKey"), S.hot.get("FixKey")) and in_password_box():
+        return False                                 # the keys do what they always do there (Shift+Backspace deletes)
     if active() and combo == S.hot.get("SelectKey"):
         Q.put(("selection",))
         return True
@@ -486,7 +497,9 @@ def on_keydown(vk, alt, packet=None, again=False):
         S.buf = ""
         S.force_thai = False
         return False
-    if vk == 0x0D and S.mode == "Auto" and not password_field() and auto_on_space(end=""):
+    if in_password_box():
+        return False
+    if vk == 0x0D and S.mode == "Auto" and auto_on_space(end=""):
         return True                                  # last word before Enter fixed (e.g. chat messages)
     if packet is not None:                           # remote desktop typed a character: take it as it is
         th_char = has_thai(packet)
@@ -508,7 +521,7 @@ def on_keydown(vk, alt, packet=None, again=False):
         S.fixed_in_run = False
         S.force_thai = False
     th_now = S.packet_thai if S.packet_thai is not None else fg_is_thai()
-    if S.force_thai and ch != " " and S.mode == "Auto" and not password_field():
+    if S.force_thai and ch != " " and S.mode == "Auto":
         if th_now:
             S.force_thai = False                     # the layout did switch: nothing to do
         elif ch in E2T:
@@ -529,7 +542,7 @@ def on_keydown(vk, alt, packet=None, again=False):
     typed = E2T.get(ch, ch) if th_now else ch
     S.ime_open = korean() and has_thai(typed)
     lay_now = "t" if th_now else "e"
-    if ch != " " and S.mode == "Auto" and not PAIR["now"] and not password_field():
+    if ch != " " and S.mode == "Auto" and not PAIR["now"]:
         word_start()                                 # sync S.lay
         p = S.buf.rfind(" ") if (not S.lay or S.lay[-1] != lay_now) else word_start()
         if S.lay and S.lay[-1] != lay_now:
@@ -596,7 +609,7 @@ def on_mouse():
 def watch_thread():
     """foreground window change -> reset; excluded apps; periodic hook re-install (self-heal)"""
     last_hwnd, last_reinstall, last_check, last_fs = None, time.time(), time.time(), 0
-    watched = [INI] + [os.path.join(BASE, n) for n in ("instant_words.txt", "ignore_words.txt")] + \
+    watched = [INI] + [os.path.join(BASE, n) for n in ("instant_words.txt", "always_fix.txt", "ignore_words.txt")] + \
         [os.path.join(WORDS_DIR, c + ".txt") for c in ("en", "th")]
 
     def stamps():
