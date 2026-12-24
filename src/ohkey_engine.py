@@ -618,6 +618,8 @@ def decide(w):
             return False, "korean word"
         if conv in S.instant or conv in S.pair_words or conv in S.eng:
             return True, "my-words"
+        if w.strip(".,?!:;").lower() in S.en_terms:
+            return False, "short form"                # npv, tls, csv: could be a special term (PRINCIPLES 3.3)
         return PAIR["now"].decide(w)
     conv = convert(w)
     if has_thai(w):                                   # typed on Thai layout - meant English?
