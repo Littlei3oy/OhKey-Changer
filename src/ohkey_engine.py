@@ -630,6 +630,8 @@ def decide(w):
         return PAIR["now"].decide(w)
     conv = convert(w)
     if has_thai(w):                                   # typed on Thai layout - meant English?
+        if w in S.th_stay:
+            return False, "stays Thai"                # แนท is a person, not com
         if w.replace(".", "") in S.th_short and conv.lower() not in EN_WINS and conv.lower() not in S.instant:
             return False, "thai short form"           # ศธ, ตค., ค.ค.: not LT, 98
         if re.search('.["?].', w) and all(len(x) > 1 and th_covered(x) for x in re.split('["?]', w)):

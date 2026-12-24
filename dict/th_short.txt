@@ -167,3 +167,7 @@
 ทศท
 ปส*
 พท*
+# ! means: a real word or a nickname that always stays (not com, gdp, dvd)
+แนท!
+เกย!
+กอก!

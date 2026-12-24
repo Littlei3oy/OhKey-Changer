@@ -13,4 +13,6 @@ ko_freq.txt  - Korean words: the 50,000 most frequent from FrequencyWords by Her
 
 key_model.txt - which keys follow each other in Thai and in English, counted from the lists above (tests/make_key_model.py).
 
+en_terms.txt, th_short.txt - special terms and Thai short forms that stay as typed. Written for Oh!Key.
+
 These files are replaced on every update. Put your own words in the *.txt lists in Settings > Words.

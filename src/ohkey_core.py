@@ -168,7 +168,7 @@ class S:   # shared state (buffer is only touched by the hook thread)
     excludes = set()
     eng = instant = ignore = always = set()
     en_dict = th_dict = set()
-    en_terms = th_short = th_short_after = set()
+    en_terms = th_short = th_short_after = th_stay = set()
     th_maxlen = 1
     en_sorted = th_sorted = []
     live = True
@@ -232,7 +232,7 @@ def load_config():
     S.en_dict = set(load_words(os.path.join("dict", "en_words.txt")))
     S.en_terms = {w for w in load_words(os.path.join("dict", "en_terms.txt"))}      # csv, smtp: joined in ohkey_engine.add_terms
     short = load_words(os.path.join("dict", "th_short.txt"))
-    S.th_short, S.th_short_after = {w for w in short if w[-1] != "*"}, {w[:-1] for w in short if w[-1] == "*"}
+    S.th_short, S.th_short_after, S.th_stay = {w for w in short if w[-1] not in "*!"}, {w[:-1] for w in short if w[-1] == "*"}, {w[:-1] for w in short if w[-1] == "!"}
     S.th_dict = load_words(os.path.join("dict", "th_words.txt")) | load_words(user_words_file("th"))
     S.th_maxlen = max((len(w) for w in S.th_dict), default=1)
     import ohkey_pairs

@@ -101,6 +101,10 @@ v4.22 (24 Dec 2026)
   - Fewer wrong changes: English with signs (do? first:), joined words (bag-of-words, feature/login, run.sh), codes (A100), ไป-กลับ
     typed on the Thai keyboard, and English words with one key wrong stay as typed.
     WHY: a new benchmark types whole dictionaries and found text that was typed right and still changed (docs/BENCHMARK.md).
+  - Special terms (cfo, ivf, csv) and Thai short forms (สส, สธ, ททท) are left alone. WHY: Oh!Key cannot know the special words of
+    every job. The price: a few short Thai words typed alone on the wrong keyboard (แรก, แฟน) need Shift+Backspace.
+  - Thai names and rare words stay (แนท is not com; คัตซินา, บอร์โน). WHY: found by typing 50,773 words of the Royal Society
+    dictionary and similar lists.
   - Fixed now: numbers typed on the Thai keyboard with 2 or 3 in them (12,480), names with capitals (Windows), file_name, "ไม่?".
     WHY: the keys 2 and 3 type / and - on the Thai keyboard, so such numbers came out half right.
   - Korean is fixed by itself on Space or Enter, with a popup, in both directions ("dkssud" -> "안녕").
@@ -115,6 +119,10 @@ v4.22 (24 Dec 2026)
   - แก้ผิดน้อยลง: อังกฤษที่มีเครื่องหมาย (do? first:) คำที่ต่อกัน (bag-of-words, feature/login, run.sh) รหัส (A100) ไป-กลับ ที่พิมพ์ด้วยแป้นไทย
     และคำอังกฤษที่พิมพ์ผิดหนึ่งตัว จะอยู่เหมือนที่พิมพ์
     ทำไม: ชุดวัดผลใหม่พิมพ์คำทั้งพจนานุกรม และพบข้อความที่พิมพ์ถูกแต่โดนแก้ (docs/BENCHMARK.md)
+  - ไม่แตะศัพท์เฉพาะ (cfo, ivf, csv) และตัวย่อไทย (สส, สธ, ททท) ทำไม: Oh!Key ไม่มีทางรู้ศัพท์ของทุกอาชีพ
+    แลกกับคำไทยสั้นบางคำที่พิมพ์ผิดแป้นเดี่ยวๆ (แรก, แฟน) ต้องกด Shift+Backspace เอง
+  - ชื่อและคำไทยที่ไม่ค่อยพบอยู่เหมือนเดิม (แนท ไม่ใช่ com, คัตซินา, บอร์โน)
+    ทำไม: เจอจากการพิมพ์คำในพจนานุกรมราชบัณฑิตยสถานและรายการใกล้เคียง 50,773 คำ
   - แก้ให้เพิ่ม: ตัวเลขที่มี 2 หรือ 3 ตอนแป้นเป็นไทย (12,480) ชื่อที่มีตัวใหญ่ (Windows) file_name และ "ไม่?"
     ทำไม: ปุ่ม 2 กับ 3 บนแป้นไทยพิมพ์เป็น / กับ - ตัวเลขแบบนี้จึงแก้ได้แค่ครึ่งเดียว
   - เกาหลีแก้ให้เองเมื่อกด Space หรือ Enter มีกล่องแจ้ง และแก้ได้ทั้งสองทาง ("dkssud" -> "안녕")
