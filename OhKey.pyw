@@ -118,7 +118,10 @@ def word_start():
     """index before the current word: after the last space, or where the keyboard language changed"""
     if len(S.lay) != len(S.buf):                       # resync after a trim or reset
         S.lay = (S.lay + lay_of(S.buf))[:len(S.buf)] if len(S.lay) < len(S.buf) else S.lay[:len(S.buf)]
-    p = max(S.buf.rfind(" "), S.buf.rfind("("))       # "(" typed on the English layout starts a word too:
+    b = S.buf.rfind("(")
+    if b >= 0 and S.lay[b] == "t":                    # on the Thai keyboard ( is the key Z: (นนท = Zoom
+        b = -1
+    p = max(S.buf.rfind(" "), b)       # "(" typed on the English layout starts a word too:
     i = len(S.buf)                                     # (shv'l,6f) -> (ห้องสมุด)
     while i - 1 > p and S.lay[i - 1] == S.lay[-1]:
         i -= 1
@@ -127,10 +130,6 @@ def word_start():
 
 def apply_fix(p, old, conv, keep_layout=False):
     """screen: delete the old text after position p (already typed), type conv; update buffer"""
-    m = re.search(r"(?:^| )([^ ]{2,3}) $", S.buf[:p + 1])
-    if m and not PAIR["now"] and has_thai(conv) and not has_thai(old + m.group(1)) and not keep_layout and p + 1 <= len(S.lay) \
-            and "t" not in S.lay[m.start(1):p + 1] and look_back(m.group(1), S.buf[:m.start(1)]):
-        old, conv, p = m.group(1) + " " + old, convert(m.group(1)) + " " + conv, m.start(1) - 1
     send_bs(on_screen(S.buf[:p + 1], old))
     send_text(conv)
     S.fixed_in_run = not conv.endswith((" ", "\n")) and conv != ""
@@ -251,11 +250,24 @@ def auto_on_space(end=" "):
     ok, why = should_convert(word)
     if not ok and has_thai(word) and convert(word) in UNITS and word not in S.th_dict and re.search(r"(?:^| )[\d.,]+ $", S.buf[:p + 1]):
         ok, why = True, "unit after a number"
+    if ok and has_thai(word) and has_thai(S.buf[:p + 1].rstrip().rsplit(" ", 1)[-1]) and (
+            word in S.th_short_after or why.startswith("freq") and word in S.th_dict and len(word) == 2):
+        ok, why = False, "thai short form after thai"      # ถาม สส, ไป รร: not ll, ii
     if ok and has_thai(word) and not en_like(convert(word)) and not short_thai_then_english(word, at_space=True) \
             and split_point(word, at_space=True) > 0:
         ok = False                                   # ไปเปิดexcel: Thai words + an English word -> fix only "excel"
     if not ok:
         k = split_point(word, at_space=True)
+        conv = inner_english(word) if not k and has_thai(word) and "e" not in S.lay[p + 1:] else ""
+        if conv:                                     # เปิดfileแล้ว, all on the Thai keyboard
+            log("AUTO", word, conv, "english inside thai")
+            Q.put(("hint", "fix", tr("Fixed: {old} -> {new}\nWrong? Press {key} to undo. Oh!Key will remember.", old=word, new=conv, key=hotkey_text(S.hot.get('FixKey')))))
+            apply_fix(p, word, conv + end, keep_layout=True)
+            S.last_auto = conv + end
+            if not end:
+                send_enter()
+                S.buf, S.lay, S.last_auto = "", "", ""
+            return True
         if k < 0:                                    # Thai part first, English word after it
             k = -k
             conv = convert(word[:k]) + word[k:]

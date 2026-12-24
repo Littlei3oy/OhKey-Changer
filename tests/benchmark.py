@@ -110,6 +110,30 @@ def one(code, article=""):
         bad = [(t, g) for t in slips for g in [typed(t, False)] if g != t]
         res["kept: English with a slip"] = {"n": len(slips), "wrong": len(bad), "examples": bad[:8]}
 
+    def short(name):
+        with open(os.path.join(HERE, "texts", name), encoding="utf-8") as f:
+            return list(dict.fromkeys(f.read().split()))
+
+    def same(name, texts, other):                                      # typed right: must stay
+        bad = [(t, g) for t in texts for g in [typed(keys_of(t) if other else t, other)] if g != t]
+        res[name] = {"n": len(texts), "wrong": len(bad), "examples": bad[:12]}
+    if not article:
+        terms = short("short_en.txt")
+        same("kept: English special terms", terms + [w.upper() for w in terms] + [w + c for w in terms for c in ".,?"], False)
+        if code == "th":
+            terms = [w for w in short("short_th.txt") if can(keys_of(w))]
+            same("kept: Thai short forms, alone", terms, True)
+            same("kept: Thai short forms, in a sentence", ["ถาม " + w for w in terms], True)
+            letters, slips = "กขคงจชดตถทนบปผพฟมยรลวสหอ่้ิีัาเแ", []
+            src = [w for w in own if len(w) > 3]
+            while len(slips) < 10000:
+                w = "".join(rnd.sample(src, rnd.choice((1, 1, 2, 3))))
+                i = rnd.randrange(len(w))
+                t = w[:i] + rnd.choice(letters) + w[i + 1:]
+                if t != w and can(keys_of(t)) and not ok.th_covered(t):
+                    slips.append(t)
+            same("kept: Thai with a slip", slips, True)
+
     def lines(name):
         with open(os.path.join(HERE, "texts", name), encoding="utf-8") as f:
             return [x for x in f.read().split("\n") if x]
