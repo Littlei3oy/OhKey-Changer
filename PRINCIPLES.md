@@ -52,6 +52,9 @@ When in doubt, do nothing. The person can always press the fix hotkey (Shift+Bac
    **Never for 2 letters typed on the English layout** (df, dy, dx, cd, sk): they are equations, short
    names and codes as often as Thai words, and a wrong change is worse than a missed one (section 2).
    The person fixes those with the hotkey.
+   **What may be a special term is left alone** (owner, 24 Dec 2026): short English terms (cfo, ivf, spf; `dict/en_terms.txt`, and
+   three-letter words of the English list) are never turned into Thai, Thai short forms (สส, สธ, ศธ; `dict/th_short.txt`) never into
+   English. แรก, แฟน typed alone on the English layout therefore wait for the hotkey (cid, cao).
 4. **One reading is a real word, the other is not** -> fix to the real word.
    **File extensions count as real words**: Thai-layout text that reads as "." + an extension from
    `dict/file_ext.txt` is fixed (ใทก -> .md, ใะปะ -> .txt) - but only when it does not split into Thai
@@ -90,15 +93,16 @@ It types thousands of words through the real engine (no Windows needed) and must
 |---|---|
 | Common English typed on English, changed | 0.0 % |
 | Common Thai typed on Thai, changed | 0.08 % |
-| Common Thai typed on English, not fixed | 3.06 % (2-letter words left alone on purpose, 3.3) |
-| Common English typed on Thai, not fixed | 0.44 % |
+| Common Thai typed on English, not fixed | 3.34 % (2-letter words and special terms left alone on purpose, 3.3) |
+| Common English typed on Thai, not fixed | 0.45 % |
 | 1,500 Thai sentences typed with no spaces, changed | 0 |
 | Every bug fixed so far (`CASES` etc.) | 0 wrong |
 
 A new bug report becomes a line in `CASES` first, then the fix. Limits only ever get tighter:
 when a change makes a metric better, lower its limit in `tests/eval.py` and in this table.
 The only reason to raise a limit is a priority from section 2 (e.g. v3.48: leaving 2-letter English-layout
-text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %) - written here with the reason.
+text alone raised "Thai typed on English, not fixed" from 1.07 to 3.06 %; v4.22: special terms left alone, owner's
+decision of 24 Dec 2026, 3.06 to 3.34 % and 0.44 to 0.45 %) - written here with the reason.
 
 ## 6. Word lists
 

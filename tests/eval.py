@@ -17,8 +17,8 @@ exec(open(os.path.join(HERE, "sim.py"), encoding="utf-8").read())
 LIMITS = {
     "common EN typed on EN (changed!)": 0.0,     # priority 1: never change correct text
     "common TH typed on TH (changed!)": 0.08,
-    "common TH typed on EN (not fixed)": 3.06,    # raised on purpose in v3.48 (PRINCIPLES 5)
-    "common EN typed on TH (not fixed)": 0.44,
+    "common TH typed on EN (not fixed)": 3.34,    # raised on purpose in v3.48 and v4.22 (PRINCIPLES 5)
+    "common EN typed on TH (not fixed)": 0.45,
     "Thai sentences, no spaces (count)": 0,
     "Thai with unknown words, no spaces (count)": 2,   # names / slang / typos in a Thai run (v3.73)
     "fixed cases (count wrong)": 0,
@@ -119,6 +119,8 @@ CASES = [
     ("run.sh ", False, "run.sh"), ("A100 ", False, "A100"),
     (keys_of("ไป") + "3" + keys_of("กลับ "), True, "ไป-กลับ"), ("12,480 ", True, "12,480"), ("0.912 ", True, "0.912"), ("081-234-5678 ", True, "081-234-5678"),
     ("20% ", True, "20%"), ("8:30-16:30 ", True, "8:30-16:30"), ("Windows ", True, "Windows"), ("file_name ", True, "file_name"), ("arbitrary ", True, "arbitrary"),
+    ("cfo ", False, "cfo"), ("ivf ", False, "ivf"), ("ok, ", False, "ok,"), ("csv. ", False, "csv."), ("lug-up; ", False, "สีเขียว"),
+    (keys_of("สส "), True, "สส"), (keys_of("ไป รร "), True, "ไป รร"), (keys_of("คำสำคัญ") + ": ", True, "คำสำคัญ:"), ("Zoom ", True, "Zoom"),
     ("ok 8iy[ ", False, "ok ครับ"), ("go, ", False, "go,"),
     (keys_of("ทุจ "), True, "ทุจ"),   # a Thai-looking syllable stays Thai (m60 is too short to be a model code)
 ]
