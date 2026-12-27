@@ -1,4 +1,4 @@
-Oh!Key v4.25 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.26 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows: download OhKey-Setup-vX.Y.exe and open it. No administrator rights needed. It starts with Windows.
         (Windows SmartScreen may warn: More info > Run anyway.)
@@ -89,6 +89,24 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.26 (27 Dec 2026)
+  - Shift+Backspace also works after a click, an arrow key or another window: Oh!Key reads the last word from the screen, and
+    fixes it if it is the word you just typed. Else the key deletes one letter, as before.
+    WHY: Oh!Key had forgotten the word, so the key only deleted a letter and the word stayed wrong.
+    How: it selects and copies those few letters for a moment and gives the clipboard its text back. A copied picture or file
+    is never touched. Not in Excel, Google Sheets and File Explorer. The word can appear in the Windows clipboard history (Win+V).
+  - Typing right after changing the window: Oh!Key notices the new window at the first key.
+    WHY: it noticed up to 0.3 seconds late and could forget half a word.
+
+  ภาษาไทย
+  - Shift+Backspace ใช้ได้หลังคลิกเมาส์ กดลูกศร หรือสลับหน้าต่างด้วย Oh!Key จะอ่านคำล่าสุดจากหน้าจอ ถ้าเป็นคำที่คุณเพิ่งพิมพ์
+    จะแก้ให้ ถ้าไม่ใช่ ปุ่มจะลบหนึ่งตัวเหมือนเดิม
+    ทำไม: เดิม Oh!Key ลืมคำนั้นไปแล้ว ปุ่มจึงแค่ลบไปหนึ่งตัว และคำยังผิดอยู่
+    วิธี: เลือกและก๊อปตัวอักษรไม่กี่ตัวนั้นแวบเดียว แล้วคืนข้อความที่คุณก๊อปไว้ ถ้าก๊อปรูปหรือไฟล์ไว้จะไม่แตะเลย
+    ไม่ทำใน Excel, Google Sheets และ File Explorer คำนั้นอาจไปอยู่ในประวัติคลิปบอร์ดของ Windows (Win+V)
+  - พิมพ์ทันทีหลังสลับหน้าต่าง: Oh!Key รู้ตั้งแต่กดปุ่มแรก
+    ทำไม: เดิมรู้ช้าได้ถึง 0.3 วินาที จึงอาจลืมไปครึ่งคำ
 
 v4.25 (27 Dec 2026)
   - A Thai word is no longer turned into English in the middle (ว่ากระทบ became วjkditทบ).

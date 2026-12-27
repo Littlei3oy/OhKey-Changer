@@ -381,8 +381,53 @@ def korean_type(n, conv, enter=False):
     threading.Thread(target=work, daemon=True).start()
 
 
+NO_SCREEN = {"excel.exe", "explorer.exe"}            # Shift+Left selects cells or files there, not letters
+
+
+def fix_on_screen(word):
+    """the fix key after a click, an arrow key or another window: Oh!Key no longer knows what stands before the caret, so it reads
+    as many letters as the last word had and fixes them only when they are that word. Else the key deletes one letter, as always.
+    Keys pressed meanwhile wait (S.ime_keys). v4.26: before, the key only deleted a letter and the word stayed wrong"""
+    try:
+        release_shift()
+        got = read_left(len(word))
+        if got is None:
+            send_bs(1)
+        elif not got:                                # no answer: is something selected? Delete nothing
+            unselect_right()
+        elif got.endswith(word):
+            conv = convert(word)
+            log("MANUAL", word, conv, "read on screen")
+            unselect_right()
+            time.sleep(0.02)
+            send_bs(len(word))
+            send_text(conv)
+            S.buf, S.lay, S.last_auto, S.typed_win = conv, lay_of(conv), "", fg_id()
+            switch_layout(has_thai(conv))
+            counted(conv)
+            if S.show_fixes:
+                Q.put(("fixed", word, conv.strip(), True))
+        else:
+            unselect_right()
+            time.sleep(0.02)
+            send_bs(1)
+    except Exception:
+        traceback.print_exc()
+    finally:
+        while S.ime_keys:
+            time.sleep(0.02)
+            replay(*S.ime_keys.pop(0))
+        S.ime_busy = False
+
+
 def manual_convert():
     t = S.buf.rstrip()
+    if not t and IS_WIN and S.forgot and not S.ime_busy and not korean() and not OPT.get("selected") and S.forgot_win == fg_id() \
+            and (fg_exe() or "").lower() not in NO_SCREEN and "google sheets" not in (fg_title() or "").lower():
+        word, S.forgot = S.forgot, ""
+        S.ime_keys, S.ime_busy = [], True
+        threading.Thread(target=fix_on_screen, args=(word,), daemon=True).start()
+        return
     if not t:
         release_shift()
         send_bs(1)
@@ -456,8 +501,11 @@ LANGUAGE_KEYS = {0x11, 0x12, 0x14, 0x5B, 0x5C, 0xA2, 0xA3, 0xA4, 0xA5, 0xC0, 0x1
 
 def on_keydown(vk, alt, packet=None, again=False):
     """return True to block the key. packet = a character a remote-desktop app sent directly (VK_PACKET)"""
-    if S.fg_changed:
-        S.fg_changed, S.buf, S.last_auto, S.at_start = False, "", "", False
+    win = fg_id()
+    if S.buf and win != S.typed_win:                 # another window. Asked at every key (v4.26): the watch thread notices it up to
+        forget()                                     # 0.3 s late, in the middle of a word typed there. And a popup that came and
+    if not S.buf:                                    # went changes nothing: same window, no click, the caret did not move
+        S.typed_win = win
     shift, ctrl = down(0x10), down(0x11)
     if vk in LANGUAGE_KEYS or alt:                   # the person may be changing the keyboard: that always wins
         S.thai_word = False
@@ -519,13 +567,16 @@ def on_keydown(vk, alt, packet=None, again=False):
             import ohkey_pairs
             S.buf, S.ime_open = ohkey_pairs.erase_ko(S.buf, S.ime_open)
         else:
+            S.forgot = S.forgot if S.buf else ""     # the text before the caret is changed: no longer what we saw
             S.buf = "" if ctrl else S.buf[:-1]
         S.at_start = S.at_start and bool(S.buf)      # everything we knew is deleted: what stands before is unknown
         S.lay = "" if ctrl else S.lay[:len(S.buf)]   # keep the layout record in step with the text
         return False
     confirm_learn()
+    OPT["selected"] = False                          # typing replaces what was selected
     if ctrl or alt or down(0x5B) or down(0x5C):
-        S.buf, S.at_start = "", False
+        forget()
+        OPT["selected"] = ctrl and vk == 0x41 or shift and vk in NAV_KEYS
         S.force_thai = False
         return False
     if in_password_box():
@@ -546,7 +597,9 @@ def on_keydown(vk, alt, packet=None, again=False):
     if korean() and vk == 0x15:                                   # the Korean/English key: ask Windows again at the next letter
         ime_forget()
     if ch is None:                                   # arrows, Enter, Tab, numpad ... -> start over
-        S.buf, S.last_auto, S.at_start = "", "", vk in (0x0D, 0x09)    # Enter, Tab: the next letter starts a word
+        forget(vk in (0x0D, 0x09))                   # Enter, Tab: the next letter starts a word
+        if vk in NAV_KEYS:
+            OPT["selected"] = bool(shift)
         S.force_thai = False
         return False
     if ch == " ":
@@ -639,9 +692,22 @@ def is_remote_window(title):
     return any(r in t for r in REMOTE_TITLES)
 
 
+NAV_KEYS = range(0x21, 0x29)                         # Page Up/Down, End, Home and the arrows
+
+
+def forget(new_word=False):
+    """the caret may be somewhere else now: what was typed is no longer what stands before it. The last word is kept apart for
+    the fix key, which looks on the screen whether it is still there (fix_on_screen)"""
+    if new_word:
+        S.forgot = ""
+    elif S.buf.strip():
+        S.forgot, S.forgot_win = re.search(r"\S+\s*$", S.buf).group(), S.typed_win
+    S.buf, S.last_auto, S.at_start = "", "", new_word
+
+
 def on_mouse():
     """mouse click = the caret may have moved: start a new word"""
-    S.buf, S.last_auto, S.at_start = "", "", False
+    forget()
 
 
 def watch_thread():

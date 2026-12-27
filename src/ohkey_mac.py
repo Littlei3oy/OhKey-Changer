@@ -100,6 +100,14 @@ def release_shift():
     pass                                     # our events carry their own flags (0)
 
 
+def read_left(n):
+    return None                                      # Windows only for now: the fix key needs the word it saw typed
+
+
+def unselect_right():
+    pass
+
+
 def press_copy():
     _key(8, CMD)                             # Cmd+C
 
@@ -445,7 +453,7 @@ def on_screen(before, typed):
 
 
 EXPORTS = ["on_screen", "fg_fullscreen", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
-           "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
+           "press_copy", "press_paste", "read_left", "unselect_right", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "hook_check", "clean_env", "stop_listener",
            "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",
            "open_path", "autostart_on", "autostart_enable", "autostart_disable", "make_shortcut", "MENU_LNK",

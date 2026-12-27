@@ -453,6 +453,41 @@ def press_copy():
     send_combo(0x11, 0x43)                       # Ctrl+C
 
 
+user32.GetClipboardSequenceNumber.restype = wt.DWORD
+
+
+def _nav(vk, n=1, shift=False):
+    keys = [x for _ in range(n) for x in (_ki(vk, user32.MapVirtualKeyW(vk, 0), 1), _ki(vk, user32.MapVirtualKeyW(vk, 0), 1 | KEYUP))]
+    send(([_ki(0x10)] if shift else []) + keys + ([_ki(0x10, 0, KEYUP)] if shift else []))
+
+
+def read_left(n):
+    """the n characters before the caret, read by selecting and copying them; they stay selected. None = could not be read.
+    Ctrl+Insert, not Ctrl+C: that one stops the running program in a terminal. The clipboard gets its text back"""
+    if user32.CountClipboardFormats() and not user32.IsClipboardFormatAvailable(13):
+        return None                                  # a picture or files are copied: never lose them for this
+    old = clip_get()
+    if old is None:
+        return None
+    seq = user32.GetClipboardSequenceNumber()
+    _nav(0x25, n, True)                              # Shift+Left
+    send([_ki(0x11), _ki(0x2D, 0x52, 1), _ki(0x2D, 0x52, 1 | KEYUP), _ki(0x11, 0, KEYUP)])
+    for _ in range(30):
+        time.sleep(0.015)
+        if user32.GetClipboardSequenceNumber() != seq:
+            break
+    else:
+        return ""
+    time.sleep(0.03)
+    txt = clip_get()
+    clip_set(old)
+    return txt or ""
+
+
+def unselect_right():
+    _nav(0x27)                                       # Right: the caret goes back behind the text
+
+
 def press_paste():
     send_combo(0x11, 0x56)                       # Ctrl+V
 
@@ -585,6 +620,16 @@ def ms_proc(n, wparam, lparam):
                     return 1                         # the real click never reaches the program
     except Exception:
         traceback.print_exc()
+    if n == 0 and wparam in (0x0201, 0x0202):           # a double click, Shift+click or dragging selects text
+        m = ctypes.cast(lparam, ctypes.POINTER(MSLLHOOKSTRUCT)).contents
+        x, y, t = m.x, m.y, m.time
+        px, py, pt = H.get("press", (x, y, 0))
+        near = abs(x - px) < 5 and abs(y - py) < 5
+        if wparam == 0x0201:
+            OPT["selected"] = bool(near and 0 < t - pt < 600 or down(0x10))
+            H["press"] = (x, y, t)
+        elif not near:
+            OPT["selected"] = True
     if n == 0 and wparam in (0x0201, 0x0204, 0x0207):   # mouse button down -> caret moved
         ENGINE["mouse"]()
     return user32.CallNextHookEx(None, n, wparam, lparam)
@@ -879,7 +924,7 @@ def fg_fullscreen():
 
 
 EXPORTS = ["ime_set", "ime_forget", "replay", "send_space", "on_screen", "use_layout", "layout_chars", "layout_installed", "fg_fullscreen", "clean_env", "hook_check", "monitor_rect", "focus_window", "set_app_id", "notify_blocked", "caret_pos", "no_activate", "fg_title", "OPT", "running_apps", "IS_WIN", "IS_MAC", "AUTOSTART_LABEL", "TRAY_WHERE", "send_text", "send_bs", "send_enter", "release_shift",
-           "press_copy", "press_paste", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
+           "press_copy", "press_paste", "read_left", "unselect_right", "down", "fg_is_thai", "switch_layout", "password_field", "fg_exe", "fg_id",
            "clip_get", "clip_set", "vk_char", "MODIFIERS", "start_listener", "request_reinstall", "stop_listener",
            "single_instance", "release_instance", "other_running", "msgbox", "choose_folder",
            "open_path", "autostart_on", "autostart_enable", "autostart_disable", "make_shortcut", "MENU_LNK",
