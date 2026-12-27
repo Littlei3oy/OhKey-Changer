@@ -86,7 +86,9 @@ def cases(where, hwnd, read, clear):
                 continue
             if c == "~":
                 u.keybd_event(0x10, 0, 0, 0); u.keybd_event(0x08, 0, 0, 0); u.keybd_event(0x08, 0, 2, 0); u.keybd_event(0x10, 0, 2, 0)
-                time.sleep(1.2); continue
+                
+                for _ in range(8): time.sleep(.15); print('   dbg', ascii(read()), flush=True)
+                continue
             if c in "<>": time.sleep(.6); layout(hwnd, c == ">"); continue
             if c in "?:": u.keybd_event(0x10, 42, 0, 0); time.sleep(.03)
             fix() if c == "~" else press(VKS.get(c) or ord(c.upper()), gap=gap)

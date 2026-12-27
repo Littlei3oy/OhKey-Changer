@@ -390,7 +390,7 @@ def fix_on_screen(word):
     Keys pressed meanwhile wait (S.ime_keys). v4.26: before, the key only deleted a letter and the word stayed wrong"""
     try:
         release_shift()
-        got = read_left(len(word))
+        _t0 = time.time(); got = read_left(len(word)); _sys.stderr.write(f"FIXDBG word={ascii(word)} got={ascii(got)} {time.time()-_t0:.2f}s\n")
         if got is None:
             send_bs(1)
         elif not got:                                # no answer: is something selected? Delete nothing
@@ -414,6 +414,7 @@ def fix_on_screen(word):
     except Exception:
         traceback.print_exc()
     finally:
+        _sys.stderr.write(f"FIXDBG waiting keys {S.ime_keys}\n")
         while S.ime_keys:
             time.sleep(0.02)
             replay(*S.ime_keys.pop(0))
@@ -421,6 +422,7 @@ def fix_on_screen(word):
 
 
 def manual_convert():
+    _sys.stderr.write(f"FIXDBG press buf={ascii(S.buf)} forgot={ascii(S.forgot)} win={S.forgot_win}/{fg_id()} sel={OPT.get('selected')} busy={S.ime_busy}\n")
     t = S.buf.rstrip()
     if not t and IS_WIN and S.forgot and not S.ime_busy and not korean() and not OPT.get("selected") and S.forgot_win == fg_id() \
             and (fg_exe() or "").lower() not in NO_SCREEN and "google sheets" not in (fg_title() or "").lower():
