@@ -223,6 +223,14 @@ def pair_on_space(end):
     return True
 
 
+MIDDLE = re.compile(r"[\u0e30-\u0e3a\u0e45-\u0e4e\u0e2f]|[\u0e01-\u0e2e]\u0e4c")   # no Thai word starts with these: vowels after / above
+                                                     # / below, tones, ๆ ฯ, a silent letter (ท์)
+
+
+def has_ascii(t):
+    return any(c < "\x7f" for c in t)
+
+
 def auto_on_space(end=" "):
     """called when Space (end=" ") or Enter (end="") is pressed in Auto mode; True = key was handled:
     the fix is typed, then the space - or the Enter key - is sent after it"""
@@ -234,6 +242,12 @@ def auto_on_space(end=" "):
         return False
     s = S.buf.rfind(" ")
     run = S.buf[s + 1:]
+    if s < 0 and not S.at_start and MIDDLE.match(run) and not has_ascii(run):
+        conv = convert(run)                          # starts with a vowel or tone mark, and we do not know what is before it:
+        real = len(run) > 2 and en_known(conv) and (len(run) > 4 or en_zipf(conv) >= 4.5 or not thai_valid("ก" + run))
+        if not real:                                 # the end of a Thai word, unless it is clearly English (ะ้ำ = the)
+            log("SKIP", run, conv, "end of a word on screen")
+            return False
     m = re.fullmatch(r"([\u0e00-\u0e7f]{1,3})([A-Za-z][A-Za-z0-9_'-]+)", run)
     if m and S.lay[s + 1:s + 1 + len(m.group(1))] == "t" * len(m.group(1)) and S.lay[-1:] == "e":
         th, rest = m.groups()                    # พemote: the first key(s) went out on the Thai layout, the rest
@@ -443,7 +457,7 @@ LANGUAGE_KEYS = {0x11, 0x12, 0x14, 0x5B, 0x5C, 0xA2, 0xA3, 0xA4, 0xA5, 0xC0, 0x1
 def on_keydown(vk, alt, packet=None, again=False):
     """return True to block the key. packet = a character a remote-desktop app sent directly (VK_PACKET)"""
     if S.fg_changed:
-        S.fg_changed, S.buf, S.last_auto = False, "", ""
+        S.fg_changed, S.buf, S.last_auto, S.at_start = False, "", "", False
     shift, ctrl = down(0x10), down(0x11)
     if vk in LANGUAGE_KEYS or alt:                   # the person may be changing the keyboard: that always wins
         S.thai_word = False
@@ -506,22 +520,24 @@ def on_keydown(vk, alt, packet=None, again=False):
             S.buf, S.ime_open = ohkey_pairs.erase_ko(S.buf, S.ime_open)
         else:
             S.buf = "" if ctrl else S.buf[:-1]
+        S.at_start = S.at_start and bool(S.buf)      # everything we knew is deleted: what stands before is unknown
         S.lay = "" if ctrl else S.lay[:len(S.buf)]   # keep the layout record in step with the text
         return False
     confirm_learn()
     if ctrl or alt or down(0x5B) or down(0x5C):
-        S.buf = ""
+        S.buf, S.at_start = "", False
         S.force_thai = False
         return False
     if in_password_box():
         return False
     if vk == 0x0D and S.mode == "Auto" and auto_on_space(end=""):
+        S.at_start = True
         return True                                  # last word before Enter fixed (e.g. chat messages)
     if packet is not None:                           # remote desktop typed a character: take it as it is
         th_char = has_thai(packet)
         ch = T2E.get(packet, packet) if th_char else packet
         if not (ch.isprintable() and len(ch) == 1 and (ch.isascii() or th_char)):
-            S.buf, S.last_auto = "", ""
+            S.buf, S.last_auto, S.at_start = "", "", packet in "\r\n\t"
             return False
         S.packet_thai = th_char
     else:
@@ -530,7 +546,7 @@ def on_keydown(vk, alt, packet=None, again=False):
     if korean() and vk == 0x15:                                   # the Korean/English key: ask Windows again at the next letter
         ime_forget()
     if ch is None:                                   # arrows, Enter, Tab, numpad ... -> start over
-        S.buf, S.last_auto = "", ""
+        S.buf, S.last_auto, S.at_start = "", "", vk in (0x0D, 0x09)    # Enter, Tab: the next letter starts a word
         S.force_thai = False
         return False
     if ch == " ":
@@ -568,6 +584,10 @@ def on_keydown(vk, alt, packet=None, again=False):
         prev = S.buf[p + 1:]
         word = prev + typed
         run = S.buf[S.buf.rfind(" ") + 1:] + typed
+        if th_now and not S.at_start and " " not in S.buf:    # ไหมว|่า after a click or another window: "่า" is the end of ว่า,
+            S.buf = (S.buf + typed)[-200:]           # not the English "jk". Never turned into English while typing; Space decides
+            S.lay = (S.lay + lay_now)[-200:]
+            return False
         if th_now and not S.fixed_in_run and has_thai(S.buf[S.buf.rfind(" ") + 1:p + 1]):   # Thai BEFORE this word
             word_start()                             # Thai typed with no space so far: it is Thai, never
             S.buf = (S.buf + typed)[-200:]           # turn part of it into English while typing
@@ -621,7 +641,7 @@ def is_remote_window(title):
 
 def on_mouse():
     """mouse click = the caret may have moved: start a new word"""
-    S.buf, S.last_auto = "", ""
+    S.buf, S.last_auto, S.at_start = "", "", False
 
 
 def watch_thread():

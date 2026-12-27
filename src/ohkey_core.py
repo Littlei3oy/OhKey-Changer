@@ -270,6 +270,8 @@ class S:   # shared state (buffer is only touched by the hook thread)
     last_auto = ""
     pending_learn = ""
     forced_switch_tried = False
+    at_start = True        # nothing stands before the first letter of S.buf. False after a click, another window, an arrow key ...:
+                           # then the first letters may be the end of a word that is on screen already (v4.25)
     thai_word = False      # until the next space: Oh!Key made this word Thai, and nobody touched a language key since
     force_thai = False     # a word was just fixed into Thai but the app kept the English layout: type Thai for it
     fixed_in_run = False   # Oh!Key changed something since the last space (then the Thai is not all yours)     # undone word: learned only once you go on typing (not if you delete it or undo again)

@@ -63,6 +63,9 @@ def cases(where, hwnd, read, clear):
                  # < and > = the keyboard jumps to English / to Thai by itself, in the middle of a word (v4.24)
                  ("the keyboard jumps twice", (True,), "[<jk'=j>;'m<yh'q ", .1, "\u0e1a\u0e48\u0e32\u0e07\u0e0a\u0e48\u0e27\u0e07\u0e17\u0e31\u0e49\u0e07\u0e46"),
                  ("falls back after a fix", (False,), "l;ylfu<[k' ", .1, HI + "\u0e1a\u0e32\u0e07"),
+                 # | = a mouse click behind the text, in the middle of a word: "\u0e48\u0e32" must not become "jk" (v4.25, the owner's words)
+                 ("a click inside a Thai word", (True,), ";|jkditm[ ", .1, "\u0e27\u0e48\u0e32\u0e01\u0e23\u0e30\u0e17\u0e1a"),
+                 ("English on the Thai keyboard after a click", (True,), "|hello ", .1, "hello"),
                  ("a number inside Thai", (True,), "ik8k<100>[km ", .1, "\u0e23\u0e32\u0e04\u0e32100\u0e1a\u0e32\u0e17")]
     if CODE == "ko":
         todo += [("Korean keyboard in English mode", (True, False), "hello %s %s " % (HI_K, W2_K), .1, "hello " + HI + " " + W2),
@@ -72,6 +75,7 @@ def cases(where, hwnd, read, clear):
             if os.path.exists(os.path.join(s.ROOT, f)): open(os.path.join(s.ROOT, f), "w").close()
         time.sleep(2.2); clear(); layout(hwnd, *start)
         for c in keys:
+            if c == "|": time.sleep(.6); click(400, 330); continue
             if c in "<>": time.sleep(.6); layout(hwnd, c == ">"); continue
             if c in "?:": u.keybd_event(0x10, 42, 0, 0); time.sleep(.03)
             fix() if c == "~" else press(VKS.get(c) or ord(c.upper()), gap=gap)

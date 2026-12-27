@@ -67,5 +67,19 @@ sim.OUT.clear(); ok.S.buf = ok.S.lay = ok.S.last_auto = ""
 mixed([(False, ".sh")]); ok.on_keydown(0xC0, False) if ok.S.thai_word else bad.append(("not kept", 0, ""))
 if ok.S.thai_word:
     bad.append(("language key", 0, ""))
+# Oh!Key does not know what stands before the letters (a click, another window): the end of a Thai word is never made English
+for a, b, want in (("ลองโฟกัสดูไหมว", "่ากระทบยังไง ", None), ("ให้เป็นบ", "่างช่วงท", None), ("ช", "าย ", None), ("กร", "ะเตื้อง ", None),
+                   ("พิม", "พ์ ", None), ("", "ะ้ำ ", "the "), ("", "้ำสสน ", "hello "), ("", "ัน ", None)):
+    sim.OUT.clear(); ok.S.buf = ok.S.lay = ok.S.last_auto = ""; ok.S.at_start = True
+    first = mixed([(True, th(a))]); ok.on_mouse(); sim.state["thai"] = True
+    for ch in th(b):
+        real, was = ok.down, sim.state["thai"]
+        if ch in sim.SHIFTED:
+            ok.down = lambda vk: vk in (0x10, 0xA0)
+        blocked = ok.on_keydown(sim.VK[sim.SHIFTED.get(ch, ch)], False); ok.down = real
+        if not blocked:
+            sim.OUT.append(ok.E2T.get(ch, ch) if was else ch)
+    if "".join(sim.OUT) != (want or a + b):
+        bad.append((a + "|" + b, 0, "".join(sim.OUT)))
 print("FAIL", bad) if bad else print("RESULT: PASS")
 sys.exit(1 if bad else 0)

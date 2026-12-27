@@ -91,6 +91,11 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
 
 v4.25 (27 Dec 2026)
+  - A Thai word is no longer turned into English in the middle (ว่ากระทบ became วjkditทบ).
+    WHY: after a click or a change of window Oh!Key forgets the letters before. It then took the rest of the word, ่า, for the
+    English "jk". Now it knows that no Thai word starts with such a letter, and waits for Space. In a test with 12,000 Thai words
+    cut in the middle, 1,791 were changed before, now 70.
+    After a click, English typed on the Thai keyboard is therefore fixed at Space, not while typing.
   - Update is one press: right-click > Update (or Settings > Updates > Update) looks for a new version and installs it at once.
     Nothing new: it says that you have the newest version. Oh!Key still never updates without your press.
     WHY: you had to press once to look and once more to install.
@@ -98,6 +103,11 @@ v4.25 (27 Dec 2026)
     WHY: a test on a slow computer lost a setting: Oh!Key stopped waiting for its turn after 2 seconds.
 
   ภาษาไทย
+  - คำไทยไม่ถูกแก้เป็นอังกฤษกลางคำอีก (เดิม ว่ากระทบ กลายเป็น วjkditทบ)
+    ทำไม: หลังคลิกเมาส์หรือสลับหน้าต่าง Oh!Key จะลืมตัวอักษรที่อยู่ข้างหน้า เลยนึกว่า ่า ที่พิมพ์ต่อคือคำอังกฤษ "jk"
+    ตอนนี้รู้แล้วว่าไม่มีคำไทยไหนขึ้นต้นด้วยตัวแบบนี้ และจะรอจนกด Space ทดสอบตัดคำไทยกลางคำ 12,000 คำ
+    เดิมแก้ผิด 1,791 คำ ตอนนี้ 70 คำ
+    หลังคลิก ถ้าพิมพ์อังกฤษด้วยแป้นไทย จึงจะแก้ให้ตอนกด Space ไม่ใช่ระหว่างพิมพ์
   - อัปเดตกดครั้งเดียว: คลิกขวา > อัปเดต (หรือ ตั้งค่า > อัปเดต > อัปเดต) จะหารุ่นใหม่แล้วติดตั้งให้เลย
     ถ้าไม่มีรุ่นใหม่ จะบอกว่าใช้รุ่นล่าสุดอยู่ และ Oh!Key ยังไม่อัปเดตเองถ้าคุณไม่กด
     ทำไม: เดิมต้องกดหาหนึ่งครั้ง แล้วกดติดตั้งอีกครั้ง
