@@ -72,7 +72,7 @@ for a, b, want in (("ลองโฟกัสดูไหมว", "่ากร�
                    ("พิม", "พ์ ", None), ("", "ะ้ำ ", "the "), ("", "้ำสสน ", "hello "), ("", "ัน ", None)):
     sim.OUT.clear(); ok.S.buf = ok.S.lay = ok.S.last_auto = ""; ok.S.at_start = True
     first = mixed([(True, th(a))]); ok.on_mouse(); sim.state["thai"] = True
-    for ch in th(b):
+    for ch in "".join(T2E.get(c, c) for c in b):
         real, was = ok.down, sim.state["thai"]
         if ch in sim.SHIFTED:
             ok.down = lambda vk: vk in (0x10, 0xA0)
