@@ -64,14 +64,15 @@ def cases(where, hwnd, read, clear):
                  ("the keyboard jumps twice", (True,), "[<jk'=j>;'m<yh'q ", .1, "\u0e1a\u0e48\u0e32\u0e07\u0e0a\u0e48\u0e27\u0e07\u0e17\u0e31\u0e49\u0e07\u0e46"),
                  ("falls back after a fix", (False,), "l;ylfu<[k' ", .1, HI + "\u0e1a\u0e32\u0e07"),
                  # * = the arrows Left and Right, ~ = the fix key (Shift+Backspace): the word stays "cfo" by itself, the key makes it Thai
-                 ("fix key", (False,), "cfo~", .1, "\u0e41\u0e14\u0e19"),
                  ("fix key after a click", (False,), "ok cfo|~", .1, "ok \u0e41\u0e14\u0e19"),
                  ("fix key after an arrow", (False,), "ok cfo*~", .1, "ok \u0e41\u0e14\u0e19"),
-                 ("fix key twice = back", (False,), "ok cfo|~~", .1, "ok cfo"),
                  # | = a mouse click behind the text, in the middle of a word: "\u0e48\u0e32" must not become "jk" (v4.25, the owner's words)
                  ("a click inside a Thai word", (True,), ";|jkditm[ ", .1, "\u0e27\u0e48\u0e32\u0e01\u0e23\u0e30\u0e17\u0e1a"),
                  ("English on the Thai keyboard after a click", (True,), "|hello ", .1, "hello"),
-                 ("a number inside Thai", (True,), "ik8k<100>[km ", .1, "\u0e23\u0e32\u0e04\u0e32100\u0e1a\u0e32\u0e17")]
+                 ("a number inside Thai", (True,), "ik8k<100>[km ", .1, "\u0e23\u0e32\u0e04\u0e32100\u0e1a\u0e32\u0e17"),
+                 # last: a word fixed by hand twice is learned, and then no longer waits for the key
+                 ("fix key twice = back", (False,), "ok cfo|~~", .1, "ok cfo"),
+                 ("fix key", (False,), "cfo~", .1, "\u0e41\u0e14\u0e19")]
     if CODE == "ko":
         todo += [("Korean keyboard in English mode", (True, False), "hello %s %s " % (HI_K, W2_K), .1, "hello " + HI + " " + W2),
                  ("a Korean word that is English too", (True,), "so %s " % W2_K, .1, "\ub0b4 " + W2)]
