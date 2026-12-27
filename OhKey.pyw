@@ -100,7 +100,7 @@ def in_password_box():
     if not password_field():
         return False
     S.buf = S.lay = S.last_auto = S.pending_learn = ""
-    S.force_thai = S.fixed_in_run = S.ime_open = False
+    S.force_thai = S.thai_word = S.fixed_in_run = S.ime_open = False
     Q.put(("hint", "password", tr("Password box: Oh!Key skips it\nIn a browser it can't tell - press {key} before typing a password.", key=pause_text())))
     return True
 
@@ -149,6 +149,7 @@ def apply_fix(p, old, conv, keep_layout=False):
         # some apps (Electron / browser chat boxes) keep the English layout or switch back: until the next
         # space, keys typed on the English layout go on as Thai, so the rest of the word is not left in English
         S.force_thai = has_thai(conv) and not conv.endswith((" ", "\n"))
+        S.thai_word = S.force_thai
         S.forced_switch_tried = False
     counted(conv)
     if S.show_fixes:
@@ -156,29 +157,37 @@ def apply_fix(p, old, conv, keep_layout=False):
 
 
 def thai_continued():
-    """(thai, english keys, position, thai after) when the word being typed is Thai that went on with
+    """(thai, the rest as typed, position, the rest in Thai) when the word being typed is Thai that went on with
     English-layout keys and the whole thing reads as Thai (แค + jl'lypgCpq = แค่สงสัยเฉยๆ); else ("", "", -1, "").
     Also English keys between two Thai parts (ดีกว่าน + uh + มั้ย = ดีกว่านี้มั้ย): with Thai on both sides
-    and no space, the keys are Thai even when they spell an English word ("uh").
+    and no space, the keys are Thai even when they spell an English word ("uh"). And the same more than once in a
+    word, when the keyboard jumps to English and back by itself (บjk'=jวงทyh'q = บ่างช่วงทั้งๆ, v4.24).
     Looks at everything since the last space, because ' and other keys can split it into "words"."""
+    none = "", "", -1, ""
     r = S.buf.rfind(" ")
-    m = re.fullmatch(r"([\u0e00-\u0e7f]+)([\x21-\x7e]+)([\u0e00-\u0e7f]*)", S.buf[r + 1:])
-    if not m:
-        return "", "", -1, ""
-    head, tail, after = m.groups()
-    if thai_number(m.group(0)) or not re.search(r"[A-Za-z0-9;,./'\[\]=-]", tail) or \
-            "e" not in S.lay[r + 1 + len(head):r + 1 + len(head) + len(tail)]:       # a number (0.912), only a sign (คำสำคัญ:),
-        # or - and / typed on the Thai layout itself (ไป-กลับ): nothing went on in English
-        return "", "", -1, ""
-    cut = convert(tail)[:1] in "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e30\u0e32\u0e33"
-    if en_like(tail) and not cut:                    # ไปtest, ไปok, ใช้okได้: an English word next to Thai stays.
-        return "", "", -1, ""                        # But keys whose Thai begins with a vowel or tone mark (uh = ี้)
-                                                     # can only finish the Thai letter before them: ดีกว่าน|uh = ดีกว่านี้
-    conv = convert(tail)
-    whole = head + conv + after
-    if has_thai(conv) and thai_valid(whole):        # Thai with no space before it: Thai is far more likely
-        return head, tail, r + len(head), after
-    return "", "", -1, ""
+    run = S.buf[r + 1:]
+    if not re.fullmatch(r"[\u0e00-\u0e7f]+[\x21-\x7e][\u0e00-\u0e7f\x21-\x7e]*", run) or thai_number(run):
+        return none
+    parts = [(m.group(), m.start()) for m in re.finditer(r"[\x21-\x7e]+|[\u0e00-\u0e7f]+", run)]
+    whole, cuts = "", 0
+    for part, at in parts:
+        if has_thai(part):
+            whole += part
+            continue
+        if not re.search(r"[A-Za-z0-9;,./'\[\]=-]", part) or "e" not in S.lay[r + 1 + at:r + 1 + at + len(part)]:
+            return none                              # a number (0.912), only a sign (คำสำคัญ:), or - and / typed on
+        conv = convert(part)                         # the Thai layout itself (ไป-กลับ): nothing went on in English
+        cut = conv[:1] in "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e30\u0e32\u0e33"
+        cuts += cut
+        if en_like(part) and (not cut or len(part) > 3) or not has_thai(conv) or re.fullmatch(r"\d[\d.,:/-]*", part):   # ไปtest, ไปok, ใช้okได้: an English word next to Thai
+            return none                              # stays. But keys whose Thai begins with a vowel or tone mark
+        whole += conv                                # (uh = ี้) can only finish the Thai letter before them
+    if sum(not has_thai(part) for part, _ in parts) > 1 and not cuts:
+        return none                                  # several pieces: at least one must finish a Thai letter
+    if not thai_valid(whole):                        # Thai with no space before it: Thai is far more likely
+        return none
+    n = parts[1][1]
+    return run[:n], run[n:], r + n, whole[n:]
 
 
 def pair_on_space(end):
@@ -237,12 +246,14 @@ def auto_on_space(end=" "):
                 send_enter()
                 S.buf, S.lay, S.last_auto = "", "", ""
             return True
-    head, tail, q, after = thai_continued()
+    head, tail, q, conv = thai_continued()
     if tail:                                     # แค + jl'lypgCpq: Thai, then the layout went English mid-word
-        conv = convert(tail)
-        log("AUTO", head + tail + after, head + conv + after, "thai-continued")
-        apply_fix(q, tail + after, conv + after + end)
-        S.last_auto = conv + after + end
+        log("AUTO", head + tail, head + conv, "thai-continued")
+        apply_fix(q, tail, conv + end)
+        S.last_auto = conv + end
+        if not end:                              # the Enter that was pressed got lost here before v4.24
+            send_enter()
+            S.buf, S.lay, S.last_auto = "", "", ""
         return True
     if len(word) > 1 and word.endswith(")") and not has_thai(word):     # (shv'l,6f) : the ")" stays ")"
         ok, why = should_convert(word[:-1])
@@ -426,11 +437,16 @@ def pause_text():
     return hotkey_text(S.hot.get("PauseKey"))
 
 
+LANGUAGE_KEYS = {0x11, 0x12, 0x14, 0x5B, 0x5C, 0xA2, 0xA3, 0xA4, 0xA5, 0xC0, 0x15}    # Ctrl, Alt, Caps Lock, Win, ` and Korean
+
+
 def on_keydown(vk, alt, packet=None, again=False):
     """return True to block the key. packet = a character a remote-desktop app sent directly (VK_PACKET)"""
     if S.fg_changed:
         S.fg_changed, S.buf, S.last_auto = False, "", ""
     shift, ctrl = down(0x10), down(0x11)
+    if vk in LANGUAGE_KEYS or alt:                   # the person may be changing the keyboard: that always wins
+        S.thai_word = False
     if vk in MODIFIERS and vk != 0x14:              # Caps Lock goes on: it has its own keys below
         return False
     if S.ime_busy and not again and packet is None and not (ctrl or alt or down(0x5B) or down(0x5C)):
@@ -519,9 +535,11 @@ def on_keydown(vk, alt, packet=None, again=False):
         return False
     if ch == " ":
         S.fixed_in_run = False
-        S.force_thai = False
+        S.force_thai = S.thai_word = False
     th_now = S.packet_thai if S.packet_thai is not None else fg_is_thai()
-    if S.force_thai and ch != " " and S.mode == "Auto":
+    if S.thai_word and not th_now and has_thai(S.buf[-1:]):
+        S.force_thai = True                          # fixed into Thai, and in the same word the program fell back to
+    if S.force_thai and ch != " " and S.mode == "Auto":    # English without anybody asking: go on in Thai
         if th_now:
             S.force_thai = False                     # the layout did switch: nothing to do
         elif ch in E2T:

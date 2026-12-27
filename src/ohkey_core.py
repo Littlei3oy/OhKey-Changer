@@ -47,7 +47,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "4.23"
+VERSION = "4.24"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -262,6 +262,7 @@ class S:   # shared state (buffer is only touched by the hook thread)
     last_auto = ""
     pending_learn = ""
     forced_switch_tried = False
+    thai_word = False      # until the next space: Oh!Key made this word Thai, and nobody touched a language key since
     force_thai = False     # a word was just fixed into Thai but the app kept the English layout: type Thai for it
     fixed_in_run = False   # Oh!Key changed something since the last space (then the Thai is not all yours)     # undone word: learned only once you go on typing (not if you delete it or undo again)
     excluded = False

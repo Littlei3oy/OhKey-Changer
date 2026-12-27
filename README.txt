@@ -1,4 +1,4 @@
-Oh!Key v4.23 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.24 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows: download OhKey-Setup-vX.Y.exe and open it. No administrator rights needed. It starts with Windows.
         (Windows SmartScreen may warn: More info > Run anyway.)
@@ -89,6 +89,22 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.24 (27 Dec 2026)
+  - A Thai word is no longer left half in English when the keyboard jumps to English and back by itself: at Space or Enter
+    the whole word is put right (บjk'=jวงทyh'q becomes บ่างช่วงทั้งๆ). And when Oh!Key has just turned a word into Thai and
+    the program falls back to English, the rest of the word goes on in Thai. A language key you press yourself always wins.
+    WHY: Oh!Key repaired one English piece in a word, not two, so such a word stayed broken.
+  - Numbers and longer English words inside a Thai word stay as typed (ราคา100บาท). WHY: they could turn into Thai letters.
+  - Enter is no longer lost after such a repair. WHY: you had to press it twice.
+
+  ภาษาไทย
+  - คำไทยไม่ค้างเป็นอังกฤษครึ่งคำอีก เมื่อแป้นพิมพ์กระโดดไปอังกฤษแล้วกลับมาเอง: พอกด Space หรือ Enter จะแก้ให้ถูกทั้งคำ
+    (บjk'=jวงทyh'q เป็น บ่างช่วงทั้งๆ) และถ้า Oh!Key เพิ่งแก้คำเป็นไทย แล้วโปรแกรมนั้นเด้งกลับเป็นอังกฤษ ตัวที่เหลือของคำจะเป็นไทยต่อ
+    ถ้าคุณกดเปลี่ยนภาษาเอง จะเป็นไปตามที่คุณกดเสมอ
+    ทำไม: เดิม Oh!Key ซ่อมท่อนอังกฤษในคำได้แค่ท่อนเดียว ถ้ามีสองท่อน คำนั้นจะค้างอยู่
+  - ตัวเลขและคำอังกฤษยาวๆ ที่ติดกับคำไทยอยู่ตามที่พิมพ์ (ราคา100บาท) ทำไม: เดิมอาจกลายเป็นตัวอักษรไทย
+  - ปุ่ม Enter ไม่หายหลังแก้คำแบบนี้ ทำไม: เดิมต้องกดสองครั้ง
 
 v4.23 (24 Dec 2026)
   - Password boxes of Windows programs are left alone completely, also by the fix key: nothing is kept, changed, shown or learned.

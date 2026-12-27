@@ -13,7 +13,12 @@ def mixed(parts):
         sim.state["thai"] = th
         for ch in keys:
             t = sim.state["thai"]
-            if not ok.on_keydown(sim.VK[ch], False):
+            real = ok.down
+            if ch in sim.SHIFTED:                    # Shift + key
+                ok.down = lambda vk: vk in (0x10, 0xA0)
+            blocked = ok.on_keydown(sim.VK[sim.SHIFTED.get(ch, ch)], False)
+            ok.down = real
+            if not blocked:
                 sim.OUT.append(ok.E2T.get(ch, ch) if t else ch)
     return "".join(sim.OUT)
 
@@ -38,5 +43,29 @@ for parts, want in (([(True, th("ดีกว่าน")), (False, "uh"), (True,
     got = mixed(parts)
     if got != want:
         bad.append((want, 0, got))
+# the keyboard jumped to English and back twice inside one word (the owner's own message, 27 Dec 2026)
+broken = [(True, th("ให้เป็นบ")), (False, "jk'=j"), (True, th("วงท")), (False, "yh'q ")]
+for parts, want in ((broken, "ให้เป็นบ่างช่วงทั้งๆ "),
+                    ([(True, th("ใช้")), (False, "ok"), (True, th("ได้")), (False, "test"), (True, th("แล้ว") + " ")], "ใช้okได้testแล้ว "),
+                    ([(True, th("ปี")), (False, "2569"), (True, th("ถึง")), (False, "2570 ")], "ปี2569ถึง2570 "),
+                    ([(True, th("ราคา")), (False, "100"), (True, th("บาท") + " ")], "ราคา100บาท "),
+                    ([(True, th("เปิด")), (False, "excel"), (True, th("แล้ว")), (False, "save "), ], "เปิดexcelแล้วsave ")):
+    got = mixed(parts)
+    if got != want:
+        bad.append((want, 0, got))
+# Enter after such a word is still an Enter
+sim.VK["\n"] = 0x0D
+got = mixed([(True, th("แค")), (False, "jl'lyp\n")])
+if got != "แค่สงสัย\n":
+    bad.append(("enter", 0, got))
+# Oh!Key made the word Thai, then the program falls back to English in the middle of it: Thai goes on
+got = mixed([(False, ".shg"), (True, th("ป็นบ")), (False, "jk'=j;'myh'q ")])
+if got != "ให้เป็นบ่างช่วงทั้งๆ ":
+    bad.append(("falls back", 0, got))
+# ... but a language key pressed by the person wins
+sim.OUT.clear(); ok.S.buf = ok.S.lay = ok.S.last_auto = ""
+mixed([(False, ".sh")]); ok.on_keydown(0xC0, False) if ok.S.thai_word else bad.append(("not kept", 0, ""))
+if ok.S.thai_word:
+    bad.append(("language key", 0, ""))
 print("FAIL", bad) if bad else print("RESULT: PASS")
 sys.exit(1 if bad else 0)
