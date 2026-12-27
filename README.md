@@ -23,7 +23,7 @@ English with Thai, Russian, Ukrainian, Arabic, Hebrew or Korean. For Windows. Fr
 2. Windows may say *"Windows protected your PC"*, because Oh!Key is not code-signed yet. Click **More info → Run anyway**.
 3. Done. Oh!Key sits next to the clock. It starts with Thai; pick your own language in **Settings → Typing languages**.
 
-It needs no administrator rights to install. New versions: right-click the icon → **Check for updates**.
+It needs no administrator rights to install. New versions: right-click the icon → **Update**.
 Remove it in **Settings → Apps**, like any program.
 
 <details>

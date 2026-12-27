@@ -47,7 +47,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "4.24"
+VERSION = "4.25"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")
@@ -95,12 +95,13 @@ def ini_get(key, default):
 
 class IniLock:
     """one writer at a time: Settings is a program of its own and writes the same file. Windows / macOS let go of the lock by
-    themselves when a program ends. No lock after 2 seconds: go on without it, a key press must never wait longer"""
+    themselves when a program ends. No lock after 8 seconds: go on without it (key presses never come here:
+    the keyboard thread does not write settings). It was 2 until v4.25: a busy computer could lose a setting"""
     inside = threading.Lock()
 
     def __enter__(self):
-        self.mine, self.f = self.inside.acquire(timeout=2), None
-        end = _time.time() + 2
+        self.mine, self.f = self.inside.acquire(timeout=8), None
+        end = _time.time() + 8
         try:
             self.f = open(INI + ".lock", "a+b")
         except OSError:
@@ -127,7 +128,7 @@ class IniLock:
                     import msvcrt
                     msvcrt.locking(self.f.fileno(), msvcrt.LK_UNLCK, 1)
             except OSError:
-                pass                                 # it was not ours (2 seconds were over)
+                pass                                 # it was not ours (8 seconds were over)
             self.f.close()
         if self.mine:
             self.inside.release()
@@ -160,8 +161,15 @@ def ini_set(key, value):
 
 def _ini_set(key, value):
     try:
-        with open(INI, encoding="utf-8-sig") as f:
-            s = f.read()
+        for again in range(50, -1, -1):
+            try:
+                with open(INI, encoding="utf-8-sig") as f:
+                    s = f.read()
+                break
+            except PermissionError:          # Windows: another program is swapping the file at this moment
+                if not again:
+                    raise
+                _time.sleep(0.01)
     except FileNotFoundError:
         s = "[General]\n"
     except OSError as e:                     # exists but unreadable: do not overwrite the user's settings

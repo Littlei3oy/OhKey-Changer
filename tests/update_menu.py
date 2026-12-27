@@ -1,5 +1,5 @@
-"""Right-click > Check for updates (src/ohkey_update.py menu_update): tells the result, follows Settings > Updates,
-and never installs by itself. Uses the real functions with a pretend GitHub. Prints RESULT: PASS or fails."""
+"""Right-click > Update (src/ohkey_update.py menu_update): one press looks and installs a newer version, follows Settings > Updates,
+and never installs an older one or anything when there is no answer. Uses the real functions with a pretend GitHub. Prints RESULT: PASS or fails."""
 import io
 import json
 import os
@@ -56,10 +56,21 @@ for name, latest, all_, test, known, want, url, menus in [
     while up.CHECKED["busy"] and time.time() < end:
         time.sleep(0.01)
     print(name, "->", said)
-    assert len(said) == 1 and not installed, (name, said, installed)
-    assert url in asked[0] and Icon.menus == menus, (name, asked, Icon.menus)
+    newer = menus > 0                                            # found: installed with the same press, nothing more to click
+    assert len(installed) == newer and len(said) == (not newer), (name, said, installed)
+    assert url in asked[0], (name, asked)
+    if newer:
+        assert up.vstr(up.S.update[0]) == want, (name, up.S.update)
+        continue
     assert (want in said[0]) if want else up.CHECKED["error"] and "v4" not in said[0], (name, said)
 up.S.update = ((4, 1), "x")                                       # known: the line reads "Update to v4.1" and installs
 up.menu_update(Icon(), said.append)
 assert installed == [1]
+up.S.update, up.VERSION = None, "4.2"                               # a test version, test versions unticked: an older one is only offered
+ini["UpdateTest"] = "0"; installed.clear(); said.clear(); up.http_get = web(rel("4.1", False), [])
+up.menu_update(Icon(), said.append)
+end = time.time() + 5
+while up.CHECKED["busy"] and time.time() < end:
+    time.sleep(0.01)
+assert not installed and up.S.update[0] == (4, 1), (installed, up.S.update)
 print("RESULT: PASS")

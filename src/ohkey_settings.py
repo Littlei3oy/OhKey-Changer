@@ -1990,17 +1990,21 @@ def run(app):
     _ttk.Label(u, textvariable=status).pack(anchor="w", pady=(0, 8))
     urow = ttk.Frame(u)
     urow.pack(anchor="w", pady=(0, 4))
-    chk_btn = _ttk.Button(urow, text=tr("Check again"))
-    chk_btn.pack(side="left")                    # stays where it is: Update comes after it, never under the mouse
-    upd_btn = _ttk.Button(urow, text=tr("Update now"))
+    chk_btn = _ttk.Button(urow, text=tr("Update"))    # looks and installs in one press (owner, 27 Dec 2026)
+    chk_btn.pack(side="left")
+    upd_btn = _ttk.Button(urow, text=tr("Update now"))    # only "Go back to vX": never under the mouse of an "Update" press
     auto = tk.BooleanVar(value=app.S.update_check)
     ttk.Checkbutton(u, text=tr("Look for new versions by itself"), variable=auto,
                     command=lambda: app.ini_set("UpdateCheck", "1" if auto.get() else "0")).pack(anchor="w", pady=(4, 0))
-    hint(u, "At start, every 6 hours and when you open this window. It tells you once when a new version is out. Unticked: only when you press Check again.")
+    hint(u, "At start, every 6 hours and when you open this window. It tells you once when a new version is out. Unticked: only when you press Update.")
     found = {"v": None}
 
-    def show_result(up, err=None):
+    def show_result(up, err=None, pressed=False):
         chk_btn.state(["!disabled"])
+        chk_btn.configure(text=tr("Update"))
+        if up and not err and pressed and up[0] > app.vtuple(app.VERSION):
+            update_now()
+            return
         if err:
             status.set(tr("Could not check right now (no internet?). Try again later."))
             upd_btn.pack_forget()
@@ -2014,15 +2018,18 @@ def run(app):
                        if app.is_test(up[0]) else
                        tr("v{v} is ready to install. It takes about half a minute; Oh!Key starts again by itself.",
                           v=app.vstr(up[0])))
-            upd_btn.configure(text=tr("Go back to v{v}", v=app.vstr(up[0])) if back else
-                              tr("Try v{v} (test version)", v=app.vstr(up[0])) if app.is_test(up[0]) else
-                              tr("Update to v{v}", v=app.vstr(up[0])))
-            upd_btn.pack(side="left", padx=(8, 0))
+            if back:
+                upd_btn.configure(text=tr("Go back to v{v}", v=app.vstr(up[0])))
+                upd_btn.pack(side="left", padx=(8, 0))
+            else:
+                upd_btn.pack_forget()
+                chk_btn.configure(text=tr("Try v{v} (test version)", v=app.vstr(up[0])) if app.is_test(up[0]) else
+                                  tr("Update to v{v}", v=app.vstr(up[0])))
         else:
             status.set(tr("You have the newest version."))
             upd_btn.pack_forget()
 
-    def check_now():
+    def check_now(pressed=False):
         chk_btn.state(["disabled"])
         status.set(tr("Checking for a new version..."))
 
@@ -2031,7 +2038,7 @@ def run(app):
                 app.load_config()
                 up = app.find_update()
                 bad = app.CHECKED["error"]           # no answer is not the same as "newest version"
-                root.after(0, lambda: show_result(None if bad else up, bad))
+                root.after(0, lambda: show_result(None if bad else up, bad, pressed))
             except Exception as e:
                 err = e
                 root.after(0, lambda: show_result(None, err))
@@ -2040,13 +2047,14 @@ def run(app):
     def update_now():
         app.ini_set("UpdateNow", str(time.time()))   # the tray part of Oh!Key does the update, then restarts
         upd_btn.state(["disabled"])
+        chk_btn.state(["disabled"])
         status.set(tr("Updating... Oh!Key closes and starts again by itself in about half a minute."))
     upd_btn.configure(command=update_now)
-    chk_btn.configure(command=check_now)
+    chk_btn.configure(command=lambda: check_now(True))
     if app.S.update_check:
         root.after(300, check_now)
     else:
-        status.set(tr("Press Check again to look for a new version."))
+        status.set(tr("Press Update to look for a new version."))
 
     # where updates come from: only for testing new versions before they are released
     adv = ttk.LabelFrame(u, text="Advanced (for testing)", padding=PAD)

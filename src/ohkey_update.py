@@ -171,7 +171,7 @@ def update_label(_):
     if UPDATE["busy"]:
         return tr("Updating...")
     if not S.update:
-        return tr("Check for updates")
+        return tr("Update")
     if S.update[0] < vtuple(VERSION):
         return tr("Go back to v{v}, the finished version (restarts by itself)", v=vstr(S.update[0]))
     if is_test(S.update[0]):
@@ -268,8 +268,9 @@ def _update_job(icon):
 
 
 def menu_update(icon, notice):
-    """right-click > "Check for updates": looks where Settings > Updates says (finished versions, or test versions too) and tells the result. It never installs by itself: when a new version is known the same line reads
-    "Update to vX", and that one installs"""
+    """right-click > "Update": one press is enough (owner, 27 Dec 2026). Looks where Settings > Updates says (finished versions,
+    or test versions too); a newer version is installed right away, otherwise it says that this one is the newest.
+    Nothing is installed without this press, and an older version ("Go back to vX") always needs a press of its own"""
     if UPDATE["busy"] or CHECKED["busy"]:
         return
     if S.update:                                                         # known already
@@ -284,8 +285,7 @@ def menu_update(icon, notice):
                 notice(tr("Could not check right now (no internet?). Try again later."))
             elif up and up[0] > vtuple(VERSION):
                 ini_set("UpdateAsked", vstr(up[0]))              # told now: not a second time by the 6-hour check
-                icon.update_menu()                               # the line changed to "Update to vX"
-                notice(tr("New version v{v} available\nClick the Oh!Key icon, then Update", v=vstr(up[0])))
+                do_update(icon, None)
             else:
                 if up:
                     icon.update_menu()                           # "Go back to vX"

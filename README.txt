@@ -1,4 +1,4 @@
-Oh!Key v4.24 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.25 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows: download OhKey-Setup-vX.Y.exe and open it. No administrator rights needed. It starts with Windows.
         (Windows SmartScreen may warn: More info > Run anyway.)
@@ -46,7 +46,7 @@ A real word in the language you typed it in is never converted.
   Then tray menu > Reload settings and word lists.
 
 Updating
-  Right-click the icon > Check for updates, or Settings > Updates. It downloads the new version from GitHub, compares it with
+  Right-click the icon > Update, or Settings > Updates > Update: one press. It downloads the new version from GitHub, compares it with
   the checksum GitHub gives, installs it and starts again. Oh!Key looks for new versions at start and every 6 hours
   (Settings > Updates > "Look for new versions by itself" turns that off).
   Something wrong with a new version?  Settings > Updates > Go back.
@@ -89,6 +89,20 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.25 (27 Dec 2026)
+  - Update is one press: right-click > Update (or Settings > Updates > Update) looks for a new version and installs it at once.
+    Nothing new: it says that you have the newest version. Oh!Key still never updates without your press.
+    WHY: you had to press once to look and once more to install.
+  - Settings are written more safely when several programs write at the same time.
+    WHY: a test on a slow computer lost a setting: Oh!Key stopped waiting for its turn after 2 seconds.
+
+  ภาษาไทย
+  - อัปเดตกดครั้งเดียว: คลิกขวา > อัปเดต (หรือ ตั้งค่า > อัปเดต > อัปเดต) จะหารุ่นใหม่แล้วติดตั้งให้เลย
+    ถ้าไม่มีรุ่นใหม่ จะบอกว่าใช้รุ่นล่าสุดอยู่ และ Oh!Key ยังไม่อัปเดตเองถ้าคุณไม่กด
+    ทำไม: เดิมต้องกดหาหนึ่งครั้ง แล้วกดติดตั้งอีกครั้ง
+  - บันทึกค่าที่ตั้งไว้ได้แน่นขึ้นเมื่อหลายโปรแกรมเขียนพร้อมกัน
+    ทำไม: เทสบนเครื่องที่ช้าทำค่าหาย เพราะ Oh!Key เลิกรอคิวหลัง 2 วินาที
 
 v4.24 (27 Dec 2026)
   - A Thai word is no longer left half in English when the keyboard jumps to English and back by itself: at Space or Enter
