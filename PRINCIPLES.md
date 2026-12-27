@@ -70,6 +70,10 @@ When in doubt, do nothing. The person can always press the fix hotkey (Shift+Bac
    whole or in part, while typing or on Space (`thai_run`, v3.73). Only an English part that is impossible
    Thai on its own (ส่ง + ำทฟรส = email) or a common long English word (google, password) is split off. Thai that went on with English-layout keys in the same word is
    fixed into Thai on Space (แค + jl'lyp -> แค่สงสัย).
+   - After a click, another window or an arrow key Oh!Key does not know what stands before the first letter
+     (`S.at_start`). Then Thai is never turned into English while typing, and letters no Thai word starts with
+     (ะ า ำ, marks, tones) are the end of a word on screen, unless they are clearly English at Space (v4.25;
+     ว่ากระทบ became วjkditทบ). Checked by tests/mixed_layout.py and tests/real_typing.py.
 7. **Mixed words** (ไปเปิดexcel, testหน่อย) are split only on Space, at a real word boundary, and the
    English part must be a known word.
 8. **Fix while typing** only when it is certain: the text cannot become a word in the layout it was
