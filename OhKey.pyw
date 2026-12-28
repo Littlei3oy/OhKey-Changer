@@ -232,7 +232,7 @@ def has_ascii(t):
 
 
 def surely_english(t):
-    """typed on the Thai layout, and we do not know what stands before it: can it be fixed at once, without waiting for Space?
+    """typed on the Thai layout, starts with a letter no Thai word starts with, and we do not know what stands before it: can it be fixed at once, without waiting for Space?
     Yes when it is no Thai with any letter before it either (พำทนะำ = remote: ะำ is impossible), or when it is a whole common
     English word of five letters or more (v4.26; in v4.25 everything waited for Space)"""
     t = t.rstrip("".join(PRE))
@@ -650,8 +650,11 @@ def on_keydown(vk, alt, packet=None, again=False):
         prev = S.buf[p + 1:]
         word = prev + typed
         run = S.buf[S.buf.rfind(" ") + 1:] + typed
-        if th_now and not S.at_start and " " not in S.buf and not surely_english(S.buf + typed):    # ไหมว|่า after a click or another window: "่า" is the end of ว่า,
-            S.buf = (S.buf + typed)[-200:]           # not the English "jk". Never turned into English while typing; Space decides
+        if th_now and not S.at_start and " " not in S.buf and MIDDLE.match(run) \
+                and not surely_english(run):
+            # ไหมว|่า after a click or another window: "่า" is the end of ว่า, not the English "jk": Space decides.
+            # A first letter that can start a word counts as the start of one (the owner's idea, 28 Dec 2026)
+            S.buf = (S.buf + typed)[-200:]
             S.lay = (S.lay + lay_now)[-200:]
             return False
         if th_now and not S.fixed_in_run and has_thai(S.buf[S.buf.rfind(" ") + 1:p + 1]):   # Thai BEFORE this word

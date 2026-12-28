@@ -82,7 +82,7 @@ for a, b, want in (("ลองโฟกัสดูไหมว", "่ากร�
     if "".join(sim.OUT) != (want or a + b):
         bad.append((a + "|" + b, 0, "".join(sim.OUT)))
 # after a click, clear English on the Thai keyboard is fixed at once, not only at Space (the owner, 28 Dec 2026: remote)
-for w in ("remote", "computer", "download", "password", "meeting", "hello", "install"):
+for w in ("remote", "computer", "download", "password", "meeting", "hello", "install", "abdication", "abbreviated"):
     sim.OUT.clear(); ok.S.buf = ok.S.lay = ok.S.last_auto = ""; ok.on_mouse()
     got = mixed([(True, w)])
     if got != w:
