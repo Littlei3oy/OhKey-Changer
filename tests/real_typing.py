@@ -68,6 +68,7 @@ def cases(where, hwnd, read, clear):
                  ("fix key after an arrow", (False,), "ok cfo*~", .1, "ok \u0e41\u0e14\u0e19"),
                  # | = a mouse click behind the text, in the middle of a word: "\u0e48\u0e32" must not become "jk" (v4.25, the owner's words)
                  ("a click inside a Thai word", (True,), ";|jkditm[ ", .1, "\u0e27\u0e48\u0e32\u0e01\u0e23\u0e30\u0e17\u0e1a"),
+                 ("English after a click, without Space", (True,), "|remote", .1, "remote"),
                  ("English on the Thai keyboard after a click", (True,), "|hello ", .1, "hello"),
                  ("a number inside Thai", (True,), "ik8k<100>[km ", .1, "\u0e23\u0e32\u0e04\u0e32100\u0e1a\u0e32\u0e17"),
                  # last: a word fixed by hand twice is learned, and then no longer waits for the key

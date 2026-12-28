@@ -96,6 +96,9 @@ v4.26 (27 Dec 2026)
     WHY: Oh!Key had forgotten the word, so the key only deleted a letter and the word stayed wrong.
     How: it selects and copies those few letters for a moment and gives the clipboard its text back. A copied picture or file
     is never touched. Not in Excel, Google Sheets and File Explorer. The word can appear in the Windows clipboard history (Win+V).
+  - After a click, clear English typed on the Thai keyboard is fixed while you type again (พำทนะำ = remote).
+    WHY: v4.25 waited for Space with every word after a click, to leave Thai words alone. That was too much: many of these
+    letters cannot be Thai at all. Thai words cut in the middle are left alone just as well as in v4.25.
   - Typing right after changing the window: Oh!Key notices the new window at the first key.
     WHY: it noticed up to 0.3 seconds late and could forget half a word.
 
@@ -105,6 +108,9 @@ v4.26 (27 Dec 2026)
     ทำไม: เดิม Oh!Key ลืมคำนั้นไปแล้ว ปุ่มจึงแค่ลบไปหนึ่งตัว และคำยังผิดอยู่
     วิธี: เลือกและก๊อปตัวอักษรไม่กี่ตัวนั้นแวบเดียว แล้วคืนข้อความที่คุณก๊อปไว้ ถ้าก๊อปรูปหรือไฟล์ไว้จะไม่แตะเลย
     ไม่ทำใน Excel, Google Sheets และ File Explorer คำนั้นอาจไปอยู่ในประวัติคลิปบอร์ดของ Windows (Win+V)
+  - หลังคลิกเมาส์ คำอังกฤษชัดๆ ที่พิมพ์ด้วยแป้นไทยถูกแก้ระหว่างพิมพ์เหมือนเดิมแล้ว (พำทนะำ = remote)
+    ทำไม: v4.25 รอ Space กับทุกคำหลังคลิก เพื่อไม่ให้ยุ่งกับคำไทย ซึ่งกว้างเกินไป เพราะหลายคำเป็นภาษาไทยไม่ได้อยู่แล้ว
+    ส่วนคำไทยที่พิมพ์ต่อกลางคำยังไม่ถูกยุ่งเท่ากับ v4.25
   - พิมพ์ทันทีหลังสลับหน้าต่าง: Oh!Key รู้ตั้งแต่กดปุ่มแรก
     ทำไม: เดิมรู้ช้าได้ถึง 0.3 วินาที จึงอาจลืมไปครึ่งคำ
 

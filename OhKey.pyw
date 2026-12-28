@@ -231,6 +231,19 @@ def has_ascii(t):
     return any(c < "\x7f" for c in t)
 
 
+def surely_english(t):
+    """typed on the Thai layout, and we do not know what stands before it: can it be fixed at once, without waiting for Space?
+    Yes when it is no Thai with any letter before it either (พำทนะำ = remote: ะำ is impossible), or when it is a whole common
+    English word of five letters or more (v4.26; in v4.25 everything waited for Space)"""
+    t = t.rstrip("".join(PRE))
+    if len(t) < 3 or has_ascii(t):
+        return False
+    if not any(thai_valid(before + t) for before in ("", "ก", "กก", "เก", "กา")):
+        return True
+    conv = convert(t)
+    return len(t) >= 5 and conv.isascii() and conv.isalpha() and en_known(conv) and en_zipf(conv) >= 3.5 and not th_covered(t)
+
+
 def auto_on_space(end=" "):
     """called when Space (end=" ") or Enter (end="") is pressed in Auto mode; True = key was handled:
     the fix is typed, then the space - or the Enter key - is sent after it"""
@@ -637,7 +650,7 @@ def on_keydown(vk, alt, packet=None, again=False):
         prev = S.buf[p + 1:]
         word = prev + typed
         run = S.buf[S.buf.rfind(" ") + 1:] + typed
-        if th_now and not S.at_start and " " not in S.buf:    # ไหมว|่า after a click or another window: "่า" is the end of ว่า,
+        if th_now and not S.at_start and " " not in S.buf and not surely_english(S.buf + typed):    # ไหมว|่า after a click or another window: "่า" is the end of ว่า,
             S.buf = (S.buf + typed)[-200:]           # not the English "jk". Never turned into English while typing; Space decides
             S.lay = (S.lay + lay_now)[-200:]
             return False

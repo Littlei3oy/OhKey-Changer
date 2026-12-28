@@ -684,7 +684,8 @@ def hook_check():
     if not H["seen"] or not user32.GetLastInputInfo(ctypes.byref(li)):
         return ""
     gap = (li.dwTime - H["seen"]) & 0xFFFFFFFF       # ms; tick counts wrap after 49 days
-    if 3000 < gap < 0x80000000 and time.time() - H["last_fix"] > 30:
+    if 3000 < gap < 0x80000000 and time.time() - H["last_fix"] > 30 and li.dwTime != H.get("told"):
+        H["told"] = li.dwTime                        # the same input as last time: nothing new was missed (v4.26)
         # typing in a window run as administrator also hides input from us (Windows rule) -
         # then this reinstall is harmless, and the 30 s gap keeps it rare
         H["last_fix"] = time.time()

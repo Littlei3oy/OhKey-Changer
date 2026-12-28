@@ -81,5 +81,11 @@ for a, b, want in (("ลองโฟกัสดูไหมว", "่ากร�
             sim.OUT.append(ok.E2T.get(ch, ch) if was else ch)
     if "".join(sim.OUT) != (want or a + b):
         bad.append((a + "|" + b, 0, "".join(sim.OUT)))
+# after a click, clear English on the Thai keyboard is fixed at once, not only at Space (the owner, 28 Dec 2026: remote)
+for w in ("remote", "computer", "download", "password", "meeting", "hello", "install"):
+    sim.OUT.clear(); ok.S.buf = ok.S.lay = ok.S.last_auto = ""; ok.on_mouse()
+    got = mixed([(True, w)])
+    if got != w:
+        bad.append(("at once after a click", w, got))
 print("FAIL", bad) if bad else print("RESULT: PASS")
 sys.exit(1 if bad else 0)
