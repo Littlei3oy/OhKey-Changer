@@ -60,7 +60,7 @@ jobs:
         run: python tests/security_rules.py
       - name: Safety guards, each one tried for real
         run: python tests/guards.py
-      - name: Camera Viewer guards (real Windows: password store, go2rtc ends with Oh!Key)
+      - name: Camera Viewer guards (real Windows, password store, go2rtc ends with Oh!Key)
         run: python tests/camera.py --real
       - name: Keep awake days test
         run: python tests/awake_days.py
@@ -104,7 +104,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.12"
-      - name: Camera Viewer guards (real Mac: Keychain, go2rtc ends with Oh!Key)
+      - name: Camera Viewer guards (real Mac, Keychain, go2rtc ends with Oh!Key)
         run: python tests/camera.py --real
       - run: python -m pip install --require-hashes -r .github/requirements/mac.txt
       - run: python build.py
