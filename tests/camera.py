@@ -2,6 +2,7 @@
     python tests/camera.py            anywhere, without the internet
     python tests/camera.py --real     Windows or Mac: also downloads go2rtc, uses the system's own password store, and kills
                                       the program to see that go2rtc ends with it
+    python tests/camera.py --exe OhKey.exe     after the build: OhKey.exe --camera opens, gives its page, and ends when told
 Prints RESULT: PASS or fails."""
 import http.client
 import io
@@ -36,6 +37,32 @@ def check(name, good):
     print("ok  " if good else "BAD ", name)
     if not good:
         bad.append(name)
+
+
+if "--exe" in sys.argv:
+    p = subprocess.Popen([os.path.abspath(sys.argv[-1]), "--camera"])
+    end, link = time.time() + 90, None
+    while time.time() < end and not link and p.poll() is None:
+        link = cam._tell("/window")
+        time.sleep(0.5)
+    check("OhKey.exe --camera opens", bool(link))
+    if link:
+        host, path = re.fullmatch(r"http://([^/]+)(/.*)", link).groups()
+        c = http.client.HTTPConnection(host, timeout=10)
+        c.request("GET", path)
+        r = c.getresponse()
+        r.read()
+        c.request("GET", "/", headers={"Cookie": r.headers["Set-Cookie"].split(";")[0]})
+        r = c.getresponse()
+        check("the page is in OhKey.exe", r.status == 200 and b"Camera Viewer" in r.read())
+        cam._tell("/quit")
+        try:
+            check("it ends when told", p.wait(30) == 0)
+        except subprocess.TimeoutExpired:
+            check("it ends when told", False)
+        check("nothing says it is still open", not os.path.exists(cam._running_file()))
+    print("RESULT:", "FAIL" if bad else "PASS")
+    sys.exit(1 if bad else 0)
 
 
 class Memory:

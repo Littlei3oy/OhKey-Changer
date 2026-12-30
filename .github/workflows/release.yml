@@ -90,6 +90,8 @@ jobs:
         continue-on-error: true
         run: python tests/screenshots.py
       - run: python build.py
+      - name: Camera Viewer opens from the built OhKey.exe
+        run: python tests/camera.py --exe dist/${{ matrix.arch }}/OhKey.exe
       - name: The uninstaller asks before it leaves a changed network order behind
         run: python tests/uninstall_ask.py dist/${{ matrix.arch }}/OhKey.exe
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
