@@ -30,4 +30,4 @@ body:
     id: version
     attributes:
       label: Oh!Key version and app you typed in
-      placeholder: "v4.26, Outlook"
+      placeholder: "v4.27, Outlook"

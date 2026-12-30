@@ -327,6 +327,26 @@ SNAKE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+")                   
 UNITS = {"mb", "lb", "cm", "mm", "ml", "km", "kg", "pt", "id", "cc", "cl"}           # after a number
 
 
+NAME_NUMBER = re.compile(r"([A-Za-z]{2,})([0-9]+)[A-Za-z]{0,3}[0-9]{0,4}|([0-9]+)([A-Za-z]{4,})")
+
+
+def code_name(w):
+    """a code (A100, RTX-4090) or a user name with a number (Daniel800v, player123, 99daniel): stays as typed (v4.27).
+    8 9 0 6 7 are Thai letters too (ค ต จ ุ ึ), so a word that is Thai in the dictionary is not a name (dit0kp = กระจาย)"""
+    if CODE_NAME.fullmatch(w):
+        return True
+    m = NAME_NUMBER.fullmatch(w)
+    if not m:
+        return False
+    name, digits = m[1] or m[4], m[2] or m[3]
+    if len(name) >= 4 and en_known(name):
+        return True
+    conv = convert(w)
+    if th_covered(conv):
+        return False
+    return len(digits) >= 3 or en_known(name) and len(name) == 3 or len(name) >= 4 and not thai_valid(conv)
+
+
 def clear_name(w):
     """a name with capitals inside, alone or joined: WangchanBERTa, XLM-RoBERTa"""
     if SNAKE.fullmatch(w):
@@ -405,7 +425,7 @@ def live_check(w):
         return False, ""                     # short plain letters: wait for more
     if w.lower() in EN_WINS:
         return False, ""                     # listed English word (pdmo): never turned into Thai while typing
-    if risky_english(w, conv) or en_punct(w, conv) or CODE_NAME.fullmatch(w) or en_joined(w, typing=True):
+    if risky_english(w, conv) or en_punct(w, conv) or code_name(w) or en_joined(w, typing=True):
         return False, ""
     if w.lower() in S.en_terms or len(w) == 3 and w.isalpha() and w != "sou" and en_zipf(w) >= SHORT_FORM:
         return False, ""
@@ -485,7 +505,7 @@ def split_point(w, at_space=False):
     if en_prefix_ok(w):                               # still could be one English word: never split
         return 0
     whole = convert(w)
-    if en_punct(w, whole) or CODE_NAME.fullmatch(w) or en_joined(w, typing=not at_space):
+    if en_punct(w, whole) or code_name(w) or en_joined(w, typing=not at_space):
         return 0                                      # first: is not fi + a Thai word
     still_thai = thai_valid(whole) and (th_covered(whole) or (not at_space and th_prefix_ok(whole)))
     for k in range(len(w) - 2, 1, -1):                # Thai typed on English keys, THEN a real English word
@@ -731,7 +751,7 @@ def decide(w):
     why = risky_english(w, conv)
     if why:
         return False, why
-    if CODE_NAME.fullmatch(w) or en_joined(w) and conv not in S.th_dict:
+    if code_name(w) or en_joined(w) and conv not in S.th_dict:
         return False, "english-joined"
     if en_punct(w, conv) and not (th_covered(conv) and en_zipf(PUNCT_WORD.fullmatch(w).group(1)) < 3.0 and w[-1] in ",;'."):
         return False, "english-word+punct"

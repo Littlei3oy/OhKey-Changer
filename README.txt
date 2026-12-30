@@ -1,4 +1,4 @@
-Oh!Key v4.26 - fixes text typed in the wrong keyboard layout (Thai <-> English).
+Oh!Key v4.27 - fixes text typed in the wrong keyboard layout (Thai <-> English).
 
 Windows: download OhKey-Setup-vX.Y.exe and open it. No administrator rights needed. It starts with Windows.
         (Windows SmartScreen may warn: More info > Run anyway.)
@@ -89,6 +89,18 @@ Fix popups not showing? / แจ้งเตือนไม่เด้ง?
   No sound, popup only: same page > click Python (or Oh!Key) > turn the sound off.
   Windows notifications appear on the MAIN display only (Settings > System > Display).
   While Windows hides notifications, Oh!Key shows its own box at the bottom-right of the main display.
+
+v4.27 (30 Dec 2026)
+  - User names and codes with a number stay as you typed them (Daniel800v, player123, 99daniel).
+    WHY: 8, 0 and other number keys are also Thai letters, so at Space or Enter Daniel800v became ฏฟืรำสคจจอ, and searching for
+    a person found nobody. In a test with 5,000 such names 965 were changed before, now 15.
+    Thai words typed with number keys (กระจาย, บุคคล) are still fixed.
+
+  ภาษาไทย
+  - ชื่อผู้ใช้และรหัสที่มีตัวเลขอยู่ตามที่พิมพ์ (Daniel800v, player123, 99daniel)
+    ทำไม: ปุ่มเลข เช่น 8 และ 0 เป็นตัวอักษรไทยด้วย พอกด Space หรือ Enter คำว่า Daniel800v จึงกลายเป็น ฏฟืรำสคจจอ
+    แล้วค้นหาคนไม่เจอ ทดสอบชื่อแบบนี้ 5,000 ชื่อ เดิมโดนแก้ 965 ตอนนี้ 15
+    คำไทยที่ใช้ปุ่มเลข (กระจาย, บุคคล) ยังแก้ให้เหมือนเดิม
 
 v4.26 (27 Dec 2026)
   - Shift+Backspace also works after a click, an arrow key or another window: Oh!Key reads the last word from the screen, and

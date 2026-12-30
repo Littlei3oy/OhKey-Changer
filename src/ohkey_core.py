@@ -47,7 +47,7 @@ from datetime import datetime, date
 
 from ohkey_lang import tr, set_language, LANGUAGES  # noqa: E402  (interface languages: lang/*.json)
 
-VERSION = "4.26"
+VERSION = "4.27"
 APP = f"Oh!Key v{VERSION}"
 INI = os.path.join(BASE, "OhKey.ini")
 LOG_FILE = os.path.join(LOG_DIR, "OhKey.log")

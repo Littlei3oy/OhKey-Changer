@@ -70,6 +70,7 @@ def cases(where, hwnd, read, clear):
                  ("a click inside a Thai word", (True,), ";|jkditm[ ", .1, "\u0e27\u0e48\u0e32\u0e01\u0e23\u0e30\u0e17\u0e1a"),
                  ("English after a click, without Space", (True,), "|remote", .1, "remote"),
                  ("English on the Thai keyboard after a click", (True,), "|hello ", .1, "hello"),
+                 ("a user name with a number", (False,), "daniel800v ", .1, "daniel800v"),
                  ("a number inside Thai", (True,), "ik8k<100>[km ", .1, "\u0e23\u0e32\u0e04\u0e32100\u0e1a\u0e32\u0e17"),
                  # last: a word fixed by hand twice is learned, and then no longer waits for the key
                  ("fix key twice = back", (False,), "ok cfo|~~", .1, "ok cfo"),

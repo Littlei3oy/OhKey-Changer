@@ -70,6 +70,8 @@ When in doubt, do nothing. The person can always press the fix hotkey (Shift+Bac
    whole or in part, while typing or on Space (`thai_run`, v3.73). Only an English part that is impossible
    Thai on its own (ส่ง + ำทฟรส = email) or a common long English word (google, password) is split off. Thai that went on with English-layout keys in the same word is
    fixed into Thai on Space (แค + jl'lyp -> แค่สงสัย).
+   - A word that begins with a clear English word has nothing to fix (owner, 30 Dec 2026): user names and codes with a number
+     (Daniel800v, player123, 99daniel) stay as typed (`code_name`, v4.27; 1 in 5 of them was broken at Space or Enter).
    - After a click, another window or an arrow key Oh!Key does not know what stands before the first letter
      (`S.at_start`). A first letter that can start a word counts as the start of one (owner, 28 Dec 2026). If it
      cannot, Thai is turned into English while typing only when it cannot be Thai with any letter before it, or is a
