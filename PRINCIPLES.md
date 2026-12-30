@@ -226,6 +226,7 @@ tried on a real PC first, and finding what broke gets hard. So:
 | `ohkey_update.py` | update check / download / Setup or zip, go back, restart | core, lang, platform, tray |
 | `ohkey_tools.py` | Tools: optional extras (web tools, built-in tools like a macropad setup), every tool off until turned on, pin, only tools that work are shown | core, lang |
 | `ohkey_macropad.py` | Tools > Macropad keys: writes the macropad's keys on every plug-in (only while that tool is on), Windows | core |
+| `ohkey_camera.py` + `tools/camera.html` | Tools > Camera Viewer: a process of its own (`--camera`), its page on 127.0.0.1, go2rtc only while the window is open, sign-in locked by the system | core, lang |
 | `OhKey.pyw` | glue: hook logic, popups, menu layout, install, main() | all of the above |
 | `ohkey_settings.py`, `ohkey_icon.py`, `ohkey_lang.py` | Settings window, icon, interface text | |
 | `dict/*.txt` | every word list (incl. `en_wins.txt`, `key_runs.txt`) - data never lives in code | |

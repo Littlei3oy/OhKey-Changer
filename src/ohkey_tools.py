@@ -30,6 +30,7 @@ TOOLS = [
     ("battery", "Devices", "Device batteries", "local", "See the battery of your Bluetooth and Logitech mice, keyboards and headphones, and get a warning when one runs low."),
     ("mouse", "Devices", "Mouse buttons", "local", "Make the side buttons and middle button of your mouse do something else, e.g. only while a game is open. Turn this tool off and the mouse works as normal."),
     ("macropad", "Devices", "Macropad Setup", "local", "Choose what each key and knob of your macropad does. Oh!Key sets it up again every time you plug it in."),
+    ("camera", "Devices", "Camera Viewer", "local", "Watch your home cameras live in one window. Xiaomi cameras for now. The first time it downloads one more program."),
     ("network", "Computer", "Network priority", "local", "When both are connected, choose whether the computer uses the cable (LAN) or Wi-Fi first."),
     ("awake", "Computer", "Keep awake", "local", "Stop the computer from going to sleep, for a while or until you turn it off. The screen can stay on too."),
 ]
@@ -170,6 +171,12 @@ try:
     import ohkey_battery
     if ohkey_battery.READY:
         register("battery", lambda: None)              # OhKey.pyw replaces it: opens Settings > Device batteries
+except Exception:
+    pass
+try:
+    import ohkey_camera
+    if ohkey_camera.READY:
+        register("camera", ohkey_camera.launch)        # a process of its own, a window in the browser
 except Exception:
     pass
 if __import__("sys").platform == "win32":

@@ -245,7 +245,50 @@ def _volume():
     return p.im
 
 
-_TOOL_ICONS = {"volume": _volume, "qr": _qr, "battery": _battery, "macropad": _macropad, "mouse": _mouse, "awake": _awake, "network": _network}
+def _camera_a():
+    """a home camera on its foot: round head, big lens, small light"""
+    bg = "#BE185D"
+    p = _Pen(bg)
+    p.rect(9, 29.5, 27, 33, _W, 1.7)
+    p.rect(14.5, 24, 21.5, 31, _W)
+    p.oval(5, 3, 31, 28, _W)
+    p.oval(10.5, 8, 25.5, 23, bg)
+    p.oval(14.3, 11.8, 21.7, 19.2, _W)
+    p.oval(24.6, 20.2, 28, 23.6, _Y)
+    return p.im
+
+
+def _camera_b():
+    """a camera on a wall arm, looking down"""
+    bg = "#BE185D"
+    p = _Pen(bg)
+    p.rect(2.5, 18, 6, 33, _W, 1)
+    p.line((5, 26, 15, 26, 17, 18), 3.2, _W)
+    h = _Pen()
+    h.rect(5, 8, 29, 20, _W, 3)
+    h.rect(27, 5.8, 32.5, 22.2, _W, 1.6)
+    h.oval(9, 11.6, 13.8, 16.4, _Y)
+    p.im.alpha_composite(h.im.rotate(-18, Image.BICUBIC))
+    return p.im
+
+
+def _camera_c():
+    """a home camera in front of a screen: watched on the computer"""
+    bg = "#BE185D"
+    p = _Pen(bg)
+    p.frame(3, 5, 33, 26, 2.4, _W, bg)
+    p.rect(9, 30, 27, 32.6, _W, 1.2)
+    p.rect(16, 26, 20, 31, _W)
+    p.oval(10.5, 8, 25.5, 23, _W)
+    p.oval(14, 11.5, 22, 19.5, bg)
+    p.oval(16.6, 14.1, 19.4, 16.9, _Y)
+    return p.im
+
+
+_camera = _camera_a                                      # the owner has not picked yet: A, B or C
+
+
+_TOOL_ICONS = {"camera": _camera, "volume": _volume, "qr": _qr, "battery": _battery, "macropad": _macropad, "mouse": _mouse, "awake": _awake, "network": _network}
 _DRAWN = {}                                              # (tool, size) -> picture, drawn once
 
 

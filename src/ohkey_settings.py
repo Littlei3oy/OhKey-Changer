@@ -1397,6 +1397,8 @@ def tools_page(app, f, root, font):
         change(ohkey_tools.set_on, tool_id, False)
         if tool_id == "network":
             app.offer_put_back(root)
+        if tool_id == "camera":
+            app.offer_forget_cameras()
 
     def more_menu(btn, tool_id):
         m = tk.Menu(root, tearoff=0)

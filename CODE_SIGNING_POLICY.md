@@ -46,6 +46,9 @@ It uses the network only for:
   and checks it against the SHA-256 GitHub gives for that file. If they differ, or GitHub gives none, the file is deleted and nothing runs.
 - **v4.0 and older only:** "Report a wrong fix" in the right-click menu opens a GitHub issue page filled in with
   up to 15 recent wrong fixes from your log. It was taken out in v4.1.
+- **Camera Viewer (off until you turn it on, not released yet):** it downloads go2rtc, a free open-source program (MIT licence), once from
+  `github.com/AlexxIT/go2rtc` and checks its SHA-256. While its window is open, go2rtc asks Xiaomi for the key of your camera and takes the picture
+  straight from the camera in your home. Pictures and passwords are never sent to us, and other computers cannot watch through yours.
 - **Links:** contact links and web pages open in your browser only when you click them.
 
 ## Uninstall

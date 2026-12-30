@@ -1,0 +1,336 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oh!Key - Camera Viewer</title>
+<!-- Oh!Key > Tools > Camera Viewer. Served by src/ohkey_camera.py on 127.0.0.1 only. WORDS and NONCE are filled in there.
+     Every text goes through T("...") with the English text itself, so lang/*.json can translate it. -->
+<style nonce="NONCE">
+:root{--desk:#e9ebf1;--sheet:#fff;--ink:#1d2030;--soft:#5a6075;--rule:#cfd3df;--violet:#5b3fc4;--teal:#0b766c;--red:#b3261e;--amber:#8a5300;--glass:#14161f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:15px/1.5 "Segoe UI","Leelawadee UI",-apple-system,"Thonburi",sans-serif;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--violet);border-color:var(--violet);color:#fff}
+button.main:hover{background:#4a31a8}
+button.plain{border-color:transparent;background:none;color:var(--soft)}
+button.plain:hover{color:var(--ink);text-decoration:underline}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #a593f0;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+h1{font-size:16px;font-weight:600;margin:0}
+h2{font-size:21px;line-height:1.3;font-weight:600;margin:0 0 8px}
+p{margin:0 0 14px;max-width:62ch}
+.soft{color:var(--soft)}
+#wall{flex:1;min-height:0;display:grid;gap:10px;padding:0 14px 14px;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.cam{display:flex;flex-direction:column;min-height:0;background:var(--sheet);border-radius:8px;overflow:hidden}
+.cam .glass{position:relative;flex:1;min-height:120px;background:var(--glass);cursor:zoom-in}
+.big .cam .glass{cursor:zoom-out}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.cam .say{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;color:#eceef6;background:var(--glass)}
+.cam .say p{margin:0;max-width:44ch}
+.cam .say div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cam .say button{color:var(--ink)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;flex-wrap:wrap}
+.bar .who{flex:1;min-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar .now{font-weight:600;margin-right:6px}
+.now.live{color:var(--teal)}.now.wait{color:var(--amber)}.now.off{color:var(--red)}
+.big .cam:not(.chosen){display:none}
+.big#wall{--cols:1!important}
+#front{flex:1;display:flex;align-items:center;justify-content:center;padding:14px}
+#front section,dialog{width:min(520px,100%);background:var(--sheet);border-radius:8px;padding:26px 28px}
+dialog{border:0;color:inherit;box-shadow:0 18px 60px rgba(29,32,48,.35);max-height:calc(100vh - 30px);overflow:auto}
+dialog::backdrop{background:rgba(29,32,48,.55)}
+label.field{display:block;margin:0 0 14px;font-weight:600}
+label.field input{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #8b91a5;border-radius:6px;font-weight:400;background:#fff}
+label.pick{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+label.pick input{width:18px;height:18px;accent-color:var(--violet)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.acts .plain:first-child{margin-right:auto;padding-left:0}
+.wrong{color:var(--red);font-weight:600}
+#captcha{display:block;margin:0 0 14px;border:1px solid var(--rule);min-height:40px}
+progress{width:100%;height:10px;accent-color:var(--violet)}
+@media (max-width:760px){#wall{--cols:1!important;overflow:auto;grid-auto-rows:minmax(230px,1fr)}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><button id="add" hidden></button></header>
+<main id="wall" hidden></main>
+<main id="front"></main>
+<dialog id="box"></dialog>
+<script nonce="NONCE">
+"use strict";
+const WORDS = /*WORDS*/{};
+const T = t => WORDS[t] || t;
+const $ = id => document.getElementById(id);
+const HEVC = 'hvc1.1.6.L153.B0';
+const CODECS = ["avc1.640029", "avc1.64002A", "avc1.640033", HEVC, "mp4a.40.2", "mp4a.40.5", "flac", "opus"];
+const Source = window.ManagedMediaSource || window.MediaSource;
+const can = c => !!Source && Source.isTypeSupported('video/mp4; codecs="' + c + '"');
+let state = {engine: "", cameras: []}, gone = false;
+const tiles = new Map();
+
+function el(tag, more, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(more || {})) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.filter(k => k != null));
+  return e;
+}
+async function say(what, q) {
+  try {
+    const r = await fetch("/" + what, {method: "POST", headers: {"X-OhKey": "1"}, body: JSON.stringify(q || {})});
+    return r.ok ? await r.json() : {error: "failed"};
+  } catch (e) { return {error: "failed"}; }
+}
+const WHY = {
+  internet: () => T("Could not reach Xiaomi. Check that this computer is on the internet, then try again."),
+  wrong: () => T("Xiaomi did not accept that. Check it and try again."),
+  empty: () => T("Fill this in first."),
+  failed: () => T("That did not work. Try again. If it happens again, close this window and open it from Oh!Key.")
+};
+const why = e => (WHY[e] || WHY.failed)();
+
+// ---- one camera ----
+class Tile {
+  constructor(cam) {
+    this.cam = cam; this.tries = 0; this.name = cam.name;
+    this.video = el("video", {muted: true, autoplay: true, playsInline: true, disablePictureInPicture: true});
+    this.video.muted = true;
+    this.say = el("div", {className: "say"});
+    this.now = el("span", {className: "now", role: "status"});
+    this.sound = el("button", {onclick: () => { this.video.muted = !this.video.muted; this.video.play().catch(() => {}); this.words(); }});
+    this.size = el("button", {onclick: () => zoom(this)});
+    this.glass = el("div", {className: "glass", onclick: e => { if (!e.target.closest("button")) zoom(this); }}, this.video, this.say);
+    this.root = el("article", {className: "cam"}, this.glass,
+      el("div", {className: "bar"}, el("span", {className: "who", title: cam.name}, cam.name), this.now, this.sound, this.size,
+        el("button", {className: "plain", onclick: () => askRemove(cam)}, T("Remove"))));
+    this.words();
+    this.connect();
+  }
+  words() {
+    this.sound.textContent = this.video.muted ? T("Turn sound on") : T("Turn sound off");
+    this.size.textContent = this.root.classList.contains("chosen") ? T("Show all") : T("Make bigger");
+    this.size.hidden = tiles.size < 2 && !this.root.classList.contains("chosen");
+  }
+  show(kind, text, ...buttons) {
+    this.kind = kind;
+    this.now.className = "now " + {live: "live", wait: "wait", off: "off"}[kind];
+    this.now.textContent = {live: T("Live"), wait: T("Connecting"), off: T("Offline")}[kind];
+    this.sound.disabled = kind != "live";
+    this.say.hidden = kind == "live";
+    this.say.replaceChildren(el("p", {}, text || ""), el("div", {}, ...buttons));
+  }
+  shut() {
+    clearTimeout(this.timer); clearInterval(this.watch);
+    const ws = this.ws; this.ws = null;
+    if (ws) { ws.onclose = ws.onmessage = ws.onerror = null; ws.close(); }
+    if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+    this.video.removeAttribute("src"); this.video.srcObject = null;
+  }
+  end() { this.over = true; this.shut(); this.root.remove(); }
+  connect() {
+    this.shut();
+    if (this.over || gone) return;
+    this.show("wait", T("Connecting to the camera..."));
+    if (!Source) return this.unable();
+    this.last = Date.now(); this.first = true;
+    const ms = this.ms = new Source(), queue = [];
+    let sb = null;
+    if (window.ManagedMediaSource) { this.video.disableRemotePlayback = true; this.video.srcObject = ms; }
+    else this.video.src = this.url = URL.createObjectURL(ms);
+    this.video.play().catch(() => {});
+    const feed = () => {
+      if (!sb || sb.updating || ms.readyState != "open") return;
+      try {
+        if (queue.length) return sb.appendBuffer(queue.shift());
+        if (!sb.buffered.length) return;
+        const end = sb.buffered.end(sb.buffered.length - 1), v = this.video;
+        if (v.currentTime < sb.buffered.start(sb.buffered.length - 1) || end - v.currentTime > 3) v.currentTime = Math.max(0, end - .3);
+        v.playbackRate = end - v.currentTime > 1 ? 1.1 : 1;
+        if (end - sb.buffered.start(0) > 40) sb.remove(0, end - 15);
+      } catch (e) { this.fail(); }
+    };
+    ms.addEventListener("sourceopen", () => {
+      const ws = this.ws = new WebSocket("ws://" + location.host + "/live/" + this.cam.id);
+      ws.binaryType = "arraybuffer";
+      ws.onopen = () => ws.send(JSON.stringify({type: "mse", value: CODECS.filter(can).join()}));
+      ws.onclose = ws.onerror = () => this.fail();
+      ws.onmessage = m => {
+        if (typeof m.data == "string") {
+          const d = JSON.parse(m.data);
+          if (d.type == "mse") {
+            try { sb = ms.addSourceBuffer(d.value); sb.mode = "segments"; sb.addEventListener("updateend", feed); }
+            catch (e) { this.unable(); }
+          } else if (d.type == "error") /codecs not matched/.test(d.value) ? this.unable() : this.fail();
+          return;
+        }
+        this.last = Date.now();
+        queue.push(m.data);
+        if (queue.length > 400) return this.fail();
+        feed();
+      };
+    }, {once: true});
+    this.video.onplaying = () => { if (this.ws && this.kind == "wait") { this.tries = 0; this.show("live"); } };
+    this.watch = setInterval(() => { if (Date.now() - this.last > (this.kind == "live" ? 10000 : 25000)) this.fail(); }, 1000);
+  }
+  unable() {
+    this.shut();
+    this.show("off", can(HEVC) ? T("This camera sends video that this window cannot show.")
+      : T("This camera sends H.265 video, and the browser on this computer cannot show it. Update the browser and the graphics driver, then try again."),
+      el("button", {onclick: () => this.again()}, T("Retry")));
+  }
+  again() { this.tries = 0; this.connect(); }
+  async fail() {
+    this.shut();
+    if (this.over || gone) return;
+    this.show("wait", T("Connecting to the camera..."));
+    const turn = ++this.tries, r = await say("check", {id: this.cam.id});
+    if (this.over || gone || turn != this.tries) return;
+    if (r.why == "moved") return;                    // new address: the program behind this page starts again and follow() connects
+    if (this.tries < 3 && r.why != "signin") { this.timer = setTimeout(() => this.connect(), this.tries * 4000); return; }
+    const retry = el("button", {onclick: () => this.again()}, T("Retry"));
+    if (r.why == "signin") this.show("off", T("Xiaomi wants you to sign in again."), el("button", {className: "main", onclick: () => addCamera(true)}, T("Sign in")), retry);
+    else if (r.why == "internet") this.show("off", why("internet"), retry);
+    else this.show("off", T("The camera does not answer. Check that it is on, and that this computer is on the same home network."), retry);
+  }
+}
+function zoom(tile) {
+  const on = !tile.root.classList.contains("chosen") && tiles.size > 1;
+  for (const t of tiles.values()) t.root.classList.toggle("chosen", on && t == tile);
+  $("wall").classList.toggle("big", on);
+  for (const t of tiles.values()) t.words();
+}
+addEventListener("keydown", e => { if (e.key == "Escape" && !$("box").open) { const t = [...tiles.values()].find(t => t.root.classList.contains("chosen")); if (t) zoom(t); } });
+
+// ---- the wall, or what to do first ----
+function front(...kids) { $("front").replaceChildren(el("section", {}, ...kids)); }
+function draw() {
+  const ready = state.engine == "ready", some = ready && state.cameras.length > 0;
+  $("wall").hidden = !some; $("front").hidden = some; $("add").hidden = !some;
+  const ids = new Set(some ? state.cameras.map(c => c.id) : []);
+  for (const [id, t] of tiles) if (!ids.has(id)) { if (t.root.classList.contains("chosen")) zoom(t); t.end(); tiles.delete(id); }
+  if (some) {
+    for (const c of state.cameras) if (!tiles.has(c.id)) { const t = new Tile(c); tiles.set(c.id, t); $("wall").append(t.root); }
+    const n = tiles.size;
+    $("wall").style.setProperty("--cols", n < 2 ? 1 : n < 5 ? 2 : 3);
+    for (const t of tiles.values()) t.words();
+    return;
+  }
+  const e = state.engine;
+  if (typeof e == "number") {
+    if (!$("bar")) front(el("h2", {}, T("Downloading...")), el("progress", {id: "bar", max: 100}));
+    $("bar").value = e;
+  } else if (e == "missing") front(el("h2", {}, T("One download before the first camera")),
+    el("p", {}, T("Oh!Key uses go2rtc, a free open-source program, to talk to cameras. It does not come with Oh!Key: it comes from its own page on GitHub, and Oh!Key checks that it is exactly the right file.")),
+    el("p", {className: "soft"}, T("It runs only while this window is open.")),
+    el("div", {className: "acts"}, el("button", {className: "main", onclick: async () => { await say("download"); follow(); }}, T("Download") + " (" + state.mb + " MB)")));
+  else if (String(e).startsWith("failed")) front(el("h2", {}, T("The download did not work")),
+    el("p", {}, e == "failed:changed" ? T("The file was not the right one, so Oh!Key deleted it. Nothing was installed.") : T("Check that this computer is on the internet, then try again.")),
+    el("div", {className: "acts"}, el("button", {className: "main", onclick: async () => { await say("again"); await say("download"); follow(); }}, T("Try again"))));
+  else if (e == "unsupported") front(el("h2", {}, T("Camera Viewer does not work on this computer")));
+  else if (e == "ready") front(el("h2", {}, T("Watch your home cameras here")),
+    el("p", {}, T("Works with Xiaomi cameras that you already use in the Xiaomi Home app. The camera and this computer must be on the same home network.")),
+    el("div", {className: "acts"}, el("button", {className: "main", onclick: () => addCamera(false)}, T("Add camera"))));
+  else front(el("h2", {}, T("Starting...")));
+}
+let asking = false, startFailed = 0;
+async function follow() {
+  if (asking || gone) return;
+  asking = true;
+  try {
+    state = await (await fetch("/state")).json();
+    if (state.engine == "stopped" && startFailed < 3) { const r = await say("start"); startFailed = r.error ? startFailed + 1 : 0; state = await (await fetch("/state")).json(); }
+    if (state.engine == "stopped" && startFailed >= 3) front(el("h2", {}, T("The camera program did not start")),
+      el("p", {}, T("A virus scanner may have stopped it. Allow go2rtc there, then try again.")),
+      el("div", {className: "acts"}, el("button", {className: "main", onclick: () => { startFailed = 0; follow(); }}, T("Try again"))));
+    else draw();
+  } catch (e) {}
+  asking = false;
+  if (typeof state.engine == "number" || state.engine == "stopped" && startFailed < 3) setTimeout(follow, 400);
+}
+
+// ---- add a camera: sign in > (Xiaomi's own check) > choose ----
+const box = $("box");
+function step(title, body, acts, submit) {
+  const form = el("form", {onsubmit: async e => {
+    e.preventDefault();
+    const main = form.querySelector("button.main"); if (main.disabled) return;
+    main.disabled = true; form.querySelector(".wrong").textContent = "";
+    const label = main.textContent; main.textContent = T("Please wait...");
+    const r = await submit(new FormData(form));
+    if (r && r.error) { form.querySelector(".wrong").textContent = why(r.error); main.disabled = false; main.textContent = label; }
+  }}, el("h2", {}, title), ...body, el("p", {className: "wrong", role: "alert"}), el("div", {className: "acts"}, ...acts));
+  box.replaceChildren(form);
+  if (!box.open) box.showModal();
+  form.querySelector("input")?.focus();
+}
+const cancel = () => el("button", {type: "button", className: "plain", onclick: close_}, T("Cancel"));
+async function close_() { box.close(); await say("cancel"); reconnect(); }
+box.addEventListener("cancel", e => { e.preventDefault(); close_(); });
+const field = (label, more) => el("label", {className: "field"}, label, el("input", {required: true, autocomplete: "off", spellcheck: false, ...more}));
+
+async function addCamera(signIn) {
+  if (state.signedIn && !signIn) {
+    step(T("Looking for your cameras..."), [], [cancel(), el("button", {className: "main", disabled: true}, T("Please wait..."))], () => {});
+    const r = await say("list");
+    if (!box.open) return;
+    if (!r.error) return next(r);
+  }
+  step(T("Sign in to Xiaomi"), [
+    el("p", {}, T("Use the same account as in the Xiaomi Home app.")),
+    field(T("Email, phone number or Xiaomi ID"), {name: "username"}),
+    field(T("Password"), {name: "password", type: "password"}),
+    el("p", {className: "soft"}, T("The password goes to Xiaomi and is not kept. Oh!Key keeps the sign-in Xiaomi gives back, locked on this computer. It is for your whole Xiaomi account, so do this only on your own computer."))],
+    [cancel(), el("button", {className: "main"}, T("Sign in"))],
+    async f => next(await say("login", {username: f.get("username").trim(), password: f.get("password")})));
+}
+function next(r) {
+  if (r.error) return r;
+  if (r.step == "captcha") step(T("Type the letters in the picture"), [el("img", {id: "captcha", src: "data:image/jpeg;base64," + r.image, alt: T("Picture with letters from Xiaomi")}),
+    field(T("Letters"), {name: "x"})], [cancel(), el("button", {className: "main"}, T("Continue"))], async f => next(await say("login", {captcha: f.get("x").trim()})));
+  else if (r.step == "verify") step(T("Xiaomi sent you a code"), [el("p", {}, T("Look for it here:") + " " + (r.to || T("your phone or email"))),
+    field(T("Code"), {name: "x", inputMode: "numeric"})], [cancel(), el("button", {className: "main"}, T("Continue"))], async f => next(await say("login", {verify: f.get("x").trim()})));
+  else if (r.cameras.length) step(T("Choose cameras"), r.cameras.map(c => el("label", {className: "pick"}, el("input", {type: "checkbox", name: "cam", value: c.key, checked: true}), c.name)),
+    [cancel(), other(), el("button", {className: "main"}, T("Add"))], async f => {
+      if (!f.getAll("cam").length) return {error: "empty"};
+      const a = await say("add", {keys: f.getAll("cam")});
+      if (a.error) return a;
+      box.close(); await follow(); reconnect();
+    });
+  else step(r.had ? T("No more cameras in this account") : T("No camera in this account"),
+    [el("p", {}, r.had ? T("Every camera of this account is here already.") : T("Check that the camera is on and shows in the Xiaomi Home app with this account."))],
+    [other(), el("button", {className: "main"}, T("Close"))], close_);
+}
+const other = () => state.signedIn ? el("button", {type: "button", onclick: () => addCamera(true)}, T("Use another account")) : null;
+const reconnect = () => { for (const t of tiles.values()) if (t.kind != "live") t.again(); };
+function askRemove(cam) {
+  step(T("Remove this camera?"), [el("p", {}, cam.name),
+    el("p", {className: "soft"}, T("Oh!Key forgets this camera. When it is the last one of its account, Oh!Key also forgets the sign-in. The camera itself and the Xiaomi Home app do not change."))],
+    [el("button", {type: "button", className: "plain", onclick: () => box.close()}, T("Cancel")), el("button", {className: "main"}, T("Remove"))],
+    async () => { const r = await say("remove", {id: cam.id}); if (r.error) return r; box.close(); await follow(); reconnect(); });
+}
+
+// ---- Oh!Key sees by this open request that the window is still there ----
+function stay() {
+  const s = new EventSource("/alive");
+  let lost = 0;
+  s.onopen = () => { lost = 0; };
+  s.onerror = () => {
+    if (++lost < 3) return;
+    s.close(); gone = true;
+    for (const t of tiles.values()) t.shut();
+    if (box.open) box.close();
+    $("wall").hidden = $("add").hidden = true; $("front").hidden = false;
+    front(el("h2", {}, T("Camera Viewer has stopped")), el("p", {}, T("Close this window and open Camera Viewer from Oh!Key again.")));
+  };
+}
+$("title").textContent = T("Camera Viewer"); document.title = "Oh!Key - " + T("Camera Viewer");
+$("add").textContent = T("Add camera"); $("add").onclick = () => addCamera(false);
+stay(); follow();
+</script>
+</body>
+</html>

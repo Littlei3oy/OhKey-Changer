@@ -1292,6 +1292,17 @@ def offer_put_back(parent=None):
         msgbox(tr("Not changed: Windows needs a Yes to change it."), 0x30)
 
 
+def offer_forget_cameras():
+    """Camera Viewer is turned off, or all of Oh!Key is removed: ask whether its cameras and sign-in go too.
+    Nothing kept = no question. The program it downloaded always goes"""
+    import ohkey_camera
+    if not ohkey_camera.READY or not os.path.isdir(ohkey_camera.DATA):
+        return
+    ohkey_camera.forget(cameras=ohkey_camera.has_data() and msgbox(
+        tr("Camera Viewer: also remove your cameras and the sign-in from this computer?\n\n"
+           "Yes = remove them\nNo = keep them for the next time"), 0x24) == 6)
+
+
 def uninstall(icon, _):
     unins = os.path.join(BASE, "unins000.exe")
     if IS_WIN and os.path.exists(unins):        # installed with OhKey-Setup: use its uninstaller (Settings > Apps)
@@ -1300,6 +1311,7 @@ def uninstall(icon, _):
     if msgbox(tr("Uninstall Oh!Key?") + "\n\n" + tr("This removes the program, its word lists and settings\n({path})\nand the Start with Windows / Start Menu shortcuts.", path=BASE), 0x24) != 6:   # 6 = Yes
         return
     offer_put_back()
+    offer_forget_cameras()
     autostart_disable()
     try:
         os.remove(MENU_LNK)
@@ -1325,6 +1337,12 @@ def main():
     if "--before-uninstall" in _sys.argv:            # started by the uninstaller, before it removes anything
         set_language(ini_get("Language", "en"), BASE)
         offer_put_back()
+        offer_forget_cameras()
+        return
+    if "--camera" in _sys.argv:                      # Tools > Camera Viewer: a process of its own, ends with its window
+        set_language(ini_get("Language", "en"), BASE)
+        import ohkey_camera
+        ohkey_camera.run(single_instance("OhKey_camera"))
         return
     if self_install():
         return
