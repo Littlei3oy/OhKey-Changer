@@ -89,7 +89,7 @@ for w in ("remote", "computer", "download", "password", "meeting", "hello", "ins
         bad.append(("at once after a click", w, got))
 # user names and codes with a number stay as typed (the owner, 30 Dec 2026: Daniel800v), and Thai with number keys is still fixed
 sim.VK["\n"] = 0x0D
-for w in ("Daniel800v", "daniel800v", "Daniel800", "player123", "john2024x", "boss87l", "Trimmings54", "nieces4df", "99daniel", "opm643tv"):
+for w in ("Daniel800v", "daniel800v", "Daniel800", "player123", "john2024x", "boss87l", "Trimmings54", "nieces4df", "99daniel", "win98se"):
     for end in (" ", "\n", ""):
         ok.S.at_start = True
         got = mixed([(False, w + end)])
